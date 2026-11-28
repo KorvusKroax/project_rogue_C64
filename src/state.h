@@ -2,6 +2,7 @@
 #define STATE_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 // a logikai térkép mérete; térképmező: x = 0..MAP_COLUMNS-1, y = MAP_TOP_ROW..MAP_TOP_ROW+MAP_ROWS-1
 #define MAP_COLUMNS  80                         // default: 80
@@ -229,6 +230,9 @@ struct GameState {
     uint8_t  first_pack_item;                   // a csomag listájának eleje (0 = üres; pack.h)
     uint8_t  wielded_item;                      // a kézben tartott tárgy a csomagból: bármi lehet, ami nem páncél (0 = üres kéz; equipment.h)
     uint8_t  worn_armor;                        // a viselt páncél a csomagból (0 = nincs)
+    uint8_t  stairs_x;                          // a lépcső helye (place_stairs)
+    uint8_t  stairs_y;
+    bool     has_seen_stairs;                   // látta-e már a játékos a lépcsőt: a hallucináció a látott lépcsőt nem cseréli le (3.2)
 
     uint8_t  map_characters[MAP_ROWS][MAP_COLUMNS]; // a MAP karakterrétege: a mező valódi jele, a logikai y sora a [y - MAP_TOP_ROW]
     uint8_t  map_flags[MAP_ROWS][MAP_COLUMNS];      // a MAP flagrétege: a mezőflagek (map.h)

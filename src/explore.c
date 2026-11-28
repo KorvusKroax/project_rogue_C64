@@ -2,6 +2,7 @@
 
 #include "platform/charset.h"
 #include "game.h"
+#include "items.h"
 #include "map.h"
 #include "message.h"
 #include "monsters.h"
@@ -70,7 +71,6 @@ uint8_t get_visible_character(uint8_t x, uint8_t y)
     uint8_t monster_index = find_monster_at(x, y);
     if (monster_index != NO_MONSTER) {
         const struct Monster *monster = get_monster(monster_index);
-        // ide jön: hallucinálva véletlen nagybetű
         if (is_monster_visible(monster)) return monster->disguise;
     }
     return get_map_character(x, y);
@@ -198,7 +198,41 @@ bool is_neighbor_visible(uint8_t from_x, uint8_t from_y, uint8_t x, uint8_t y)
     return true;
 }
 
-void look_around(void)
+// hallucinálva véletlen tárgyjelet kap-e a mező jele (trip_ch): a padló, a kőzet, a folyosó, a fal, az ajtó, a csapda és a már látott
+// lépcső nem
+static bool is_hallucinated_character(uint8_t character)
+{
+    switch (character) {
+        case CHAR_FLOOR:
+        case CHAR_SOLID_ROCK:
+        case CHAR_PASSAGE:
+        case CHAR_WALL_HORIZONTAL:
+        case CHAR_WALL_VERTICAL:
+        case CHAR_DOOR:
+        case CHAR_TRAP:
+            return false;
+        case CHAR_STAIRS:
+            return !game.has_seen_stairs;
+    }
+    return true;
+}
+
+// a körülnézéskor a mezőre kerülő jel: a látható szörnyé (hallucinálva véletlen betű), a nem látott helyén a mező jele; hallucinálva
+// a tárgyak és a még nem látott lépcső helyén véletlen tárgyjel, de csak időt vivő akció után (trip_ch)
+static uint8_t choose_looked_character(uint8_t x, uint8_t y, uint8_t monster_index, bool did_time_pass)
+{
+    bool is_hallucinating = game.timers[TIMER_HALLUCINATION] > 0;
+    uint8_t character = get_map_character(x, y);
+    if (monster_index != NO_MONSTER) {
+        const struct Monster *monster = get_monster(monster_index);
+        if (!is_monster_visible(monster)) return character;
+        return is_hallucinating ? choose_random_monster_letter() : monster->disguise;
+    }
+    if (is_hallucinating && did_time_pass && is_hallucinated_character(character)) return choose_random_thing_character();
+    return character;
+}
+
+void look_around(bool did_time_pass)
 {
     uint8_t player_x = game.player.x;
     uint8_t player_y = game.player.y;
@@ -229,14 +263,40 @@ void look_around(void)
                 if (is_detecting_monsters && (monster->flags & MONSTER_INVISIBLE)) continue;
                 wake_monster(monster);
             }
-            // ide jön: szörny nélküli mezőn hallucinálva véletlen tárgyjel (trip_ch)
             if (!is_blind) {
-                draw_tile(x, y, get_visible_character(x, y));
+                draw_tile(x, y, choose_looked_character(x, y, monster_index, did_time_pass));
             }
         }
     }
 
     draw_tile(player_x, player_y, CHAR_PLAYER);
+}
+
+void reroll_hallucinated_characters(void)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        const struct FloorPosition *position = &get_item(index)->location.floor_position;
+        if (is_tile_visible(position->x, position->y)) {
+            draw_tile(position->x, position->y, choose_random_thing_character());
+        }
+    }
+
+    if (!game.has_seen_stairs && is_tile_visible(game.stairs_x, game.stairs_y)) {
+        draw_tile(game.stairs_x, game.stairs_y, choose_random_thing_character());
+    }
+
+    // a látható szörny véletlen betűt kap, az álcázott xeroc (csak az ő jele nem a saját betűje) tárgyjelet; szörnyérzékeléssel a nem
+    // látott is véletlen betűt, inverzen
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        if (is_monster_visible(monster)) {
+            bool is_disguised = monster->disguise != monster->type;
+            draw_tile(monster->x, monster->y, is_disguised ? choose_random_thing_character() : choose_random_monster_letter());
+        } else if (is_detecting_monsters) {
+            draw_tile(monster->x, monster->y, choose_random_monster_letter() + INVERSE_OFFSET);
+        }
+    }
 }
 
 bool try_to_find_hidden_tile(uint8_t x, uint8_t y)

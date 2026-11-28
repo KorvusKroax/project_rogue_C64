@@ -33,7 +33,8 @@ int test_diagonal_step(uint16_t i);
 int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);
 int test_passage_turn(uint16_t i);
-int test_blind_run(uint16_t i);                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
+int test_blind_run(uint16_t i);
+int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
 int test_search(uint16_t i);
 int test_monster_types(uint16_t i);
 int test_monster_table(uint16_t i);
@@ -44,6 +45,7 @@ int test_monster_visibility(uint16_t i);
 int test_tile_visibility(uint16_t i);           // a mező látszik-e (cansee): világos szobában az egész szoba, sötétben és folyosón a szomszédos, folyosón átlósan sarkon át nem
 int test_blind_view(uint16_t i);                // vakon semmi nem látszik: a szobába lépés és a look_around nem rajzol (az ébresztés lefut), a lámpafény és kilépéskor a padló marad; a látás visszatértekor szobában a szoba kirajzolódik, folyosón nem
 int test_monster_detection_view(uint16_t i);    // szörnyérzékeléskor minden szörny kirajzolódik, a nem látott inverzen, a végén eltűnik; belépéskor inverzen, kilépéskor inverzen marad; a look_around a láthatatlant kihagyja, nem ébreszti
+int test_hallucination_view(uint16_t i);        // hallucinálva a körülnézés és a kör eleji újrasorsolás véletlen jelei (a látott lépcső marad), a vége a valódi jelekkel (vakon csendben); a dobások és a látott térkép nem függenek a nézőablaktól
 int test_monster_waking(uint16_t i);
 int test_medusa_gaze(uint16_t i);               // a Medusa pillantása egyszeri esély, a sikeres mentődobás után sem próbálkozik újra; világos szobában messziről, sötétben és folyosón csak a szomszédból; vakon, hallucinálva és kikapcsolva nem; a nem látott neve "something"
 int test_monster_chase(uint16_t i);
@@ -123,6 +125,7 @@ int test_drop_item_in_use(uint16_t i);          // a `d` a használt tárggyal: 
 int test_timer_expiry(uint16_t i);              // a bájitalok időzítői körönként egyet lépnek, az üres körben is; az egy körben lejárók üzenetei a TIMER_ sorrendben; vakon a hallucináció csendben ér véget; a see invisible és a monster detection vége üzenet nélkül; hallucinálva a hallucinált szövegek
 int test_quaff_item(uint16_t i);                // a `q`: a `*` lista csak bájital; a nem bájital marad; kötegből egy darab fogy, a kéz kiürül; az utolsó darab rekordja felszabadul
 int test_potion_messages(uint16_t i);           // mind a 14 bájital üzenetei a leírt sorrendben, futó vaksággal, hallucinációval (a hallucinált szövegekkel), gyorsítással is, és amit a bájital megszüntet, annak az időzítője 0; a szörnyérzékelés üzenete csak nem látott szörny nélkül
+int test_hallucination_stairs(uint16_t i);      // a hallucináció kezdetén a lépcső látott, ha a jele a képernyőn van, a játékos rajta áll, látható ébren lévő szörny áll rajta, vagy szörnyérzékeléssel a szörny alatti emlék lépcső; futó hallucinációnál nem dől el újra
 int test_see_invisible(uint16_t i);             // a see invisible után a szomszédos phantom látszik és kirajzolódik, a hatás végén a helyére az alatta lévő jel kerül; futó hatásnál és hallucinálva a bájital nem rajzol
 int test_magic_detection(uint16_t i);           // a magic detection csak tárgyas padlónál mutat: a padló vagy egy szörny csomagjának mágikus tárgya; ekkor azonosítódik, és a típus neve felszabadul, különben „strange feeling”
 int test_potion_identification(uint16_t i);     // iváskor mely típusok azonosítódnak (a confusion hallucinálva nem), a többinél a kérdés: ESC-re és üres beírásra nincs név, a beírt név a típusé, az elnevezett nem kérdez; az azonosított típus neve felszabadul; betelt névkészletnél az üzenet

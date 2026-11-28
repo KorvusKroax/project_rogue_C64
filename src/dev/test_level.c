@@ -917,7 +917,7 @@ static uint16_t take_timed_turn(void)
     if (step_x != 0 || step_y != 0) {
         move_player(step_x, step_y);
     }
-    look_around();
+    look_around(true);
     move_monsters();
     read_raster_time(&end);
 

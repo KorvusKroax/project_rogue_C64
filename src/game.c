@@ -518,7 +518,12 @@ static void rest_while_unable_to_act(void)
 // a kör eleje, a játékos akciói előtt
 static void run_before_phase(void)
 {
-    // ide jön: a vándorló szörny dobása, a hallucináció, a BEFORE-időzítők
+    // ide jön: a vándorló szörny dobása
+    // hallucinálva a jelek újrasorsolása; futás közben jump_to_run_end mellett nem, mert a képernyő úgysem frissül
+    if (game.timers[TIMER_HALLUCINATION] > 0 && !(is_running() && (options.flags & OPTION_JUMP_TO_RUN_END))) {
+        reroll_hallucinated_characters();
+    }
+    // ide jön: a BEFORE-időzítők
 }
 
 // a kör vége, a játékos akciói után
@@ -542,8 +547,10 @@ static void play_turn(void)
 
     // a kör elején dől el: a kör közben megivott gyorsítás a következő körtől hat (J14); az ingyenes parancs nem fogyaszt akciót
     uint8_t actions = game.timers[TIMER_HASTE] > 0 ? 2 : 1;
+    // az előző akció időt vitt-e; a kör elején igen
+    bool did_time_pass = true;
     while (actions) {
-        look_around();
+        look_around(did_time_pass);
         // futás és ismétlés közben jump_to_run_end mellett a képernyő csak a végén frissül; az f-harc minden köre kirajzolódik
         bool is_repeating = is_running() || repeat_count > 0;
         if (!(is_repeating && (options.flags & OPTION_JUMP_TO_RUN_END))) {
@@ -570,6 +577,7 @@ static void play_turn(void)
         if (took_time) {
             actions--;
         }
+        did_time_pass = took_time;
     }
 
     run_after_phase();

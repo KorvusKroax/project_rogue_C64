@@ -121,6 +121,10 @@ static bool take_player_step(int8_t step_x, int8_t step_y, bool is_pickup_wanted
     game.player.y = target_y;
     follow_view_window(target_x);
 
+    // a lépcsőre lépve a játékos már látta a lépcsőt
+    if (target_character == CHAR_STAIRS) {
+        game.has_seen_stairs = true;
+    }
     bool is_item_target = is_item_character(target_character);
     if (target_character == CHAR_DOOR || target_character == CHAR_STAIRS || is_item_target) {
         stop_running();

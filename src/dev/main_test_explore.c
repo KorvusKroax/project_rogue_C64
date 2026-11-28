@@ -9,6 +9,7 @@ static const struct DevTest explore_tests[] = {
     { "RUN-CAREFUL", test_careful_run, 1 },
     { "RUN-PASSAGE TURN", test_passage_turn, 1 },
     { "RUN-BLIND", test_blind_run, 1 },
+    { "MOVE-STAIRS SEEN", test_stairs_seen_by_step, 1 },
     { "SEARCH-HIDDEN", test_search, 1 },
 };
 

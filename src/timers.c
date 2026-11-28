@@ -2,13 +2,17 @@
 
 #include <stdint.h>
 
+#include "platform/charset.h"
 #include "explore.h"
+#include "items.h"
+#include "map.h"
 #include "message.h"
 #include "monsters.h"
 #include "player.h"
 #include "rng.h"
 #include "state.h"
 #include "texts.h"
+#include "view.h"
 
 // méretre fordítva: a körönkénti ketyegés csak hét számláló, a lejárat és a hosszabbítás ritka; itt a hely fontosabb a sebességnél
 #pragma optimize(push)
@@ -19,6 +23,29 @@ const char *choose_hallucinated_text(const char *normal_text, const char *halluc
     return game.timers[TIMER_HALLUCINATION] > 0 ? hallucinated_text : normal_text;
 }
 
+// a hallucináció vége (come_down): a látható mezőkön a tárgyak és a szörnyek a valódi jelükkel rajzolódnak ki, a láthatatlan szörny
+// helyén a mező jele; szörnyérzékeléssel a nem látható mezőn álló szörny a típusa inverzen
+static void restore_true_characters(void)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        const struct FloorPosition *position = &get_item(index)->location.floor_position;
+        if (is_tile_visible(position->x, position->y)) {
+            draw_tile(position->x, position->y, get_map_character(position->x, position->y));
+        }
+    }
+
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        if (is_tile_visible(monster->x, monster->y)) {
+            bool is_seen = !(monster->flags & MONSTER_INVISIBLE) || can_player_see_invisible();
+            draw_tile(monster->x, monster->y, is_seen ? monster->disguise : get_map_character(monster->x, monster->y));
+        } else if (is_detecting_monsters) {
+            draw_tile(monster->x, monster->y, monster->type + INVERSE_OFFSET);
+        }
+    }
+}
+
 // a hatás vége, amikor az időzítője lejár; az egy körben lejáró hallucináció a sorrendben előtte állóknál még fut
 static void end_timed_effect(uint8_t timer)
 {
@@ -27,8 +54,9 @@ static void end_timed_effect(uint8_t timer)
             message(choose_hallucinated_text(text_less_confused, text_less_trippy));
             break;
         case TIMER_HALLUCINATION:
-            // vakon csak a hatás ér véget; ide jön: a látható tárgyak és szörnyek visszarajzolása a valódi jelükkel
+            // vakon csak a hatás ér véget
             if (game.timers[TIMER_BLINDNESS] == 0) {
+                restore_true_characters();
                 message(text_looks_boring);
             }
             break;

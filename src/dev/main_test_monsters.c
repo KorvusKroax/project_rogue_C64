@@ -14,6 +14,7 @@ static const struct DevTest monster_tests[] = {
     { "TILE-SEE", test_tile_visibility, 1 },
     { "BLIND-SEE", test_blind_view, 1 },
     { "DETECT-SEE", test_monster_detection_view, 1 },
+    { "HALLU-SEE", test_hallucination_view, 1 },
     { "MONST-WAKE", test_monster_waking, 1 },
     { "MONST-MEDUSA", test_medusa_gaze, 1 },
     { "MONST-CHASE", test_monster_chase, 1 },

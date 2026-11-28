@@ -331,6 +331,10 @@ static void place_stairs(void)
     find_empty_floor(ANY_ROOM, &x, &y);
 
     set_map_character(x, y, CHAR_STAIRS);
+    // a helye a hallucinációhoz kell, és az új szint lépcsőjét a játékos még nem látta
+    game.stairs_x = x;
+    game.stairs_y = y;
+    game.has_seen_stairs = false;
 }
 
 // a játékos helye egy véletlen nem fantom szoba járható mezőjén
@@ -379,7 +383,6 @@ void new_level(void)
     game.flytrap_grip = 0;
     clear_seen_map();
     generate_level();
-    // ide jön: a lépcsőt a játékos még nem látta (seenstairs)
 
     // előbb a nézőablak: az újrarajzolás az üres látott térképből letörli a régi szintet, és az enter_room már a jó oszlopokba rajzol
     center_view_window(game.player.x);
@@ -390,7 +393,10 @@ void new_level(void)
     if (game.timers[TIMER_MONSTER_DETECTION] > 0) {
         show_detected_monsters();
     }
-    // ide jön: hallucináció alatt a jelek azonnal hallucináltak (visuals)
+    // hallucinálva a jelek is azonnal
+    if (game.timers[TIMER_HALLUCINATION] > 0) {
+        reroll_hallucinated_characters();
+    }
 }
 
 static bool is_player_on_stairs(void)

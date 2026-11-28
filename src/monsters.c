@@ -124,7 +124,7 @@ bool show_detected_monsters(void)
     bool has_unseen_monster = false;
     for (uint8_t index = 1; index <= game.monster_count; index++) {
         const struct Monster *monster = get_monster(index);
-        uint8_t character = game.timers[TIMER_HALLUCINATION] > 0 ? rnd(MONSTER_TYPE_COUNT) + 'A' : monster->type;
+        uint8_t character = game.timers[TIMER_HALLUCINATION] > 0 ? choose_random_monster_letter() : monster->type;
         if (!is_monster_visible(monster)) {
             character += INVERSE_OFFSET;
             has_unseen_monster = true;
@@ -182,20 +182,25 @@ uint8_t choose_monster_type(bool wandering)
 #define EXPERIENCE_PER_DEPTH     10             // az amulett szintje alatt mélységenként ennyi XP-vel több
 #define ARMOR_MIN                (-128)         // az armor 8 bites előjeles
 
-// a xeroc álcája: a tárgyjelek egyike; az amulett jele csak az amulett szintjétől
-static const uint8_t disguise_characters[] = {
+// a véletlen tárgyjel (a xeroc álcája, a hallucináció) ezek egyike; az amulett jele csak az amulett szintjétől
+static const uint8_t thing_characters[] = {
     CHAR_POTION, CHAR_SCROLL, CHAR_RING, CHAR_STICK, CHAR_FOOD, CHAR_WEAPON, CHAR_ARMOR, CHAR_STAIRS, CHAR_GOLD, CHAR_AMULET
 };
 
-#define DISGUISE_CHARACTER_COUNT  (sizeof(disguise_characters) / sizeof(disguise_characters[0]))
+#define THING_CHARACTER_COUNT  (sizeof(thing_characters) / sizeof(thing_characters[0]))
 
-static uint8_t choose_disguise_character(void)
+uint8_t choose_random_thing_character(void)
 {
-    uint8_t count = DISGUISE_CHARACTER_COUNT;
+    uint8_t count = THING_CHARACTER_COUNT;
     if (game.dungeon_level < AMULET_LEVEL) {
         count--;
     }
-    return disguise_characters[rnd(count)];
+    return thing_characters[rnd(count)];
+}
+
+uint8_t choose_random_monster_letter(void)
+{
+    return rnd(MONSTER_TYPE_COUNT) + 'A';
 }
 
 // az XP-érték HP-tól függő része (expmod)
@@ -238,7 +243,7 @@ uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
     monster->character_below = get_seen_character(x, y);
     monster->destination_item = DESTINATION_PLAYER;
     monster->first_pack_item = 0;
-    monster->disguise = type == 'X' ? choose_disguise_character() : type;
+    monster->disguise = type == 'X' ? choose_random_thing_character() : type;
 
     add_map_flags(x, y, TILE_MONSTER);
     return index;

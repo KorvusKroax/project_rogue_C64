@@ -59,7 +59,7 @@ extern const struct DamageSegment weapon_melee_damage[WEAPON_SUBTYPE_COUNT];
 #define WAND_MELEE_SIDES   1                    // (default: 1)
 
 // a szörny neve az üzenetekben: "the " + a típus neve, a nem látott szörnyé "something" (szörnyérzékeléssel ő is a nevén szerepel);
-// az eredmény a következő hívásig él (set_mname)
+// hallucinálva a képernyőn a szörny helyén látott betűhöz tartozó név; az eredmény a következő hívásig él (set_mname)
 #define MONSTER_NAME_TEXT_SIZE  18              // "the " + a leghosszabb név (13) + a lezáró nulla
 const char *prepare_monster_name(const struct Monster *monster);
 

@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "platform/charset.h"
 #include "platform/platform.h"
 #include "equipment.h"
 #include "explore.h"
@@ -18,6 +19,7 @@
 #include "rng.h"
 #include "state.h"
 #include "texts.h"
+#include "timers.h"
 #include "view.h"
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
@@ -110,9 +112,20 @@ const char *prepare_monster_name(const struct Monster *monster)
         return monster_name_text;
     }
 
-    // ide jön: hallucinálva a képernyőn látott betűhöz tartozó név
+    // hallucinálva a képernyőn a szörny helyén látott betűhöz tartozó név (az inverz is betű); ha ott nem betű áll, véletlen név
+    uint8_t type = monster->type;
+    if (game.timers[TIMER_HALLUCINATION] > 0) {
+        type = get_seen_character(monster->x, monster->y);
+        if (type >= INVERSE_OFFSET) {
+            type -= INVERSE_OFFSET;
+        }
+        if (type < 'A' || type > 'Z') {
+            type = choose_random_monster_letter();
+        }
+    }
+
     char *type_name = copy_text(monster_name_text, text_monster_article, MONSTER_NAME_TEXT_SIZE - 1);
-    copy_text_from_table(type_name, text_monster_names, monster->type - 'A', MONSTER_NAME_TEXT_SIZE - 1 - (type_name - monster_name_text));
+    copy_text_from_table(type_name, text_monster_names, type - 'A', MONSTER_NAME_TEXT_SIZE - 1 - (type_name - monster_name_text));
     return monster_name_text;
 }
 
@@ -279,7 +292,10 @@ static bool reveal_xeroc(struct Monster *monster)
     if (monster->type != 'X' || monster->disguise == 'X' || game.timers[TIMER_BLINDNESS] > 0) return false;
 
     monster->disguise = 'X';
-    // ide jön: hallucinálva a jele azonnal egy véletlen nagybetű
+    // hallucinálva a jele azonnal egy véletlen betű
+    if (game.timers[TIMER_HALLUCINATION] > 0) {
+        draw_tile(monster->x, monster->y, choose_random_monster_letter());
+    }
     return true;
 }
 
@@ -290,8 +306,7 @@ bool attack_monster(struct Monster *monster)
     start_monster_running(monster);
     // az álcázott xeroc megtámadása csak leleplezi: sebzés nincs, de a kör eltelik
     if (reveal_xeroc(monster)) {
-        // ide jön: hallucinálva „heavy! That's a nasty critter!”
-        message(text_xeroc_revealed);
+        message(choose_hallucinated_text(text_xeroc_revealed, text_nasty_critter));
         return false;
     }
 

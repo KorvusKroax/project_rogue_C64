@@ -17,14 +17,22 @@ bool is_monster_visible(const struct Monster *monster);
 // szobájában (cansee)
 bool is_tile_visible(uint8_t x, uint8_t y);
 
-// a mező jele, ahogy a játékos látja: a látható szörny álcája, különben a MAP jele
+// a mező valódi jele, ahogy a játékos látja: a látható szörny álcája, különben a MAP jele; a hallucinációt nem nézi
 uint8_t get_visible_character(uint8_t x, uint8_t y);
 
 void enter_room(uint8_t x, uint8_t y);          // a játékos az x, y mező szobájába lép: a szoba szörnyei felébredhetnek; világos szobánál, ha a játékos nem vak, az egész szoba kirajzolódik, a látható szörnyekkel (szörnyérzékeléssel a többi is, inverzen)
 void leave_room(uint8_t x, uint8_t y);          // a játékos ajtóról az x, y folyosó-mezőre lép: sötét szobánál (vakon nem) a szoba padlója törlődik, a szörnyek jele helyére padló (ajtó) kerül (szörnyérzékeléssel a jelük inverzen marad); a szoba szörnyei felébredhetnek
 
-void look_around(void);                         // minden akció előtt: a játékos körüli 3×3 kirajzolása (vakon nem), a látott szomszédos szörnyek felébredhetnek (szörnyérzékeléssel a láthatatlan mezője kimarad); végül a játékos jele
+// minden akció előtt: a játékos körüli 3×3 kirajzolása (vakon nem), a látott szomszédos szörnyek felébredhetnek (szörnyérzékeléssel
+// a láthatatlan mezője kimarad); végül a játékos jele; hallucinálva a látható szörny véletlen betűt kap, a tárgyak és a még nem látott
+// lépcső véletlen tárgyjelet, de csak ha az előző akció időt vitt (did_time_pass)
+void look_around(bool did_time_pass);
 void forget_previous_position(void);            // új szinten, az enter_room után: a look_around nem töröl a régi szint helyén (J20)
+
+// hallucinálva a kör elején (visuals): a látható tárgyak és a még nem látott, látható lépcső véletlen tárgyjelet kap, a látható szörnyek
+// véletlen betűt (az álcázott xeroc tárgyjelet), szörnyérzékeléssel a nem látottak is, inverzen; a teljes szintre, a nézőablaktól
+// függetlenül
+void reroll_hallucinated_characters(void);
 
 uint8_t calculate_character_left_behind(void);
 

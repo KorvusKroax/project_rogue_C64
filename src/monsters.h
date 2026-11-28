@@ -79,6 +79,12 @@ bool show_detected_monsters(void);
 // a szörnyérzékelés végén: a nem látott szörnyek helyére az alattuk lévő jel kerül
 void hide_detected_monsters(void);
 
+// véletlen tárgyjel (rnd_thing): a xeroc álcája és a hallucinált tárgyak jele; az amulett jele csak az amulett szintjétől
+uint8_t choose_random_thing_character(void);
+
+// véletlen szörnybetű 'A'..'Z', a mélységtől függetlenül: a hallucinált szörnyek jele
+uint8_t choose_random_monster_letter(void);
+
 // a game.dungeon_level mélységhez illő típus ('A'..'Z'), a kezdő vagy a vándorló sorrendből
 uint8_t choose_monster_type(bool wandering);
 

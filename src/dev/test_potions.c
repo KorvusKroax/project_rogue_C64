@@ -222,6 +222,57 @@ int test_potion_messages(uint16_t i)
     return ok;
 }
 
+// a hallucináció bájitalának megivása, ha eddig nem hallucinált; a lépcső látottsága előtte az ellentéte az elvártnak; igaz, ha utána
+// az elvárt
+static bool is_stairs_seen_after_hallucination(bool is_expected)
+{
+    game.timers[TIMER_HALLUCINATION] = 0;
+    game.has_seen_stairs = !is_expected;
+    drink_new_potion(POTION_HALLUCINATION);
+    return game.has_seen_stairs == is_expected;
+}
+
+int test_hallucination_stairs(uint16_t i)
+{
+    put_potion_scene();
+    clear_seen_map();
+    uint8_t x = POTION_PLAYER_X + 2;
+    uint8_t y = POTION_PLAYER_Y;
+    game.stairs_x = x;
+    game.stairs_y = y;
+
+    // nem látta: a képernyőn nincs ott a jele; látta: a jele a képernyőn van, vagy a játékos rajta áll
+    bool ok = is_stairs_seen_after_hallucination(false);
+    draw_tile(x, y, CHAR_STAIRS);
+    ok = ok && is_stairs_seen_after_hallucination(true);
+    clear_seen_map();
+    game.player.x = x;
+    ok = ok && is_stairs_seen_after_hallucination(true);
+    game.player.x = POTION_PLAYER_X;
+
+    // szörny a lépcsőn: az alvó nem számít, a látható, ébren lévő igen; a nem látott (láthatatlan) szörnyérzékeléssel, ha alatta a
+    // lépcső az emlék
+    create_monster(POTION_TEST_MONSTER, x, y);
+    struct Monster *monster = &game.monsters[0];
+    ok = ok && is_stairs_seen_after_hallucination(false);
+    monster->flags |= MONSTER_RUNNING;
+    ok = ok && is_stairs_seen_after_hallucination(true);
+    monster->flags |= MONSTER_INVISIBLE;
+    monster->character_below = CHAR_STAIRS;
+    ok = ok && is_stairs_seen_after_hallucination(false);
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+    ok = ok && is_stairs_seen_after_hallucination(true);
+
+    // amíg a hallucináció tart, az újabb ivás nem dönti el újra
+    game.has_seen_stairs = false;
+    drink_new_potion(POTION_HALLUCINATION);
+    ok = ok && !game.has_seen_stairs;
+
+    game.has_seen_stairs = false;
+    clear_potion_scene();
+    return ok;
+}
+
 int test_see_invisible(uint16_t i)
 {
     put_potion_scene();

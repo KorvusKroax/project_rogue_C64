@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
 #include "../chase.h"
@@ -151,6 +152,17 @@ int test_monster_names(uint16_t i)
     game.timers[TIMER_MONSTER_DETECTION] = 1;
     ok = ok && strcmp(prepare_monster_name(&game.monsters[1]), "the phantom") == 0;
     game.timers[TIMER_MONSTER_DETECTION] = 0;
+
+    // hallucinálva a név a képernyőn a szörny helyén látott betű szerint, az inverz betű is; ha ott nem betű áll, véletlen név
+    game.timers[TIMER_HALLUCINATION] = 1;
+    draw_tile(COMBAT_MONSTER_X, COMBAT_MONSTER_Y, 'Z');
+    ok = ok && strcmp(prepare_monster_name(&game.monsters[0]), "the zombie") == 0;
+    draw_tile(COMBAT_MONSTER_X, COMBAT_MONSTER_Y, 'Z' + INVERSE_OFFSET);
+    ok = ok && strcmp(prepare_monster_name(&game.monsters[0]), "the zombie") == 0;
+    draw_tile(COMBAT_MONSTER_X, COMBAT_MONSTER_Y, CHAR_POTION);
+    ok = ok && strncmp(prepare_monster_name(&game.monsters[0]), "the ", 4) == 0;
+    game.timers[TIMER_HALLUCINATION] = 0;
+    clear_seen_map();
 
     // a puffer egy karakterrel hosszabb a névnél, így a túl hosszú szöveg hossza is legalább MONSTER_NAME_TEXT_SIZE
     char text[MONSTER_NAME_TEXT_SIZE + 1];
@@ -1116,6 +1128,20 @@ int test_xeroc_reveal(uint16_t i)
     attack_player(&game.monsters[0]);
     ok = ok && game.monsters[0].disguise != 'X';
     game.timers[TIMER_BLINDNESS] = 0;
+
+    // hallucinálva a leleplezés üzenete „heavy! That's a nasty critter!”, és a jele azonnal egy véletlen betű
+    put_combat_player();
+    put_combat_monster('X', COMBAT_MONSTER_X, COMBAT_MONSTER_Y);
+    draw_tile(COMBAT_MONSTER_X, COMBAT_MONSTER_Y, CHAR_POTION);
+    game.timers[TIMER_HALLUCINATION] = 1;
+    message_clear();
+    move_player(FIGHT_STEP_X, FIGHT_STEP_Y);
+    uint8_t revealed_character = get_seen_character(COMBAT_MONSTER_X, COMBAT_MONSTER_Y);
+    ok = ok && game.monsters[0].disguise == 'X' && revealed_character >= 'A' && revealed_character <= 'Z';
+    ok = ok && is_message_bar_text("Heavy! That's a nasty critter!");
+    game.timers[TIMER_HALLUCINATION] = 0;
+    message_clear();
+    clear_seen_map();
 
     clear_combat_scene();
     return ok;

@@ -3,8 +3,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "explore.h"
 #include "item_names.h"
 #include "items.h"
+#include "map.h"
 #include "message.h"
 #include "monsters.h"
 #include "pack.h"
@@ -13,6 +15,7 @@
 #include "state.h"
 #include "texts.h"
 #include "timers.h"
+#include "view.h"
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
@@ -99,6 +102,23 @@ static void haste_player(void)
     message(text_faint_from_exhaustion);
 }
 
+// látta-e már a játékos a lépcsőt, a hallucináció kezdetén (seen_stairs): a jele a képernyőn van, vagy a játékos rajta áll; ha egy
+// szörny áll rajta, és a játékos látja, és ébren van, a szörny odalépett, így a lépcső előtte látszhatott; szörnyérzékeléssel az is
+// elég, ha a szörny alatt a lépcső az emlék
+static bool is_stairs_known(void)
+{
+    uint8_t x = game.stairs_x;
+    uint8_t y = game.stairs_y;
+    if (get_seen_character(x, y) == CHAR_STAIRS) return true;
+    if (game.player.x == x && game.player.y == y) return true;
+
+    uint8_t monster_index = find_monster_at(x, y);
+    if (monster_index == NO_MONSTER) return false;
+    const struct Monster *monster = get_monster(monster_index);
+    if (is_monster_visible(monster) && (monster->flags & MONSTER_RUNNING)) return true;
+    return game.timers[TIMER_MONSTER_DETECTION] > 0 && monster->character_below == CHAR_STAIRS;
+}
+
 // a „strange feeling” üzenete (monster detection, magic detection, ha nincs mit mutatni); hallucinálva „normal feeling”
 static void report_passing_feeling(void)
 {
@@ -114,7 +134,10 @@ static void apply_potion_effect(uint8_t which)
             message(choose_hallucinated_text(text_huh_what_who, text_trippy_feeling));
             break;
         case POTION_HALLUCINATION:
-            // ide jön: ha eddig nem hallucinált, a szörnyérzékelés jeleinek és a hallucinációnak a kirajzolása
+            // ha eddig nem hallucinált, most dől el, hogy a lépcső látott-e; rajzolás nincs, a jelek a következő kör elején sorsolódnak
+            if (game.timers[TIMER_HALLUCINATION] == 0) {
+                game.has_seen_stairs = is_stairs_known();
+            }
             extend_timer(TIMER_HALLUCINATION, HALLUCINATION_DURATION);
             message(text_seems_cosmic);
             break;

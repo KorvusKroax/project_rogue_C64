@@ -5,6 +5,7 @@
 
 #include "../platform/charset.h"
 #include "../explore.h"
+#include "../items.h"
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
@@ -310,6 +311,23 @@ static bool is_blind_passage_turn_valid(void)
     return ok;
 }
 
+// a lépcsőre lépve a játékos látta a lépcsőt
+int test_stairs_seen_by_step(uint16_t i)
+{
+    clear_monsters();
+    put_test_floor();
+    put_test_tile(3, 2, CHAR_STAIRS);
+    game.player.x = BASE_X + 2;
+    game.player.y = BASE_Y + 2;
+    game.has_seen_stairs = false;
+
+    bool ok = move_player(1, 0) && game.has_seen_stairs && is_test_player_at(3, 2);
+
+    game.has_seen_stairs = false;
+    clear_map();
+    return ok;
+}
+
 int test_blind_run(uint16_t i)
 {
     clear_monsters();
@@ -412,7 +430,7 @@ static bool is_dark_room_drawing_valid(void)
 
     if (is_monster_visible(bat) || !is_monster_visible(emu) || !is_monster_visible(snake)) return false;
 
-    look_around();
+    look_around(true);
     if (get_test_seen_character(3, 2) != 'E') return false;
     if (get_test_seen_character(6, 2) != CHAR_SOLID_ROCK) return false;
 
@@ -542,12 +560,12 @@ static bool is_blind_dark_room_valid(void)
 {
     put_see_test_room(ROOM_DARK);
     forget_previous_position();
-    look_around();
+    look_around(true);
     game.timers[TIMER_BLINDNESS] = BLIND_TEST_TURNS;
 
     struct Monster *orc = put_see_test_monster('O', 4, 2);
     game.player.x++;
-    look_around();
+    look_around(true);
     if (get_test_seen_character(1, 1) != CHAR_FLOOR) return false;
     if (get_test_seen_character(4, 2) != CHAR_SOLID_ROCK || get_test_seen_character(3, 2) != CHAR_PLAYER) return false;
     if (!(orc->flags & MONSTER_RUNNING)) return false;
@@ -644,11 +662,11 @@ static bool is_detected_invisible_monster_skipped(void)
     game.timers[TIMER_MONSTER_DETECTION] = DETECTION_TEST_TURNS;
 
     forget_previous_position();
-    look_around();
+    look_around(true);
     if ((orc->flags & MONSTER_RUNNING) || get_test_seen_character(3, 2) != 'O' + INVERSE_OFFSET) return false;
 
     game.timers[TIMER_MONSTER_DETECTION] = 0;
-    look_around();
+    look_around(true);
     return (orc->flags & MONSTER_RUNNING) && get_test_seen_character(3, 2) == CHAR_FLOOR;
 }
 
@@ -664,6 +682,202 @@ int test_monster_detection_view(uint16_t i)
 
     game.timers[TIMER_MONSTER_DETECTION] = 0;
     memcpy(game.rooms, saved_rooms, sizeof(saved_rooms));
+    clear_monsters();
+    clear_map();
+    clear_seen_map();
+    return ok;
+}
+
+#define HALLUCINATION_TEST_ROUNDS  20           // ennyi újrasorsolás közül legalább egy más jelet ad (rögzített maggal)
+#define HALLUCINATION_TEST_SEED    1
+
+// a véletlen tárgyjelek egyike-e (choose_random_thing_character)
+static bool is_thing_character(uint8_t character)
+{
+    switch (character) {
+        case CHAR_POTION:
+        case CHAR_SCROLL:
+        case CHAR_RING:
+        case CHAR_STICK:
+        case CHAR_FOOD:
+        case CHAR_WEAPON:
+        case CHAR_ARMOR:
+        case CHAR_STAIRS:
+        case CHAR_GOLD:
+        case CHAR_AMULET:
+            return true;
+    }
+    return false;
+}
+
+static bool is_monster_letter(uint8_t character)
+{
+    return character >= 'A' && character <= 'Z';
+}
+
+// bájital a tesztszoba offset_x, offset_y mezőjén
+static void put_hallucination_test_potion(uint8_t offset_x, uint8_t offset_y)
+{
+    put_item_on_floor(create_item(ITEM_TYPE_POTION, 0), BASE_X + offset_x, BASE_Y + offset_y);
+}
+
+// lépcső a tesztszoba offset_x, offset_y mezőjén
+static void put_hallucination_test_stairs(uint8_t offset_x, uint8_t offset_y, bool has_seen_stairs)
+{
+    put_test_tile(offset_x, offset_y, CHAR_STAIRS);
+    game.stairs_x = BASE_X + offset_x;
+    game.stairs_y = BASE_Y + offset_y;
+    game.has_seen_stairs = has_seen_stairs;
+}
+
+// hallucinálva a körülnézés: a szomszédos szörny véletlen betűt, a tárgy véletlen tárgyjelet kap, a padló és a már látott lépcső
+// nem változik; időt nem vivő akció után a tárgy a valódi jelével rajzolódik; a még nem látott lépcső véletlen tárgyjelet kap
+static bool is_hallucinated_look_valid(void)
+{
+    put_see_test_room(ROOM_DARK);
+    clear_item_table();
+    put_hallucination_test_potion(3, 2);
+    put_see_test_monster('B', 3, 3);
+    put_hallucination_test_stairs(1, 3, true);
+    game.timers[TIMER_HALLUCINATION] = 1;
+    forget_previous_position();
+
+    bool is_potion_changed = false;
+    bool is_bat_changed = false;
+    for (uint8_t round = 0; round < HALLUCINATION_TEST_ROUNDS; round++) {
+        look_around(true);
+        uint8_t potion_character = get_test_seen_character(3, 2);
+        uint8_t bat_character = get_test_seen_character(3, 3);
+        if (!is_thing_character(potion_character) || !is_monster_letter(bat_character)) return false;
+        if (get_test_seen_character(1, 3) != CHAR_STAIRS || get_test_seen_character(1, 1) != CHAR_FLOOR) return false;
+        is_potion_changed = is_potion_changed || potion_character != CHAR_POTION;
+        is_bat_changed = is_bat_changed || bat_character != 'B';
+    }
+    if (!is_potion_changed || !is_bat_changed) return false;
+
+    draw_tile(BASE_X + 3, BASE_Y + 2, CHAR_SCROLL);
+    look_around(false);
+    if (get_test_seen_character(3, 2) != CHAR_POTION) return false;
+
+    game.has_seen_stairs = false;
+    bool is_stairs_changed = false;
+    for (uint8_t round = 0; round < HALLUCINATION_TEST_ROUNDS; round++) {
+        look_around(true);
+        uint8_t stairs_character = get_test_seen_character(1, 3);
+        if (!is_thing_character(stairs_character)) return false;
+        is_stairs_changed = is_stairs_changed || stairs_character != CHAR_STAIRS;
+    }
+    return is_stairs_changed;
+}
+
+// a világos tesztszoba: bájital a (6, 2), denevér a (6, 3), álcázott xeroc a (4, 3), még nem látott lépcső a (7, 1) mezőn, a folyosón
+// egy hobgoblin; a szoba a valódi jelekkel kirajzolva, hallucinálva és szörnyérzékeléssel
+static void put_hallucination_test_room(void)
+{
+    put_see_test_room(0);
+    clear_item_table();
+    put_hallucination_test_potion(6, 2);
+    put_see_test_monster('B', 6, 3);
+    put_see_test_monster('X', 4, 3);
+    put_hallucination_test_stairs(7, 1, false);
+    create_monster('H', BASE_X - 1, BASE_Y + SEE_DOOR_Y);
+    enter_room(game.player.x, game.player.y);
+    game.timers[TIMER_HALLUCINATION] = 1;
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+}
+
+// a kör eleji újrasorsolás: a látható tárgy és a még nem látott lépcső tárgyjelet, a látható szörny betűt, az álcázott xeroc tárgyjelet,
+// a nem látott (szörnyérzékeléssel) inverz betűt kap; a hallucináció végén a valódi jelek jönnek vissza, a nem látott szörny inverzen
+// a típusával, „Everything looks SO boring now.”; vakon nincs visszarajzolás és üzenet sem
+static bool is_hallucination_reroll_valid(void)
+{
+    put_hallucination_test_room();
+    // a szobába lépés a valódi jeleket rajzolja
+    if (get_test_seen_character(6, 2) != CHAR_POTION || get_test_seen_character(6, 3) != 'B') return false;
+
+    const struct Monster *xeroc = &game.monsters[1];
+    bool is_potion_changed = false;
+    bool is_bat_changed = false;
+    for (uint8_t round = 0; round < HALLUCINATION_TEST_ROUNDS; round++) {
+        reroll_hallucinated_characters();
+        uint8_t potion_character = get_test_seen_character(6, 2);
+        uint8_t bat_character = get_test_seen_character(6, 3);
+        uint8_t hobgoblin_character = get_seen_character(BASE_X - 1, BASE_Y + SEE_DOOR_Y);
+        if (!is_thing_character(potion_character) || !is_thing_character(get_test_seen_character(7, 1))) return false;
+        if (!is_monster_letter(bat_character) || !is_thing_character(get_test_seen_character(4, 3))) return false;
+        if (hobgoblin_character < INVERSE_OFFSET || !is_monster_letter(hobgoblin_character - INVERSE_OFFSET)) return false;
+        is_potion_changed = is_potion_changed || potion_character != CHAR_POTION;
+        is_bat_changed = is_bat_changed || bat_character != 'B';
+    }
+    if (!is_potion_changed || !is_bat_changed) return false;
+
+    message_clear();
+    end_timer_early(TIMER_HALLUCINATION);
+    if (get_test_seen_character(6, 2) != CHAR_POTION || get_test_seen_character(6, 3) != 'B') return false;
+    if (get_test_seen_character(4, 3) != xeroc->disguise) return false;
+    if (get_seen_character(BASE_X - 1, BASE_Y + SEE_DOOR_Y) != 'H' + INVERSE_OFFSET) return false;
+    if (!is_message_bar_text("Everything looks SO boring now.")) return false;
+
+    game.timers[TIMER_HALLUCINATION] = 1;
+    game.timers[TIMER_BLINDNESS] = 1;
+    draw_tile(BASE_X + 6, BASE_Y + 2, CHAR_SCROLL);
+    message_clear();
+    end_timer_early(TIMER_HALLUCINATION);
+    game.timers[TIMER_BLINDNESS] = 0;
+    return get_test_seen_character(6, 2) == CHAR_SCROLL && is_message_bar_empty();
+}
+
+// a látott térkép ellenőrzőösszege: két kép összevetéséhez
+static uint16_t calculate_seen_map_checksum(void)
+{
+    uint16_t checksum = 0;
+    for (uint8_t y = MAP_TOP_ROW; y < MAP_TOP_ROW + MAP_ROWS; y++) {
+        for (uint8_t x = 0; x < MAP_COLUMNS; x++) {
+            checksum = (checksum << 1 | checksum >> 15) + get_seen_character(x, y);
+        }
+    }
+    return checksum;
+}
+
+// az újrasorsolás ugyanabból az állapotból a nézőablak bal és jobb szélső helyzetében is ugyanazokat a dobásokat és ugyanazt a látott
+// térképet adja
+static bool is_reroll_independent_of_view_window(void)
+{
+    uint8_t saved_view_window_x = game.view_window_x;
+
+    game.seed = HALLUCINATION_TEST_SEED;
+    put_hallucination_test_room();
+    game.view_window_x = 0;
+    reroll_hallucinated_characters();
+    uint32_t first_seed = game.seed;
+    uint16_t first_checksum = calculate_seen_map_checksum();
+
+    game.seed = HALLUCINATION_TEST_SEED;
+    put_hallucination_test_room();
+    game.view_window_x = VIEW_WINDOW_X_MAX;
+    reroll_hallucinated_characters();
+    bool ok = game.seed == first_seed && calculate_seen_map_checksum() == first_checksum;
+
+    game.view_window_x = saved_view_window_x;
+    return ok;
+}
+
+int test_hallucination_view(uint16_t i)
+{
+    struct Room saved_rooms[ROOM_TABLE_SIZE];
+    memcpy(saved_rooms, game.rooms, sizeof(saved_rooms));
+
+    bool ok =
+        is_hallucinated_look_valid() &&
+        is_hallucination_reroll_valid() &&
+        is_reroll_independent_of_view_window();
+
+    game.timers[TIMER_HALLUCINATION] = 0;
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+    game.has_seen_stairs = false;
+    message_clear();
+    memcpy(game.rooms, saved_rooms, sizeof(saved_rooms));
+    clear_item_table();
     clear_monsters();
     clear_map();
     clear_seen_map();
@@ -707,7 +921,7 @@ static bool is_sleeping_monster_waking_valid(void)
 
     for (uint8_t round = 0; round < WAKE_TEST_ROUNDS; round++) {
         enter_room(game.player.x, game.player.y);
-        look_around();
+        look_around(true);
     }
     return !(centaur->flags & MONSTER_RUNNING) && !(hobgoblin->flags & MONSTER_RUNNING);
 }
@@ -724,7 +938,7 @@ static bool is_levitating_waking_valid(void)
 
     for (uint8_t round = 0; round < WAKE_TEST_ROUNDS; round++) {
         enter_room(game.player.x, game.player.y);
-        look_around();
+        look_around(true);
     }
     game.timers[TIMER_LEVITATION] = 0;
     return !(hobgoblin->flags & MONSTER_RUNNING) && (orc->flags & MONSTER_RUNNING);
@@ -748,7 +962,7 @@ static bool is_greedy_monster_waking_valid(void)
     orc->flags &= ~MONSTER_RUNNING;
     game.player.room = 0;
     struct Monster *neighbor_orc = put_see_test_monster('O', 3, 3);
-    look_around();
+    look_around(true);
     return !(orc->flags & MONSTER_RUNNING) && (neighbor_orc->flags & MONSTER_RUNNING);
 }
 
