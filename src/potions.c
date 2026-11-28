@@ -3,7 +3,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "explore.h"
 #include "item_names.h"
 #include "items.h"
 #include "message.h"
@@ -62,15 +61,6 @@ static void raise_experience_level(void)
 
     game.player.experience = experience_thresholds[level - 1] + 1;
     update_experience_level();
-}
-
-// a szinten van-e szörny, amelyet a játékos nem lát
-static bool has_unseen_monster(void)
-{
-    for (uint8_t index = game.monster_count; index != NO_MONSTER; index--) {
-        if (!is_monster_visible(get_monster(index))) return true;
-    }
-    return false;
 }
 
 // a tárgylistában (a padlón lévő tárgyak, egy szörny csomagja) van-e mágikus tárgy (is_magic_item)
@@ -155,11 +145,11 @@ static void apply_potion_effect(uint8_t which)
             message(text_feel_better);
             break;
         case POTION_MONSTER_DETECTION:
-            // ide jön: minden szörny kirajzolása, a nem látottak inverzen
             if (game.timers[TIMER_MONSTER_DETECTION] == 0) {
                 game.timers[TIMER_MONSTER_DETECTION] = MONSTER_DETECTION_DURATION;
             }
-            if (!has_unseen_monster()) {
+            // minden szörny kirajzolódik, újabb iváskor is; ha nincs nem látott szörny, a játékos nem érzékel semmit
+            if (!show_detected_monsters()) {
                 report_passing_feeling();
             }
             break;

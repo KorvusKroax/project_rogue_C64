@@ -147,6 +147,11 @@ int test_monster_names(uint16_t i)
     put_combat_monster(MONSTER_NAME_TEST_INVISIBLE, COMBAT_PLAYER_X - 1, COMBAT_PLAYER_Y);
     ok = ok && strcmp(prepare_monster_name(&game.monsters[1]), "something") == 0;
 
+    // szörnyérzékeléssel a nem látott szörny is a nevén szerepel; az időzítők itt nem ketyegnek
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+    ok = ok && strcmp(prepare_monster_name(&game.monsters[1]), "the phantom") == 0;
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+
     // a puffer egy karakterrel hosszabb a névnél, így a túl hosszú szöveg hossza is legalább MONSTER_NAME_TEXT_SIZE
     char text[MONSTER_NAME_TEXT_SIZE + 1];
     uint8_t article_length = copy_text(text, text_monster_article, MONSTER_NAME_TEXT_SIZE) - text;
@@ -398,6 +403,29 @@ int test_fight_diagonal(uint16_t i)
         !has_fight_target() &&
         !(monster->flags & MONSTER_RUNNING);
 
+    clear_combat_scene();
+    return ok;
+}
+
+// a nem látott (láthatatlan) szörny ellen nem indul harc, „I see no monster there”, és nem telik idő; szörnyérzékeléssel igen; az
+// időzítők itt nem ketyegnek
+int test_fight_detected_target(uint16_t i)
+{
+    put_combat_player();
+    put_combat_monster(MONSTER_NAME_TEST_INVISIBLE, COMBAT_MONSTER_X, COMBAT_MONSTER_Y);
+    struct Monster *phantom = &game.monsters[0];
+    phantom->hit_points = FIGHT_TEST_HIT_POINTS;
+    phantom->max_hit_points = FIGHT_TEST_HIT_POINTS;
+
+    message_clear();
+    bool ok = !start_fight(FIGHT_STEP_X, FIGHT_STEP_Y, false) && !is_fighting() && is_message_bar_text("I see no monster there.");
+
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+    ok = ok && start_fight(FIGHT_STEP_X, FIGHT_STEP_Y, false) && is_fighting() && (phantom->flags & MONSTER_TARGET);
+    stop_fight();
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+
+    message_clear();
     clear_combat_scene();
     return ok;
 }

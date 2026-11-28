@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "platform/charset.h"
 #include "combat.h"
 #include "explore.h"
 #include "items.h"
@@ -113,6 +114,31 @@ void hide_invisible_monsters(void)
     for (uint8_t index = 1; index <= game.monster_count; index++) {
         const struct Monster *monster = get_monster(index);
         if ((monster->flags & MONSTER_INVISIBLE) && is_monster_in_sight(monster)) {
+            draw_tile(monster->x, monster->y, monster->character_below);
+        }
+    }
+}
+
+bool show_detected_monsters(void)
+{
+    bool has_unseen_monster = false;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        uint8_t character = game.timers[TIMER_HALLUCINATION] > 0 ? rnd(MONSTER_TYPE_COUNT) + 'A' : monster->type;
+        if (!is_monster_visible(monster)) {
+            character += INVERSE_OFFSET;
+            has_unseen_monster = true;
+        }
+        draw_tile(monster->x, monster->y, character);
+    }
+    return has_unseen_monster;
+}
+
+void hide_detected_monsters(void)
+{
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        if (!is_monster_visible(monster)) {
             draw_tile(monster->x, monster->y, monster->character_below);
         }
     }

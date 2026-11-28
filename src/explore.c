@@ -1,5 +1,6 @@
 #include "explore.h"
 
+#include "platform/charset.h"
 #include "game.h"
 #include "map.h"
 #include "message.h"
@@ -95,22 +96,33 @@ void enter_room(uint8_t x, uint8_t y)
 
     if (!is_room_lit(game.player.room) || game.timers[TIMER_BLINDNESS] > 0) return;
 
-    // az egész szoba a falakkal együtt; a szörnyek alatt a mező jele lesz az emlék
+    // az egész szoba a falakkal együtt; a szörnyek alatt a mező jele lesz az emlék; szörnyérzékeléssel a nem látott szörny is
+    // kirajzolódik, inverzen
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
     const struct Room *room = &game.rooms[game.player.room];
     for (uint8_t tile_y = room->y; tile_y < room->y + room->height; tile_y++) {
         for (uint8_t tile_x = room->x; tile_x < room->x + room->width; tile_x++) {
+            uint8_t character = get_map_character(tile_x, tile_y);
             uint8_t monster_index = find_monster_at(tile_x, tile_y);
             if (monster_index != NO_MONSTER) {
-                get_monster(monster_index)->character_below = get_map_character(tile_x, tile_y);
+                struct Monster *monster = get_monster(monster_index);
+                // a láthatóság a beírás előtt: fordítva az Oscar64 a beírást rossz címre fordítja (README, Oscar64-hibák, 8.)
+                bool is_visible = is_monster_visible(monster);
+                monster->character_below = character;
+                if (is_visible) {
+                    character = monster->disguise;
+                } else if (is_detecting_monsters) {
+                    character = monster->disguise + INVERSE_OFFSET;
+                }
             }
-            // ide jön: szörnyészleléssel (SEEMONST) a nem látható szörny inverzen
-            draw_tile(tile_x, tile_y, get_visible_character(tile_x, tile_y));
+            draw_tile(tile_x, tile_y, character);
         }
     }
 }
 
 // a játékos ajtóról lép ki, és ajtaja csak normál szobának van, ezért a régi szoba sem fantom, sem labirintus
-// a szörny a képernyőn látott betűje alapján tűnik el, így a tárgyjellel álcázott xeroc jele marad
+// a szörny a képernyőn látott betűje alapján tűnik el, így a tárgyjellel álcázott xeroc jele marad; szörnyérzékeléssel a betű
+// inverzen marad, az inverz betű pedig változatlanul
 void leave_room(uint8_t x, uint8_t y)
 {
     uint8_t left_room_index = game.player.room;
@@ -118,6 +130,7 @@ void leave_room(uint8_t x, uint8_t y)
     // sötét szobában a padló törlődik, vakon nem
     bool is_floor_erased = (room->flags & ROOM_DARK) && game.timers[TIMER_BLINDNESS] == 0;
     uint8_t floor_character = is_floor_erased ? CHAR_SOLID_ROCK : CHAR_FLOOR;
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
 
     game.player.room = get_room_at(x, y);
 
@@ -130,9 +143,12 @@ void leave_room(uint8_t x, uint8_t y)
                     draw_tile(tile_x, tile_y, CHAR_SOLID_ROCK);
                 }
             } else if (seen_character >= 'A' && seen_character <= 'Z') {
-                // ide jön: szörnyészleléssel (SEEMONST) a szörny jele inverzen marad
-                bool is_door = get_map_character(tile_x, tile_y) == CHAR_DOOR;
-                draw_tile(tile_x, tile_y, is_door ? CHAR_DOOR : floor_character);
+                if (is_detecting_monsters) {
+                    draw_tile(tile_x, tile_y, seen_character + INVERSE_OFFSET);
+                } else {
+                    bool is_door = get_map_character(tile_x, tile_y) == CHAR_DOOR;
+                    draw_tile(tile_x, tile_y, is_door ? CHAR_DOOR : floor_character);
+                }
             }
         }
     }
@@ -196,6 +212,7 @@ void look_around(void)
 
     // vakon csak a játékos mezője rajzolódik, de a szomszédos szörnyek ébresztése akkor is lefut
     bool is_blind = game.timers[TIMER_BLINDNESS] > 0;
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
     for (int8_t offset_y = -1; offset_y <= 1; offset_y++) {
         for (int8_t offset_x = -1; offset_x <= 1; offset_x++) {
             // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
@@ -205,10 +222,12 @@ void look_around(void)
             if (x == player_x && y == player_y) continue;
             if (!is_neighbor_visible(player_x, player_y, x, y)) continue;
 
-            // ide jön: szörnyészleléssel (SEEMONST) a láthatatlan szörny mezője kimarad, és a futás megáll
             uint8_t monster_index = find_monster_at(x, y);
             if (monster_index != NO_MONSTER) {
-                wake_monster(get_monster(monster_index));
+                struct Monster *monster = get_monster(monster_index);
+                // szörnyérzékeléssel a láthatatlan szörny mezője kimarad: nem rajzolódik, és a szörny nem ébred
+                if (is_detecting_monsters && (monster->flags & MONSTER_INVISIBLE)) continue;
+                wake_monster(monster);
             }
             // ide jön: szörny nélküli mezőn hallucinálva véletlen tárgyjel (trip_ch)
             if (!is_blind) {

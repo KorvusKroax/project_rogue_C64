@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "platform/charset.h"
 #include "combat.h"
 #include "explore.h"
 #include "items.h"
@@ -196,7 +197,7 @@ static void pick_up_destination_item(struct Monster *monster)
 }
 
 // a szörny az x, y mezőre lép, ha az nem a saját mezője: a régi mezőn az emléke jelenik meg, az új mezőnek új emléke lesz;
-// végül a jele kirajzolódik, ha a játékos látja (relocate)
+// végül a jele kirajzolódik, ha a játékos látja, szörnyérzékeléssel különben a típusa inverzen (relocate)
 static void relocate_monster(struct Monster *monster, uint8_t x, uint8_t y)
 {
     if (x != monster->x || y != monster->y) {
@@ -211,8 +212,9 @@ static void relocate_monster(struct Monster *monster, uint8_t x, uint8_t y)
 
     if (is_monster_visible(monster)) {
         draw_tile(x, y, monster->disguise);
+    } else if (game.timers[TIMER_MONSTER_DETECTION] > 0) {
+        draw_tile(x, y, monster->type + INVERSE_OFFSET);
     }
-    // ide jön: szörnyészleléssel (SEEMONST) a nem látható szörny típusa inverzen
 }
 
 // a kapzsi szörny a szoba aranyát nem veszi fel, hanem ráül

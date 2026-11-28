@@ -72,6 +72,13 @@ void show_invisible_monsters(void);
 // a láthatatlan-látás kikapcsolásakor (unsee): a játékos látókörében álló láthatatlan szörnyek helyére az alattuk lévő jel kerül
 void hide_invisible_monsters(void);
 
+// szörnyérzékeléskor (turn_see): minden szörny kirajzolódik a típusa betűjével (hallucinálva véletlen betűvel), a nem látottak inverzen;
+// igaz, ha volt nem látott szörny
+bool show_detected_monsters(void);
+
+// a szörnyérzékelés végén: a nem látott szörnyek helyére az alattuk lévő jel kerül
+void hide_detected_monsters(void);
+
 // a game.dungeon_level mélységhez illő típus ('A'..'Z'), a kezdő vagy a vándorló sorrendből
 uint8_t choose_monster_type(bool wandering);
 

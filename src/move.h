@@ -31,7 +31,8 @@ bool take_run_step(void);
 bool find_passage_turn(uint8_t x, uint8_t y, int8_t *step_x, int8_t *step_y);
 
 // az x, y mezőn álló, step_x, step_y irányba futó játékos mellett, a látható mezők közül a hátsó oldalt kihagyva:
-// ortogonálisan ajtó, ortogonálisan egynél több folyosó-mező, vagy bármi, ami nem padló, fal, kőzet, folyosó vagy ajtó
+// ortogonálisan ajtó, ortogonálisan egynél több folyosó-mező, vagy bármi, ami nem padló, fal, kőzet, folyosó vagy ajtó;
+// szörnyérzékeléssel a láthatatlan szörny is, a hátsó oldalon is
 bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t step_y);
 
 #endif

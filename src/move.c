@@ -236,16 +236,21 @@ bool find_passage_turn(uint8_t x, uint8_t y, int8_t *step_x, int8_t *step_y)
     return true;
 }
 
+// az x, y mezőn láthatatlan szörny áll-e
+static bool is_invisible_monster_at(uint8_t x, uint8_t y)
+{
+    uint8_t monster_index = find_monster_at(x, y);
+    return monster_index != NO_MONSTER && (get_monster(monster_index)->flags & MONSTER_INVISIBLE);
+}
+
 bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t step_y)
 {
     uint8_t orthogonal_passage_count = 0;
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
 
     for (int8_t offset_y = -1; offset_y <= 1; offset_y++) {
         for (int8_t offset_x = -1; offset_x <= 1; offset_x++) {
             if (offset_x == 0 && offset_y == 0) continue;
-
-            // a hátsó oldal: ortogonális futásnál a hátsó oszlop vagy sor, átlósnál a hátsó félsík három mezője
-            if (offset_x * step_x + offset_y * step_y < 0) continue;
 
             // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
             uint8_t tile_x = x + offset_x;
@@ -253,8 +258,13 @@ bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t
             if (!is_on_map(tile_x, tile_y)) continue;
             if (!is_neighbor_visible(x, y, tile_x, tile_y)) continue;
 
+            // szörnyérzékeléssel a láthatatlan szörny mellett megáll, a hátsó oldalon is
+            if (is_detecting_monsters && is_invisible_monster_at(tile_x, tile_y)) return true;
+
+            // a hátsó oldal: ortogonális futásnál a hátsó oszlop vagy sor, átlósnál a hátsó félsík három mezője
+            if (offset_x * step_x + offset_y * step_y < 0) continue;
+
             bool is_orthogonal = offset_x == 0 || offset_y == 0;
-            // ide jön: szörnyészleléssel (SEEMONST) a láthatatlan szörny mezőjénél a futás megáll
             uint8_t character = get_visible_character(tile_x, tile_y);
             if (character == CHAR_DOOR) {
                 if (is_orthogonal) return true;

@@ -386,7 +386,10 @@ void new_level(void)
     enter_room(game.player.x, game.player.y);
     forget_previous_position();
 
-    // ide jön: szörnyészlelés alatt a szörnyek azonnal kirajzolódnak (turn_see)
+    // szörnyérzékeléssel a szörnyek az új szinten is azonnal kirajzolódnak
+    if (game.timers[TIMER_MONSTER_DETECTION] > 0) {
+        show_detected_monsters();
+    }
     // ide jön: hallucináció alatt a jelek azonnal hallucináltak (visuals)
 }
 

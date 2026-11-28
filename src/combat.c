@@ -104,8 +104,8 @@ static char monster_name_text[MONSTER_NAME_TEXT_SIZE];
 
 const char *prepare_monster_name(const struct Monster *monster)
 {
-    // ide jön: szörnyérzékeléssel (SEEMONST) a nem látott szörny is a nevén
-    if (!is_monster_visible(monster)) {
+    // a nem látott szörny „something”, szörnyérzékeléssel ő is a nevén szerepel
+    if (!is_monster_visible(monster) && game.timers[TIMER_MONSTER_DETECTION] == 0) {
         copy_text(monster_name_text, text_something, MONSTER_NAME_TEXT_SIZE - 1);
         return monster_name_text;
     }
@@ -546,8 +546,9 @@ bool start_fight(int8_t step_x, int8_t step_y, bool is_kamikaze)
     uint8_t target_y = game.player.y + step_y;
     uint8_t monster_index = is_on_map(target_x, target_y) ? find_monster_at(target_x, target_y) : NO_MONSTER;
 
-    // ide jön: szörnyérzékeléssel (SEEMONST) a nem látott szörny is lehet célpont
-    if (monster_index == NO_MONSTER || !is_monster_visible(get_monster(monster_index))) {
+    // célpont a látott szörny lehet, szörnyérzékeléssel a nem látott is
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
+    if (monster_index == NO_MONSTER || (!is_detecting_monsters && !is_monster_visible(get_monster(monster_index)))) {
         message(text_no_monster_there);
         return false;
     }

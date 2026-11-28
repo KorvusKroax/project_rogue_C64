@@ -20,10 +20,10 @@ bool is_tile_visible(uint8_t x, uint8_t y);
 // a mező jele, ahogy a játékos látja: a látható szörny álcája, különben a MAP jele
 uint8_t get_visible_character(uint8_t x, uint8_t y);
 
-void enter_room(uint8_t x, uint8_t y);          // a játékos az x, y mező szobájába lép: a szoba szörnyei felébredhetnek; világos szobánál, ha a játékos nem vak, az egész szoba kirajzolódik, a látható szörnyekkel
-void leave_room(uint8_t x, uint8_t y);          // a játékos ajtóról az x, y folyosó-mezőre lép: sötét szobánál (vakon nem) a szoba padlója törlődik, a szörnyek jele helyére padló (ajtó) kerül; a szoba szörnyei felébredhetnek
+void enter_room(uint8_t x, uint8_t y);          // a játékos az x, y mező szobájába lép: a szoba szörnyei felébredhetnek; világos szobánál, ha a játékos nem vak, az egész szoba kirajzolódik, a látható szörnyekkel (szörnyérzékeléssel a többi is, inverzen)
+void leave_room(uint8_t x, uint8_t y);          // a játékos ajtóról az x, y folyosó-mezőre lép: sötét szobánál (vakon nem) a szoba padlója törlődik, a szörnyek jele helyére padló (ajtó) kerül (szörnyérzékeléssel a jelük inverzen marad); a szoba szörnyei felébredhetnek
 
-void look_around(void);                         // minden akció előtt: a játékos körüli 3×3 kirajzolása (vakon nem), a látott szomszédos szörnyek felébredhetnek; végül a játékos jele
+void look_around(void);                         // minden akció előtt: a játékos körüli 3×3 kirajzolása (vakon nem), a látott szomszédos szörnyek felébredhetnek (szörnyérzékeléssel a láthatatlan mezője kimarad); végül a játékos jele
 void forget_previous_position(void);            // új szinten, az enter_room után: a look_around nem töröl a régi szint helyén (J20)
 
 uint8_t calculate_character_left_behind(void);

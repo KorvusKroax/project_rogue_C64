@@ -51,7 +51,9 @@ static void end_timed_effect(uint8_t timer)
         case TIMER_HASTE:
             message(text_slowing_down);
             break;
-        // ide jön: a monster detection végén a nem látott szörnyek eltűnése
+        case TIMER_MONSTER_DETECTION:
+            hide_detected_monsters();
+            break;
     }
 }
 

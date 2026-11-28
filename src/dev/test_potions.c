@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/charset.h"
 #include "../platform/key.h"
 #include "../explore.h"
 #include "../game.h"
@@ -208,6 +209,15 @@ int test_potion_messages(uint16_t i)
     drink_new_potion(POTION_MONSTER_DETECTION);
     ok = ok && is_message_bar_empty();
 
+    // a nem látott szörny inverzen rajzolódik ki; a hatás végén a helyére az alatta lévő jel kerül
+    uint8_t x = POTION_PLAYER_X + 1;
+    uint8_t y = POTION_PLAYER_Y;
+    ok = ok && get_seen_character(x, y) == POTION_TEST_MONSTER + INVERSE_OFFSET;
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+    waste_time();
+    ok = ok && get_seen_character(x, y) == game.monsters[0].character_below;
+
+    clear_seen_map();
     clear_potion_scene();
     return ok;
 }

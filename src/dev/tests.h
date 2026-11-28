@@ -43,6 +43,7 @@ int test_monster_tiles(uint16_t i);
 int test_monster_visibility(uint16_t i);
 int test_tile_visibility(uint16_t i);           // a mező látszik-e (cansee): világos szobában az egész szoba, sötétben és folyosón a szomszédos, folyosón átlósan sarkon át nem
 int test_blind_view(uint16_t i);                // vakon semmi nem látszik: a szobába lépés és a look_around nem rajzol (az ébresztés lefut), a lámpafény és kilépéskor a padló marad; a látás visszatértekor szobában a szoba kirajzolódik, folyosón nem
+int test_monster_detection_view(uint16_t i);    // szörnyérzékeléskor minden szörny kirajzolódik, a nem látott inverzen, a végén eltűnik; belépéskor inverzen, kilépéskor inverzen marad; a look_around a láthatatlant kihagyja, nem ébreszti
 int test_monster_waking(uint16_t i);
 int test_medusa_gaze(uint16_t i);               // a Medusa pillantása egyszeri esély, a sikeres mentődobás után sem próbálkozik újra; világos szobában messziről, sötétben és folyosón csak a szomszédból; vakon, hallucinálva és kikapcsolva nem; a nem látott neve "something"
 int test_monster_chase(uint16_t i);
@@ -57,6 +58,7 @@ int test_monster_hit_rate(uint16_t i);
 int test_move_attack(uint16_t i);
 int test_monster_attack(uint16_t i);
 int test_fight_diagonal(uint16_t i);
+int test_fight_detected_target(uint16_t i);     // a nem látott szörny ellen nem indul f-harc („I see no monster there”, idő nélkül), szörnyérzékeléssel igen
 int test_fight_hit_limit(uint16_t i);
 int test_fight_other_attack(uint16_t i);
 int test_fight_target_moves(uint16_t i);

@@ -162,6 +162,7 @@ A szobaváltás a célmezőből számol. *Eredetileg* folyosójelre lépve a já
 - ajtó a játékos mellett ortogonálisan (elöl vagy oldalt) → megáll;
 - a játékos ortogonális szomszédjai közül (elöl és oldalt) egynél több folyosó-mező (elágazás) → megáll;
 - bármi más, ami nem padló, fal vagy üres (tárgy, lépcső, szörny, csapda), átlósan is → megáll; az ajtó és a folyosó-mező átlósan nem számít;
+- szörnyérzékeléssel (SEEMONST) a láthatatlan szörny mezője, a hátsó oldalon is → megáll ([3.1](03_latoter_es_megjelenites.md#31-felderítés));
 - az első lépés után kezd ellenőrizni (az indulóhelyet nem nézi).
 
 *A SHIFT-futást egy szörny megjelenése önmagában nem állítja meg*, csak a támadása.

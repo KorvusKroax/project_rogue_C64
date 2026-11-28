@@ -58,7 +58,8 @@ extern const struct DamageSegment weapon_melee_damage[WEAPON_SUBTYPE_COUNT];
 #define WAND_MELEE_DICE    1                    // (default: 1)
 #define WAND_MELEE_SIDES   1                    // (default: 1)
 
-// a szörny neve az üzenetekben: "the " + a típus neve, a nem látott szörnyé "something"; az eredmény a következő hívásig él (set_mname)
+// a szörny neve az üzenetekben: "the " + a típus neve, a nem látott szörnyé "something" (szörnyérzékeléssel ő is a nevén szerepel);
+// az eredmény a következő hívásig él (set_mname)
 #define MONSTER_NAME_TEXT_SIZE  18              // "the " + a leghosszabb név (13) + a lezáró nulla
 const char *prepare_monster_name(const struct Monster *monster);
 
@@ -78,9 +79,10 @@ bool attack_player(struct Monster *monster);
 bool roll_player_attack(struct Monster *monster);         // a szörnynek már ébren kell lennie: alvó szörnyre nem jár a +4
 bool roll_monster_attack(const struct Monster *monster);  // a cselekvésképtelen játékos ellen a szörny +4-et kap
 
-// az f-harc (f, F) a step_x, step_y irányban álló, látott szörny ellen: az első ütés azonnal, utána minden akcióban újabb,
-// amíg a célpont el nem mozdul, más szörny nem támad, vagy (kamikaze nélkül) a játékos HP-ja a harc legnagyobb egyszeri
-// sebzésére vagy az alá nem esik; igaz, ha időt vitt (nem visz időt: nincs ott látott szörny, vagy szabálytalan az átló, J15)
+// az f-harc (f, F) a step_x, step_y irányban álló, látott (vagy szörnyérzékeléssel érzékelt) szörny ellen: az első ütés azonnal,
+// utána minden akcióban újabb, amíg a célpont el nem mozdul, más szörny nem támad, vagy (kamikaze nélkül) a játékos HP-ja a harc
+// legnagyobb egyszeri sebzésére vagy az alá nem esik; igaz, ha időt vitt (nem visz időt: nincs ott ilyen szörny, vagy szabálytalan az
+// átló, J15)
 bool start_fight(int8_t step_x, int8_t step_y, bool is_kamikaze);
 void stop_fight(void);          // az f-harc vége; a célpont jelölése (MONSTER_TARGET) törlődik (J23)
 bool is_fighting(void);

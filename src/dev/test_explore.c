@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "../platform/charset.h"
 #include "../explore.h"
 #include "../map.h"
 #include "../message.h"
@@ -195,6 +196,17 @@ int test_careful_run(uint16_t i)
     put_test_tile(1, 2, CHAR_FLOOR);
     put_test_tile(1, 3, CHAR_STAIRS);
     if (!is_test_interesting(1, 1)) return false;
+
+    // a mögötte álló láthatatlan szörny mellett szörnyérzékeléssel megáll, nélküle nem; az időzítők itt nem ketyegnek
+    put_test_floor();
+    clear_monsters();
+    create_monster('P', BASE_X + 1, BASE_Y + 2);
+    if (is_test_interesting(1, 0)) return false;
+    game.timers[TIMER_MONSTER_DETECTION] = 1;
+    bool is_stopped = is_test_interesting(1, 0);
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+    clear_monsters();
+    if (!is_stopped) return false;
 
     clear_map();
     return true;
@@ -571,6 +583,86 @@ int test_blind_view(uint16_t i)
 
     game.timers[TIMER_BLINDNESS] = 0;
     message_clear();
+    memcpy(game.rooms, saved_rooms, sizeof(saved_rooms));
+    clear_monsters();
+    clear_map();
+    clear_seen_map();
+    return ok;
+}
+
+// a szörnyérzékelés a próbák alatt nem jár le: az időzítők itt nem ketyegnek
+#define DETECTION_TEST_TURNS  1
+
+// szörnyérzékeléskor minden szörny kirajzolódik: a látott a betűjével, a nem látott (a folyosón álló és a láthatatlan) inverzen; ha
+// nincs nem látott, a kirajzolás hamisat ad; a hatás végén a nem látottak helyére az alattuk lévő jel kerül, a látotté marad
+static bool is_detected_monster_drawing_valid(void)
+{
+    put_see_test_room(0);
+    put_see_test_monster('B', 6, 2);
+    if (show_detected_monsters() || get_test_seen_character(6, 2) != 'B') return false;
+
+    uint8_t passage_x = BASE_X - 1;
+    uint8_t passage_y = BASE_Y + SEE_DOOR_Y;
+    draw_tile(passage_x, passage_y, CHAR_PASSAGE);
+    create_monster('H', passage_x, passage_y);
+    draw_tile(BASE_X + 6, BASE_Y + 3, CHAR_FLOOR);
+    put_see_test_monster('P', 6, 3);
+    game.timers[TIMER_MONSTER_DETECTION] = DETECTION_TEST_TURNS;
+    if (!show_detected_monsters()) return false;
+    if (get_seen_character(passage_x, passage_y) != 'H' + INVERSE_OFFSET || get_test_seen_character(6, 3) != 'P' + INVERSE_OFFSET) return false;
+
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+    hide_detected_monsters();
+    return get_test_seen_character(6, 2) == 'B' && get_seen_character(passage_x, passage_y) == CHAR_PASSAGE
+        && get_test_seen_character(6, 3) == CHAR_FLOOR;
+}
+
+// szörnyérzékeléssel belépéskor a nem látott (láthatatlan) szörny inverzen rajzolódik ki; kilépéskor a szörnyek jele inverzen marad
+static bool is_detected_room_drawing_valid(void)
+{
+    put_see_test_room(0);
+    put_see_test_monster('B', 6, 2);
+    put_see_test_monster('P', 6, 3);
+    game.timers[TIMER_MONSTER_DETECTION] = DETECTION_TEST_TURNS;
+
+    enter_room(game.player.x, game.player.y);
+    if (get_test_seen_character(6, 2) != 'B' || get_test_seen_character(6, 3) != 'P' + INVERSE_OFFSET) return false;
+
+    game.player.x = BASE_X;
+    leave_room(BASE_X - 1, BASE_Y + SEE_DOOR_Y);
+    return get_test_seen_character(6, 2) == 'B' + INVERSE_OFFSET && get_test_seen_character(6, 3) == 'P' + INVERSE_OFFSET;
+}
+
+// szörnyérzékeléssel a look_around a láthatatlan szörny mezőjét kihagyja: nem rajzol oda, és nem ébreszti fel; a láthatatlanná tett
+// kapzsi ork nélküle felébred, és a helyén a padló látszik
+static bool is_detected_invisible_monster_skipped(void)
+{
+    put_see_test_room(ROOM_DARK);
+    struct Monster *orc = put_see_test_monster('O', 3, 2);
+    orc->flags |= MONSTER_INVISIBLE;
+    draw_tile(BASE_X + 3, BASE_Y + 2, 'O' + INVERSE_OFFSET);
+    game.timers[TIMER_MONSTER_DETECTION] = DETECTION_TEST_TURNS;
+
+    forget_previous_position();
+    look_around();
+    if ((orc->flags & MONSTER_RUNNING) || get_test_seen_character(3, 2) != 'O' + INVERSE_OFFSET) return false;
+
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+    look_around();
+    return (orc->flags & MONSTER_RUNNING) && get_test_seen_character(3, 2) == CHAR_FLOOR;
+}
+
+int test_monster_detection_view(uint16_t i)
+{
+    struct Room saved_rooms[ROOM_TABLE_SIZE];
+    memcpy(saved_rooms, game.rooms, sizeof(saved_rooms));
+
+    bool ok =
+        is_detected_monster_drawing_valid() &&
+        is_detected_room_drawing_valid() &&
+        is_detected_invisible_monster_skipped();
+
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
     memcpy(game.rooms, saved_rooms, sizeof(saved_rooms));
     clear_monsters();
     clear_map();
