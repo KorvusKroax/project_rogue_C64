@@ -28,7 +28,7 @@ attack(attacker, defender, weapon /*közelharcban a kézben tartott tárgy; null
 - Szörny támad: `weapon = null`, `str = 10` → `str_plus = 0`, `add_dam = 0`.
 - A játékos közelharcának sebzés-stringje a kézben tartott tárgyé ([4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)): fegyvernél a típus kézi sebzése ([8.4](08_targyak.md#84-fegyverek)), botnál 2x3, pálcánál 1x1 ([8.7](08_targyak.md#87-pálcákbotok-z)), minden más tárgynál 0x0, így a találat csak a bónuszokat sebzi (16-os erőnél `add_dam` = 1). Üres kézzel `player.dmg` ("1x4"); szörnynél `monster.dmg` szegmensenként.
 - A `hplus` és a `dplus` csak fegyvernél számít, minden más tárgynál 0; a tárgyrekordban a helyükön más adat áll ([1.4.6](01_adatmodell_es_flagek.md#146-tárgyrekord)).
-- CANHUH: sikeres játékos-ütésnél a szörny ISHUH-t kap, CANHUH törlődik, „your hands stop glowing red” / „the <szörny> appears confused”.
+- CANHUH: sikeres játékos-ütésnél (közelharc vagy dobott tárgy, [7.4](#74-hajítás-t); a játékos sugara is, [7.6](#76-elemi-sugár-lightning--fire--cold-pálca-sárkánytűz)) a szörny ISHUH-t kap, CANHUH törlődik, „your hands stop glowing <red>”; utána, ha a szörny nem halt meg és a játékos nem vak, „<szörny> appears confused” ([7.7](#77-harci-üzenetek)).
 - Xeroc leleplezés ([6.7](06_szornyek.md#67-speciális-támadások-sikeres-találat-után-ha-nincs-iscanc)): ha a játékos nem vak, a játékos közelharci támadása csak leleplezi (sebzés nincs, a kör eltelik), a xeroc támadása pedig üzenet nélkül leplezi le, és normálisan lefut.
 
 ## 7.2 Fight (`f`) leállása
@@ -162,6 +162,6 @@ Példák: „You swing and hit the orc”, „The orc barely misses you”.
 
 - **Dobott tárgy:** találat: „the <fegyver> hits <szörny>” (nem fegyvernél „you hit <szörny>”); mellé: „the <fegyver> misses <szörny>” / „you missed <szörny>”.
 - **Xeroc leleplezése:** „wait! That's a xeroc!” (hallucinálva: „heavy! That's a nasty critter!”), csak a játékos támadásakor; a xeroc támadása üzenet nélkül leplezi le.
-- **Monster confusion:** sikeres ütés után „your hands stop glowing red”, majd „<szörny> appears confused” (vakon nem).
+- **Monster confusion:** sikeres ütés után „your hands stop glowing <red>” (hallucinálva véletlen szín), majd „<szörny> appears confused”, ha a szörny nem halt meg és a játékos nem vak.
 - **Halál:** „you have defeated <szörny>”.
 - Az Ice monster találata nem ír „hits you”-t, csak „you are frozen by ” + név(m), pl. „you are frozen by the ice monster” (J17; az eredetiben „by the the ice monster” volt, [6.7](06_szornyek.md#67-speciális-támadások-sikeres-találat-után-ha-nincs-iscanc)). A hibázása sem ír üzenetet, és ISCANC mellett a találata sem, mert a fagyasztás elmarad.

@@ -219,7 +219,7 @@ chase(monster, goal):  // → (best, megérkezett?); best: ahová lépni fog
      for each cell in monster 3×3 környezete (a 0. és 23. sor kivételével), x szerint, azon belül y szerint:
         if !diag_ok(monster.pos, cell): continue
         if !step_ok(MAP jel cell-en) or F_MONST(cell): continue          // fal, kő, szörny (az álcázott Xeroc is) nem jó
-        if cell-en scare monster tekercs: continue
+        if cell-en scare monster tekercs: continue                       // a játékos mezőjén is: az ott álló játékost nem támadja meg
         dist = dist2(cell, goal)
         if dist < best_dist:  best = cell; best_dist = dist; ties = 1
         else if dist == best_dist and rnd(++ties) == 0: best = cell      // egyenletes választás az egyenlők közül

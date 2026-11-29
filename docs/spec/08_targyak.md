@@ -51,7 +51,7 @@ Nem megfelelő tárgyra a `q`, `r` és `e` is időbe kerül („yuk! Why would y
 | # | név | esély | érték | hatás |
 | --- | --- | --- | --- | --- |
 | 0 | monster confusion | 7 | 140 | CANHUH; „your hands begin to glow red” |
-| 1 | magic mapping | 4 | 150 | a térkép (padló, tárgyak, szörnyek nélkül) a SCREEN-re: falak, ajtók, folyosók, lépcső; a titkos ajtók ajtóvá, a titkos folyosók folyosóvá, a rejtett csapdák látható csapdává válnak |
+| 1 | magic mapping | 4 | 150 | a térkép a SCREEN-re: falak, ajtók, folyosók, lépcső; a titkos ajtók ajtóvá, a titkos folyosók folyosóvá, a rejtett csapdák látható csapdává válnak (F_REAL), a folyosó-mezők és a felfedett csapdák F_SEEN-t kapnak. A szobák padlója nem rajzolódik (a képernyőn maradó jel nem változik), a folyosón (F_PASS) fekvő tárgy helyére PASSAGE kerül. Szörnyes mezőn a szörny emléke (`oldch`) a térkép jele lesz; a képernyőre csak akkor kerül, ha a szörny nem látható és nincs szörnyérzékelés (J39) |
 | 2 | hold monster | 2 | 180 | a játékos körüli 5×5-ben az ISRUN szörnyek: ISRUN le, ISHELD be; ha volt ilyen: „the monster(s) freeze(s)” és azonosítódik, különben „you feel a strange sense of loss” |
 | 3 | sleep | 3 | 5 | játékos alszik rnd(5)+4 kör (ISRUN le) |
 | 4 | enchant armor | 7 | 160 | viselt páncél: arm--, ISCURSED le; páncél nélkül nincs hatás és üzenet sem |
@@ -60,27 +60,37 @@ Nem megfelelő tárgyra a `q`, `r` és `e` is időbe kerül („yuk! Why would y
 | 7 | identify weapon | 6 | 80 | lásd lent |
 | 8 | identify armor | 7 | 100 | lásd lent |
 | 9 | identify ring, wand or staff | 10 | 115 | lásd lent |
-| 10 | scare monster | 3 | 200 | olvasva: „you hear maniacal laughter in the distance”. Padlón: szörny nem lép rá, nem születik rá. Az **első** felvételkor ISFOUND jelet kap; ha valaha letették, a következő felvételkor „the scroll turns to dust as you pick it up” |
+| 10 | scare monster | 3 | 200 | olvasva: „you hear maniacal laughter in the distance”. Padlón: szörny nem lép rá, a játékos mezőjén sem, így az ott álló játékost közelharcban nem támadja meg ([6.6](06_szornyek.md#66-mozgás)); a zavarodott játékos sem lép rá ([4.2.1](04_jatekciklus_es_parancsok.md#421-mozgás)), és a create monster sem tesz rá szörnyet. Minden felvételkor ISFOUND jelet kap ([8.9](#89-csomag)), a kötegből lerakott darab is viszi; ha ezután letették, a következő felvételkor „the scroll turns to dust as you pick it up” |
 | 11 | food detection | 2 | 60 | ételek helye külön képernyőn („Your nose tingles and you smell food”, utána `--More--`); ha nincs: „your nose tingles” |
 | 12 | teleportation | 5 | 165 | teleport(); csak akkor azonosítódik, ha más szobába került |
-| 13 | enchant weapon | 8 | 150 | kézben lévő fegyver: ISCURSED le; 50% hplus++, 50% dplus++; fegyver nélkül „you feel a strange sense of loss” |
-| 14 | create monster | 4 | 75 | new_monster(level, INITIAL) egy véletlen szabad szomszéd mezőre (scare monster tekercsre nem); a szörny alszik és nem kap tárgyat; nincs hely (vagy tele a szörnytábla, [1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)): „you hear a faint cry of anguish in the distance” |
-| 15 | remove curse | 7 | 105 | páncél, fegyver, két gyűrű ISCURSED le |
+| 13 | enchant weapon | 8 | 150 | kézben lévő fegyver: ISCURSED le; 50% hplus++, 50% dplus++; az üzenetben a fegyver típusneve áll (pl. „your mace glows blue for a moment”); üres kéznél és ha a kézben nem fegyver van: „you feel a strange sense of loss” |
+| 14 | create monster | 4 | 75 | new_monster(level, INITIAL) egy véletlen szomszéd mezőre, a megfelelők közül egyenletesen választva: járható (step_ok: ajtó, lépcső, tárgy is lehet), nem áll rajta szörny, és nem scare monster tekercs; az átlós sarokvágást nem nézi. A szörny alszik és nem kap tárgyat; nincs hely (vagy tele a szörnytábla, [1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)): „you hear a faint cry of anguish in the distance” |
+| 15 | remove curse | 7 | 105 | páncél, a kézben tartott tárgy, két gyűrű ISCURSED le |
 | 16 | aggravate monsters | 3 | 20 | minden szörny a szinten: runto (ISRUN, ISHELD le); „you hear a high pitched humming noise” |
 | 17 | protect armor | 2 | 250 | viselt páncél ISPROT; páncél nélkül „you feel a strange sense of loss” |
 
-**Automatikus azonosítás olvasáskor:** mindig: magic mapping, sleep és az öt identify tekercs. Feltétellel: hold monster, ha fagyasztott; food detection, ha volt étel; teleportation, ha más szobába került. **Soha:** monster confusion, enchant armor, scare monster, enchant weapon, create monster, remove curse, aggravate monsters, protect armor. Olvasás után `look(TRUE)` fut, így a szomszédos szörnyek felébredhetnek.
+**Automatikus azonosítás olvasáskor:** mindig: magic mapping, sleep és az öt identify tekercs. Feltétellel: hold monster, ha fagyasztott; food detection, ha volt étel; teleportation, ha más szobába került. **Soha:** monster confusion, enchant armor, scare monster, enchant weapon, create monster, remove curse, aggravate monsters, protect armor.
 
-**Azonosító tekercsek:** maga a tekercs azonosítódik („this scroll is an identify … scroll”). Üres csomagnál: „you don't have anything in your pack to identify”. Ezután addig kérdez, amíg a típusnak megfelelő tárgyat nem választ: rossz típusra „you must identify a <potion | scroll | weapon | suit of armor | ring, wand or staff>”, ESC-re „you must identify something”. Csak akkor lép ki eredmény nélkül, ha a játékos `*`-ot nyom és a szűrt lista üres. A kiválasztott tárgy ISKNOW-t kap, bájital/tekercs/gyűrű/pálca esetén a típusa is ismertté válik (az esetleges `c`-név törlődik), majd megjelenik a tárgy neve.
+**Az olvasás menete** (`r`, [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)): egy darab elfogy (a kézben tartott tekercsnél a kéz kiürül), utána a hatás, az automatikus azonosítás, végül azonnal `look(TRUE)`, még a szörnyek lépése (AFTER fázis) előtt, így a szomszédos szörnyek felébredhetnek, és ugyanabban a körben már léphetnek; ha a típus ezután sem ismert és nincs neve, a névkérdés ([8.2](#82-bájitalok-q)).
+
+**Azonosító tekercsek:** maga a tekercs azonosítódik („this scroll is an identify … scroll”). Üres csomagnál (ha az elolvasott volt az utolsó tárgy, akkor is): „you don't have anything in your pack to identify”. Ezután addig kérdez, amíg a típusnak megfelelő tárgyat nem választ: rossz típusra „you must identify a <potion | scroll | weapon | suit of armor | ring, wand or staff>”, ESC-re „you must identify something”. Az ESC itt nem vonja vissza az `r`-t (a tekercs már elfogyott, az `a` az olvasást ismétli), de a számprefixes ismétlés véget ér (J27). Csak akkor lép ki eredmény nélkül, ha a játékos `*`-ot nyom és a szűrt lista üres. A kérdés az `a` ismétlésnél is mindig elhangzik. A kiválasztott tárgy ISKNOW-t kap, bájital/tekercs/gyűrű/pálca esetén a típusa is ismertté válik (az esetleges `c`-név törlődik), majd megjelenik a tárgy neve.
 
 ```
 teleport():
   new_pos = find_floor(null, monster)  // bármely nem fantom szoba; lehet ugyanaz a szoba, akár ugyanaz a mező is
+  a régi mezőre a játékos után maradó jel
   ha más szobába került: leave_room + enter_room, különben look()
+     // a leave_room folyosóról és labirintusból indulva nem rajzol és nem ébreszt
   player.pos = new_pos; follow_view_window() (3.5)
+  ha new_pos a lépcső: seen_stairs = true (J40)
   if ISHELD: ISHELD le; flytrap_grip = 0
   bear_trap (no_move) = 0; futás/ismétlés megszakad; billentyűpuffer ürítése
 ```
+Az érkezés mezőjén fekvő tárgyat a teleport nem veszi fel, a csapdát nem oldja ki.
+
+> **C64-javítás (J39):** a magic mapping a látható szörny mezőjére nem rajzol, csak a szörny emlékét (`oldch`) frissíti, így a szörny a helyén látszik. *Eredetileg* szörnyérzékelés nélkül a térkép jele a látható szörnyre is felkerült: a folyosón, ajtón vagy lépcsőn álló, látható szörny eltűnt a képernyőről, amíg el nem lépett.
+
+> **C64-javítás (J40):** ha a teleport a lépcsőre teszi a játékost, a lépcső látottnak számít (`seen_stairs`), mint amikor rálép ([4.2.1](04_jatekciklus_es_parancsok.md#421-mozgás)). *Eredetileg* nem: hallucináció alatt a lépcső, amelyen a játékos állt, a továbblépés után véletlen tárgyjelet kapott, mint a még nem látott lépcső.
 
 ## 8.4 Fegyverek
 A fegyvertípusok:
