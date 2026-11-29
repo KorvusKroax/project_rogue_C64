@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/charset.h"
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../combat.h"
@@ -383,6 +384,90 @@ int test_create_monster(uint16_t i)
     }
     ok = ok && is_read_message(SCROLL_CREATE_MONSTER, "You hear a faint cry of anguish in the distance.") && game.monster_count == MAX_MONSTERS;
 
+    clear_scroll_scene();
+    return ok;
+}
+
+// a térképezés próbája: a játékos a 0. szobában áll; a szoba a játékostól MAPPING_TEST_ROOM_REACH oszlopnyira ér, mögötte folyosó
+#define MAPPING_TEST_ROOM_REACH  5
+#define MAPPING_TEST_PASSAGE     (TILE_PASSAGE | 1) // az 1. folyosórendszer mezőjének flagjei
+
+// a látott térkép x, y mezője character, és a mező jele map_character
+static bool is_mapped_tile(uint8_t x, uint8_t y, uint8_t character, uint8_t map_character)
+{
+    return get_seen_character(x, y) == character && get_map_character(x, y) == map_character;
+}
+
+int test_magic_mapping(uint16_t i)
+{
+    put_scroll_scene();
+    uint8_t x = SCROLL_PLAYER_X;
+    uint8_t y = SCROLL_PLAYER_Y;
+    uint8_t reach = MAPPING_TEST_ROOM_REACH;
+
+    // a világos 0. szoba, benne a játékos; az 1. folyosórendszer sötét
+    struct Room *room = &game.rooms[0];
+    room->x = x - reach;
+    room->y = y - 2;
+    room->width = 2 * reach + 1;
+    room->height = 6;
+    room->flags = 0;
+    game.rooms[PASSAGE_ROOM_INDEX(1)].flags = ROOM_PHANTOM | ROOM_DARK;
+    game.player.room = 0;
+    set_map_character(x, y, CHAR_FLOOR);
+
+    // a szoba: fal, titkos ajtó, ajtó rajta látható szörnnyel, lépcső, padló és tárgy (ezek kettő nem rajzolódik)
+    set_map_character(x - reach, y, CHAR_WALL_VERTICAL);
+    set_map_character(x + reach, y, CHAR_WALL_VERTICAL);
+    remove_map_flags(x + reach, y, TILE_REAL);
+    set_map_character(x + 3, y - 2, CHAR_DOOR);
+    struct Monster *visible = get_monster(create_monster(SCROLL_TEST_MONSTER, x + 3, y - 2));
+    draw_tile(x + 3, y - 2, SCROLL_TEST_MONSTER);
+    set_map_character(x + 2, y + 1, CHAR_STAIRS);
+    set_map_character(x - 2, y + 1, CHAR_FLOOR);
+    put_item_on_floor(create_item(ITEM_TYPE_POTION, POTION_HEALING), x - 3, y + 1);
+
+    // a folyosó a szobán kívül: folyosó, titkos folyosó, látott tárgy a folyosón, nem látott szörny a folyosón (régi emlékkel)
+    for (uint8_t offset = 2; offset <= 5; offset++) {
+        set_map_character(x + reach + offset, y, CHAR_PASSAGE);
+        add_map_flags(x + reach + offset, y, MAPPING_TEST_PASSAGE);
+    }
+    set_map_character(x + reach + 3, y, CHAR_SOLID_ROCK);
+    remove_map_flags(x + reach + 3, y, TILE_REAL);
+    put_item_on_floor(create_item(ITEM_TYPE_POTION, POTION_HEALING), x + reach + 4, y);
+    draw_tile(x + reach + 4, y, CHAR_POTION);
+    struct Monster *hidden = get_monster(create_monster(SCROLL_TEST_MONSTER, x + reach + 5, y));
+    draw_tile(x + reach + 5, y, SCROLL_TEST_MONSTER);
+
+    bool ok = is_read_message(SCROLL_MAGIC_MAPPING, "Oh, now this scroll has a map on it.");
+
+    // a szoba: a fal és a lépcső látszik, a titkos ajtó ajtó lett, a látható szörny a helyén maradt, a padló és a tárgy nem rajzolódott
+    ok = ok && is_mapped_tile(x - reach, y, CHAR_WALL_VERTICAL, CHAR_WALL_VERTICAL);
+    ok = ok && is_mapped_tile(x + reach, y, CHAR_DOOR, CHAR_DOOR) && (get_map_flags(x + reach, y) & TILE_REAL);
+    ok = ok && is_mapped_tile(x + 3, y - 2, SCROLL_TEST_MONSTER, CHAR_DOOR) && visible->character_below == CHAR_DOOR;
+    ok = ok && is_mapped_tile(x + 2, y + 1, CHAR_STAIRS, CHAR_STAIRS);
+    ok = ok && is_mapped_tile(x - 2, y + 1, CHAR_SOLID_ROCK, CHAR_FLOOR);
+    ok = ok && is_mapped_tile(x - 3, y + 1, CHAR_SOLID_ROCK, CHAR_POTION);
+
+    // a folyosó: minden mezője folyosójellel, látottként; a titkos folyosó folyosó lett, a tárgy és a szörny helyén is folyosójel
+    for (uint8_t offset = 2; offset <= 5; offset++) {
+        uint8_t flags = get_map_flags(x + reach + offset, y);
+        ok = ok && get_seen_character(x + reach + offset, y) == CHAR_PASSAGE && (flags & (TILE_SEEN | TILE_REAL)) == (TILE_SEEN | TILE_REAL);
+    }
+    ok = ok && get_map_character(x + reach + 3, y) == CHAR_PASSAGE && get_map_character(x + reach + 4, y) == CHAR_POTION;
+    ok = ok && hidden->character_below == CHAR_PASSAGE;
+
+    // a kőzet nem rajzolódik
+    ok = ok && is_mapped_tile(x - reach - 1, y, CHAR_SOLID_ROCK, CHAR_SOLID_ROCK);
+
+    // szörnyérzékeléssel a nem látott szörny jele (az inverz) is a helyén marad, csak az emléke frissül
+    draw_tile(x + reach + 5, y, SCROLL_TEST_MONSTER + INVERSE_OFFSET);
+    hidden->character_below = CHAR_SOLID_ROCK;
+    game.timers[TIMER_MONSTER_DETECTION] = SCROLL_TEST_TIMER_TURNS;
+    read_scroll(add_scroll_to_pack(SCROLL_MAGIC_MAPPING));
+    ok = ok && get_seen_character(x + reach + 5, y) == SCROLL_TEST_MONSTER + INVERSE_OFFSET && hidden->character_below == CHAR_PASSAGE;
+
+    memset(game.rooms, 0, sizeof(game.rooms));
     clear_scroll_scene();
     return ok;
 }

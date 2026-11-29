@@ -125,6 +125,7 @@ extern const char text_start_to_float[];
 extern const char text_floating_wow[];
 // a tekercsek hatásai (scrolls.c); a \1 szín hallucinálva véletlen (choose_hallucinated_color); a hallucinált változat a normál után
 extern const char text_hands_begin_to_glow[];       // \1: a szín
+extern const char text_scroll_has_map[];
 extern const char text_monster_freezes[];
 extern const char text_monsters_freeze[];
 extern const char text_strange_sense_of_loss[];

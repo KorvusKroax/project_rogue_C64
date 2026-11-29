@@ -17,6 +17,7 @@
 #include "state.h"
 #include "texts.h"
 #include "timers.h"
+#include "view.h"
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
@@ -123,6 +124,52 @@ static void create_adjacent_monster(void)
     }
 }
 
+// a mező a térképezésben: a titkos ajtó ajtó, a titkos folyosó folyosó lesz (TILE_REAL), és a folyosó-mező TILE_SEEN-t kap; az eredmény
+// a képernyőre kerülő jel, vagy CHAR_SOLID_ROCK, ha a mező nem rajzolódik (kőzet, padló, a szobában fekvő tárgy, a látható csapda)
+static uint8_t reveal_mapped_tile(uint8_t x, uint8_t y)
+{
+    uint8_t character = get_map_character(x, y);
+    uint8_t flags = get_map_flags(x, y);
+
+    if (character == CHAR_DOOR || character == CHAR_STAIRS) return character;
+    if (character == CHAR_WALL_HORIZONTAL || character == CHAR_WALL_VERTICAL) {
+        if (flags & TILE_REAL) return character;
+        set_map_character(x, y, CHAR_DOOR);
+        add_map_flags(x, y, TILE_REAL);
+        return CHAR_DOOR;
+    }
+    // ide jön: a rejtett csapda (a padló jele, TILE_REAL nélkül) látható csapda lesz, TILE_SEEN-nel
+    if (!(flags & TILE_PASSAGE)) return CHAR_SOLID_ROCK;
+
+    // folyosó- és labirintusmező: a titkos folyosó a kőzet jelével rejtőzik; a rajta fekvő tárgy helyén is folyosójel látszik
+    if (character == CHAR_SOLID_ROCK) {
+        set_map_character(x, y, CHAR_PASSAGE);
+    }
+    add_map_flags(x, y, TILE_SEEN | TILE_REAL);
+    return CHAR_PASSAGE;
+}
+
+// magic mapping: a szint falai, ajtói, folyosói és lépcsője a látott térképre kerülnek (reveal_mapped_tile); a szörnyes mezőn a szörny
+// emléke a mező jele lesz, és a jel csak akkor kerül a képernyőre, ha a szörny nem látható, és nincs szörnyérzékelés (J39)
+static void map_level(void)
+{
+    message(text_scroll_has_map);
+    bool is_detecting_monsters = game.timers[TIMER_MONSTER_DETECTION] > 0;
+    for (uint8_t y = MAP_TOP_ROW; y < MAP_TOP_ROW + MAP_ROWS; y++) {
+        for (uint8_t x = 0; x < MAP_COLUMNS; x++) {
+            uint8_t character = reveal_mapped_tile(x, y);
+            if (character == CHAR_SOLID_ROCK) continue;
+
+            if (get_map_flags(x, y) & TILE_MONSTER) {
+                struct Monster *monster = get_monster(find_monster_at(x, y));
+                monster->character_below = character;
+                if (is_detecting_monsters || is_monster_visible(monster)) continue;
+            }
+            draw_tile(x, y, character);
+        }
+    }
+}
+
 // a tárgy (ha van) már nem átkozott
 static void uncurse_item(uint8_t index)
 {
@@ -170,7 +217,9 @@ static void apply_scroll_effect(uint8_t which)
             game.can_confuse_monster = true;
             message_format(text_hands_begin_to_glow, choose_hallucinated_color(POTION_COLOR_RED), NULL, 0);
             break;
-        // ide jön: magic mapping
+        case SCROLL_MAGIC_MAPPING:
+            map_level();
+            break;
         case SCROLL_HOLD_MONSTER:
             hold_monsters();
             break;

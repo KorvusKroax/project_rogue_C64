@@ -139,6 +139,7 @@ int test_scroll_identification(uint16_t i);     // olvasáskor mely típusok azo
 int test_scroll_messages(uint16_t i);           // a monster confusion, a sleep (az alvás ideje), a scare monster, a remove curse (hallucinálva is) és az aggravate monsters üzenete és hatása
 int test_hold_monster(uint16_t i);              // a hold monster a négyzetben az ébren lévő szörnyeket állítja meg, az egy és a több szörny üzenetével; ha nincs ilyen, „strange sense of loss”, és nem azonosítódik
 int test_enchant_scrolls(uint16_t i);           // enchant armor, protect armor, enchant weapon (páncél, fegyver nélkül is), remove curse: a bónuszok, az átok és a védelem, az üzenetek
+int test_magic_mapping(uint16_t i);             // a magic mapping a falat, az ajtót és a lépcsőt rajzolja, a padlót és a szoba tárgyát nem; a titkos ajtó ajtó, a titkos folyosó folyosó lesz; a folyosó mezői látottak, a tárgy és a nem látott szörny helyén is folyosójel; a látható és az érzékelt szörny jele marad, az emléke frissül (J39)
 int test_create_monster(uint16_t i);            // a create monster csak járható, szörny és scare monster tekercs nélküli szomszédos mezőre tesz szörnyet (ajtó, lépcső, tárgy is lehet), mindegyikre előbb-utóbb; alszik, tárgya nincs; hely nélkül és betelt táblánál „faint cry”
 int test_food_detection(uint16_t i);            // a food detection csak a padló ételére azonosítódik, és ekkor az étel-képernyő megjelenik; különben „your nose tingles”
 int test_hallucinated_colors(uint16_t i);       // hallucinálva az üzenetek színe véletlen bájitalszín

@@ -115,6 +115,7 @@ const char text_everything_dark[] = "oh, bummer! Everything is dark! Help!";
 const char text_start_to_float[] = "you start to float in the air";
 const char text_floating_wow[] = "oh, wow! You're floating in the air!";
 const char text_hands_begin_to_glow[] = "your hands begin to glow \1";
+const char text_scroll_has_map[] = "oh, now this scroll has a map on it";
 const char text_monster_freezes[] = "the monster freezes";
 const char text_monsters_freeze[] = "the monsters around you freeze";
 const char text_strange_sense_of_loss[] = "you feel a strange sense of loss";
