@@ -53,7 +53,10 @@ if /i "%~1"=="test" if not exist "src\dev\main_test_%~2.c" (
 
 if not exist build mkdir build
 
-"%OSCAR64%" -O2 %DEFS% "-o=build\%NAME%.prg" "-d64=build\%NAME%.d64" %SOURCES%
+rem a fejlesztoi build meretre fordul (-Os), kulonben nem ferne el; a jatek es a tesztprogramok -O2-vel
+set OPT=-O2
+if /i "%~1"=="dev" set OPT=-Os
+"%OSCAR64%" %OPT% %DEFS% "-o=build\%NAME%.prg" "-d64=build\%NAME%.d64" %SOURCES%
 if errorlevel 1 goto fail
 
 for /f "tokens=1,3" %%a in ('findstr /c:"HEAP, heap" build\%NAME%.map') do set /a FREE=0x%%b-0x%%a
