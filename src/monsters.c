@@ -331,8 +331,10 @@ uint8_t choose_monster_destination(const struct Monster *monster)
 
     // tárgyanként külön dobás, a padló listájának sorrendjében
     for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
-        const struct FloorPosition *position = &get_item(index)->location.floor_position;
-        // ide jön: a scare monster tekercs nem lehet célpont
+        const struct Item *item = get_item(index);
+        // a scare monster tekercs nem lehet célpont
+        if (item->type == ITEM_TYPE_SCROLL && item->which == SCROLL_SCARE_MONSTER) continue;
+        const struct FloorPosition *position = &item->location.floor_position;
         if (get_room_at(position->x, position->y) != monster->room) continue;
         if (rnd(100) >= carry_chance) continue;
         if (!is_destination_of_other_monster(monster, index)) return index;

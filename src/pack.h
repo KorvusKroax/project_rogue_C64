@@ -38,7 +38,8 @@ uint8_t add_item_to_pack(uint8_t index);
 
 // a padlón fekvő tárgy felvétele: az arany a pénzhez adódik („you found <n> gold pieces”), más tárgy a csomagba kerül
 // („you now have <név> (<betű>)”), és a felvett tárgy lekerül a padlóról; ha nem fér a csomagba, a padlón marad
-// („there's no room in your pack”, utána „you moved onto <név>”)
+// („there's no room in your pack”, utána „you moved onto <név>”); a csomagba került tárgy (a köteg) ITEM_FOUND-ot kap, és az
+// ITEM_FOUND-os scare monster tekercs porrá válik („the scroll turns to dust as you pick it up”), betelt csomagnál is
 void pick_up_item(uint8_t index);
 
 // az `m` parancs üzenete a padlón fekvő tárgyra lépve: „you moved onto <név>”

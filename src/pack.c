@@ -168,7 +168,13 @@ void pick_up_item(uint8_t index)
         message_format(text_found_gold, NULL, NULL, amount);
         return;
     }
-    // ide jön: a már látott scare monster tekercs porrá válik
+    // a scare monster tekercs porrá válik, ha már volt a csomagban (ISFOUND): betelt csomagnál is
+    if (item->type == ITEM_TYPE_SCROLL && item->which == SCROLL_SCARE_MONSTER && (item->flags & ITEM_FOUND)) {
+        take_item_from_floor(index);
+        free_item(index);
+        message(text_scroll_turns_to_dust);
+        return;
+    }
 
     if (!has_pack_room_for(index)) {
         message(text_no_room_in_pack);
@@ -178,9 +184,10 @@ void pick_up_item(uint8_t index)
 
     take_item_from_floor(index);
     uint8_t pack_index = add_item_to_pack(index);
-    // ide jön: a tárgy megtaláltnak számít (ISFOUND)
+    // a tárgy (a köteg) már volt a csomagban: a scare monster tekercs ebből tudja, hogy a következő felvételkor porrá válik
+    struct Item *pack_item = get_item(pack_index);
+    pack_item->flags |= ITEM_FOUND;
 
-    const struct Item *pack_item = get_item(pack_index);
     char letter_text[2] = { pack_item->location.pack_letter, 0 };
     message_format(text_you_now_have, format_item_name(pack_item), letter_text, 0);
 }

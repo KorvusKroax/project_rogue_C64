@@ -132,6 +132,7 @@ extern const char text_strange_sense_of_loss[];
 extern const char text_fall_asleep[];
 extern const char text_armor_glows[];               // \1: a szín
 extern const char text_maniacal_laughter[];
+extern const char text_scroll_turns_to_dust[];      // a felvételkor porrá váló scare monster tekercs (pack.c)
 extern const char text_smell_food[];                // az étel-képernyő üzenete; a --More--t a képernyő teszi hozzá
 extern const char text_nose_tingles[];
 extern const char text_weapon_glows[];              // \1: a fegyver típusneve, \2: a szín

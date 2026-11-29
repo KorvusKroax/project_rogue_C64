@@ -26,15 +26,15 @@ static bool is_beside_player(uint8_t x, uint8_t y)
 }
 
 // a szörny a from mezőről a szomszédos x, y mezőre léphet: a térképen van, járható, nem áll rajta szörny (az álcázott xeroc sem),
-// és átlósan nem sarkon át; a játékos mezője is ilyen, oda támadni lép
+// nem fekszik rajta scare monster tekercs, és átlósan nem sarkon át; a játékos mezője is ilyen, oda támadni lép, de a scare monster
+// tekercsen álló játékost nem támadja meg
 static bool is_monster_step_allowed(uint8_t from_x, uint8_t from_y, uint8_t x, uint8_t y)
 {
     if (!is_on_map(x, y)) return false;
     if (!is_diagonal_step_allowed(from_x, from_y, x, y)) return false;
     if (!is_walkable_character(get_map_character(x, y))) return false;
     if (get_map_flags(x, y) & TILE_MONSTER) return false;
-    // ide jön: scare monster tekercsre nem lép
-    return true;
+    return !is_scare_monster_scroll_at(x, y);
 }
 
 // zavarodott lépés: egy véletlen szomszédos mező, vagy a saját mező, ha oda nem léphet (rndmove)

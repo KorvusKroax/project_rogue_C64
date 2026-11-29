@@ -8,6 +8,7 @@
 #include "../platform/charset.h"
 #include "../platform/key.h"
 #include "../platform/platform.h"
+#include "../chase.h"
 #include "../combat.h"
 #include "../item_names.h"
 #include "../items.h"
@@ -584,6 +585,126 @@ int test_identify_scrolls(uint16_t i)
 
     memset(game.potion_knowledge, SUBTYPE_UNKNOWN, sizeof(game.potion_knowledge));
     memset(game.stick_knowledge, SUBTYPE_UNKNOWN, sizeof(game.stick_knowledge));
+    clear_scroll_scene();
+    return ok;
+}
+
+// egy scare monster tekercs a padlóra, a játékos mezőjére; az eredmény a tárgy indexe
+static uint8_t put_scare_monster_under_player(void)
+{
+    uint8_t index = create_item(ITEM_TYPE_SCROLL, SCROLL_SCARE_MONSTER);
+    put_item_on_floor(index, game.player.x, game.player.y);
+    return index;
+}
+
+int test_scare_monster_pickup(uint16_t i)
+{
+    put_scroll_scene();
+    set_map_character(game.player.x, game.player.y, CHAR_FLOOR);
+
+    // az első felvétel rendben, és a tekercs megtaláltnak számít
+    uint8_t scroll = put_scare_monster_under_player();
+    message_clear();
+    pick_up_item(scroll);
+    bool ok = is_item_in_pack(scroll) && (get_item(scroll)->flags & ITEM_FOUND);
+    ok = ok && is_message_bar_text("You now have a scroll of scare monster (a).");
+
+    // lerakva, majd újra felvéve porrá válik: lekerül a padlóról, és a rekordja felszabadul
+    drop_item(scroll);
+    message_clear();
+    pick_up_item(scroll);
+    ok = ok && is_message_bar_text("The scroll turns to dust as you pick it up.");
+    ok = ok && game.first_pack_item == NO_ITEM && game.first_floor_item == NO_ITEM && game.item_count == 0;
+    ok = ok && get_map_character(game.player.x, game.player.y) == CHAR_FLOOR;
+
+    // a kötegből lerakott darab is viszi a jelzőt; a köteg maradéka a csomagban marad
+    uint8_t stack = put_scare_monster_under_player();
+    pick_up_item(stack);
+    pick_up_item(put_scare_monster_under_player());
+    drop_item(stack);
+    uint8_t piece = game.first_floor_item;
+    ok = ok && piece != stack && (get_item(piece)->flags & ITEM_FOUND);
+    pick_up_item(piece);
+    ok = ok && game.first_floor_item == NO_ITEM && is_item_in_pack(stack) && get_item(stack)->count == 1;
+
+    // betelt csomagnál is porrá válik
+    drop_item(stack);
+    uint8_t potions = add_item_to_pack(create_item(ITEM_TYPE_POTION, POTION_HEALING));
+    get_item(potions)->count = MAX_PACK;
+    message_clear();
+    pick_up_item(game.first_floor_item);
+    ok = ok && is_message_bar_text("The scroll turns to dust as you pick it up.") && game.first_floor_item == NO_ITEM;
+
+    clear_scroll_scene();
+    return ok;
+}
+
+#define SCARE_TEST_ROUNDS  30                   // ennyi körön át lép a szörny a scare monster tekercsen álló játékos felé
+
+int test_scare_monster_floor(uint16_t i)
+{
+    put_scroll_scene();
+    uint8_t x = SCROLL_PLAYER_X;
+    uint8_t y = SCROLL_PLAYER_Y;
+
+    // 5 × 3 padló; a játékos és a mellette lévő mező alatt scare monster tekercs, a túloldalon egy üldöző szörny
+    for (uint8_t tile_y = y - 1; tile_y <= y + 1; tile_y++) {
+        for (uint8_t tile_x = x - 2; tile_x <= x + 2; tile_x++) {
+            set_map_character(tile_x, tile_y, CHAR_FLOOR);
+        }
+    }
+    put_scare_monster_under_player();
+    put_item_on_floor(create_item(ITEM_TYPE_SCROLL, SCROLL_SCARE_MONSTER), x + 1, y);
+    struct Monster *monster = get_monster(create_monster(SCROLL_TEST_MONSTER, x + 2, y));
+    start_monster_running(monster);
+
+    // a szörny egyik tekercsre sem lép rá, zavarodottan sem, és a játékost sem támadja meg
+    bool ok = true;
+    for (uint8_t round = 0; round < SCARE_TEST_ROUNDS; round++) {
+        if (round % 2 == 0) {
+            monster->flags |= MONSTER_CONFUSED;
+        }
+        move_monsters();
+        ok = ok && !(monster->x == x + 1 && monster->y == y) && !(monster->x == x && monster->y == y);
+    }
+    ok = ok && game.player.hit_points == game.player.max_hit_points;
+
+    // a zavarodott játékos sem lép rá: a kőzet felé lépne, és a véletlen lépés egyetlen járható célja a mellette fekvő tekercs
+    remove_monster(monster);
+    for (uint8_t tile_y = y - 1; tile_y <= y + 1; tile_y++) {
+        for (uint8_t tile_x = x - 2; tile_x <= x + 2; tile_x++) {
+            if (tile_y != y || (tile_x != x && tile_x != x + 1)) {
+                set_map_character(tile_x, tile_y, CHAR_SOLID_ROCK);
+            }
+        }
+    }
+    game.timers[TIMER_CONFUSION] = SCROLL_TEST_TIMER_TURNS;
+    for (uint8_t round = 0; round < SCARE_TEST_ROUNDS; round++) {
+        move_player(-1, 0);
+    }
+    ok = ok && game.player.x == x && game.player.y == y;
+    game.timers[TIMER_CONFUSION] = 0;
+
+    clear_scroll_scene();
+    return ok;
+}
+
+int test_scare_monster_destination(uint16_t i)
+{
+    put_scroll_scene();
+
+    // a nimfa mindig a szobája első tárgyára megy; a játékos más szobában van, így a nimfát nem látja
+    struct Monster *nymph = get_monster(create_monster('N', SCROLL_PLAYER_X + 5, SCROLL_PLAYER_Y));
+    game.player.room = 1;
+    uint8_t potion = create_item(ITEM_TYPE_POTION, POTION_HEALING);
+    put_item_on_floor(potion, SCROLL_PLAYER_X + 6, SCROLL_PLAYER_Y);
+    put_item_on_floor(create_item(ITEM_TYPE_SCROLL, SCROLL_SCARE_MONSTER), SCROLL_PLAYER_X + 7, SCROLL_PLAYER_Y);
+
+    // a lista elején a tekercs, de a célpont a bájital; nélküle a játékos
+    bool ok = choose_monster_destination(nymph) == potion;
+    take_item_from_floor(potion);
+    ok = ok && choose_monster_destination(nymph) == DESTINATION_PLAYER;
+
     clear_scroll_scene();
     return ok;
 }

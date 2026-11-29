@@ -32,6 +32,7 @@
 #define ITEM_KNOWN      0x02                    // azonosítva: a nevében látszik a bónusza, a töltése, a gyűrűmódja (ISKNOW)
 #define ITEM_ROOM_GOLD  0x04                    // a szoba aranya: a szint berendezésekor lerakott arany, ezt őrzi a kapzsi szörny (ROOMGOLD)
 #define ITEM_PROTECTED  0x08                    // a páncél véd a rozsdától (ISPROT)
+#define ITEM_FOUND      0x10                    // a tárgy már volt a csomagban: minden felvételkor beáll, a lerakott darab is viszi (ISFOUND)
 
 // az étel altípusai
 #define FOOD_RATION  0

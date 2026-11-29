@@ -31,7 +31,8 @@ bool is_diagonal_step_allowed(uint8_t from_x, uint8_t from_y, uint8_t to_x, uint
 }
 
 // a zavarodott véletlen lépés (rndmove) a játékos mezőjéről a step_x, step_y irányba: nem helyben maradás, a célmező a térképen van,
-// járható, nem sarkon át vezet, és nem áll rajta szörny; az álcázott xerocra léphet, azt megtámadja
+// járható, nem sarkon át vezet, nem áll rajta szörny, és nem fekszik rajta scare monster tekercs; az álcázott xerocra léphet, azt
+// megtámadja
 static bool is_random_step_allowed(int8_t step_x, int8_t step_y)
 {
     if (step_x == 0 && step_y == 0) return false;
@@ -51,8 +52,7 @@ static bool is_random_step_allowed(int8_t step_x, int8_t step_y)
         const struct Monster *monster = get_monster(monster_index);
         if (monster->disguise == monster->type) return false;
     }
-    // ide jön: scare monster tekercsre nem lép
-    return true;
+    return !is_scare_monster_scroll_at(target_x, target_y);
 }
 
 // a lépés; tárgyra lépve a tárgyat felveszi, vagy (az `m` parancsnál) csak kiírja; igaz, ha időt vitt

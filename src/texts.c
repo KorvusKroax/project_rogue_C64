@@ -122,6 +122,7 @@ const char text_strange_sense_of_loss[] = "you feel a strange sense of loss";
 const char text_fall_asleep[] = "you fall asleep";
 const char text_armor_glows[] = "your armor glows \1 for a moment";
 const char text_maniacal_laughter[] = "you hear maniacal laughter in the distance";
+const char text_scroll_turns_to_dust[] = "the scroll turns to dust as you pick it up";
 const char text_smell_food[] = "your nose tingles and you smell food";
 const char text_nose_tingles[] = "your nose tingles";
 const char text_weapon_glows[] = "your \1 glows \2 for a moment";
