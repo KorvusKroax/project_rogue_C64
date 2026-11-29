@@ -36,6 +36,12 @@ void reroll_hallucinated_characters(void);
 
 uint8_t calculate_character_left_behind(void);
 
+// a keresés esélyei: a rejtett mező 1/(SECRET_..._ODDS + nehezítés) eséllyel kerül elő; hallucinálva és vakon a nehezítés nő
+#define SECRET_DOOR_ODDS              5         // default: 5
+#define SECRET_PASSAGE_ODDS           3         // default: 3
+#define SEARCH_HALLUCINATION_PENALTY  3         // default: 3
+#define SEARCH_BLINDNESS_PENALTY      2         // default: 2
+
 // keresés: a játékos körüli 8 mező közül a rejtettek esélyre előkerülnek; titkos ajtónál üzenet
 void search_around(void);
 

@@ -303,15 +303,21 @@ bool try_to_find_hidden_tile(uint8_t x, uint8_t y)
 {
     if (get_map_flags(x, y) & TILE_REAL) return false;
 
-    // ide jön: hallucinálva +3, vakon +2
+    // hallucinálva és vakon nehezebb megtalálni
     uint8_t penalty = 0;
+    if (game.timers[TIMER_HALLUCINATION] > 0) {
+        penalty += SEARCH_HALLUCINATION_PENALTY;
+    }
+    if (game.timers[TIMER_BLINDNESS] > 0) {
+        penalty += SEARCH_BLINDNESS_PENALTY;
+    }
     uint8_t character = get_map_character(x, y);
 
     if (character == CHAR_WALL_HORIZONTAL || character == CHAR_WALL_VERTICAL) {
-        if (rnd(5 + penalty) != 0) return false;
+        if (rnd(SECRET_DOOR_ODDS + penalty) != 0) return false;
         set_map_character(x, y, CHAR_DOOR);
     } else if (character == CHAR_SOLID_ROCK) {
-        if (rnd(3 + penalty) != 0) return false;
+        if (rnd(SECRET_PASSAGE_ODDS + penalty) != 0) return false;
         set_map_character(x, y, CHAR_PASSAGE);
     } else {
         // ide jön: rejtett csapda (a padló jele)

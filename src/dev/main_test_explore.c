@@ -11,6 +11,7 @@ static const struct DevTest explore_tests[] = {
     { "RUN-BLIND", test_blind_run, 1 },
     { "MOVE-STAIRS SEEN", test_stairs_seen_by_step, 1 },
     { "SEARCH-HIDDEN", test_search, 1 },
+    { "SEARCH-PENALTY", test_search_penalty, 1 },
 };
 
 int main(void)

@@ -1179,3 +1179,43 @@ int test_search(uint16_t i)
     clear_map();
     return true;
 }
+
+#define SEARCH_PENALTY_TEST_SEED       1
+#define SEARCH_PENALTY_TEST_TRIES      400      // ennyi próba esélyenként
+#define SEARCH_PENALTY_TEST_TOLERANCE  15       // az elvárt találatszámtól ennyi eltérés megengedett (kb. két szórásnyi)
+
+// a titkos ajtó SEARCH_PENALTY_TEST_TRIES próbából kb. annyiszor kerül elő, amennyit az 1/odds esély ad; minden találat után újra
+// elrejtve
+static bool is_secret_door_found_with_odds(uint8_t odds)
+{
+    uint16_t found_count = 0;
+    for (uint16_t attempt = 0; attempt < SEARCH_PENALTY_TEST_TRIES; attempt++) {
+        put_test_tile(0, 0, CHAR_WALL_VERTICAL);
+        remove_map_flags(BASE_X, BASE_Y, TILE_REAL);
+        if (try_to_find_hidden_tile(BASE_X, BASE_Y)) {
+            found_count++;
+        }
+    }
+    uint16_t expected_count = SEARCH_PENALTY_TEST_TRIES / odds;
+    return found_count + SEARCH_PENALTY_TEST_TOLERANCE >= expected_count && found_count <= expected_count + SEARCH_PENALTY_TEST_TOLERANCE;
+}
+
+// hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 1/5 helyett 1/8, 1/7, mindkettővel 1/10; az időzítők itt nem
+// ketyegnek
+int test_search_penalty(uint16_t i)
+{
+    clear_map();
+    game.seed = SEARCH_PENALTY_TEST_SEED;
+
+    bool ok = is_secret_door_found_with_odds(SECRET_DOOR_ODDS);
+    game.timers[TIMER_HALLUCINATION] = 1;
+    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY);
+    game.timers[TIMER_BLINDNESS] = 1;
+    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY + SEARCH_BLINDNESS_PENALTY);
+    game.timers[TIMER_HALLUCINATION] = 0;
+    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_BLINDNESS_PENALTY);
+    game.timers[TIMER_BLINDNESS] = 0;
+
+    clear_map();
+    return ok;
+}

@@ -36,6 +36,7 @@ int test_passage_turn(uint16_t i);
 int test_blind_run(uint16_t i);
 int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
 int test_search(uint16_t i);
+int test_search_penalty(uint16_t i);            // hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 400 próbából 1/5, 1/8, 1/7, 1/10 szerint, rögzített maggal
 int test_monster_types(uint16_t i);
 int test_monster_table(uint16_t i);
 int test_monster_order(uint16_t i);
