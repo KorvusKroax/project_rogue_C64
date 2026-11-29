@@ -136,6 +136,12 @@ int test_potion_values(uint16_t i);             // az i. seeddel: a poison, a ga
 int test_read_item(uint16_t i);                 // az `r`: a `*` lista csak tekercs; a nem tekercs marad; kötegből egy darab fogy, a kéz kiürül; az utolsó darab rekordja felszabadul
 int test_read_look(uint16_t i);                 // olvasás után a szomszédos szörny azonnal a képernyőn van (look_around)
 int test_scroll_identification(uint16_t i);     // olvasáskor mely típusok azonosítódnak, a többinél a kérdés; az azonosított típus neve felszabadul
+int test_scroll_messages(uint16_t i);           // a monster confusion, a sleep (az alvás ideje), a scare monster, a remove curse (hallucinálva is) és az aggravate monsters üzenete és hatása
+int test_hold_monster(uint16_t i);              // a hold monster a négyzetben az ébren lévő szörnyeket állítja meg, az egy és a több szörny üzenetével; ha nincs ilyen, „strange sense of loss”, és nem azonosítódik
+int test_enchant_scrolls(uint16_t i);           // enchant armor, protect armor, enchant weapon (páncél, fegyver nélkül is), remove curse: a bónuszok, az átok és a védelem, az üzenetek
+int test_food_detection(uint16_t i);            // a food detection csak a padló ételére azonosítódik, és ekkor az étel-képernyő megjelenik; különben „your nose tingles”
+int test_hallucinated_colors(uint16_t i);       // hallucinálva az üzenetek színe véletlen bájitalszín
+int test_monster_confusion_hit(uint16_t i);     // a monster confusion után az első találat összezavarja a szörnyet, a két üzenettel; vakon csak az elsővel; ha a szörny meghal, a második elmarad
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

@@ -313,12 +313,21 @@ bool attack_monster(struct Monster *monster)
     const char *monster_name = prepare_monster_name(monster);
     bool did_hit = roll_player_attack(monster);
     report_attack(text_player_hits, text_player_misses, did_hit, text_you, monster_name);
+    if (!did_hit) return false;
 
-    // ide jön: CANHUH
-    if (did_hit && monster->hit_points <= 0) {
-        kill_monster(monster);
+    // a monster confusion elsülése (CANHUH): a szörny összezavarodik; az üzenete f-harc közben is megjelenik
+    bool is_confused_now = game.can_confuse_monster;
+    if (is_confused_now) {
+        monster->flags |= MONSTER_CONFUSED;
+        game.can_confuse_monster = false;
+        message_format(text_hands_stop_glowing, choose_hallucinated_color(POTION_COLOR_RED), NULL, 0);
     }
-    return did_hit;
+    if (monster->hit_points <= 0) {
+        kill_monster(monster);
+    } else if (is_confused_now && game.timers[TIMER_BLINDNESS] == 0) {
+        message_format(text_appears_confused, monster_name, NULL, 0);
+    }
+    return true;
 }
 
 // az Ice monster fagyasztása: a fagyott körök összeadódnak, és ha túl sok lesz, a játékos megfagy;

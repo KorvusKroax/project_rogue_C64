@@ -1,20 +1,191 @@
 #include "scrolls.h"
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
+#include "platform/platform.h"
+#include "detection.h"
 #include "explore.h"
 #include "item_names.h"
 #include "items.h"
+#include "map.h"
 #include "message.h"
+#include "monsters.h"
 #include "pack.h"
+#include "rng.h"
+#include "state.h"
 #include "texts.h"
+#include "timers.h"
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
 #pragma optimize(size)
 
-// az elolvasott tekercs azonosítása (8.3): a magic mapping, a sleep és az öt identify tekercs mindig azonosítódik; a hold monster,
-// a food detection és a teleportation azonosítása a hatásán múlik; a többi nem azonosítódik
+// a cselekvésképtelenség számlálója 8 bites
+#if SLEEP_TURNS_MIN + SLEEP_TURNS_RANGE - 1 > 0xff
+    #error "az alvás ideje nem fér a 8 bites számlálóba"
+#endif
+
+// a távolság előjeles 8 bites
+#if HOLD_MONSTER_DISTANCE > 127
+    #error "a hold monster távolsága előjeles 8 bites"
+#endif
+
+// hold monster: a játékos körüli négyzetben (HOLD_MONSTER_DISTANCE) az ébren lévő szörnyek megállnak; ha volt ilyen, azonosítódik
+static void hold_monsters(void)
+{
+    uint8_t held_count = 0;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        struct Monster *monster = get_monster(index);
+        int8_t offset_x = monster->x - game.player.x;
+        int8_t offset_y = monster->y - game.player.y;
+        if (offset_x < -HOLD_MONSTER_DISTANCE || offset_x > HOLD_MONSTER_DISTANCE) continue;
+        if (offset_y < -HOLD_MONSTER_DISTANCE || offset_y > HOLD_MONSTER_DISTANCE) continue;
+        if (!(monster->flags & MONSTER_RUNNING)) continue;
+
+        monster->flags = (monster->flags & ~MONSTER_RUNNING) | MONSTER_HELD;
+        held_count++;
+    }
+
+    if (held_count == 0) {
+        message(text_strange_sense_of_loss);
+        return;
+    }
+    message(held_count == 1 ? text_monster_freezes : text_monsters_freeze);
+    identify_item_type(ITEM_TYPE_SCROLL, SCROLL_HOLD_MONSTER);
+}
+
+// enchant armor: a viselt páncél védelme eggyel jobb, és nem átkozott; páncél nélkül nincs hatás és üzenet sem
+static void enchant_armor(void)
+{
+    if (game.worn_armor == NO_ITEM) return;
+
+    struct Item *armor = get_item(game.worn_armor);
+    // a kisebb érték a jobb; a 8 bites érték nem fordul át
+    if (armor->properties.armor_class > INT8_MIN) {
+        armor->properties.armor_class--;
+    }
+    armor->flags &= ~ITEM_CURSED;
+    message_format(text_armor_glows, choose_hallucinated_color(POTION_COLOR_SILVER), NULL, 0);
+}
+
+// enchant weapon: a kézben tartott fegyver nem átkozott, és fele-fele eséllyel a találati vagy a sebzésbónusza nő eggyel; üres kéznél és
+// nem fegyvernél „you feel a strange sense of loss”
+static void enchant_weapon(void)
+{
+    uint8_t index = game.wielded_item;
+    if (index == NO_ITEM || get_item(index)->type != ITEM_TYPE_WEAPON) {
+        message(text_strange_sense_of_loss);
+        return;
+    }
+
+    struct Item *weapon = get_item(index);
+    weapon->flags &= ~ITEM_CURSED;
+    // a 8 bites érték nem fordul át
+    int8_t *bonus = rnd(2) == 0 ? &weapon->properties.weapon.hit_bonus : &weapon->properties.weapon.damage_bonus;
+    if (*bonus < INT8_MAX) {
+        (*bonus)++;
+    }
+    message_format(text_weapon_glows, get_text_from_table(text_weapon_names, weapon->which), choose_hallucinated_color(POTION_COLOR_BLUE), 0);
+}
+
+// a tárgy (ha van) már nem átkozott
+static void uncurse_item(uint8_t index)
+{
+    if (index != NO_ITEM) {
+        get_item(index)->flags &= ~ITEM_CURSED;
+    }
+}
+
+// a padlón fekvő étel (food detection): a lista első ilyen tárgya, NO_ITEM, ha nincs
+static uint8_t find_floor_food(void)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        if (get_item(index)->type == ITEM_TYPE_FOOD) return index;
+    }
+    return NO_ITEM;
+}
+
+// az étel-képernyő jelei (show_detection_screen): a padló ételei a helyükön
+static void draw_food_marks(void)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        const struct Item *item = get_item(index);
+        if (item->type == ITEM_TYPE_FOOD) {
+            draw_detection_mark(item->location.floor_position.x, item->location.floor_position.y, CHAR_FOOD);
+        }
+    }
+}
+
+// food detection: ha a padlón van étel, azonosítódik, és az ételek az észlelés-képernyőn jelennek meg; különben „your nose tingles”
+static void detect_food(void)
+{
+    if (find_floor_food() == NO_ITEM) {
+        message(text_nose_tingles);
+        return;
+    }
+    identify_item_type(ITEM_TYPE_SCROLL, SCROLL_FOOD_DETECTION);
+    show_detection_screen(draw_food_marks, text_smell_food);
+}
+
+// a tekercs hatása (8.3)
+static void apply_scroll_effect(uint8_t which)
+{
+    switch (which) {
+        case SCROLL_MONSTER_CONFUSION:
+            game.can_confuse_monster = true;
+            message_format(text_hands_begin_to_glow, choose_hallucinated_color(POTION_COLOR_RED), NULL, 0);
+            break;
+        // ide jön: magic mapping
+        case SCROLL_HOLD_MONSTER:
+            hold_monsters();
+            break;
+        case SCROLL_SLEEP:
+            // a játékos épp cselekszik, így a számláló eddig 0 volt
+            game.turns_unable_to_act = rnd(SLEEP_TURNS_RANGE) + SLEEP_TURNS_MIN;
+            message(text_fall_asleep);
+            break;
+        case SCROLL_ENCHANT_ARMOR:
+            enchant_armor();
+            break;
+        // ide jön: az öt identify tekercs
+        case SCROLL_SCARE_MONSTER:
+            message(text_maniacal_laughter);
+            break;
+        case SCROLL_FOOD_DETECTION:
+            detect_food();
+            break;
+        // ide jön: teleportation
+        case SCROLL_ENCHANT_WEAPON:
+            enchant_weapon();
+            break;
+        // ide jön: create monster
+        case SCROLL_REMOVE_CURSE:
+            uncurse_item(game.worn_armor);
+            uncurse_item(game.wielded_item);
+            // ide jön: a két felhúzott gyűrű
+            message(choose_hallucinated_text(text_watching_over_you, text_universal_oneness));
+            break;
+        case SCROLL_AGGRAVATE_MONSTERS:
+            for (uint8_t index = 1; index <= game.monster_count; index++) {
+                start_monster_running(get_monster(index));
+            }
+            message(text_humming_noise);
+            break;
+        case SCROLL_PROTECT_ARMOR:
+            if (game.worn_armor == NO_ITEM) {
+                message(text_strange_sense_of_loss);
+                break;
+            }
+            get_item(game.worn_armor)->flags |= ITEM_PROTECTED;
+            message_format(text_shimmering_shield, choose_hallucinated_color(POTION_COLOR_GOLD), NULL, 0);
+            break;
+    }
+}
+
+// az elolvasott tekercs azonosítása (8.3): a magic mapping, a sleep és az öt identify tekercs mindig azonosítódik; a hold monster
+// és a food detection azonosítását a hatása végzi, a teleportationét is; a többi nem azonosítódik
 static void identify_read_scroll(uint8_t which)
 {
     bool is_identify_scroll = which >= SCROLL_IDENTIFY_POTION && which <= SCROLL_IDENTIFY_RING_OR_STICK;
@@ -34,7 +205,7 @@ void read_scroll(uint8_t index)
     // az altípus a darab elfogyása előtt: az utolsó darab rekordja felszabadul, ezért a kérdés is a típusé
     uint8_t which = item->which;
     use_up_pack_item(index);
-    // ide jön: a tekercs hatása (8.3)
+    apply_scroll_effect(which);
     identify_read_scroll(which);
     // a hatás eredménye azonnal a képernyőre kerül, és a szomszédos szörnyek még a lépésük előtt felébredhetnek
     look_around(true);

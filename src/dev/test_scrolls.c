@@ -6,6 +6,8 @@
 #include <string.h>
 
 #include "../platform/key.h"
+#include "../platform/platform.h"
+#include "../combat.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
@@ -16,6 +18,7 @@
 #include "../rooms.h"
 #include "../scrolls.h"
 #include "../state.h"
+#include "../texts.h"
 #include "../view.h"
 
 // a játékos helye: a mellette álló szörny látszik
@@ -162,6 +165,255 @@ int test_scroll_identification(uint16_t i)
     game.scroll_knowledge[SCROLL_MAGIC_MAPPING] = name_index;
     ok = ok && !read_new_scroll_with_keys(SCROLL_MAGIC_MAPPING, NAMING_KEY_ESCAPE);
     ok = ok && game.scroll_knowledge[SCROLL_MAGIC_MAPPING] == SUBTYPE_IDENTIFIED && store_name("y") == name_index;
+
+    clear_scroll_scene();
+    return ok;
+}
+
+// egy új which tekercs elolvasása üres üzenetsávval; igaz, ha utána ez a szöveg áll a sávban (NULL: a sáv üres)
+static bool is_read_message(uint8_t which, const char *text)
+{
+    message_clear();
+    read_scroll(add_scroll_to_pack(which));
+    return text ? is_message_bar_text(text) : is_message_bar_empty();
+}
+
+// egy új which tekercs elolvasása elnevezett típussal, így kérdés egyik esetben sincs; igaz, ha a típus azonosítódott (a neve ekkor
+// felszabadult); utána a típus újra azonosított
+static bool is_identified_when_read(uint8_t which)
+{
+    uint8_t name_index = store_name("x");
+    game.scroll_knowledge[which] = name_index;
+    read_scroll(add_scroll_to_pack(which));
+    bool is_identified = game.scroll_knowledge[which] == SUBTYPE_IDENTIFIED;
+    if (!is_identified) {
+        free_name(name_index);
+    }
+    game.scroll_knowledge[which] = SUBTYPE_IDENTIFIED;
+    return is_identified;
+}
+
+#define SCROLL_TEST_TIMER_TURNS  100            // a próba előtt futó időzítők ennyi körrel indulnak
+
+int test_scroll_messages(uint16_t i)
+{
+    put_scroll_scene();
+
+    // monster confusion: a következő sikeres ütés összezavarja a szörnyet
+    bool ok = is_read_message(SCROLL_MONSTER_CONFUSION, "Your hands begin to glow red.") && game.can_confuse_monster;
+
+    // sleep: SLEEP_TURNS_MIN..SLEEP_TURNS_MIN + SLEEP_TURNS_RANGE - 1 kör alvás
+    ok = ok && is_read_message(SCROLL_SLEEP, "You fall asleep.");
+    ok = ok && game.turns_unable_to_act >= SLEEP_TURNS_MIN && game.turns_unable_to_act < SLEEP_TURNS_MIN + SLEEP_TURNS_RANGE;
+    game.turns_unable_to_act = 0;
+
+    ok = ok && is_read_message(SCROLL_SCARE_MONSTER, "You hear maniacal laughter in the distance.");
+    ok = ok && is_read_message(SCROLL_REMOVE_CURSE, "You feel as if somebody is watching over you.");
+    game.timers[TIMER_HALLUCINATION] = SCROLL_TEST_TIMER_TURNS;
+    ok = ok && is_read_message(SCROLL_REMOVE_CURSE, "You feel in touch with the Universal Oneness.");
+    game.timers[TIMER_HALLUCINATION] = 0;
+
+    // aggravate monsters: az alvó és a megállított szörny is üldöz
+    struct Monster *sleeping = get_monster(create_monster(SCROLL_TEST_MONSTER, SCROLL_PLAYER_X + 3, SCROLL_PLAYER_Y));
+    struct Monster *held = get_monster(create_monster(SCROLL_TEST_MONSTER, SCROLL_PLAYER_X - 3, SCROLL_PLAYER_Y));
+    held->flags |= MONSTER_HELD;
+    ok = ok && is_read_message(SCROLL_AGGRAVATE_MONSTERS, "You hear a high pitched humming noise.");
+    ok = ok && (sleeping->flags & (MONSTER_RUNNING | MONSTER_HELD)) == MONSTER_RUNNING;
+    ok = ok && (held->flags & (MONSTER_RUNNING | MONSTER_HELD)) == MONSTER_RUNNING;
+
+    clear_scroll_scene();
+    return ok;
+}
+
+// a hold monster próbájának szörnye a játékoshoz képest offset_x, offset_y-ra, ébren vagy alva; a szörnyek nem látszanak (kőzeten állnak)
+static struct Monster *create_hold_test_monster(int8_t offset_x, int8_t offset_y, bool is_running)
+{
+    struct Monster *monster = get_monster(create_monster(SCROLL_TEST_MONSTER, SCROLL_PLAYER_X + offset_x, SCROLL_PLAYER_Y + offset_y));
+    if (is_running) {
+        monster->flags |= MONSTER_RUNNING;
+    }
+    return monster;
+}
+
+// a szörny megállt-e: nem üldöz, és meg van állítva
+static bool is_monster_held(const struct Monster *monster)
+{
+    return (monster->flags & (MONSTER_RUNNING | MONSTER_HELD)) == MONSTER_HELD;
+}
+
+int test_hold_monster(uint16_t i)
+{
+    put_scroll_scene();
+
+    // szörny nélkül nincs hatás, és nem azonosítódik
+    message_clear();
+    bool ok = !is_identified_when_read(SCROLL_HOLD_MONSTER) && is_message_bar_text("You feel a strange sense of loss.");
+
+    // a négyzet sarkán álló ébren lévő szörny megáll, a négyzeten kívüli és az alvó nem
+    struct Monster *corner = create_hold_test_monster(HOLD_MONSTER_DISTANCE, -HOLD_MONSTER_DISTANCE, true);
+    struct Monster *outside = create_hold_test_monster(HOLD_MONSTER_DISTANCE + 1, 0, true);
+    struct Monster *sleeping = create_hold_test_monster(-HOLD_MONSTER_DISTANCE, 0, false);
+    message_clear();
+    ok = ok && is_identified_when_read(SCROLL_HOLD_MONSTER) && is_message_bar_text("The monster freezes.");
+    ok = ok && is_monster_held(corner) && (outside->flags & (MONSTER_RUNNING | MONSTER_HELD)) == MONSTER_RUNNING;
+    ok = ok && !(sleeping->flags & (MONSTER_RUNNING | MONSTER_HELD));
+
+    // több szörnynél a többes szám; a már megállított szörny nem számít
+    struct Monster *other = create_hold_test_monster(0, HOLD_MONSTER_DISTANCE, true);
+    sleeping->flags |= MONSTER_RUNNING;
+    ok = ok && is_read_message(SCROLL_HOLD_MONSTER, "The monsters around you freeze.") && is_monster_held(other) && is_monster_held(sleeping);
+    ok = ok && is_read_message(SCROLL_HOLD_MONSTER, "You feel a strange sense of loss.");
+
+    clear_scroll_scene();
+    return ok;
+}
+
+#define ENCHANT_TEST_ARMOR_CLASS  5             // a próba páncéljának védelme
+
+int test_enchant_scrolls(uint16_t i)
+{
+    put_scroll_scene();
+
+    // páncél nélkül az enchant armor semmit nem csinál, a protect armor „strange sense of loss”
+    bool ok = is_read_message(SCROLL_ENCHANT_ARMOR, NULL);
+    ok = ok && is_read_message(SCROLL_PROTECT_ARMOR, "You feel a strange sense of loss.");
+
+    // a viselt átkozott páncél jobb lesz, és nem átkozott; utána védett
+    game.worn_armor = add_item_to_pack(create_item(ITEM_TYPE_ARMOR, ARMOR_RING_MAIL));
+    struct Item *armor = get_item(game.worn_armor);
+    armor->properties.armor_class = ENCHANT_TEST_ARMOR_CLASS;
+    armor->flags |= ITEM_CURSED;
+    ok = ok && is_read_message(SCROLL_ENCHANT_ARMOR, "Your armor glows silver for a moment.");
+    ok = ok && armor->properties.armor_class == ENCHANT_TEST_ARMOR_CLASS - 1 && !(armor->flags & ITEM_CURSED);
+    ok = ok && is_read_message(SCROLL_PROTECT_ARMOR, "Your armor is covered by a shimmering gold shield.") && (armor->flags & ITEM_PROTECTED);
+
+    // üres kézzel és nem fegyverrel az enchant weapon „strange sense of loss”
+    ok = ok && is_read_message(SCROLL_ENCHANT_WEAPON, "You feel a strange sense of loss.");
+    game.wielded_item = add_item_to_pack(create_item(ITEM_TYPE_FOOD, FOOD_RATION));
+    ok = ok && is_read_message(SCROLL_ENCHANT_WEAPON, "You feel a strange sense of loss.");
+
+    // a kézben tartott átkozott fegyver egyik bónusza nő eggyel, és nem átkozott; az üzenetben a típusneve
+    game.wielded_item = add_item_to_pack(create_item(ITEM_TYPE_WEAPON, WEAPON_MACE));
+    struct Item *mace = get_item(game.wielded_item);
+    mace->flags |= ITEM_CURSED;
+    ok = ok && is_read_message(SCROLL_ENCHANT_WEAPON, "Your mace glows blue for a moment.");
+    ok = ok && mace->properties.weapon.hit_bonus + mace->properties.weapon.damage_bonus == 1 && !(mace->flags & ITEM_CURSED);
+
+    // a remove curse a viselt páncélról és a kézben tartott tárgyról is leveszi az átkot
+    armor->flags |= ITEM_CURSED;
+    mace->flags |= ITEM_CURSED;
+    read_scroll(add_scroll_to_pack(SCROLL_REMOVE_CURSE));
+    ok = ok && !(armor->flags & ITEM_CURSED) && !(mace->flags & ITEM_CURSED);
+
+    clear_scroll_scene();
+    return ok;
+}
+
+#define FOOD_TEST_FLOOR_X  (SCROLL_PLAYER_X + 3)    // a padlón fekvő étel helye
+
+int test_food_detection(uint16_t i)
+{
+    put_scroll_scene();
+
+    // a csomag étele nem számít: üres padlónál nem azonosítódik
+    add_item_to_pack(create_item(ITEM_TYPE_FOOD, FOOD_RATION));
+    message_clear();
+    bool ok = !is_identified_when_read(SCROLL_FOOD_DETECTION) && is_message_bar_text("Your nose tingles.");
+
+    // a padló ételével azonosítódik, és az étel-képernyő egy félen, egy --More---ral jelenik meg
+    put_item_on_floor(create_item(ITEM_TYPE_FOOD, FOOD_RATION), FOOD_TEST_FLOOR_X, SCROLL_PLAYER_Y);
+    set_message_more_wait(true);
+    set_test_keys("  ");
+    ok = ok && is_identified_when_read(SCROLL_FOOD_DETECTION);
+    ok = ok && read_key() == ' ' && read_key() == 0;
+    set_test_keys(NULL);
+    set_message_more_wait(false);
+
+    clear_scroll_scene();
+    return ok;
+}
+
+#define COLOR_TEST_READ_COUNT  20               // ennyiszer olvassa el hallucinálva a monster confusiont
+#define COLOR_TEST_TEXT_SIZE   40
+
+int test_hallucinated_colors(uint16_t i)
+{
+    put_scroll_scene();
+    game.timers[TIMER_HALLUCINATION] = SCROLL_TEST_TIMER_TURNS;
+
+    // hallucinálva a szín mindig egy bájitalszín, de nem mindig a vörös
+    char expected[COLOR_TEST_TEXT_SIZE];
+    bool ok = true;
+    uint8_t red_count = 0;
+    for (uint8_t read = 0; read < COLOR_TEST_READ_COUNT; read++) {
+        message_clear();
+        read_scroll(add_scroll_to_pack(SCROLL_MONSTER_CONFUSION));
+        bool is_valid = false;
+        for (uint8_t color = 0; color < POTION_COLOR_COUNT; color++) {
+            char *end = copy_text(expected, "Your hands begin to glow ", COLOR_TEST_TEXT_SIZE - 1);
+            end = copy_text_from_table(end, text_potion_colors, color, COLOR_TEST_TEXT_SIZE - 2 - (end - expected));
+            end[0] = '.';
+            end[1] = 0;
+            if (is_message_bar_text(expected)) {
+                is_valid = true;
+                if (color == POTION_COLOR_RED) {
+                    red_count++;
+                }
+            }
+        }
+        ok = ok && is_valid;
+    }
+    ok = ok && red_count < COLOR_TEST_READ_COUNT;
+
+    clear_scroll_scene();
+    return ok;
+}
+
+#define CANHUH_TEST_LEVEL       EXPERIENCE_LEVEL_MAX    // ezen a szinten a játékos ütése mindig talál
+#define CANHUH_TEST_HIT_POINTS  1000                    // ennyi HP-val a szörny túléli az ütést
+
+// kamikaze f-harc a jobbra álló szörny ellen egy ütésre: a hit/miss üzenet elmarad, csak a CANHUH és a halál üzenete látszik
+static void hit_right_monster(void)
+{
+    message_clear();
+    start_fight(1, 0, true);
+    stop_fight();
+}
+
+int test_monster_confusion_hit(uint16_t i)
+{
+    put_scroll_scene();
+    game.player.experience_level = CANHUH_TEST_LEVEL;
+    struct Monster *monster = get_monster(create_monster(SCROLL_TEST_MONSTER, SCROLL_PLAYER_X + 1, SCROLL_PLAYER_Y));
+    monster->hit_points = CANHUH_TEST_HIT_POINTS;
+
+    // CANHUH nélkül a találat nem zavar össze
+    hit_right_monster();
+    bool ok = !(monster->flags & MONSTER_CONFUSED) && is_message_bar_empty();
+
+    // az első találat összezavarja a szörnyet, a második már nem ír üzenetet
+    read_scroll(add_scroll_to_pack(SCROLL_MONSTER_CONFUSION));
+    hit_right_monster();
+    ok = ok && (monster->flags & MONSTER_CONFUSED) && !game.can_confuse_monster;
+    ok = ok && is_message_bar_text("Your hands stop glowing red. The zombie appears confused.");
+    hit_right_monster();
+    ok = ok && is_message_bar_empty();
+
+    // vakon (szörnyérzékeléssel, hogy célpont legyen) csak a kéz üzenete jön
+    monster->flags &= ~MONSTER_CONFUSED;
+    game.can_confuse_monster = true;
+    game.timers[TIMER_BLINDNESS] = SCROLL_TEST_TIMER_TURNS;
+    game.timers[TIMER_MONSTER_DETECTION] = SCROLL_TEST_TIMER_TURNS;
+    hit_right_monster();
+    ok = ok && (monster->flags & MONSTER_CONFUSED) && is_message_bar_text("Your hands stop glowing red.");
+    game.timers[TIMER_BLINDNESS] = 0;
+    game.timers[TIMER_MONSTER_DETECTION] = 0;
+
+    // ha a szörny meghal, a „confused” üzenet elmarad
+    monster->hit_points = 1;
+    game.can_confuse_monster = true;
+    hit_right_monster();
+    ok = ok && game.monster_count == 0 && is_message_bar_text("Your hands stop glowing red. You have defeated the zombie.");
 
     clear_scroll_scene();
     return ok;

@@ -64,7 +64,8 @@ extern const struct DamageSegment weapon_melee_damage[WEAPON_SUBTYPE_COUNT];
 const char *prepare_monster_name(const struct Monster *monster);
 
 // a játékos megtámadja a szörnyet (fight): a szörny felébred és üldöz, a támadás dob, és f-harcon kívül
-// kiíródik a hit/miss üzenet; ha a szörny meghal, kikerül a táblából (a mutató utána a következőre mutat); igaz, ha talált;
+// kiíródik a hit/miss üzenet; találatnál a CANHUH elsül (a szörny összezavarodik, „your hands stop glowing <red>”, és ha nem hal meg,
+// és a játékos nem vak, „<szörny> appears confused”); ha a szörny meghal, kikerül a táblából (a mutató utána a következőre mutat); igaz, ha talált;
 // az álcázott xeroc ellen nincs dobás, csak leleplezi („wait! That's a xeroc!”)
 bool attack_monster(struct Monster *monster);
 

@@ -123,6 +123,24 @@ extern const char text_cloak_of_darkness[];
 extern const char text_everything_dark[];
 extern const char text_start_to_float[];
 extern const char text_floating_wow[];
+// a tekercsek hatásai (scrolls.c); a \1 szín hallucinálva véletlen (choose_hallucinated_color); a hallucinált változat a normál után
+extern const char text_hands_begin_to_glow[];       // \1: a szín
+extern const char text_monster_freezes[];
+extern const char text_monsters_freeze[];
+extern const char text_strange_sense_of_loss[];
+extern const char text_fall_asleep[];
+extern const char text_armor_glows[];               // \1: a szín
+extern const char text_maniacal_laughter[];
+extern const char text_smell_food[];                // az étel-képernyő üzenete; a --More--t a képernyő teszi hozzá
+extern const char text_nose_tingles[];
+extern const char text_weapon_glows[];              // \1: a fegyver típusneve, \2: a szín
+extern const char text_watching_over_you[];
+extern const char text_universal_oneness[];
+extern const char text_humming_noise[];
+extern const char text_shimmering_shield[];         // \1: a szín
+// a monster confusion elsülése (combat.c)
+extern const char text_hands_stop_glowing[];        // \1: a szín
+extern const char text_appears_confused[];          // \1: a szörny neve
 extern const char text_killed_by[];                 // ideiglenes, a játék végéig (M10-01); \1: névelő ("the " vagy üres), \2: a halál oka
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
@@ -137,6 +155,10 @@ extern const char *const text_stick_names[STICK_SUBTYPE_COUNT];
 
 // az álnevek listái (8.8); a GameState álnév-indexei ezekbe mutatnak
 #define POTION_COLOR_COUNT     27
+#define POTION_COLOR_BLUE      3                                        // a tekercsek és a harc üzeneteinek színei (pick_color)
+#define POTION_COLOR_GOLD      9
+#define POTION_COLOR_RED       17
+#define POTION_COLOR_SILVER    18
 #define RING_STONE_COUNT       26
 #define STICK_METAL_COUNT      22                                       // a közös anyaglista eleje: a fémek, belőlük pálca (wand) lesz
 #define STICK_WOOD_COUNT       33                                       // utánuk a fák, belőlük bot (staff)

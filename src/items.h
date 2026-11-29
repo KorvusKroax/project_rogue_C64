@@ -61,11 +61,19 @@
 #define POTION_LEVITATION         13
 
 // a külön kezelt tekercstípusok: a tekercsek esélytáblájának (scroll_chances) indexei; a többi neve az első használatánál jön
+#define SCROLL_MONSTER_CONFUSION       0
 #define SCROLL_MAGIC_MAPPING           1
+#define SCROLL_HOLD_MONSTER            2
 #define SCROLL_SLEEP                   3
+#define SCROLL_ENCHANT_ARMOR           4
 #define SCROLL_IDENTIFY_POTION         5        // az öt identify tekercs egymás után: potion, scroll, weapon, armor, ring or stick
 #define SCROLL_IDENTIFY_RING_OR_STICK  9
 #define SCROLL_SCARE_MONSTER           10
+#define SCROLL_FOOD_DETECTION          11
+#define SCROLL_ENCHANT_WEAPON          13
+#define SCROLL_REMOVE_CURSE            15
+#define SCROLL_AGGRAVATE_MONSTERS      16
+#define SCROLL_PROTECT_ARMOR           17
 
 // a külön kezelt fegyvertípusok: a fegyverek esélytáblájának (weapon_chances) indexei; a többi neve az első használatánál jön
 #define WEAPON_MACE       0

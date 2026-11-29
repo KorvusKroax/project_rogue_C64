@@ -8,6 +8,12 @@ static const struct DevTest scroll_tests[] = {
     { "SCROLL-READ", test_read_item, 1 },
     { "SCROLL-LOOK", test_read_look, 1 },
     { "SCROLL-IDENTIFY", test_scroll_identification, 1 },
+    { "SCROLL-MESSAGES", test_scroll_messages, 1 },
+    { "HOLD-MONSTER", test_hold_monster, 1 },
+    { "ENCHANT-SCROLLS", test_enchant_scrolls, 1 },
+    { "FOOD-DETECTION", test_food_detection, 1 },
+    { "HALLU-COLORS", test_hallucinated_colors, 1 },
+    { "CONFUSION-HIT", test_monster_confusion_hit, 1 },
 };
 
 int main(void)

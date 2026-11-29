@@ -16,4 +16,8 @@ void end_timer_early(uint8_t timer);
 // a szöveg a hallucináció szerint (choose_str): hallucinálva a hallucinated_text, különben a normal_text
 const char *choose_hallucinated_text(const char *normal_text, const char *hallucinated_text);
 
+// a szín neve a hallucináció szerint (pick_color): hallucinálva véletlen bájitalszín, különben a color (a text_potion_colors indexe,
+// POTION_COLOR_)
+const char *choose_hallucinated_color(uint8_t color);
+
 #endif

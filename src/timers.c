@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "platform/charset.h"
+#include "platform/platform.h"
 #include "explore.h"
 #include "items.h"
 #include "map.h"
@@ -21,6 +22,14 @@
 const char *choose_hallucinated_text(const char *normal_text, const char *hallucinated_text)
 {
     return game.timers[TIMER_HALLUCINATION] > 0 ? hallucinated_text : normal_text;
+}
+
+const char *choose_hallucinated_color(uint8_t color)
+{
+    if (game.timers[TIMER_HALLUCINATION] > 0) {
+        color = rnd(POTION_COLOR_COUNT);
+    }
+    return get_text_from_table(text_potion_colors, color);
 }
 
 // a hallucináció vége (come_down): a látható mezőkön a tárgyak és a szörnyek a valódi jelükkel rajzolódnak ki, a láthatatlan szörny
