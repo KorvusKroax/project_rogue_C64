@@ -100,6 +100,7 @@ const char text_feel_stronger[] = "you feel stronger, now. What bulging muscles!
 const char text_tastes_like_juice[] = "this potion tastes like \1 juice";
 const char text_feel_better[] = "you begin to feel better";
 const char text_passing_feeling[] = "you have a \1 feeling for a moment, then it passes";
+const char text_sense_magic[] = "you sense the presence of magic on this level";
 const char text_strange[] = "strange";
 const char text_normal[] = "normal";
 const char text_more_skillful[] = "you suddenly feel much more skillful";

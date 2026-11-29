@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "detection.h"
 #include "explore.h"
 #include "item_names.h"
 #include "items.h"
@@ -85,6 +86,23 @@ static bool has_magic_to_show(void)
         if (has_magic_item(get_monster(index)->first_pack_item)) return true;
     }
     return false;
+}
+
+// a mágia-képernyő jelei (show_detection_screen): a padló mágikus tárgyai a helyükön, és a mágikus tárgyat vivő szörnyek a helyükön
+static void draw_magic_marks(void)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        const struct Item *item = get_item(index);
+        if (is_magic_item(item)) {
+            draw_detection_mark(item->location.floor_position.x, item->location.floor_position.y, CHAR_MAGIC);
+        }
+    }
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        if (has_magic_item(monster->first_pack_item)) {
+            draw_detection_mark(monster->x, monster->y, CHAR_MAGIC);
+        }
+    }
 }
 
 // a gyorsítás: ha már fut, üzenet nélkül véget ér, és a játékos elájul; különben elindul
@@ -178,8 +196,8 @@ static void apply_potion_effect(uint8_t which)
             break;
         case POTION_MAGIC_DETECTION:
             if (has_magic_to_show()) {
-                // ide jön: a mágia-képernyő a padló és a szörnyek csomagjainak mágikus tárgyaival, „You sense the presence of magic on this level”
                 identify_item_type(ITEM_TYPE_POTION, POTION_MAGIC_DETECTION);
+                show_detection_screen(draw_magic_marks, text_sense_magic);
             } else {
                 report_passing_feeling();
             }

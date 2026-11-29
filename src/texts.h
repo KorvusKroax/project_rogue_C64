@@ -109,6 +109,7 @@ extern const char text_feel_stronger[];
 extern const char text_tastes_like_juice[];         // \1: a gyümölcs neve
 extern const char text_feel_better[];
 extern const char text_passing_feeling[];           // \1: az érzés szava (text_strange, hallucinálva text_normal)
+extern const char text_sense_magic[];               // a mágia-képernyő üzenete; a --More--t a képernyő teszi hozzá
 extern const char text_strange[];
 extern const char text_normal[];
 extern const char text_more_skillful[];

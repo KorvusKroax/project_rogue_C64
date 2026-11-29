@@ -95,7 +95,7 @@ floor_at():  // a játékos mezőjének jele, amikor elhagyja (lépés, teleport
 - **Térképezés:** a MAP adott részei közvetlenül a SCREEN-re ([8.3](08_targyak.md#83-tekercsek-r)).
 - A hallucinált üzenetváltozatok (`choose_str`): több üzenetnek van „trippy” párja (pl. „you feel less trippy now”, „the munchies are interfering with your motor capabilities”); ezeket az adott üzenetnél zárójelben jelöli a specifikáció, ahol eltérnek.
 
-> **C64-eltérés (E11) – észlelés-képernyők:** a 80 oszlopos szint két félben jelenik meg. A térképterület (1..22. sor) törlődik, és először a bal fél (x = 0..39) jelei rajzolódnak ki a képernyő 0..39. oszlopába, az üzenettel és `--More--`-val; szóközre a jobb fél (x = 40..79) következik ugyanígy, a második félnél az üzenet helyén csak `--More--`. Ha az egyik félben nincs egyetlen jel sem, az a fél kimarad (az üzenet ilyenkor a megmaradt félnél jelenik meg). A végén a térkép a SCREEN-ből visszarajzolódik. A fejlesztői mód teljes térképe nem ilyen: az a nézőablakkal görgethető.
+> **C64-eltérés (E11) – észlelés-képernyők:** a 80 oszlopos szint két félben jelenik meg. A térképterület (1..22. sor) törlődik, és először a bal fél (x = 0..39) jelei rajzolódnak ki a képernyő 0..39. oszlopába, az üzenettel és `--More--`-val; szóközre a jobb fél (x = 40..79) következik ugyanígy, a második félnél az üzenet helyén csak `--More--`. Ha az egyik félben nincs egyetlen jel sem, az a fél kimarad (az üzenet ilyenkor a megmaradt félnél jelenik meg). Az üzenet az üzenetsávba kerül, mint bármely más üzenet: ha két sorra tördelődik, a második sora a térkép 1. sorát takarja (E2, [3.4](#34-üzenetsor)). A végén a térkép a SCREEN-ből visszarajzolódik. A fejlesztői mód teljes térképe nem ilyen: az a nézőablakkal görgethető.
 
 ## 3.3 Státuszsor
 

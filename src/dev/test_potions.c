@@ -356,6 +356,55 @@ int test_magic_detection(uint16_t i)
     return ok;
 }
 
+#define MAGIC_SCREEN_LEFT_X   5                    // a bal fél egy mezője
+#define MAGIC_SCREEN_RIGHT_X  (MAP_COLUMNS - 5)    // a jobb fél egy mezője
+
+#if MAP_COLUMNS <= SCREEN_WIDTH
+    #error "a mágia-képernyő próbájához két fél kell"
+#endif
+
+// a magic detection megivása után hány fél jelent meg: ennyi --More--, ennyi szóköz fogyott el a kettőből
+static uint8_t count_magic_screen_halves(void)
+{
+    set_message_more_wait(true);
+    set_test_keys("  ");
+    drink_new_potion(POTION_MAGIC_DETECTION);
+
+    uint8_t half_count = 2;
+    while (read_key() == ' ') {
+        half_count--;
+    }
+    set_test_keys(NULL);
+    set_message_more_wait(false);
+    return half_count;
+}
+
+// a mágia-képernyő csak azt a felet mutatja, amelyben jel van: a padló mágikus tárgya, vagy a mágikus tárgyat vivő szörny
+int test_magic_screen(uint16_t i)
+{
+    put_potion_scene();
+
+    uint8_t left_potion = create_item(ITEM_TYPE_POTION, POTION_HEALING);
+    put_item_on_floor(left_potion, MAGIC_SCREEN_LEFT_X, POTION_PLAYER_Y);
+    bool ok = count_magic_screen_halves() == 1;
+
+    uint8_t right_potion = create_item(ITEM_TYPE_POTION, POTION_HEALING);
+    put_item_on_floor(right_potion, MAGIC_SCREEN_RIGHT_X, POTION_PLAYER_Y);
+    ok = ok && count_magic_screen_halves() == 2;
+
+    // a bal oldali tárgy nem mágikus (+0-s buzogány), a jobb oldalon szörny viszi a mágikus tárgyat
+    take_item_from_floor(left_potion);
+    free_item(left_potion);
+    take_item_from_floor(right_potion);
+    put_item_on_floor(create_item(ITEM_TYPE_WEAPON, WEAPON_MACE), MAGIC_SCREEN_LEFT_X, POTION_PLAYER_Y);
+    create_monster(POTION_TEST_MONSTER, MAGIC_SCREEN_RIGHT_X, POTION_PLAYER_Y);
+    insert_item_after(&game.monsters[0].first_pack_item, NO_ITEM, right_potion);
+    ok = ok && count_magic_screen_halves() == 1;
+
+    clear_potion_scene();
+    return ok;
+}
+
 // a kérdés leütései
 #define NAMING_KEY_ESCAPE  "\033"
 #define NAMING_KEY_RETURN  "\r"

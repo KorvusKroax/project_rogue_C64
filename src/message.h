@@ -11,6 +11,9 @@
 void message(const char *text);
 void message_format(const char *text, const char *first_text, const char *second_text, int16_t number);    // mint a message, a \1, \2 helyén a két szöveg, a \3 helyén a szám; a nem használt szöveg lehet NULL
 void message_format_without_recall(const char *text, const char *first_text, const char *second_text, int16_t number);    // mint a message_format, de a CTRL-P nem hozza vissza
+// az észlelés-képernyőkhöz (E11): a szöveg az üres sávba (a CTRL-P nem hozza vissza), utána --More--, és szóközre vár; NULL szövegnél
+// csak a --More-- a sáv elején; utána a sáv üres
+void message_and_wait_for_more(const char *text);
 // a listasor (text_list.h, pl. "a) a mace") változatlanul a sávba, és nem fűződik össze mással: ha a sávban szöveg van, előtte,
 // és ha utána üzenet vagy kérdés jön, utána is --More--; az előtte álló --More---nál is_escape_allowed mellett ESC is leüthető
 // (a slow lista megszakítása): ekkor a sor elmarad, a sáv üres, és az eredmény hamis

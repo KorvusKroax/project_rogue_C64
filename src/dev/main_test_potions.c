@@ -13,6 +13,7 @@ static const struct DevTest potion_tests[] = {
     { "SEE-INVISIBLE", test_see_invisible, 1 },
     { "HALLU-STAIRS", test_hallucination_stairs, 1 },
     { "MAGIC-DETECTION", test_magic_detection, 1 },
+    { "MAGIC-SCREEN", test_magic_screen, 1 },
     { "POTION-IDENTIFY", test_potion_identification, 1 },
     { "POTION-DURATIONS", test_potion_durations, 1 },
     { "POTION-VALUES", test_potion_values, POTION_VALUE_TEST_SEED_COUNT },

@@ -320,6 +320,16 @@ void message_format_without_recall(const char *text, const char *first_text, con
     add_to_message_bar(prepare_message_text(text, first_text, second_text, number, true), false, 0, false);
 }
 
+void message_and_wait_for_more(const char *text)
+{
+    message_clear();
+    message_bar_end_column = 0;
+    if (text != NULL) {
+        message_format_without_recall(text, NULL, NULL, 0);
+    }
+    show_more_and_wait(false);
+}
+
 bool message_list_row(const char *text, bool is_escape_allowed)
 {
     if (!add_to_message_bar(text, is_escape_allowed, 0, true)) return false;
