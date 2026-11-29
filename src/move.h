@@ -35,4 +35,9 @@ bool find_passage_turn(uint8_t x, uint8_t y, int8_t *step_x, int8_t *step_y);
 // szörnyérzékeléssel a láthatatlan szörny is, a hátsó oldalon is
 bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t step_y);
 
+// teleport (8.3): a játékos egy véletlen nem fantom szoba járható, szörny nélküli mezőjére kerül, akár ugyanoda; más szobába kerülve
+// kilép a régiből és belép az újba, különben körülnéz; a nézőablak követi; a lépcsőre érkezve a lépcső látott (J40); a tárgyat nem
+// veszi fel; a fogás, a futás és az ismétlés véget ér, és az előre leütött billentyűk elvesznek
+void teleport_player(void);
+
 #endif

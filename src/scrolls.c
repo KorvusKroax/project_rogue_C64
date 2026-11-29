@@ -12,6 +12,7 @@
 #include "map.h"
 #include "message.h"
 #include "monsters.h"
+#include "move.h"
 #include "pack.h"
 #include "rng.h"
 #include "state.h"
@@ -238,7 +239,15 @@ static void apply_scroll_effect(uint8_t which)
         case SCROLL_FOOD_DETECTION:
             detect_food();
             break;
-        // ide jön: teleportation
+        case SCROLL_TELEPORTATION: {
+            // csak akkor azonosítódik, ha más szobába került
+            uint8_t room_before = game.player.room;
+            teleport_player();
+            if (game.player.room != room_before) {
+                identify_item_type(ITEM_TYPE_SCROLL, SCROLL_TELEPORTATION);
+            }
+            break;
+        }
         case SCROLL_ENCHANT_WEAPON:
             enchant_weapon();
             break;

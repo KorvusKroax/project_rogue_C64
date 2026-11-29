@@ -40,11 +40,14 @@ __interrupt void key_irq(void);     // képkockánként egyszer, a raszter-IRQ-b
 uint8_t read_key(void);             // ASCII kód, 0 ha nincs leütés
 uint8_t wait_for_key(void);         // vár egy leütésre, és annak kódját adja
 void set_key_repeat(bool enabled);  // a nyomva tartott billentyű ismétlése; csak a parancsra várakozás idejére kapcsolandó be
+void flush_key_buffer(void);        // a billentyűpuffer ürítése: az előre leütött billentyűk elvesznek (a tesztek leütései nem)
 void enable_function_keys(void);    // az F-billentyűk kódot adnak; addig kód nélküliek, mint a kurzorbillentyűk
 
 #ifdef DEVMODE
     // a teszteknek: a read_key a codes leütéseit adja sorban, mielőtt a billentyűpuffert olvasná; a codes a felhasználásig éljen
     void set_test_keys(const char *codes);
+    // a teszteknek: a code leütés a billentyűpufferbe kerül, mintha az IRQ tette volna oda; a puffernek nem szabad telenek lennie
+    void put_key_into_buffer(uint8_t code);
 #endif
 
 #endif

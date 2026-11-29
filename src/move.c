@@ -1,9 +1,11 @@
 #include "move.h"
 
+#include "platform/key.h"
 #include "combat.h"
 #include "explore.h"
 #include "game.h"
 #include "items.h"
+#include "level.h"
 #include "map.h"
 #include "message.h"
 #include "monsters.h"
@@ -282,3 +284,39 @@ bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t
 
     return orthogonal_passage_count > 1;
 }
+
+// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
+#pragma optimize(push)
+#pragma optimize(size)
+
+void teleport_player(void)
+{
+    uint8_t x;
+    uint8_t y;
+    // ha egyetlen szobában sincs járható, szörny nélküli mező, a játékos helyben marad
+    if (!find_walkable_tile(ANY_ROOM, &x, &y)) return;
+
+    draw_tile(game.player.x, game.player.y, calculate_character_left_behind());
+    if (get_room_at(x, y) != game.player.room) {
+        leave_room(x, y);
+        game.player.x = x;
+        game.player.y = y;
+        enter_room(x, y);
+    } else {
+        game.player.x = x;
+        game.player.y = y;
+        look_around(true);
+    }
+    follow_view_window(x);
+
+    // a lépcsőre érkezve a játékos már látta a lépcsőt (J40)
+    if (get_map_character(x, y) == CHAR_STAIRS) {
+        game.has_seen_stairs = true;
+    }
+    game.flytrap_grip = 0;
+    // ide jön: a medvecsapda számlálója is nullázódik
+    stop_running_and_repeating();
+    flush_key_buffer();
+}
+
+#pragma optimize(pop)

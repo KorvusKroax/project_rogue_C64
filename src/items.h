@@ -70,6 +70,7 @@
 #define SCROLL_IDENTIFY_RING_OR_STICK  9
 #define SCROLL_SCARE_MONSTER           10
 #define SCROLL_FOOD_DETECTION          11
+#define SCROLL_TELEPORTATION           12
 #define SCROLL_ENCHANT_WEAPON          13
 #define SCROLL_CREATE_MONSTER          14
 #define SCROLL_REMOVE_CURSE            15

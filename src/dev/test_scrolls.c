@@ -14,6 +14,7 @@
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
+#include "../move.h"
 #include "../pack.h"
 #include "../player.h"
 #include "../rooms.h"
@@ -29,13 +30,21 @@
 #define SCROLL_TEST_MONSTER  'Z'
 
 // a próbák előtt: a kezdőértékű játékos az 1. mélységen, üres térképen és látott térképpel, üres csomaggal, szörny nélkül; az üzenetsáv
-// üres; minden tekercstípus azonosítva, így az olvasás után nincs kérdés, amelyre a tesztnek leütést kellene adnia
+// üres; minden tekercstípus azonosítva, így az olvasás után nincs kérdés, amelyre a tesztnek leütést kellene adnia; a szobák közül csak
+// a 0. nem fantom, és az egész térképet lefedi, így minden mező az övé, a kőzet közötti teleport pedig nem talál helyet
 static void put_scroll_scene(void)
 {
     clear_map();
     clear_seen_map();
     clear_monsters();
     clear_item_table();
+    memset(game.rooms, 0, sizeof(game.rooms));
+    game.rooms[0].y = MAP_TOP_ROW;
+    game.rooms[0].width = MAP_COLUMNS;
+    game.rooms[0].height = MAP_ROWS;
+    for (uint8_t room_index = 1; room_index < ROOM_COUNT; room_index++) {
+        game.rooms[room_index].flags = ROOM_PHANTOM;
+    }
     game.dungeon_level = 1;
     init_player();
     game.player.x = SCROLL_PLAYER_X;
@@ -45,11 +54,13 @@ static void put_scroll_scene(void)
     message_clear();
 }
 
-// a próbák után: a játékos kezdőértékekkel, nincs szörny és tárgy, a térkép és a látott térkép üres, a tekercstípusok ismeretlenek,
-// a névkészlet üres
+// a próbák után: a játékos kezdőértékekkel, nincs szörny és tárgy, a térkép és a látott térkép üres, a szobatábla nullázva, a nézőablak
+// a bal szélen, a tekercstípusok ismeretlenek, a névkészlet üres
 static void clear_scroll_scene(void)
 {
     message_clear();
+    memset(game.rooms, 0, sizeof(game.rooms));
+    game.view_window_x = 0;
     clear_monsters();
     clear_item_table();
     clear_map();
@@ -467,7 +478,62 @@ int test_magic_mapping(uint16_t i)
     read_scroll(add_scroll_to_pack(SCROLL_MAGIC_MAPPING));
     ok = ok && get_seen_character(x + reach + 5, y) == SCROLL_TEST_MONSTER + INVERSE_OFFSET && hidden->character_below == CHAR_PASSAGE;
 
-    memset(game.rooms, 0, sizeof(game.rooms));
+    clear_scroll_scene();
+    return ok;
+}
+
+// a teleport próbájának egyetlen szobája a térkép jobb szélén, 3 × 3-as, falai helyén kőzettel: az egyetlen járható mezője a közepén
+// a lépcső, így a teleport oda visz
+#define TELEPORT_TEST_ROOM_X  (MAP_COLUMNS - 5)
+#define TELEPORT_TEST_ROOM_Y  (MAP_TOP_ROW + 4)
+#define TELEPORT_TEST_KEY     'x'                  // az előre leütött billentyű
+
+int test_teleport(uint16_t i)
+{
+    put_scroll_scene();
+    uint8_t x = SCROLL_PLAYER_X;
+    uint8_t y = SCROLL_PLAYER_Y;
+
+    // a 0. szoba a jobb szélre kerül (a többi fantom); az 1. folyosórendszer sötét
+    struct Room *room = &game.rooms[0];
+    room->x = TELEPORT_TEST_ROOM_X;
+    room->y = TELEPORT_TEST_ROOM_Y;
+    room->width = 3;
+    room->height = 3;
+    room->flags = 0;
+    game.rooms[PASSAGE_ROOM_INDEX(1)].flags = ROOM_PHANTOM | ROOM_DARK;
+    uint8_t stairs_x = TELEPORT_TEST_ROOM_X + 1;
+    uint8_t stairs_y = TELEPORT_TEST_ROOM_Y + 1;
+    set_map_character(stairs_x, stairs_y, CHAR_STAIRS);
+
+    // a játékos a folyosón, mellette nem, de a folyosón egy alvó kapzsi szörny (a kapzsit a folyosó elhagyása biztosan felébresztené)
+    for (uint8_t offset = 0; offset <= 2; offset++) {
+        set_map_character(x + offset, y, CHAR_PASSAGE);
+        add_map_flags(x + offset, y, MAPPING_TEST_PASSAGE);
+    }
+    game.player.room = get_room_at(x, y);
+    struct Monster *greedy = get_monster(create_monster(SCROLL_TEST_MONSTER, x + 2, y));
+    greedy->flags |= MONSTER_GREEDY;
+
+    // fogva tartva, futás közben, egy előre leütött billentyűvel, a lépcsőt még nem látta
+    game.flytrap_grip = 1;
+    start_running(1, 0, false);
+    put_key_into_buffer(TELEPORT_TEST_KEY);
+    game.has_seen_stairs = false;
+    game.view_window_x = 0;
+
+    // más szobába került: azonosítódik; a lépcsőn áll, és látta; a nézőablak követi; a fogás és a futás véget ért, a billentyű elveszett;
+    // a folyosó szörnye alszik
+    bool ok = is_identified_when_read(SCROLL_TELEPORTATION);
+    ok = ok && game.player.x == stairs_x && game.player.y == stairs_y && game.player.room == 0 && game.has_seen_stairs;
+    ok = ok && game.player.x >= game.view_window_x && game.player.x < game.view_window_x + VIEW_WINDOW_WIDTH;
+    ok = ok && get_seen_character(stairs_x, stairs_y) == CHAR_PLAYER && get_seen_character(x, y) == CHAR_PASSAGE;
+    ok = ok && game.flytrap_grip == 0 && !is_running() && read_key() == 0;
+    ok = ok && !(greedy->flags & MONSTER_RUNNING);
+
+    // ugyanabba a szobába (ugyanarra a mezőre) kerülve nem azonosítódik
+    ok = ok && !is_identified_when_read(SCROLL_TELEPORTATION) && game.player.x == stairs_x && game.player.y == stairs_y;
+
     clear_scroll_scene();
     return ok;
 }

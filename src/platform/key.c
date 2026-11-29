@@ -161,7 +161,19 @@ void key_init(void)
     {
         test_keys = codes;
     }
+
+    void put_key_into_buffer(uint8_t code)
+    {
+        key_buffer[key_buffer_write & (KEY_BUFFER_SIZE - 1)] = code;
+        key_buffer_write++;
+    }
 #endif
+
+void flush_key_buffer(void)
+{
+    // az IRQ csak a write-ot írja, így a read átállítása nem ütközik vele
+    key_buffer_read = key_buffer_write;
+}
 
 uint8_t read_key(void)
 {

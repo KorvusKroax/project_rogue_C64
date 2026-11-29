@@ -120,13 +120,18 @@ void enter_room(uint8_t x, uint8_t y)
     }
 }
 
-// a játékos ajtóról lép ki, és ajtaja csak normál szobának van, ezért a régi szoba sem fantom, sem labirintus
 // a szörny a képernyőn látott betűje alapján tűnik el, így a tárgyjellel álcázott xeroc jele marad; szörnyérzékeléssel a betű
 // inverzen marad, az inverz betű pedig változatlanul
 void leave_room(uint8_t x, uint8_t y)
 {
     uint8_t left_room_index = game.player.room;
     const struct Room *room = &game.rooms[left_room_index];
+    // folyosó- és labirintusmezőn a játékos szobája a folyosórendszer (fantom): ilyenkor (teleportnál) nincs mit törölni, és senki
+    // nem ébred fel
+    if (room->flags & ROOM_PHANTOM) {
+        game.player.room = get_room_at(x, y);
+        return;
+    }
     // sötét szobában a padló törlődik, vakon nem
     bool is_floor_erased = (room->flags & ROOM_DARK) && game.timers[TIMER_BLINDNESS] == 0;
     uint8_t floor_character = is_floor_erased ? CHAR_SOLID_ROCK : CHAR_FLOOR;

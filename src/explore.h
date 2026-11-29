@@ -21,7 +21,7 @@ bool is_tile_visible(uint8_t x, uint8_t y);
 uint8_t get_visible_character(uint8_t x, uint8_t y);
 
 void enter_room(uint8_t x, uint8_t y);          // a játékos az x, y mező szobájába lép: a szoba szörnyei felébredhetnek; világos szobánál, ha a játékos nem vak, az egész szoba kirajzolódik, a látható szörnyekkel (szörnyérzékeléssel a többi is, inverzen)
-void leave_room(uint8_t x, uint8_t y);          // a játékos ajtóról az x, y folyosó-mezőre lép: sötét szobánál (vakon nem) a szoba padlója törlődik, a szörnyek jele helyére padló (ajtó) kerül (szörnyérzékeléssel a jelük inverzen marad); a szoba szörnyei felébredhetnek
+void leave_room(uint8_t x, uint8_t y);          // a játékos ajtóról az x, y folyosó-mezőre lép, vagy teleporttal az x, y mezőre kerül: sötét szobánál (vakon nem) a szoba padlója törlődik, a szörnyek jele helyére padló (ajtó) kerül (szörnyérzékeléssel a jelük inverzen marad); a szoba szörnyei felébredhetnek; folyosó- és labirintusmezőről csak a játékos szobája változik
 
 // minden akció előtt: a játékos körüli 3×3 kirajzolása (vakon nem), a látott szomszédos szörnyek felébredhetnek (szörnyérzékeléssel
 // a láthatatlan mezője kimarad); végül a játékos jele; hallucinálva a látható szörny véletlen betűt kap, a tárgyak és a még nem látott
