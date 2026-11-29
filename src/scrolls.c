@@ -7,6 +7,8 @@
 #include "platform/platform.h"
 #include "detection.h"
 #include "explore.h"
+#include "game.h"
+#include "input.h"
 #include "item_names.h"
 #include "items.h"
 #include "map.h"
@@ -171,6 +173,53 @@ static void map_level(void)
     }
 }
 
+// az öt identify tekercs egymás után áll (a szűrők, a fajták szövegei és az esetek a hatásban)
+#if IDENTIFY_SCROLL_COUNT != 5
+    #error "az identify tekercsek száma nem 5"
+#endif
+
+// az identify tekercsek sorrendjében: a tárgy bekérésének szűrője, egyben az, amilyen tárgyat azonosíthat
+static const uint8_t identify_filters[IDENTIFY_SCROLL_COUNT] = {
+    PACK_FILTER_POTION, PACK_FILTER_SCROLL, PACK_FILTER_WEAPON, PACK_FILTER_ARMOR, PACK_FILTER_RING_OR_STICK
+};
+
+// az identify tekercsek: maga a tekercs azonosítódik, aztán addig kérdez, amíg a fajtájának megfelelő tárgyat nem választ (rossz fajtára
+// „you must identify a <fajta>”, ESC-re „you must identify something”, és a számprefixes ismétlés véget ér, J27); üres csomagnál és üres
+// szűrt `*` listánál nincs azonosítás; a kiválasztott tárgy azonosított (ISKNOW), a bájital, a tekercs, a gyűrű és a pálca típusa is, és
+// megjelenik a neve
+static void identify_pack_item(uint8_t which)
+{
+    identify_item_type(ITEM_TYPE_SCROLL, which);
+    message_format(text_scroll_is_an, get_text_from_table(text_scroll_names, which), NULL, 0);
+    if (game.first_pack_item == NO_ITEM) {
+        message(text_nothing_to_identify);
+        return;
+    }
+
+    uint8_t kind = which - SCROLL_IDENTIFY_POTION;
+    uint8_t filter = identify_filters[kind];
+    uint8_t index;
+    while (true) {
+        index = ask_pack_item(text_item_purpose_identify, filter);
+        if (index == ITEM_CHOICE_NOTHING_APPROPRIATE) return;
+        if (index == ITEM_CHOICE_ESCAPED) {
+            stop_running_and_repeating();
+            message(text_must_identify_something);
+        } else if (!is_item_in_filter(get_item(index), filter)) {
+            message_format(text_must_identify_a, get_text_from_table(text_identify_kinds, kind), NULL, 0);
+        } else {
+            break;
+        }
+    }
+
+    struct Item *item = get_item(index);
+    item->flags |= ITEM_KNOWN;
+    if (item->type != ITEM_TYPE_WEAPON && item->type != ITEM_TYPE_ARMOR) {
+        identify_item_type(item->type, item->which);
+    }
+    message(format_item_name(item));
+}
+
 // a tárgy (ha van) már nem átkozott
 static void uncurse_item(uint8_t index)
 {
@@ -232,7 +281,13 @@ static void apply_scroll_effect(uint8_t which)
         case SCROLL_ENCHANT_ARMOR:
             enchant_armor();
             break;
-        // ide jön: az öt identify tekercs
+        case SCROLL_IDENTIFY_POTION:
+        case SCROLL_IDENTIFY_SCROLL:
+        case SCROLL_IDENTIFY_WEAPON:
+        case SCROLL_IDENTIFY_ARMOR:
+        case SCROLL_IDENTIFY_RING_OR_STICK:
+            identify_pack_item(which);
+            break;
         case SCROLL_SCARE_MONSTER:
             message(text_maniacal_laughter);
             break;
@@ -277,12 +332,11 @@ static void apply_scroll_effect(uint8_t which)
     }
 }
 
-// az elolvasott tekercs azonosítása (8.3): a magic mapping, a sleep és az öt identify tekercs mindig azonosítódik; a hold monster
-// és a food detection azonosítását a hatása végzi, a teleportationét is; a többi nem azonosítódik
+// az elolvasott tekercs azonosítása (8.3): a magic mapping és a sleep mindig azonosítódik; az öt identify tekercset a hatása az elején
+// azonosítja, a hold monstert, a food detectiont és a teleportationt a hatása, ha sikerült; a többi nem azonosítódik
 static void identify_read_scroll(uint8_t which)
 {
-    bool is_identify_scroll = which >= SCROLL_IDENTIFY_POTION && which <= SCROLL_IDENTIFY_RING_OR_STICK;
-    if (which == SCROLL_MAGIC_MAPPING || which == SCROLL_SLEEP || is_identify_scroll) {
+    if (which == SCROLL_MAGIC_MAPPING || which == SCROLL_SLEEP) {
         identify_item_type(ITEM_TYPE_SCROLL, which);
     }
 }

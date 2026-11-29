@@ -140,6 +140,12 @@ extern const char text_universal_oneness[];
 extern const char text_humming_noise[];
 extern const char text_shimmering_shield[];         // \1: a szín
 extern const char text_faint_cry[];
+extern const char text_scroll_is_an[];              // \1: a tekercs neve (text_scroll_names)
+extern const char text_nothing_to_identify[];
+extern const char text_item_purpose_identify[];
+extern const char text_must_identify_something[];
+extern const char text_must_identify_a[];           // \1: a tárgy fajtája (text_identify_kinds)
+extern const char *const text_identify_kinds[IDENTIFY_SCROLL_COUNT];   // az identify tekercsek sorrendjében
 // a monster confusion elsülése (combat.c)
 extern const char text_hands_stop_glowing[];        // \1: a szín
 extern const char text_appears_confused[];          // \1: a szörny neve

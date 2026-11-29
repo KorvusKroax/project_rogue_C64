@@ -1,9 +1,13 @@
 #include "input.h"
 
+#include <stddef.h>
+
 #include "platform/charset.h"
 #include "platform/key.h"
 #include "platform/screen.h"
 #include "message.h"
+#include "pack.h"
+#include "texts.h"
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
@@ -99,6 +103,44 @@ uint8_t ask_key(const char *prompt)
     }
 
     return code;
+}
+
+void write_key_name(char *name, uint8_t code)
+{
+    if (code < ' ') {
+        name[0] = '^';
+        name[1] = code + '@';
+        name[2] = 0;
+    } else if (code == KEY_DELETE) {
+        name[0] = '^';
+        name[1] = '?';
+        name[2] = 0;
+    } else {
+        name[0] = code;
+        name[1] = 0;
+    }
+}
+
+uint8_t ask_pack_item(const char *purpose, uint8_t filter)
+{
+    while (true) {
+        message_prompt_format(text_which_object, purpose);
+        uint8_t code = wait_for_key();
+        message_clear();
+
+        if (code == KEY_ESCAPE) return ITEM_CHOICE_ESCAPED;
+        if (code == '*') {
+            if (!show_pack_list(filter)) return ITEM_CHOICE_NOTHING_APPROPRIATE;
+            continue;
+        }
+
+        uint8_t index = find_pack_item_by_letter(code);
+        if (index != NO_ITEM) return index;
+
+        char name[KEY_NAME_SIZE];
+        write_key_name(name, code);
+        message_format(text_not_valid_item, name, NULL, 0);
+    }
 }
 
 #pragma optimize(pop)

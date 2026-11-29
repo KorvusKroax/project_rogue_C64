@@ -11,6 +11,7 @@
 #include "discoveries.h"
 #include "equipment.h"
 #include "explore.h"
+#include "input.h"
 #include "item_names.h"
 #include "items.h"
 #include "level.h"
@@ -37,8 +38,6 @@
 #pragma optimize(push)
 #pragma optimize(size)
 
-#define KEY_NAME_SIZE  3    // legfeljebb két karakter és a lezáró nulla
-
 #define REPEAT_COUNT_MAX  255
 
 // a számprefixes ismétlés: hányszor jön még a parancs (futás közben nem fogy)
@@ -64,23 +63,6 @@ void stop_running_and_repeating(void)
 {
     stop_running();
     repeat_count = 0;
-}
-
-// a billentyű kiírható alakja: a vezérlőkód ^ + nagybetű (^A, ^[), a törlés ^?, a többi maga a karakter
-static void write_key_name(char *name, uint8_t code)
-{
-    if (code < ' ') {
-        name[0] = '^';
-        name[1] = code + '@';
-        name[2] = 0;
-    } else if (code == KEY_DELETE) {
-        name[0] = '^';
-        name[1] = '?';
-        name[2] = 0;
-    } else {
-        name[0] = code;
-        name[1] = 0;
-    }
 }
 
 static void report_illegal_command(uint8_t code)
@@ -277,34 +259,6 @@ static bool execute_move_without_pickup_command(bool is_repeat)
     return execute_direction_command(repeat_code, direction_index);
 }
 
-// a tárgy bekérése a csomagból (get_item): a betűje; `*`-ra a csomag filter szerinti listája, hibás betűre „'<x>' is not a valid item”,
-// és utána újra a kérdés; a csomag nem üres; NO_ITEM, ha ESC jött (cancel_command), vagy ha a listába nem került semmi
-// („you don't have anything appropriate”)
-static uint8_t ask_item(const char *purpose, uint8_t filter)
-{
-    while (true) {
-        message_prompt_format(text_which_object, purpose);
-        uint8_t code = wait_for_key();
-        message_clear();
-
-        if (code == KEY_ESCAPE) {
-            cancel_command();
-            return NO_ITEM;
-        }
-        if (code == '*') {
-            if (!show_pack_list(filter)) return NO_ITEM;
-            continue;
-        }
-
-        uint8_t index = find_pack_item_by_letter(code);
-        if (index != NO_ITEM) return index;
-
-        char name[KEY_NAME_SIZE];
-        write_key_name(name, code);
-        message_format(text_not_valid_item, name, NULL, 0);
-    }
-}
-
 // a tárgyat kérő parancs előtt: üres csomagnál „you aren't carrying anything”, az `a` ismétlésnél, ha az előző parancs tárgya
 // már nincs a csomagban, „you ran out”; igaz, ha így a parancsnak nincs tárgya
 static bool report_missing_command_item(bool is_repeat)
@@ -320,17 +274,20 @@ static bool report_missing_command_item(bool is_repeat)
     return false;
 }
 
-// a tárgyat kérő parancs tárgya (report_missing_command_item után): az `a` ismétlésnél az előző parancsé, különben a bekért (ask_item),
-// és ez lesz az `a` tárgya; NO_ITEM, ha a kérdés elmaradt
+// a tárgyat kérő parancs tárgya (report_missing_command_item után): az `a` ismétlésnél az előző parancsé, különben a bekért
+// (ask_pack_item), és ez lesz az `a` tárgya; NO_ITEM, ha a kérdés elmaradt: ESC-re (cancel_command) vagy megfelelő tárgy híján
 static uint8_t get_command_item(bool is_repeat, const char *purpose, uint8_t filter)
 {
     if (is_repeat) return last_item_index;
 
-    // ESC-re a cancel_command már az előző parancs tárgyát állította vissza
-    uint8_t index = ask_item(purpose, filter);
-    if (index != NO_ITEM) {
-        last_item_index = index;
+    uint8_t index = ask_pack_item(purpose, filter);
+    if (index == ITEM_CHOICE_ESCAPED) {
+        cancel_command();
+        return NO_ITEM;
     }
+    if (index == ITEM_CHOICE_NOTHING_APPROPRIATE) return NO_ITEM;
+
+    last_item_index = index;
     return index;
 }
 

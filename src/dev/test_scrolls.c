@@ -538,6 +538,56 @@ int test_teleport(uint16_t i)
     return ok;
 }
 
+int test_identify_scrolls(uint16_t i)
+{
+    put_scroll_scene();
+    memset(game.potion_knowledge, SUBTYPE_UNKNOWN, sizeof(game.potion_knowledge));
+    memset(game.stick_knowledge, SUBTYPE_UNKNOWN, sizeof(game.stick_knowledge));
+
+    // üres csomagnál nincs kérdés, de maga a tekercs azonosítódik
+    game.scroll_knowledge[SCROLL_IDENTIFY_POTION] = SUBTYPE_UNKNOWN;
+    bool ok = is_read_message(SCROLL_IDENTIFY_POTION, "You don't have anything in your pack to identify.");
+    ok = ok && game.scroll_knowledge[SCROLL_IDENTIFY_POTION] == SUBTYPE_IDENTIFIED;
+
+    // a csomag: a) elnevezett típusú bájital, b) buzogány, c) pálca
+    uint8_t potion = add_item_to_pack(create_item(ITEM_TYPE_POTION, POTION_HEALING));
+    uint8_t mace = add_item_to_pack(create_item(ITEM_TYPE_WEAPON, WEAPON_MACE));
+    uint8_t stick = add_item_to_pack(create_item(ITEM_TYPE_STICK, STICK_LIGHT));
+    uint8_t name_index = store_name("x");
+    game.potion_knowledge[POTION_HEALING] = name_index;
+
+    // ESC-re és rossz fajtára újra kérdez; a bájital és a típusa azonosítódik, és a típus neve felszabadul
+    ok = ok && read_new_scroll_with_keys(SCROLL_IDENTIFY_POTION, "\033ba");
+    ok = ok && game.potion_knowledge[POTION_HEALING] == SUBTYPE_IDENTIFIED && (get_item(potion)->flags & ITEM_KNOWN);
+    ok = ok && store_name("y") == name_index;
+
+    // a fegyver azonosítva, utána a neve
+    message_clear();
+    ok = ok && read_new_scroll_with_keys(SCROLL_IDENTIFY_WEAPON, "b") && (get_item(mace)->flags & ITEM_KNOWN);
+    ok = ok && is_message_bar_text("A +0,+0 mace.");
+
+    // a pálca a gyűrűk és pálcák tekercsével
+    ok = ok && read_new_scroll_with_keys(SCROLL_IDENTIFY_RING_OR_STICK, "c");
+    ok = ok && game.stick_knowledge[STICK_LIGHT] == SUBTYPE_IDENTIFIED && (get_item(stick)->flags & ITEM_KNOWN);
+
+    // páncél nélkül a `*` üres listája után nincs azonosítás
+    ok = ok && read_new_scroll_with_keys(SCROLL_IDENTIFY_ARMOR, "*") && is_message_bar_text("You don't have anything appropriate.");
+
+    // a kötegből elolvasott tekercs maradéka is választható
+    uint8_t scrolls = add_scroll_to_pack(SCROLL_IDENTIFY_SCROLL);
+    add_scroll_to_pack(SCROLL_IDENTIFY_SCROLL);
+    char letter_keys[2] = { get_item(scrolls)->location.pack_letter, 0 };
+    set_test_keys(letter_keys);
+    read_scroll(scrolls);
+    ok = ok && read_key() == 0 && get_item(scrolls)->count == 1 && (get_item(scrolls)->flags & ITEM_KNOWN);
+    set_test_keys(NULL);
+
+    memset(game.potion_knowledge, SUBTYPE_UNKNOWN, sizeof(game.potion_knowledge));
+    memset(game.stick_knowledge, SUBTYPE_UNKNOWN, sizeof(game.stick_knowledge));
+    clear_scroll_scene();
+    return ok;
+}
+
 #define COLOR_TEST_READ_COUNT  20               // ennyiszer olvassa el hallucinálva a monster confusiont
 #define COLOR_TEST_TEXT_SIZE   40
 

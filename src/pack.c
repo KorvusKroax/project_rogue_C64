@@ -242,9 +242,9 @@ static char pack_list_entry[PACK_LIST_ENTRY_SIZE];
 
 static uint8_t pack_list_filter;                // PACK_FILTER_
 
-static bool is_item_in_pack_list(const struct Item *item)
+bool is_item_in_filter(const struct Item *item, uint8_t filter)
 {
-    switch (pack_list_filter) {
+    switch (filter) {
         case PACK_FILTER_NAMEABLE:
             return can_be_named(item->type);
         case PACK_FILTER_WEAPON:
@@ -255,9 +255,16 @@ static bool is_item_in_pack_list(const struct Item *item)
             return item->type == ITEM_TYPE_POTION;
         case PACK_FILTER_SCROLL:
             return item->type == ITEM_TYPE_SCROLL;
+        case PACK_FILTER_RING_OR_STICK:
+            return item->type == ITEM_TYPE_RING || item->type == ITEM_TYPE_STICK;
         default:
             return true;
     }
+}
+
+static bool is_item_in_pack_list(const struct Item *item)
+{
+    return is_item_in_filter(item, pack_list_filter);
 }
 
 // a csomag szűrőn átjutó tárgyai közül az index. listasora; NULL, ha nincs ennyi (TextListEntryFunction)

@@ -62,6 +62,10 @@ void use_up_pack_item(uint8_t index);
 #define PACK_FILTER_ARMOR     3                 // a páncélok (`W`)
 #define PACK_FILTER_POTION    4                 // a bájitalok (`q`)
 #define PACK_FILTER_SCROLL    5                 // a tekercsek (`r`)
+#define PACK_FILTER_RING_OR_STICK  6            // a gyűrűk és a pálcák (identify ring, wand or staff)
+
+struct Item;
+bool is_item_in_filter(const struct Item *item, uint8_t filter);   // a tárgy átjut-e a csomaglista szűrőjén
 
 // `i` és a tárgy bekérésének `*` listája: a csomag szűrőn átjutó tárgyainak listája (text_list.h), soronként a betű és a név („a) a mace”);
 // ha nincs ilyen tárgy, PACK_FILTER_ALL mellett „you are empty handed”, különben „you don't have anything appropriate”, és az eredmény hamis

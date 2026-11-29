@@ -12,6 +12,7 @@ static const struct DevTest scroll_tests[] = {
     { "HOLD-MONSTER", test_hold_monster, 1 },
     { "ENCHANT-SCROLLS", test_enchant_scrolls, 1 },
     { "MAGIC-MAPPING", test_magic_mapping, 1 },
+    { "IDENTIFY-SCROLLS", test_identify_scrolls, 1 },
     { "TELEPORT", test_teleport, 1 },
     { "CREATE-MONSTER", test_create_monster, 1 },
     { "FOOD-DETECTION", test_food_detection, 1 },

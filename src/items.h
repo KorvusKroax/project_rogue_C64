@@ -67,7 +67,11 @@
 #define SCROLL_SLEEP                   3
 #define SCROLL_ENCHANT_ARMOR           4
 #define SCROLL_IDENTIFY_POTION         5        // az öt identify tekercs egymás után: potion, scroll, weapon, armor, ring or stick
+#define SCROLL_IDENTIFY_SCROLL         6
+#define SCROLL_IDENTIFY_WEAPON         7
+#define SCROLL_IDENTIFY_ARMOR          8
 #define SCROLL_IDENTIFY_RING_OR_STICK  9
+#define IDENTIFY_SCROLL_COUNT          (SCROLL_IDENTIFY_RING_OR_STICK - SCROLL_IDENTIFY_POTION + 1)
 #define SCROLL_SCARE_MONSTER           10
 #define SCROLL_FOOD_DETECTION          11
 #define SCROLL_TELEPORTATION           12
