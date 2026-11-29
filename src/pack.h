@@ -61,6 +61,7 @@ void use_up_pack_item(uint8_t index);
 #define PACK_FILTER_WEAPON    2                 // a fegyverek (`w`)
 #define PACK_FILTER_ARMOR     3                 // a páncélok (`W`)
 #define PACK_FILTER_POTION    4                 // a bájitalok (`q`)
+#define PACK_FILTER_SCROLL    5                 // a tekercsek (`r`)
 
 // `i` és a tárgy bekérésének `*` listája: a csomag szűrőn átjutó tárgyainak listája (text_list.h), soronként a betű és a név („a) a mace”);
 // ha nincs ilyen tárgy, PACK_FILTER_ALL mellett „you are empty handed”, különben „you don't have anything appropriate”, és az eredmény hamis

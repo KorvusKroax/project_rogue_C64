@@ -71,6 +71,8 @@ extern const char text_wearing_item[];              // \1: a viselt páncél bet
 extern const char text_wearing_nothing[];
 extern const char text_item_purpose_quaff[];
 extern const char text_undrinkable[];
+extern const char text_item_purpose_read[];
+extern const char text_unreadable[];
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

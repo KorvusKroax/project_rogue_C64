@@ -63,6 +63,8 @@ const char text_wearing_item[] = "you are wearing (\1) \2";
 const char text_wearing_nothing[] = "you are wearing nothing";
 const char text_item_purpose_quaff[] = "quaff";
 const char text_undrinkable[] = "yuk! Why would you want to drink that?";
+const char text_item_purpose_read[] = "read";
+const char text_unreadable[] = "there is nothing on it to read";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";

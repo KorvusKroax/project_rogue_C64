@@ -253,6 +253,8 @@ static bool is_item_in_pack_list(const struct Item *item)
             return item->type == ITEM_TYPE_ARMOR;
         case PACK_FILTER_POTION:
             return item->type == ITEM_TYPE_POTION;
+        case PACK_FILTER_SCROLL:
+            return item->type == ITEM_TYPE_SCROLL;
         default:
             return true;
     }

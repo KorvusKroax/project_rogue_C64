@@ -21,6 +21,7 @@
 #include "pack.h"
 #include "potions.h"
 #include "rng.h"
+#include "scrolls.h"
 #include "view.h"
 #include "player.h"
 #include "state.h"
@@ -138,6 +139,7 @@ static bool is_repeatable_command(uint8_t code)
         case 's':
         case 'm':
         case 'q':
+        case 'r':
             return true;
         default:
             return false;
@@ -390,6 +392,22 @@ static bool execute_quaff_command(bool is_repeat)
     return true;
 }
 
+// r: tekercs olvasása (read_scroll); igaz, ha időt vitt
+static bool execute_read_command(bool is_repeat)
+{
+    // az üres csomag és az elfogyott tárgy időbe kerül
+    if (report_missing_command_item(is_repeat)) return true;
+
+    uint8_t index = get_command_item(is_repeat, text_item_purpose_read, PACK_FILTER_SCROLL);
+    if (index == NO_ITEM) return false;
+    // a nem tekercs is időbe kerül
+    read_scroll(index);
+    #ifdef DEVMODE
+        report_name_pool_usage();
+    #endif
+    return true;
+}
+
 // c: a tárgy vagy a típusa elnevezése (name_item); nem visz időt, az üres csomag és az elfogyott tárgy sem
 static void execute_name_command(bool is_repeat)
 {
@@ -462,6 +480,8 @@ static bool execute_command(uint8_t code)
             return take_off_armor();
         case 'q':
             return execute_quaff_command(is_repeat);
+        case 'r':
+            return execute_read_command(is_repeat);
         case ')':
             report_wielded_item();
             return false;

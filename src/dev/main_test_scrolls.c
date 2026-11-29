@@ -1,0 +1,28 @@
+#include "tests.h"
+#include "test_runner.h"
+
+#include "../platform/screen.h"
+#include "../message.h"
+
+static const struct DevTest scroll_tests[] = {
+    { "SCROLL-READ", test_read_item, 1 },
+    { "SCROLL-LOOK", test_read_look, 1 },
+    { "SCROLL-IDENTIFY", test_scroll_identification, 1 },
+};
+
+int main(void)
+{
+    init_test_program();
+
+    // az üzenetsáv sorait a tekercsek üzenetei használják; a teli sáv nem vár szóközre
+    set_message_more_wait(false);
+    set_screen_cursor(0, MESSAGE_ROW + MESSAGE_ROW_COUNT);
+    put_text("Scroll tests:");
+    move_screen_cursor_to_next_row();
+    bool all_ok = run_test_table(scroll_tests, TEST_COUNT(scroll_tests));
+    if (!all_ok) {
+        put_failed_test_names("Test failed: ");
+    }
+
+    end_test_program(all_ok);
+}

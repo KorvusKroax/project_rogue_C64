@@ -133,6 +133,9 @@ int test_magic_detection(uint16_t i);           // a magic detection csak tárgy
 int test_potion_identification(uint16_t i);     // iváskor mely típusok azonosítódnak (a confusion hallucinálva nem), a többinél a kérdés: ESC-re és üres beírásra nincs név, a beírt név a típusé, az elnevezett nem kérdez; az azonosított típus neve felszabadul; betelt névkészletnél az üzenet
 int test_potion_durations(uint16_t i);          // ismételt iváskor az idő összeadódik, a monster detectioné nem változik; a poison és az extra healing a hallucináció időzítőjét is törli (J35); gyorsítva újra megitatva ájulás, utána nincs lassulás-üzenet
 int test_potion_values(uint16_t i);             // az i. seeddel: a poison, a gain strength és a restore strength ereje; a healing és az extra healing HP-ja és max. HP-ja a dobás szerint; a raise level, a 21. szinten csak az üzenet (J36)
+int test_read_item(uint16_t i);                 // az `r`: a `*` lista csak tekercs; a nem tekercs marad; kötegből egy darab fogy, a kéz kiürül; az utolsó darab rekordja felszabadul
+int test_read_look(uint16_t i);                 // olvasás után a szomszédos szörny azonnal a képernyőn van (look_around)
+int test_scroll_identification(uint16_t i);     // olvasáskor mely típusok azonosítódnak, a többinél a kérdés; az azonosított típus neve felszabadul
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)
