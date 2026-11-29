@@ -487,6 +487,13 @@ uint8_t find_floor_item_at(uint8_t x, uint8_t y)
     return NO_ITEM;
 }
 
+bool is_scare_monster_scroll_at(uint8_t x, uint8_t y)
+{
+    // a tárgylistát csak tekercs jelénél járja be
+    if (get_map_character(x, y) != CHAR_SCROLL) return false;
+    return get_item(find_floor_item_at(x, y))->which == SCROLL_SCARE_MONSTER;
+}
+
 uint8_t find_room_gold(uint8_t room_index)
 {
     for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {

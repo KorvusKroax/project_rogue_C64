@@ -90,6 +90,39 @@ static void enchant_weapon(void)
     message_format(text_weapon_glows, get_text_from_table(text_weapon_names, weapon->which), choose_hallucinated_color(POTION_COLOR_BLUE), 0);
 }
 
+// create monster: új szörny egy véletlen szomszédos mezőre, a megfelelők közül egyenletesen választva: járható, nem áll rajta szörny,
+// és nem fekszik rajta scare monster tekercs; az átlós sarokvágást nem nézi; a szörny a kezdő sorrendből jön, alszik, és nem kap tárgyat;
+// ha nincs ilyen mező, vagy betelt a szörnytábla, „you hear a faint cry of anguish in the distance”
+static void create_adjacent_monster(void)
+{
+    uint8_t candidate_count = 0;
+    uint8_t chosen_x = 0;
+    uint8_t chosen_y = 0;
+    for (int8_t offset_y = -1; offset_y <= 1; offset_y++) {
+        for (int8_t offset_x = -1; offset_x <= 1; offset_x++) {
+            // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
+            uint8_t x = game.player.x + offset_x;
+            uint8_t y = game.player.y + offset_y;
+            if (offset_x == 0 && offset_y == 0) continue;
+            if (!is_on_map(x, y)) continue;
+            if (!is_walkable_character(get_map_character(x, y))) continue;
+            if (get_map_flags(x, y) & TILE_MONSTER) continue;
+            if (is_scare_monster_scroll_at(x, y)) continue;
+
+            // az eddigiek közül egyenletesen: az n. megfelelő mező 1/n eséllyel váltja le az eddigit
+            candidate_count++;
+            if (rnd(candidate_count) == 0) {
+                chosen_x = x;
+                chosen_y = y;
+            }
+        }
+    }
+
+    if (candidate_count == 0 || generate_monster(false, chosen_x, chosen_y) == NO_MONSTER) {
+        message(text_faint_cry);
+    }
+}
+
 // a tárgy (ha van) már nem átkozott
 static void uncurse_item(uint8_t index)
 {
@@ -160,7 +193,9 @@ static void apply_scroll_effect(uint8_t which)
         case SCROLL_ENCHANT_WEAPON:
             enchant_weapon();
             break;
-        // ide jön: create monster
+        case SCROLL_CREATE_MONSTER:
+            create_adjacent_monster();
+            break;
         case SCROLL_REMOVE_CURSE:
             uncurse_item(game.worn_armor);
             uncurse_item(game.wielded_item);

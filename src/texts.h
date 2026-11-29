@@ -138,6 +138,7 @@ extern const char text_watching_over_you[];
 extern const char text_universal_oneness[];
 extern const char text_humming_noise[];
 extern const char text_shimmering_shield[];         // \1: a szín
+extern const char text_faint_cry[];
 // a monster confusion elsülése (combat.c)
 extern const char text_hands_stop_glowing[];        // \1: a szín
 extern const char text_appears_confused[];          // \1: a szörny neve

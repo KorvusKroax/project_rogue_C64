@@ -64,7 +64,7 @@ Nem megfelelő tárgyra a `q`, `r` és `e` is időbe kerül („yuk! Why would y
 | 11 | food detection | 2 | 60 | ételek helye külön képernyőn („Your nose tingles and you smell food”, utána `--More--`); ha nincs: „your nose tingles” |
 | 12 | teleportation | 5 | 165 | teleport(); csak akkor azonosítódik, ha más szobába került |
 | 13 | enchant weapon | 8 | 150 | kézben lévő fegyver: ISCURSED le; 50% hplus++, 50% dplus++; az üzenetben a fegyver típusneve áll (pl. „your mace glows blue for a moment”); üres kéznél és ha a kézben nem fegyver van: „you feel a strange sense of loss” |
-| 14 | create monster | 4 | 75 | new_monster(level, INITIAL) egy véletlen szomszéd mezőre, a megfelelők közül egyenletesen választva: járható (step_ok: ajtó, lépcső, tárgy is lehet), nem áll rajta szörny, és nem scare monster tekercs; az átlós sarokvágást nem nézi. A szörny alszik és nem kap tárgyat; nincs hely (vagy tele a szörnytábla, [1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)): „you hear a faint cry of anguish in the distance” |
+| 14 | create monster | 4 | 75 | new_monster(level, INITIAL) egy véletlen szomszéd mezőre, a megfelelők közül egyenletesen választva: járható (step_ok: ajtó, lépcső, tárgy is lehet), nem áll rajta szörny (az álcázott Xeroc sem, J41), és nem scare monster tekercs; az átlós sarokvágást nem nézi. A szörny alszik és nem kap tárgyat; nincs hely (vagy tele a szörnytábla, [1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)): „you hear a faint cry of anguish in the distance” |
 | 15 | remove curse | 7 | 105 | páncél, a kézben tartott tárgy, két gyűrű ISCURSED le |
 | 16 | aggravate monsters | 3 | 20 | minden szörny a szinten: runto (ISRUN, ISHELD le); „you hear a high pitched humming noise” |
 | 17 | protect armor | 2 | 250 | viselt páncél ISPROT; páncél nélkül „you feel a strange sense of loss” |
@@ -91,6 +91,8 @@ Az érkezés mezőjén fekvő tárgyat a teleport nem veszi fel, a csapdát nem 
 > **C64-javítás (J39):** a magic mapping a látható szörny mezőjére nem rajzol, csak a szörny emlékét (`oldch`) frissíti, így a szörny a helyén látszik. *Eredetileg* szörnyérzékelés nélkül a térkép jele a látható szörnyre is felkerült: a folyosón, ajtón vagy lépcsőn álló, látható szörny eltűnt a képernyőről, amíg el nem lépett.
 
 > **C64-javítás (J40):** ha a teleport a lépcsőre teszi a játékost, a lépcső látottnak számít (`seen_stairs`), mint amikor rálép ([4.2.1](04_jatekciklus_es_parancsok.md#421-mozgás)). *Eredetileg* nem: hallucináció alatt a lépcső, amelyen a játékos állt, a továbblépés után véletlen tárgyjelet kapott, mint a még nem látott lépcső.
+
+> **C64-javítás (J41):** a create monster a szörnyes mezőt (F_MONST) kizárja, így az álcázott Xerocét is. *Eredetileg* a mező képernyőjelét nézte, és a tárgynak álcázott Xeroc mezője megfelelőnek számított: az új szörny ugyanarra a mezőre került, a tekercsnek (`?`) álcázott Xeroc mezőjén pedig a nem létező tekercs altípusát olvasta (NULL-mutató).
 
 ## 8.4 Fegyverek
 A fegyvertípusok:

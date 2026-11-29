@@ -333,6 +333,60 @@ int test_food_detection(uint16_t i)
     return ok;
 }
 
+#define CREATE_TEST_READ_COUNT  100             // ennyiszer olvassa el a create monstert; a 4 megfelelő mező mindegyike előkerül
+
+// a játékos körüli 3×3 mezőinek sorszáma (sorfolytonosan, a játékosé a 4.) az eltolásból
+#define NEIGHBOR_BIT(offset_x, offset_y)  (1 << (((offset_y) + 1) * 3 + (offset_x) + 1))
+
+// a próba mezői a játékos körül: fal, kőzet, szörny és scare monster tekercs nem jó; padló, ajtó, lépcső és más tárgy igen
+#define CREATE_TEST_CANDIDATE_BITS  (NEIGHBOR_BIT(-1, -1) | NEIGHBOR_BIT(1, -1) | NEIGHBOR_BIT(-1, 1) | NEIGHBOR_BIT(0, 1))
+
+int test_create_monster(uint16_t i)
+{
+    put_scroll_scene();
+
+    // kőzet között nincs hely
+    bool ok = is_read_message(SCROLL_CREATE_MONSTER, "You hear a faint cry of anguish in the distance.") && game.monster_count == 0;
+
+    uint8_t x = SCROLL_PLAYER_X;
+    uint8_t y = SCROLL_PLAYER_Y;
+    set_map_character(x, y, CHAR_FLOOR);
+    set_map_character(x - 1, y - 1, CHAR_FLOOR);
+    set_map_character(x, y - 1, CHAR_WALL_HORIZONTAL);
+    set_map_character(x + 1, y - 1, CHAR_DOOR);
+    put_item_on_floor(create_item(ITEM_TYPE_SCROLL, SCROLL_SCARE_MONSTER), x - 1, y);
+    set_map_character(x + 1, y, CHAR_FLOOR);
+    create_monster(SCROLL_TEST_MONSTER, x + 1, y);
+    put_item_on_floor(create_item(ITEM_TYPE_POTION, POTION_HEALING), x - 1, y + 1);
+    set_map_character(x, y + 1, CHAR_STAIRS);
+
+    // a szörny csak megfelelő mezőre kerül, alszik (az aljast és a kapzsit az olvasás utáni körülnézés felébresztheti), és nincs tárgya;
+    // minden megfelelő mező előkerül
+    uint16_t chosen_bits = 0;
+    for (uint8_t read = 0; read < CREATE_TEST_READ_COUNT; read++) {
+        ok = ok && is_read_message(SCROLL_CREATE_MONSTER, NULL);
+        if (game.monster_count != 2) {
+            ok = false;
+            break;
+        }
+        struct Monster *created = get_monster(2);
+        bool is_wakeable = (created->flags & (MONSTER_MEAN | MONSTER_GREEDY)) != 0;
+        ok = ok && (!(created->flags & MONSTER_RUNNING) || is_wakeable) && created->first_pack_item == NO_ITEM;
+        chosen_bits |= NEIGHBOR_BIT((int8_t)(created->x - x), (int8_t)(created->y - y));
+        remove_monster(created);
+    }
+    ok = ok && chosen_bits == CREATE_TEST_CANDIDATE_BITS;
+
+    // betelt szörnytáblánál nincs új szörny; a többi szörny távolabb, egy sorban
+    while (game.monster_count < MAX_MONSTERS) {
+        create_monster(SCROLL_TEST_MONSTER, x + 3 + game.monster_count, y + 3);
+    }
+    ok = ok && is_read_message(SCROLL_CREATE_MONSTER, "You hear a faint cry of anguish in the distance.") && game.monster_count == MAX_MONSTERS;
+
+    clear_scroll_scene();
+    return ok;
+}
+
 #define COLOR_TEST_READ_COUNT  20               // ennyiszer olvassa el hallucinálva a monster confusiont
 #define COLOR_TEST_TEXT_SIZE   40
 

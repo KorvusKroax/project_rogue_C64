@@ -71,6 +71,7 @@
 #define SCROLL_SCARE_MONSTER           10
 #define SCROLL_FOOD_DETECTION          11
 #define SCROLL_ENCHANT_WEAPON          13
+#define SCROLL_CREATE_MONSTER          14
 #define SCROLL_REMOVE_CURSE            15
 #define SCROLL_AGGRAVATE_MONSTERS      16
 #define SCROLL_PROTECT_ARMOR           17
@@ -213,6 +214,7 @@ void free_item_list(uint8_t *list_first);       // a lista minden tárgyának he
 // bejárás: for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next)
 void put_item_on_floor(uint8_t index, uint8_t x, uint8_t y);  // a pozíciója (x, y), a mezőn a jele, és a lista elejére kerül
 uint8_t find_floor_item_at(uint8_t x, uint8_t y);  // a padlón az x, y mezőn fekvő tárgy (egy mezőn legfeljebb egy van); NO_ITEM, ha ott nincs
+bool is_scare_monster_scroll_at(uint8_t x, uint8_t y);  // az x, y mezőn scare monster tekercs fekszik
 uint8_t find_room_gold(uint8_t room_index);     // a szobában (folyosórendszerben) fekvő, ITEM_ROOM_GOLD jelzőjű arany (szobánként legfeljebb egy); NO_ITEM, ha nincs
 void take_item_from_floor(uint8_t index);       // a tárgy kikerül a listából, a mező jele folyosó-mezőn (TILE_PASSAGE) folyosó, különben padló; a felé tartó szörnyek célpontja a játékos lesz
 

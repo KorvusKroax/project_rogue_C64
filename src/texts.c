@@ -128,6 +128,7 @@ const char text_watching_over_you[] = "you feel as if somebody is watching over 
 const char text_universal_oneness[] = "you feel in touch with the Universal Oneness";
 const char text_humming_noise[] = "you hear a high pitched humming noise";
 const char text_shimmering_shield[] = "your armor is covered by a shimmering \1 shield";
+const char text_faint_cry[] = "you hear a faint cry of anguish in the distance";
 const char text_hands_stop_glowing[] = "your hands stop glowing \1";
 const char text_appears_confused[] = "\1 appears confused";
 const char text_killed_by[] = "killed by \1\2";
