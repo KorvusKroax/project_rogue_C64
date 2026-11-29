@@ -142,7 +142,7 @@ GameState {
 | ISBLIND | vak: térkép nem frissül | bájital | időzítő; healing, extra healing, see invisible |
 | ISLEVIT | lebeg: csapdák hatástalanok, nem ébreszt, nem lépcsőzhet, nem vehet fel | bájital | időzítő |
 | ISHALU | hallucinál: szörnyek/tárgyak véletlen jellel, minden körben újrarajzolva | bájital | időzítő; extra healing, poison (J35) |
-| SEEMONST | szörnyek látszanak falon át (inverz), ISINVIS nem | bájital (20 kör) | időzítő |
+| SEEMONST | szörnyek látszanak falon át (inverz), a láthatatlanok is; a `look` a láthatatlan szörny mezőjét kihagyja ([3.1](03_latoter_es_megjelenites.md#31-felderítés)) | bájital (20 kör) | időzítő |
 | ISHASTE | 2 akció / kör | bájital | időzítő; gyorsítás-ájulás |
 | ISHELD | nem léphet el a mezőről, csak a flytrapot támadhatja meg lépéssel (harc, tárgyhasználat mehet). Pontosan akkor áll fenn, amikor `flytrap_grip > 0` (J4), ezért nem kell tárolni | Venus flytrap | flytrap halála, teleport, új szint, egyes pálcák flytrapra; mindegyik a `flytrap_grip`-et is nullázza |
 
