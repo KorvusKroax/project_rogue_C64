@@ -3,7 +3,7 @@ rem A jatek forditasa: build\rogue.prg es build\rogue.d64
 rem "build.bat dev": fejlesztoi build (DEVMODE), build\rogue_dev.prg es build\rogue_dev.d64
 rem "build.bat dev 12345": ugyanez rogzitett seeddel (DEV_SEED)
 rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM), build\test_core.prg es build\test_core.d64
-rem A vegen kiirja a szabad helyet, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
+rem A vegen kiirja a szabad helyet a fo regioban es a ROM-ok alatt, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
 rem Barhonnan indithato, mert a sajat mappajaba (a projekt gyokerebe) lep.
 rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreolvassa)
 
@@ -66,7 +66,19 @@ if /i "%~1"=="dev" set OPT=-Os
 if errorlevel 1 goto fail
 
 for /f "tokens=1,3" %%a in ('findstr /c:"HEAP, heap" build\%NAME%.map') do set /a FREE=0x%%b-0x%%a
-echo Szabad hely: %FREE% bajt
+echo Szabad hely a fo regioban: %FREE% bajt
+
+rem a ROM-ok alatti szabad hely: a texts regio vege (a src\platform\platform.c "#pragma region(texts, ..." soranak 2. cime)
+rem es a .map texts soranak vege kozott
+set TEXTS_REGION_END=
+set ROM_FREE=
+for /f "tokens=5 delims=(, " %%a in ('findstr /c:"#pragma region(texts," src\platform\platform.c') do set /a TEXTS_REGION_END=%%a
+if defined TEXTS_REGION_END for /f "tokens=3" %%a in ('findstr /c:": DATA, texts" build\%NAME%.map') do set /a ROM_FREE=TEXTS_REGION_END-0x%%a
+if defined ROM_FREE (
+    echo Szabad hely a ROM-ok alatt: %ROM_FREE% bajt
+) else (
+    echo FIGYELMEZTETES: a ROM-ok alatti szabad hely nem szamolhato ^(nincs texts regio a src\platform\platform.c-ben, vagy texts sor a build\%NAME%.map-ben^)
+)
 
 rem a dinamikus verem: a .map STACK sora; a verem 2 bajttal a sor vege elott indul, ezert ennyivel kevesebb hasznalhato;
 rem a STACK_WARNING-ot a test.bat gyujti ossze
