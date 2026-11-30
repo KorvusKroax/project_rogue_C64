@@ -7,6 +7,7 @@
 #include "disk.h"
 #include "key.h"
 #include "screen.h"
+#include "../texts.h"
 
 // memóriatérkép
 // $0400-$07FF  az RNG szorzótáblái (rng.c)
@@ -209,13 +210,20 @@ void wait_for_next_frame(void)
     while (frame_count == start_frame) {}
 }
 
-// a hívó lapozza ki a ROM-okat
+// a hívó lapozza ki a ROM-okat; a párkódokat (TEXT_PAIR_FIRST_CODE-tól) a text_pairs két betűjére bontja, a max_length egy pár
+// közepén is vághat
 static char *copy_characters(char *destination, const char *text, uint8_t max_length)
 {
     uint8_t length = 0;
-    while (length < max_length && text[length]) {
-        destination[length] = text[length];
-        length++;
+    while (length < max_length && *text) {
+        uint8_t character = *text++;
+        if (character >= TEXT_PAIR_FIRST_CODE) {
+            uint8_t pair_index = character - TEXT_PAIR_FIRST_CODE;
+            destination[length++] = text_pairs[pair_index][0];
+            if (length == max_length) break;
+            character = text_pairs[pair_index][1];
+        }
+        destination[length++] = character;
     }
 
     destination[length] = 0;

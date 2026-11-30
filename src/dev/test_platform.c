@@ -23,6 +23,9 @@
 #define NMI_TEST_TEXT_LENGTH   120      // a másolása kb. 2500 ciklus (karakterenként kb. 21)
 #define NMI_TEST_TIMER_CYCLES  500      // ennyi ciklus után kér NMI-t a CIA2 időzítője: a másolás közben
 
+#define PAIR_TEST_TEXT         text_no_room_for_names   // a leghosszabb játékszöveg (68 betű)
+#define PAIR_TEST_BUFFER_SIZE  80
+
 static volatile uint8_t processor_status;
 
 static void read_processor_status(void)
@@ -78,6 +81,54 @@ int test_copy_text(uint16_t i)
         is_copied(buffer, copy_text(buffer, get_text_from_table(text_monster_names, 'Y' - 'A'), sizeof(buffer) - 1), "yeti") &&
         // a $01 visszaáll
         MEMORY_CONFIGURATION == memory_configuration;
+}
+
+// van-e a szövegben párkód (TEXT_PAIR_FIRST_CODE-tól); a ROM-ok alól is olvas, mint a copy_text
+static bool has_pair_code(const char *text)
+{
+    __asm {
+        php
+        sei
+    }
+    uint8_t memory_configuration = MEMORY_CONFIGURATION;
+    MEMORY_CONFIGURATION = MMAP_RAM;
+
+    bool has_code = false;
+    while (*text) {
+        if ((uint8_t)*text >= TEXT_PAIR_FIRST_CODE) {
+            has_code = true;
+        }
+        text++;
+    }
+
+    MEMORY_CONFIGURATION = memory_configuration;
+    __asm {
+        plp
+    }
+    return has_code;
+}
+
+// a párok helyét nem kell tudni: minden hosszal kimásolva a teljes másolat elejét kell kapni, így a vágás egy pár közepére is esik
+int test_copy_text_pairs(uint16_t i)
+{
+    static char full_text[PAIR_TEST_BUFFER_SIZE];
+    static char part_text[PAIR_TEST_BUFFER_SIZE];
+
+    if (!has_pair_code(PAIR_TEST_TEXT)) return false;
+
+    // ha a szöveg nem fért el a pufferben, a teszt nem a teljes szöveget nézné
+    uint8_t full_length = copy_text(full_text, PAIR_TEST_TEXT, PAIR_TEST_BUFFER_SIZE - 1) - full_text;
+    if (full_length == 0 || full_length == PAIR_TEST_BUFFER_SIZE - 1) return false;
+    for (uint8_t position = 0; position < full_length; position++) {
+        if ((uint8_t)full_text[position] >= TEXT_PAIR_FIRST_CODE) return false;
+    }
+
+    for (uint8_t length = 0; length <= full_length; length++) {
+        memset(part_text, 'x', sizeof(part_text));
+        char *end = copy_text(part_text, PAIR_TEST_TEXT, length);
+        if (end != part_text + length || *end != 0 || end[1] != 'x' || memcmp(part_text, full_text, length) != 0) return false;
+    }
+    return true;
 }
 
 // a KERNAL ROM alatti RAM-ból

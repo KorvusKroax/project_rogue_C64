@@ -9,12 +9,14 @@ rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreo
 
 rem --- az eszkozok helye: masik gepen eleg itt atirni ---
 set OSCAR64=C:\oscar64\bin\oscar64.exe
+set PYTHON=C:\Python312\python.exe
 
 rem --- a karakterkeszlet: src\platform\charset_custom.c (sajat) vagy src\platform\charset_rom.c (gyari, a ROM-bol) ---
 set CHARSET=src\platform\charset_rom.c
 
-rem --- a jatek forrasfajljai, a main.c nelkul (a tesztprogramoknak sajat main-juk van) ---
-set GAME_SOURCES=src\game.c src\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c
+rem --- a jatek forrasfajljai, a main.c nelkul (a tesztprogramoknak sajat main-juk van); a szovegek a src\texts.c helyett annak
+rem tomoritett valtozatabol (build\texts.c, a compress_texts.py kesziti el) ---
+set GAME_SOURCES=src\game.c build\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c
 
 rem --- a fejlesztoi build fajljai; a tesztprogramokba is bekerulnek ---
 set DEV_SOURCES=src\dev\dev.c src\dev\dev_commands.c src\dev\start_screen.c src\dev\checks.c
@@ -52,6 +54,10 @@ if /i "%~1"=="test" if not exist "src\dev\main_test_%~2.c" (
 )
 
 if not exist build mkdir build
+
+rem a szovegek tomoritese; csak akkor keszul el ujra, ha a src\texts.c vagy a program ujabb a build\texts.c-nel
+"%PYTHON%" compress_texts.py src\texts.c build\texts.c
+if errorlevel 1 goto fail
 
 rem a fejlesztoi build meretre fordul (-Os), kulonben nem ferne el; a jatek es a tesztprogramok -O2-vel
 set OPT=-O2

@@ -14,7 +14,8 @@ uint16_t get_frame_count_16(void);       // képkockaszámláló 16 biten (a jif
 
 // a szöveg a destination-be, legfeljebb max_length karakter és a lezáró nulla, így a destination legalább max_length + 1 bájtos;
 // bármely címről olvas, a ROM-ok és az I/O alól is, mert a másolás idejére mindet kilapozza, a megszakítást pedig letiltja;
-// a destination-be írt lezáró nullára mutat
+// a destination-be írt lezáró nullára mutat; a 128-255 bájtokat betűpárként bontja ki (texts.h, TEXT_PAIR_FIRST_CODE), ezért
+// a nem a texts szakaszból jövő szövegben is csak 128 alatti bájt lehet
 char *copy_text(char *destination, const char *text, uint8_t max_length);
 // mint a copy_text, a table index. elemével; a tábla is bármely címen lehet
 char *copy_text_from_table(char *destination, const char *const *table, uint8_t index, uint8_t max_length);

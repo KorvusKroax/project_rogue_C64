@@ -16,6 +16,12 @@ rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreo
 rem --- az emulator helye: masik gepen eleg itt atirni (a run.bat-ban is) ---
 set VICE=C:\GTK3VICE-3.10-win64\bin\x64sc.exe
 
+rem --- a VICE-ablak helye a nem interaktiv futasoknal: ha van vice_window.ini a projekt gyokereben (gepenkent mas, nincs a gitben),
+rem a VICE a -default utan ezt is betolti; benne a [C64SC] szakaszban a Window0Xpos, Window0Ypos, Window0Width es Window0Height,
+rem pl. a sajat %APPDATA%\vice\vice.ini-bol masolva; ha nincs, a VICE az alaphelyen nyilik ---
+set VICE_WINDOW=
+if exist "%~dp0vice_window.ini" set VICE_WINDOW=-addconfig "%~dp0vice_window.ini"
+
 rem --- az interaktiv tesztprogramok ---
 set INTERACTIVE_PROGRAMS= screens
 
@@ -155,7 +161,7 @@ if exist "build\test_%PROGRAM%.png" del "build\test_%PROGRAM%.png"
 rem a batch megvarja, amig a VICE kilep; a kilepesi kod az errorlevel: minden nem 0 kod hiba, a negativ is (a kivulrol leallitott
 rem VICE -1-gyel lep ki, azt az "if errorlevel 1" nem venne eszre)
 rem a VICE a naplojat kulonben a konzolra irna, az atiranyitast megkerulve: ezert -no-redirect-streams, +logtostdout es a naplo fajlba
-"%VICE%" -default -sounddev dummy -warp -debugcart -limitcycles %CYCLE_LIMIT% -no-redirect-streams +logtostdout -logfile "build\test_%PROGRAM%.log" -exitscreenshot "build\test_%PROGRAM%.png" -autostart "build\test_%PROGRAM%.d64" >nul 2>&1
+"%VICE%" -default %VICE_WINDOW% -sounddev dummy -warp -debugcart -limitcycles %CYCLE_LIMIT% -no-redirect-streams +logtostdout -logfile "build\test_%PROGRAM%.log" -exitscreenshot "build\test_%PROGRAM%.png" -autostart "build\test_%PROGRAM%.d64" >nul 2>&1
 if %errorlevel% neq 0 (
     echo HIBA: valamelyik teszt nem sikerult, vagy a program nem ert veget; a kepernyo: build\test_%PROGRAM%.png, a VICE naploja: build\test_%PROGRAM%.log
     set FAILED_PROGRAMS=%FAILED_PROGRAMS% test_%PROGRAM%[teszt]

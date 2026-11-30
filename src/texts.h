@@ -15,6 +15,12 @@
 #define TEXT_PRESS_SPACE         "--Press space to continue--"
 #define TEXT_PRESS_SPACE_LENGTH  (sizeof(TEXT_PRESS_SPACE) - 1)
 
+// a játékba ennek a fájlnak a tömörített változata kerül (compress_texts.py): a szövegekben a TEXT_PAIR_FIRST_CODE-tól kezdődő
+// bájtok egy-egy betűpárt jelentenek, a kiolvasás (copy_text) bontja ki őket; a párok táblája a tömörített változat végén van,
+// a kód - TEXT_PAIR_FIRST_CODE sorrendjében
+#define TEXT_PAIR_FIRST_CODE  128
+extern const char text_pairs[][2];
+
 extern const char text_illegal_command[];
 extern const char text_secret_door[];
 extern const char text_no_way_down[];
