@@ -68,17 +68,22 @@ if errorlevel 1 goto fail
 for /f "tokens=1,3" %%a in ('findstr /c:"HEAP, heap" build\%NAME%.map') do set /a FREE=0x%%b-0x%%a
 echo Szabad hely a fo regioban: %FREE% bajt
 
-rem a ROM-ok alatti szabad hely: a texts regio vege (a src\platform\platform.c "#pragma region(texts, ..." soranak 2. cime)
-rem es a .map texts soranak vege kozott
-set TEXTS_REGION_END=
-set ROM_FREE=
-for /f "tokens=5 delims=(, " %%a in ('findstr /c:"#pragma region(texts," src\platform\platform.c') do set /a TEXTS_REGION_END=%%a
-if defined TEXTS_REGION_END for /f "tokens=3" %%a in ('findstr /c:": DATA, texts" build\%NAME%.map') do set /a ROM_FREE=TEXTS_REGION_END-0x%%a
-if defined ROM_FREE (
-    echo Szabad hely a ROM-ok alatt: %ROM_FREE% bajt
-) else (
-    echo FIGYELMEZTETES: a ROM-ok alatti szabad hely nem szamolhato ^(nincs texts regio a src\platform\platform.c-ben, vagy texts sor a build\%NAME%.map-ben^)
-)
+rem a ROM-ok alatti szabad hely: a .map regiosoraiban (pl. "d000 - e000 : d1f0, 01f0, texts": a regio kezdete es vege, a foglalt
+rem resz vege es merete) a regio merete es a foglalt meret kulonbsege, a texts ($D000-$DFFF) es az under_kernal ($E000-$FFF9)
+rem regioban (src\platform\platform.c); a foglalt resz veget nem hasznalja, mert ures regional 0000; kod csak az under_kernal
+rem regioba kerulhet, a texts regio szabad resze csak szovegnek jo
+set TEXTS_FREE=
+set UNDER_KERNAL_FREE=
+for /f "tokens=1,3,6 delims=, " %%a in ('findstr /r /c:": [0-9a-f]*, [0-9a-f]*, texts" build\%NAME%.map') do set /a TEXTS_FREE=0x%%b-0x%%a-0x%%c
+for /f "tokens=1,3,6 delims=, " %%a in ('findstr /r /c:": [0-9a-f]*, [0-9a-f]*, under_kernal" build\%NAME%.map') do set /a UNDER_KERNAL_FREE=0x%%b-0x%%a-0x%%c
+if not defined TEXTS_FREE goto rom_free_unknown
+if not defined UNDER_KERNAL_FREE goto rom_free_unknown
+set /a ROM_FREE=TEXTS_FREE+UNDER_KERNAL_FREE
+echo Szabad hely a ROM-ok alatt: %ROM_FREE% bajt, ebbol a KERNAL alatt ^(kodnak is^): %UNDER_KERNAL_FREE% bajt
+goto rom_free_done
+:rom_free_unknown
+echo FIGYELMEZTETES: a ROM-ok alatti szabad hely nem szamolhato ^(nincs texts vagy under_kernal regiosor a build\%NAME%.map-ben^)
+:rom_free_done
 
 rem a dinamikus verem: a .map STACK sora; a verem 2 bajttal a sor vege elott indul, ezert ennyivel kevesebb hasznalhato;
 rem a STACK_WARNING-ot a test.bat gyujti ossze

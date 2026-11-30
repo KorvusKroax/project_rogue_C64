@@ -13,6 +13,7 @@
 #include "state.h"
 #include "texts.h"
 #include "view.h"
+#include "platform/code_under_kernal.h"
 
 // mire keresünk mezőt
 #define FIND_FOR_ITEM     0                     // üres padló, labirintusban üres járat
@@ -345,6 +346,10 @@ static void choose_player_position(void)
     find_walkable_tile(ANY_ROOM, &game.player.x, &game.player.y);
 }
 
+// a generate_level és a new_level kódja (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van: lemezműveletet egyik sem
+// hív; a new_level is, mert a méretre fordítás a generate_level-t beleolvaszthatja
+#pragma code(code_under_kernal)
+
 void generate_level(void)
 {
     if (game.dungeon_level > game.max_level) {
@@ -398,6 +403,8 @@ void new_level(void)
         reroll_hallucinated_characters();
     }
 }
+
+#pragma code(code)
 
 static bool is_player_on_stairs(void)
 {

@@ -4,6 +4,7 @@
 #include <c64/memmap.h>
 #include <c64/vic.h>
 
+#include "code_under_kernal.h"
 #include "disk.h"
 #include "key.h"
 #include "screen.h"
@@ -19,8 +20,9 @@
 //              – a buffers régió, lásd a #pragma region sort
 // $C800-$CFFF  saját karakterkészlet
 // $D000-$DFFF  I/O, alatta szövegek
-// $E000-$FFF9  KERNAL ROM, alatta szövegek
 //              – a texts régió, lásd a #pragma region sort
+// $E000-$FFF9  KERNAL ROM, alatta a KERNAL alatti kód és a $D000-$DFFF alá nem fért szövegek
+//              – az under_kernal régió, lásd a #pragma region sort
 // $FFFA-$FFFF  KERNAL ROM, alatta NMI-, RESET- és IRQ vektorok
 
 #pragma region(main, 0x0880, 0xc000, , , {code, data, bss, heap, stack})
@@ -36,8 +38,13 @@
 #pragma section(buffers, 0, , , bss)
 #pragma region(buffers, 0xc400, 0xc800, , , {buffers})
 
-// a texts szakasz (texts.c) a lemezen külön fájl (az 1-es overlay), a neve a régió neve; induláskor a load_texts tölti be
-#pragma region(texts, 0xd000, 0xfffa, , 1, {texts})
+// a texts szakasz (texts.c) és a code_under_kernal szakasz (code_under_kernal.h) a lemezen egy külön fájl (az 1-es overlay), a neve
+// az overlay neve; induláskor a load_texts tölti be; a kód csak $E000-tól futhat, mert alatta $01 = $35 mellett az I/O látszik, ezért
+// a texts régió csak a $D000-$DFFF, és ami szöveg oda nem fér, az az under_kernal régióba kerül, a kód elé, mögé vagy közé
+#define UNDER_KERNAL_REGION_START  0xe000
+#define UNDER_KERNAL_REGION_END    0xfffa
+#pragma region(texts, 0xd000, UNDER_KERNAL_REGION_START, , 1, {texts})
+#pragma region(under_kernal, UNDER_KERNAL_REGION_START, UNDER_KERNAL_REGION_END, , 1, {code_under_kernal, texts})
 #pragma overlay(texts, 1)
 
 extern void texts_section_start, texts_section_end;
@@ -139,30 +146,43 @@ static void copy_to_memory_under_roms(char *destination, const char *source, uin
     }
 }
 
-// a fájl a betöltési címmel kezdődik, utána a texts szakasz; a LOAD a $D000-$DFFF alá nem írhat, mert ott az I/O látszik, ezért
-// darabonként a pufferbe olvas, és onnan másol a helyére; igaz, ha a fájlban pontosan a szakasz volt, és hiba nélkül beolvasódott
+// a fájl a betöltési címmel kezdődik, utána a texts és a code_under_kernal szakasz, a köztük lévő hézaggal együtt, a legkisebb
+// címtől a legnagyobbig; a szövegek a kód elé, mögé vagy közé is kerülhetnek; a kódszakasz határait a fordító nem adja meg
+// (README, Oscar64-hibák, 16.), ezért a fájl végéig olvas, legfeljebb a régió végéig; a LOAD a $D000-$DFFF alá nem írhat, mert ott
+// az I/O látszik, ezért darabonként a pufferbe olvas, és onnan másol a helyére; igaz, ha a fájl jó címen kezdődött, a szövegeket
+// mind tartalmazta, belefért a régióba, és hiba nélkül beolvasódott
 static bool load_texts(void)
 {
-    char *destination = (char *)&texts_section_start;
-    uint16_t remaining = (char *)&texts_section_end - destination;
+    char *texts_start = (char *)&texts_section_start;
+    char *texts_end = (char *)&texts_section_end;
     bool is_loaded = false;
-
-    // szöveg nélküli programban (pl. egy tesztprogramban) a szakasz üres, és a fordító betöltési cím nélküli fájlt ír a lemezre
-    // (README, Oscar64-hibák, 13.)
-    if (remaining == 0) return true;
 
     if (open_file_for_reading(TEXTS_FILE_NAME, get_game_device())) {
         uint16_t load_address = 0;
-        if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address) && load_address == (uint16_t)destination) {
-            while (remaining > 0) {
-                uint16_t chunk_size = remaining < TEXT_LOAD_CHUNK_SIZE ? remaining : TEXT_LOAD_CHUNK_SIZE;
-                uint16_t count = read_file(TEXT_LOAD_BUFFER, chunk_size);
-                copy_to_memory_under_roms(destination, TEXT_LOAD_BUFFER, count);
-                destination += count;
-                remaining -= count;
-                if (count < chunk_size) break;
+        if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address)) {
+            // szöveg nélkül a fájl a KERNAL alatti kóddal kezdődik; ha az sincs, a fordító betöltési cím nélküli, nullákkal kezdődő
+            // fájlt ír a lemezre (README, Oscar64-hibák, 13.), és nincs mit betölteni
+            // a fordító két külön szimbólum címét eleve különbözőnek veszi, az == ezért mindig hamis lenne; a különbségüket viszont
+            // futáskor számolja
+            uint16_t texts_size = texts_end - texts_start;
+            bool is_start_valid = load_address == (uint16_t)texts_start;
+            if (texts_size == 0) {
+                is_loaded = load_address == 0;
+                is_start_valid = load_address >= UNDER_KERNAL_REGION_START && load_address < UNDER_KERNAL_REGION_END;
             }
-            is_loaded = remaining == 0 && is_file_end_reached();
+            if (is_start_valid) {
+                char *destination = (char *)load_address;
+                uint16_t remaining = (char *)UNDER_KERNAL_REGION_END - destination;
+                while (remaining > 0) {
+                    uint16_t chunk_size = remaining < TEXT_LOAD_CHUNK_SIZE ? remaining : TEXT_LOAD_CHUNK_SIZE;
+                    uint16_t count = read_file(TEXT_LOAD_BUFFER, chunk_size);
+                    copy_to_memory_under_roms(destination, TEXT_LOAD_BUFFER, count);
+                    destination += count;
+                    remaining -= count;
+                    if (count < chunk_size) break;
+                }
+                is_loaded = destination >= texts_end && is_file_end_reached();
+            }
         }
         close_file();
     }

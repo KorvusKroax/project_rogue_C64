@@ -363,11 +363,14 @@ show_text_list(get_pack_list_entry);
 ```
 Hol: `src/pack.c`. Nincs bejelentve.
 
-**13. Üres overlay-szakasz fájlja** – fordításkor, csendben. Ha egy overlayként kiírt szakaszba (`#pragma overlay`) semmi nem kerül, a fordító akkor is ír egy fájlt a lemezképre, de az 255 bájt, nullákkal és egy záró bájttal, betöltési cím nélkül. Azokban a tesztprogramokban jön elő, amelyek egyetlen szöveget sem használnak (pl. `explore`): ott a `texts` szakasz üres, és a betöltés ezt a fájlt hibásnak találta, ezért a program az „insert the game disk and press space”-nél állt meg.
+**13. Üres overlay-szakasz fájlja** – fordításkor, csendben. Ha egy overlayként kiírt szakaszba (`#pragma overlay`) semmi nem kerül, a fordító akkor is ír egy fájlt a lemezképre, de az 255 bájt, nullákkal és egy záró bájttal, betöltési cím nélkül. Azokban a tesztprogramokban jön elő, amelyek egyetlen szöveget sem használnak (pl. `explore`): ott a `texts` szakasz üres, és a betöltés ezt a fájlt hibásnak találta, ezért a program az „insert the game disk and press space”-nél állt meg. Ha a szakasz üres, de a KERNAL alatti kód nem, a fájl a kóddal, a `$E000`-s betöltési címmel kezdődik.
 ```c
-// jó: üres szakasznál a betöltés el sem indul
-uint16_t remaining = (char *)&texts_section_end - (char *)&texts_section_start;
-if (remaining == 0) return true;
+// jó: üres szövegszakasznál a nullás betöltési cím azt jelenti, hogy nincs mit betölteni
+uint16_t texts_size = texts_end - texts_start;
+if (texts_size == 0) {
+    is_loaded = load_address == 0;
+    is_start_valid = load_address >= UNDER_KERNAL_REGION_START && load_address < UNDER_KERNAL_REGION_END;
+}
 ```
 Hol: `src/platform/platform.c` (`load_texts`). Nincs bejelentve.
 
@@ -400,6 +403,20 @@ int8_t turn_y = step_y;
 if (!find_passage_turn(BASE_X + 2, BASE_Y + 2, &turn_x, &turn_y)) return false;
 ```
 Hol: csak a forrás `-Os`-sel fordított másolatán jött elő (`src/dev/test_explore.c`). A játékban méretre csak a nem időkritikus játékfájlok ([A játék fordítása és indítása](#a-játék-fordítása-és-indítása)) fordulnak, a fejlesztői build 2026-11-29 óta egészében `-Os`-sel; a tesztprogramok `-O2`-vel. A fejlesztői buildbe kerülő fájlok (minden játékfájl és a fejlesztői fájlok) egyik függvénye sem adja át a saját paraméterének címét; ha ott ilyen hívás kell, a paramétert előbb helyi változóba kell másolni. Nincs bejelentve.
+
+**16. Kódszakasz határszimbólumai** – fordításkor, csendben; a generált kódban és a tesztprogramokban ellenőrizve. A `#pragma section(név, 0, kezdet, vég)` a kezdő- és a végszimbólumot csak adatszakaszhoz (pl. `texts`) tölti ki; kódszakasznál (`code_under_kernal`, a függvények a `#pragma code`-dal kerülnek bele) a két szimbólum nem kap címet: nincs a `.map`-ben és a `.lbl`-ben, és a fordító a két címet egyenlőnek veszi, a rájuk épülő ágat ki is hagyja. Ugyanez történik, ha a szimbólumok definíciója a pragma előtt áll, mint a `texts.c`-ben. A betöltés így a KERNAL alatti kódot nem számolta a fájlhoz: a játékban ez nem látszott, mert ott a szövegek közrefogják a kódot, de a 11 tesztprogramból 8 az „insert the game disk and press space”-nél állt meg vagy elszállt. Rokon csapda: két külön szimbólum címét a fordító eleve különbözőnek veszi, ezért az üres `texts` szakasz `texts_section_end == texts_section_start` összehasonlítása fordításkor hamis lesz; a különbségüket viszont futáskor számolja.
+```c
+// rossz: a két cím a fordító szerint egyenlő
+if ((char *)&code_under_kernal_end != (char *)&code_under_kernal_start) { … }
+
+// rossz: üres szakasznál is hamis
+if (texts_end == texts_start) { … }
+
+// jó: a fájl végéig olvas, legfeljebb a régió végéig; az üres szakaszt a különbség mutatja
+uint16_t remaining = (char *)UNDER_KERNAL_REGION_END - destination;
+uint16_t texts_size = texts_end - texts_start;
+```
+Hol: `src/platform/platform.c` (`load_texts`). Nincs bejelentve.
 
 **Tárgytalan platformcsapdák.** Ezek nem fordítóhibák voltak, és a BASIC-be visszatérés elhagyásával megszűntek ([10.1](docs/spec/10_platform.md#101-célgép)):
 ```c

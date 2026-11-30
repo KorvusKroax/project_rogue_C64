@@ -4,6 +4,10 @@
 #include "map.h"
 #include "rng.h"
 #include "state.h"
+#include "platform/code_under_kernal.h"
+
+// a fájl kódja a KERNAL ROM alatt van: a szintgenerálás és a játék közben hívott get_room_at sem hív lemezműveletet
+#pragma code(code_under_kernal)
 
 #define PHANTOM_EDGE_DISTANCE  1                // a fantom szoba pontja ennyi mezőre van legalább a szektor szélétől (default: 1)
 
@@ -282,3 +286,5 @@ void generate_rooms(void)
         }
     }
 }
+
+#pragma code(code)

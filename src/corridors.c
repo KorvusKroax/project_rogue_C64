@@ -6,6 +6,10 @@
 #include "rng.h"
 #include "rooms.h"
 #include "state.h"
+#include "platform/code_under_kernal.h"
+
+// a fájl kódja a KERNAL ROM alatt van: csak a szintgenerálás hívja, lemezműveletet nem hív
+#pragma code(code_under_kernal)
 
 // az irányok a szomszéd indexe szerint növekvő sorrendben
 #define DIRECTION_UP     0
@@ -449,3 +453,5 @@ void assign_passage_numbers(void)
         }
     }
 }
+
+#pragma code(code)
