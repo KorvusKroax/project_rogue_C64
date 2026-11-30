@@ -127,8 +127,8 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | tétel | becslés / cél |
 |---|---|
 | fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (kb. 0,7 KB) a fő régión kívül vannak ([10.2](#102-memória)). Mérve (2026-11-27): az áthelyezésük a szabad helyet a játékban 4 264-ről 5 984, a fejlesztői buildben 0-ról 1 744 bájtra növelte. A fejlesztői buildben a térképírás ellenőrzésének kivétele és a fejlesztői fájlok méretre fordítása ([10.9](#109-fejlesztői-build-és-determinizmus)) után 2 672 bájt szabad. A nem időkritikus játékfájlok méretre fordítása után (lent, a hely tervénél) a játékban 7 416, a fejlesztői buildben 4 048 bájt szabad. |
-| kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268); a hátralévő részre kb. 15–24 KB a becslés (lásd lent, a hely tervénél), mérföldkövenként mérni kell |
-| szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. |
+| kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941; a hátralévő részre kb. 9–15 KB a becslés (lásd lent, a hely tervénél), mérföldkövenként mérni kell |
+| szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. Mérve (2026-11-30, a specből): a még hiányzó, a ROM-ok alá kerülő szövegek tömörítés nélkül kb. 3,6 KB (súgó és jelleírások 0,8 KB, csapdák 0,8 KB, beállítások 0,2 KB, a többi üzenet), tömörítve a mutatókkal együtt kb. 2,4–2,6 KB; így a játék végén a ROM-ok alatt kb. 4,5 KB marad kódra. |
 | képernyőmodul | kb. 3 KB kód és szöveg; a játékállapot-blokk helyére töltődik, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
 | állandó táblák (szörnyek, tárgyak, erő, xp) | kb. 1,5 KB |
 | játékállapot (perzisztens blokk) | kb. 8,5 KB |
@@ -144,19 +144,21 @@ A szabad memóriát a fő régióban és a ROM-ok alatt a fordítás írja ki (a
 
 **A hátralévő kód becslése:** az eredeti forrás függvényei megjegyzések, szóközök és szövegek nélkül, karakterben mérve, készre és hátralévőre osztva. A kész rész a mi kódunkban átlagosan kb. 0,5 bájt eredeti karakterenként, a legutóbb elkészült felszerelés és a szörnyek tárgyai 0,83, mert sok bennük a különleges eset. A hátralévő rész (29 572 karakter) így kb. 15–24 KB kód. A 2026-11-23-i becslés ugyanerre a részre 12,7–18,8 KB volt.
 
-| feladat | KB |
-|---|---|
-| bájitalok, időzítők, kijelzési hatások | 3,6–5,9 |
-| tekercsek | 2,2–3,6 |
-| gyűrűk, hajítás | 1,3–2,1 |
-| pálcák, sugarak | 2,2–3,7 |
-| csapdák, éhség, regeneráció, vándorlók | 1,7–2,8 |
-| játék vége, lemez, mentés | 0,9–1,5 |
-| beállítások, súgó, jel magyarázata (`/`) | 1,6–2,6 |
-| a parancsfeldolgozás hátralévő része | 1,1–1,8 |
-| C64-es többletek: kétfeles észlelés-képernyők (E11), lemezírás, a képernyőmodul hívása, a szövegek kibontása, a KERNAL kilapozása | kb. 1,2 |
-| táblák, a játékállapot bővülése | 0,5–1 |
-| **összesen** | **kb. 16,5–26** |
+**Frissítés az M7 után** (2026-11-30): a bájitalok, a kijelzési hatások és a tekercsek az eredetiben 11 739 karakter, a mi kódunkban (az M07-05 végi állapothoz mérve, a platform változásai nélkül) 7 035 bájt, karakterenként 0,60; a becslés rájuk 5,8–9,5 KB volt. A változók és az állandók együtt csak 28 bájttal nőttek. A hátralévő rész 17 834 karakter: 0,5–0,83 bájttal kb. 8,9–14,8 KB, az M7 arányával kb. 10,7 KB kód.
+
+| feladat | KB, 2026-11-27 | KB, 2026-11-30 (az M7 arányával) |
+|---|---|---|
+| bájitalok, időzítők, kijelzési hatások | 3,6–5,9 | kész, a tekercsekkel együtt 7,0 |
+| tekercsek | 2,2–3,6 | kész (lásd fent) |
+| gyűrűk, hajítás | 1,3–2,1 | 1,3–2,1 (1,5) |
+| pálcák, sugarak | 2,2–3,7 | 2,3–3,8 (2,7) |
+| csapdák, éhség, regeneráció, vándorlók | 1,7–2,8 | 1,7–2,9 (2,1) |
+| játék vége, lemez, mentés | 0,9–1,5 | 0,9–1,5 (1,1) |
+| beállítások, súgó, jel magyarázata (`/`) | 1,6–2,6 | 1,6–2,7 (2,0) |
+| a parancsfeldolgozás hátralévő része | 1,1–1,8 | 1,1–1,8 (1,3) |
+| C64-es többletek: kétfeles észlelés-képernyők (E11), lemezírás, a képernyőmodul hívása, a szövegek kibontása, a KERNAL kilapozása | kb. 1,2 | kb. 0,8: a lemezírás és a modul hívása (a többi kész, kb. 0,4) |
+| táblák, a játékállapot bővülése | 0,5–1 | 0,5–1 |
+| **összesen** | **kb. 16,5–26** | **kb. 10–17 (12,3)** |
 
 **A lehetőségek** (a forrás másolatán mérve; a szabad hely a játékban, illetve a fejlesztői buildben; a kör ideje a képkocka százalékában, a szintgenerálás a leglassabb szint képkockában, az 1., 10., 26. és 40. mélységen, [10.9](#109-fejlesztői-build-és-determinizmus)):
 
@@ -180,6 +182,13 @@ A méretre fordítás veszélye az Oscar64 egy hibája: ha egy függvény a saj�
 4. Végső tartalékként: a játék is `-Os`-sel fordul (a bővebb kör után még kb. +2,3 KB, a kör kb. 25%-kal lassabb), utána a ritkán használt kód lemezes modulként.
 
 A négy lépés a lemezes modulok nélkül kb. 15 KB helyet ad (a kiinduló 5 984 bájt, a bővebb kör +1,4 KB, a tömörítés és a kód a KERNAL alatt kb. +5,5 KB, a teljes `-Os` kb. +2,3 KB), és a méretre fordított új kód kb. 8%-kal kisebb. Ez a becslés alsó végéhez elég, a felsőhöz nem: kb. 1–10 KB hiányozhat. Ennek egy részét a lemezes modulok adhatják (kb. 1–2 KB), a többire a kód egyszerűsítése jöhet szóba. A becslést mérföldkövenként a mért kódméret alapján újra kell nézni.
+
+**A hely az M7 után** (2026-11-30, a KERNAL kilapozása után): a fő régióban a játékban 280, a fejlesztői buildben 208 bájt szabad. Ami még nyerhető:
+- kód a KERNAL alatt: a hátralévő szövegek után kb. 4,5 KB (fent, a szövegeknél), a szintgenerálás (`level.c`, `rooms.c`, `corridors.c`: 5 347 bájt) tehát nem fér oda teljesen;
+- a játék teljes `-Os`-sel: a forrás másolatán mérve +3 192 bájt (280 helyett 3 472 szabad); a fejlesztői build már így fordul;
+- lemezes modulok: kb. 1–2 KB.
+
+A játékban ez kb. 9–10 KB a kb. 10–17 KB-os (az M7 arányával 12,3 KB-os) igényhez: kb. 0–7,5 KB, az M7 arányával kb. 3 KB hiányozhat. A fejlesztői buildben nincs `-Os`-tartalék, így ott kb. 5,7–6,7 KB jut, kb. 3,5–11 KB, az M7 arányával kb. 6 KB hiányozhat: a fejlesztői build előbb telik be, mint a játék; ott a kettéosztás (fent, a lehetőségeknél: +848, illetve +1 032 bájt) vagy fejlesztői funkciók elhagyása jöhet szóba.
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
