@@ -104,7 +104,7 @@ void charset_load(volatile uint8_t *target)
 {
     const uint8_t *own = own_glyphs;
 
-    mmap_set(MMAP_CHAR_ROM);
+    uint8_t memory_configuration = mmap_set(MMAP_CHAR_ROM);
     for (uint8_t ch = 0; ch < GLYPH_COUNT; ch++) {
         uint8_t index = rom_index(ch);
         for (uint8_t row = 0; row < GLYPH_BYTES; row++) {
@@ -115,5 +115,5 @@ void charset_load(volatile uint8_t *target)
             *target++ = bits;
         }
     }
-    mmap_set(MMAP_NO_BASIC);
+    mmap_set(memory_configuration);
 }

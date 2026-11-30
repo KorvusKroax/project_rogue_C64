@@ -29,6 +29,7 @@ int test_message_chars_fitting_bar(uint16_t i);
 int test_map_flags(uint16_t i);
 int test_copy_text(uint16_t i);                 // a szöveg és a táblaelem a lezáró nullával, legfeljebb max_length karakter, a lezáró nullára mutat; a táblaelem címe; a játék szövegeivel is; a $01 és a megszakítás tiltása a hívás után ugyanaz, mint előtte
 int test_copy_text_pairs(uint16_t i);           // egy hosszú, párkódot tartalmazó játékszöveg minden hosszal kimásolva a teljes másolat eleje, pontosan a megadott hosszon vágva (egy pár közepén is), a lezáró nulla után a puffer érintetlen; a teljes másolatban nincs párkód
+int test_raster_interrupt(uint16_t i);          // játék közben $01 = $35 (KERNAL ki), egy nem létező fájl megnyitása és lezárása után is; a STOP-jelző $FF; a raszter-IRQ kilapozott és belapozott KERNAL mellett is megtartja az A, X és Y regisztert, és a jiffy óra egyet lép
 int test_nmi_during_copy(uint16_t i);          // a RAM-beli NMI-vektor ugyanoda mutat, mint a $0318; a CIA2 időzítőjének NMI-je a kilapozott ROM melletti másolás közben visszatér, és a másolás hibátlan
 int test_diagonal_step(uint16_t i);
 int test_neighbor_visibility(uint16_t i);

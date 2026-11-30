@@ -5,6 +5,7 @@
 #include <c64/cia.h>
 #include <c64/memmap.h>
 
+#include "../platform/disk.h"
 #include "../platform/platform.h"
 #include "../texts.h"
 
@@ -25,6 +26,12 @@
 
 #define PAIR_TEST_TEXT         text_no_room_for_names   // a leghosszabb játékszöveg (68 betű)
 #define PAIR_TEST_BUFFER_SIZE  80
+
+#define MISSING_FILE_NAME      "NO SUCH FILE"           // PETSCII; ilyen fájl nincs a lemezen
+#define STOP_KEY_FLAG          (*(volatile uint8_t *)0x0091)
+#define STOP_KEY_RELEASED      0xff
+#define HELD_REGISTER_A        0x5a                     // a raszter-IRQ alatt megtartandó értékek
+#define HELD_REGISTER_Y        0xc3
 
 static volatile uint8_t processor_status;
 
@@ -148,6 +155,64 @@ static void *read_ram_nmi_vector(void)
         plp
     }
     return vector;
+}
+
+static volatile uint8_t frame_before_interrupt;
+static volatile uint8_t register_a_after_interrupt;
+static volatile uint8_t register_x_after_interrupt;
+static volatile uint8_t register_y_after_interrupt;
+
+// az A, X és Y egy raszter-IRQ előtt és után; az X a megszakítás előtti frame_count, a várakozás csak összehasonlít vele
+static void hold_registers_across_interrupt(void)
+{
+    __asm {
+        ldx frame_count
+        stx frame_before_interrupt
+        lda #HELD_REGISTER_A
+        ldy #HELD_REGISTER_Y
+    wait_for_interrupt:
+        cpx frame_count
+        beq wait_for_interrupt
+        sta register_a_after_interrupt
+        stx register_x_after_interrupt
+        sty register_y_after_interrupt
+    }
+}
+
+// a megadott $01 mellett pontosan egy raszter-IRQ: a regiszterek megmaradnak, és a jiffy óra egyet lép
+static bool is_interrupt_returning_registers(uint8_t memory_configuration)
+{
+    uint8_t game_memory_configuration = MEMORY_CONFIGURATION;
+
+    wait_for_next_frame();          // a képkocka elején, így a mérés alatt csak egy IRQ jön
+    MEMORY_CONFIGURATION = memory_configuration;
+    uint16_t jiffy_before = get_frame_count_16();
+    hold_registers_across_interrupt();
+    uint16_t jiffy_after = get_frame_count_16();
+    MEMORY_CONFIGURATION = game_memory_configuration;
+
+    return
+        register_a_after_interrupt == HELD_REGISTER_A &&
+        register_x_after_interrupt == frame_before_interrupt &&
+        register_y_after_interrupt == HELD_REGISTER_Y &&
+        (uint16_t)(jiffy_after - jiffy_before) == 1;
+}
+
+// rossz IRQ-vektornál vagy elrontott veremnél a gép elszáll, és a tesztprogram nem ér véget
+int test_raster_interrupt(uint16_t i)
+{
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+
+    open_file_for_reading(MISSING_FILE_NAME, get_game_device());
+    close_file();
+    bool is_kernal_out_after_disk = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+
+    return
+        is_kernal_out &&
+        is_kernal_out_after_disk &&
+        STOP_KEY_FLAG == STOP_KEY_RELEASED &&
+        is_interrupt_returning_registers(GAME_MEMORY_CONFIGURATION) &&  // a RAM-beli $FFFE-n át
+        is_interrupt_returning_registers(MMAP_NO_BASIC);                // a KERNAL-on és a $0314-en át
 }
 
 // rossz vektornál a gép elszáll, és a tesztprogram nem ér véget

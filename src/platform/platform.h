@@ -2,8 +2,12 @@
 #define PLATFORM_H
 
 #include <stdint.h>
+#include <c64/memmap.h>
 
 #define RASTER_INTERRUPT_ROW  250       // a raszter-IRQ sora, a látható rész alatt: itt lép a frame_count
+
+// a $01 a platform_init után: a BASIC és a KERNAL ROM kilapozva, az I/O bent; a KERNAL-t csak a lemezművelet lapozza be (disk.c)
+#define GAME_MEMORY_CONFIGURATION  MMAP_NO_ROM
 
 extern volatile uint8_t frame_count;    // a raszter-IRQ lépteti, körbefut
 

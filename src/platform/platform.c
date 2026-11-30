@@ -59,7 +59,11 @@ extern void texts_section_start, texts_section_end;
 #define IRQ_VECTOR            (*(void **)0x0314)
 #define NMI_VECTOR            (*(void **)0x0318)
 #define RAM_NMI_VECTOR        (*(void **)0xfffa)            // a KERNAL ROM alatt: kilapozott ROM mellett ezt használja a processzor
-#define JIFFY_CLOCK          ((volatile uint8_t *)0x00a0)  // 3 bájt
+#define RAM_IRQ_VECTOR        (*(void **)0xfffe)            // a KERNAL ROM alatt: kilapozott ROM mellett ezt használja a processzor
+#define JIFFY_CLOCK_ADDRESS   0x00a0                        // 3 bájt, a legnagyobb helyiértékkel kezdve
+#define JIFFY_CLOCK           ((volatile uint8_t *)JIFFY_CLOCK_ADDRESS)
+#define STOP_KEY_FLAG         (*(volatile uint8_t *)0x0091) // a KERNAL STOP-jelzője: az UDTIM írná, nélküle a kezdőértéke marad
+#define STOP_KEY_RELEASED     0xff
 #define VIC_RASTER_INTERRUPT  0x01
 
 // a processzor $01 portja: a ROM-ok és az I/O be- és kilapozása; a __memmap jelzi a fordítónak, hogy az írása
@@ -72,15 +76,41 @@ extern void texts_section_start, texts_section_end;
 
 volatile uint8_t frame_count;
 
-// ide mutat a $0314: lépteti a képkocka-számlálót, lefuttatja a billentyűkezelést, nyugtázza a VIC-et, lépteti a jiffy órát, majd a KERNAL-on át visszatér
+// ide mutat a $0314, amelyen át a KERNAL hívja, miután elmentette az A, X és Y regisztert (belapozott KERNAL, lemezművelet közben);
+// kilapozott KERNAL mellett a raster_interrupt_entry_without_kernal ugrik ide; lépteti a képkocka-számlálót, lefuttatja a
+// billentyűkezelést, nyugtázza a VIC-et, lépteti a jiffy órát, majd visszaállítja a regisztereket (mint a KERNAL $EA81-e)
 __asm raster_interrupt_handler
 {
     inc frame_count
     jsr key_irq
     lda #$ff
     sta $d019
-    jsr $ffea   // UDTIM: jiffy óra
-    jmp $ea81  // a verem visszaállítása, RTI
+
+    inc JIFFY_CLOCK_ADDRESS + 2
+    bne jiffy_clock_stepped
+    inc JIFFY_CLOCK_ADDRESS + 1
+    bne jiffy_clock_stepped
+    inc JIFFY_CLOCK_ADDRESS
+jiffy_clock_stepped:
+
+    pla
+    tay
+    pla
+    tax
+    pla
+    rti
+}
+
+// ide mutat a RAM-beli $FFFE, amelyen át kilapozott KERNAL mellett a processzor közvetlenül hív: elmenti az A, X és Y regisztert,
+// mint a KERNAL, és a közös kezelőben folytatja
+__asm raster_interrupt_entry_without_kernal
+{
+    pha
+    txa
+    pha
+    tya
+    pha
+    jmp raster_interrupt_handler
 }
 
 // ide mutat a $0318, kilapozott ROM mellett a RAM-beli $FFFA: a RESTORE (NMI) nem csinál semmit
@@ -149,8 +179,6 @@ static void show_loading_status(const char *text)
 
 void platform_init(void)
 {
-    mmap_set(MMAP_NO_BASIC);
-
     __asm { sei }
 
     key_init();
@@ -158,9 +186,13 @@ void platform_init(void)
     cia1.icr = 0x7f;                        // CIA1 időzítő-IRQ ki
     (void)(cia1.icr);                       // a függő CIA-IRQ törlése
 
+    // a ROM-ra írás az alatta lévő RAM-ba kerül; a RAM-beli vektorok a KERNAL kilapozása előtt
     IRQ_VECTOR = raster_interrupt_handler;
+    RAM_IRQ_VECTOR = raster_interrupt_entry_without_kernal;
     NMI_VECTOR = restore_key_handler;
-    RAM_NMI_VECTOR = restore_key_handler;   // a ROM-ra írás az alatta lévő RAM-ba kerül; a screen_init előtt, mert a ROM-os karakterkészlet másolása is kilapozza a KERNAL-t
+    RAM_NMI_VECTOR = restore_key_handler;
+    STOP_KEY_FLAG = STOP_KEY_RELEASED;      // a lemezrutinok ne lássanak benne STOP-ot
+    MEMORY_CONFIGURATION = GAME_MEMORY_CONFIGURATION;
 
     vic.raster = RASTER_INTERRUPT_ROW;
     vic.ctrl1 &= 0x7f;                      // a sorszám 9. bitje 0
