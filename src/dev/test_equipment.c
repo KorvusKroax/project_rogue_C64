@@ -337,8 +337,8 @@ int test_take_off_ring(uint16_t i)
     // a levétel nem jár üres körrel
     ok = ok && has_monster_stayed(monster);
 
-    // az add strength gyűrű felhúzása és levétele nem változtatja a tárolt és a legnagyobb erőt, így a 31-es határon is pontosan
-    // visszaáll (J42)
+    // az add strength gyűrű felhúzása és levétele nem változtatja a tárolt és a legnagyobb erőt, így a 31-es és a 3-as határon is
+    // pontosan visszaáll (J42)
     game.worn_rings[HAND_LEFT] = NO_ITEM;
     game.worn_rings[HAND_RIGHT] = NO_ITEM;
     uint8_t strength_ring = add_test_ring_to_pack(RING_ADD_STRENGTH);
@@ -351,6 +351,14 @@ int test_take_off_ring(uint16_t i)
     game.max_strength = STRENGTH_MAX;
     ok = ok && put_on_ring_with_keys(strength_ring, "l", true) && calculate_player_strength() == STRENGTH_MAX;
     ok = ok && take_off_ring_with_keys("", true) && game.player.strength == STRENGTH_MAX && calculate_player_strength() == STRENGTH_MAX;
+
+    // a −1-es gyűrű (az átkát levéve) a 3-as erőt nem viszi lejjebb, és levéve sem nő az erő
+    get_item(strength_ring)->properties.ring_modifier = -1;
+    game.player.strength = STRENGTH_MIN;
+    game.max_strength = INITIAL_STRENGTH;
+    ok = ok && put_on_ring_with_keys(strength_ring, "l", true) && calculate_player_strength() == STRENGTH_MIN;
+    ok = ok && take_off_ring_with_keys("", true) && game.player.strength == STRENGTH_MIN && calculate_player_strength() == STRENGTH_MIN;
+    ok = ok && game.max_strength == INITIAL_STRENGTH;
 
     clear_equipment_scene();
     return ok;
