@@ -107,7 +107,7 @@ A 23. és 24. sorban:
 24. sor: printf("Str:%d(%d) Arm:%d Exp:%d/%d", player_str(), str_max, 10 - player_armor(), lvl, exp)
 // player_str(): 5.6 – az erő a viselt add strength gyűrűkkel együtt (J42)
 // hunger_word: "", "Hungry", "Weak", "Faint"
-// player_armor(): 5.5 – a viselt páncél (vagy az alap 10) a védelem-gyűrűkkel együtt (J11); páncél nélkül "Arm:0"
+// player_armor(): 5.5 – a viselt páncél (vagy az alap 10) a védelem-gyűrűkkel együtt (J11); páncél és védelem-gyűrű nélkül "Arm:0"
 pl.  "Level:3 Gold:25 Hp:14(20) Hungry"
      "Str:16(16) Arm:5 Exp:2/38"
 ```

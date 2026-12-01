@@ -78,7 +78,6 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | kéz – rossz válasz | please type L or R | |
 | `P` siker | you are now wearing <név> (<b>) | |
 | `R` nincs gyűrű | you aren't wearing any rings | |
-| `R` üres kéz | not wearing such a ring | |
 | `R` siker | was wearing <név>(<b>) | |
 | `c` ételre vagy az amulettre (J26) | you can't call that anything | |
 | `c` azonosítottra | that has already been identified | |
