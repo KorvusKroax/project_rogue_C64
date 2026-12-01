@@ -54,7 +54,7 @@ uint8_t get_seen_character(uint8_t map_x, uint8_t y)
     return game.seen_map[y - MAP_TOP_ROW][map_x];
 }
 
-static void redraw_map_row(uint8_t y)
+void redraw_map_row(uint8_t y)
 {
     const uint8_t *row = game.seen_map[y - MAP_TOP_ROW] + game.view_window_x;
 
@@ -110,6 +110,17 @@ void show_map_changes(void)
     for (uint8_t y = first_row; y <= last_row; y++) {
         redraw_map_row(y);
     }
+}
+
+bool draw_animation_tile(uint8_t map_x, uint8_t y, uint8_t ch)
+{
+    if (y < map_first_visible_row) return false;
+    // a nézőablaktól balra eső oszlop 8 biten nagy szám lesz, így ez is kívül esik
+    uint8_t column = map_x - game.view_window_x;
+    if (column >= VIEW_WINDOW_WIDTH) return false;
+
+    put_screen_character(column, y, ch);
+    return true;
 }
 
 void set_map_first_visible_row(uint8_t row)

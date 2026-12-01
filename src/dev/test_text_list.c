@@ -162,6 +162,16 @@ static void load_screen(const uint8_t *copy)
     }
 }
 
+void save_test_program_screen(void)
+{
+    save_screen(test_program_screen);
+}
+
+void restore_test_program_screen(void)
+{
+    load_screen(test_program_screen);
+}
+
 static bool is_screen_same_as(const uint8_t *copy)
 {
     for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {

@@ -24,6 +24,11 @@ void draw_tile(uint8_t map_x, uint8_t y, uint8_t ch);   // a mező jele a látot
 uint8_t get_seen_character(uint8_t map_x, uint8_t y);   // a mező jele a látott térképen
 
 void redraw_map(void);                                  // a térképterület újrarajzolása a látott térképből
+void redraw_map_row(uint8_t y);                         // a térkép y sorának újrarajzolása a látott térképből; az üzenetsáv alatti sorra
+
+// az animáció (dobott tárgy, sugár) jele közvetlenül a képernyőre, a látott térkép nem változik: csak ha a mező a nézőablakban
+// és az üzenetsáv alatt van; igaz, ha kirajzolódott; a mező a sor újrarajzolásával (redraw_map_row) áll vissza
+bool draw_animation_tile(uint8_t map_x, uint8_t y, uint8_t ch);
 
 // a látott térkép változásai egyszerre a képernyőre, egy képkocka elején: görgetés után a teljes térkép, különben a változott sorok;
 // így egy lépés (régi mező, lámpafény, 3×3, játékos jele) köztes kép nélkül jelenik meg

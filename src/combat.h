@@ -90,8 +90,12 @@ bool roll_monster_attack(const struct Monster *monster);  // a cselekvésképtel
 // a dobott sebzésével és az íj bónuszaival is sebez
 bool roll_thrown_attack(struct Monster *monster, const struct Item *missile);
 
+#define THROW_ANIMATION_STEP_FRAMES  2          // a repülő tárgy ennyi képkockáig látszik egy mezőn (10.6)
+
 // `t` (7.4): a csomag tárgya (kötegből egy darab) a játékostól a step_x, step_y irányba repül, amíg kőzetbe, falba, ajtóba vagy
-// szörnybe nem ütközik; a szörnyet megtámadja (attack_monster), és ha eltalálja, a tárgy elfogy; különben a tárgy az ütközés mezője
+// szörnybe nem ütközik; a repülés a látható, a nézőablakba és az üzenetsáv alá eső mezőkön látszik, mezőnként
+// THROW_ANIMATION_STEP_FRAMES képkockáig, előtte a térkép függő változásai is kirajzolódnak (jump_to_run_end mellett ismétlés közben
+// nincs rajzolás); a szörnyet megtámadja (attack_monster), és ha eltalálja, a tárgy elfogy; különben a tárgy az ütközés mezője
 // köré esik, és ha nincs helye, elvész („the <szó> vanishes as it hits the ground”: a fegyver típusneve, másnál a fajtája, J8);
 // a használatban lévő tárgy előbb lekerül (take_item_out_of_pack: az átkozott marad, és a kör eltelik); ha a köteg darabolásának
 // nincs helye, „there's no room for that”; igaz, ha időt vitt

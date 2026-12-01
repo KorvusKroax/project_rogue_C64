@@ -728,6 +728,18 @@ static bool is_flight_stopped_at(uint8_t x, uint8_t y)
     return !is_walkable_character(character) || character == CHAR_DOOR;
 }
 
+// a repülő tárgy egy lépése a képernyőn: ha a mező látható (vakon egyik sem), a nézőablakban és az üzenetsáv alatt van, a tárgy
+// jele THROW_ANIMATION_STEP_FRAMES képkockáig látszik, utána a mező visszaáll; különben nincs várakozás
+static void show_flight_step(uint8_t x, uint8_t y, uint8_t character)
+{
+    if (!is_tile_visible(x, y) || !draw_animation_tile(x, y, character)) return;
+
+    for (uint8_t frame = 0; frame < THROW_ANIMATION_STEP_FRAMES; frame++) {
+        wait_for_next_frame();
+    }
+    redraw_map_row(y);
+}
+
 bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
 {
     // kötegből egy darab repül; a darab helye a levétel előtt dől el, így ha nincs, a tárgy használatban marad
@@ -735,6 +747,13 @@ bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
     if (report_no_room_for_piece(is_piece)) return false;
     uint8_t missile_index = take_item_out_of_pack(index, is_piece);
     if (missile_index == NO_ITEM) return true;
+
+    // a repülés a térkép eddigi változásai (pl. a páncél levételének üres köre) után látszik
+    bool is_animated = !is_map_drawing_deferred();
+    if (is_animated) {
+        show_map_changes();
+    }
+    uint8_t character = get_item_character(get_item(missile_index)->type);
 
     // a tárgy az ütközés mezőjén áll meg, onnan esik le; a térkép szélén az utolsó mezőjén
     uint8_t x = game.player.x;
@@ -747,6 +766,9 @@ bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
         x = next_x;
         y = next_y;
         if (is_flight_stopped_at(x, y)) break;
+        if (is_animated) {
+            show_flight_step(x, y, character);
+        }
     }
 
     // a szörnyet eltaláló tárgy elfogy

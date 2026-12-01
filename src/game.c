@@ -68,6 +68,12 @@ void stop_running_and_repeating(void)
     repeat_count = 0;
 }
 
+bool is_map_drawing_deferred(void)
+{
+    bool is_repeating = is_running() || repeat_count > 0;
+    return is_repeating && (options.flags & OPTION_JUMP_TO_RUN_END);
+}
+
 static void report_illegal_command(uint8_t code)
 {
     repeat_count = 0;
@@ -567,9 +573,8 @@ static void play_turn(void)
     bool did_time_pass = true;
     while (actions) {
         look_around(did_time_pass);
-        // futás és ismétlés közben jump_to_run_end mellett a képernyő csak a végén frissül; az f-harc minden köre kirajzolódik
-        bool is_repeating = is_running() || repeat_count > 0;
-        if (!(is_repeating && (options.flags & OPTION_JUMP_TO_RUN_END))) {
+        // az f-harc minden köre kirajzolódik
+        if (!is_map_drawing_deferred()) {
             show_map_changes();
             draw_status();
         }

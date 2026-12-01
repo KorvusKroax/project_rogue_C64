@@ -524,6 +524,7 @@ static bool is_throw_refused_valid(void)
 int test_throw_landing(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
+    save_test_program_screen();
     // a 0. pálcatípus a tesztben fémből: pálca (wand)
     uint8_t material = game.stick_materials[0];
     game.stick_materials[0] = 0;
@@ -537,6 +538,7 @@ int test_throw_landing(uint16_t i)
 
     message_clear();
     clear_combat_scene();
+    restore_test_program_screen();
     return ok;
 }
 
@@ -551,6 +553,7 @@ int test_throw_landing(uint16_t i)
 int test_throw_attack(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
+    save_test_program_screen();
     put_throw_scene();
     put_combat_monster(COMBAT_TEST_MONSTER, THROW_TEST_END_X, COMBAT_PLAYER_Y);
     struct Monster *monster = &game.monsters[0];
@@ -596,6 +599,7 @@ int test_throw_attack(uint16_t i)
 
     message_clear();
     clear_combat_scene();
+    restore_test_program_screen();
     return ok;
 }
 
@@ -605,6 +609,7 @@ int test_throw_attack(uint16_t i)
 int test_throw_xeroc(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
+    save_test_program_screen();
     put_throw_scene();
     put_combat_tile(THROW_TEST_END_X + 1, COMBAT_PLAYER_Y);
     put_combat_tile(THROW_TEST_END_X + 2, COMBAT_PLAYER_Y);
@@ -630,6 +635,75 @@ int test_throw_xeroc(uint16_t i)
 
     message_clear();
     clear_combat_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a repülés kirajzolásának tesztjéhez: a tesztfolyosó, és a játékos csomagjában egyetlen tőr; az indexe
+static uint8_t put_animation_test_scene(void)
+{
+    put_throw_scene();
+    uint8_t dagger = give_test_item(ITEM_TYPE_WEAPON, WEAPON_DAGGER);
+    get_item(dagger)->count = 1;
+    return dagger;
+}
+
+// a tőr dobása jobbra; az eltelt képkockák száma, a térkép előtte függő változásainak kirajzolása nélkül
+static uint16_t count_throw_frames(uint8_t dagger)
+{
+    show_map_changes();
+    uint16_t start = get_frame_count_16();
+    throw_item(dagger, THROW_STEP_X, THROW_STEP_Y);
+    return get_frame_count_16() - start;
+}
+
+// a látható repülés mezőnként THROW_ANIMATION_STEP_FRAMES képkockát vár; a dobás közben legfeljebb ennyivel több telik el
+#define ANIMATION_TEST_FRAME_TOLERANCE  2
+
+// a tőr a tesztfolyosó THROW_TEST_LENGTH mezőjén át repül (7.4, 10.6): ha ezek láthatók, a nézőablakban és az üzenetsáv alatt
+// vannak, mezőnként THROW_ANIMATION_STEP_FRAMES képkockát vár, utána a sor a látott térképet mutatja; vakon, a nézőablakon kívül,
+// az üzenetsáv alatt és jump_to_run_end melletti futás közben nem vár
+int test_throw_animation(uint16_t i)
+{
+    save_test_program_screen();
+    uint16_t animated_frames = THROW_TEST_LENGTH * THROW_ANIMATION_STEP_FRAMES;
+
+    uint16_t frames = count_throw_frames(put_animation_test_scene());
+    bool ok = frames >= animated_frames && frames <= animated_frames + ANIMATION_TEST_FRAME_TOLERANCE;
+    for (uint8_t x = 0; x < VIEW_WINDOW_WIDTH; x++) {
+        if (get_screen_character(x, COMBAT_PLAYER_Y) != get_seen_character(x + game.view_window_x, COMBAT_PLAYER_Y)) {
+            ok = false;
+        }
+    }
+
+    uint8_t dagger = put_animation_test_scene();
+    game.timers[TIMER_BLINDNESS] = 1;
+    ok = ok && count_throw_frames(dagger) <= ANIMATION_TEST_FRAME_TOLERANCE;
+    game.timers[TIMER_BLINDNESS] = 0;
+
+    // a nézőablak a tesztfolyosótól jobbra
+    dagger = put_animation_test_scene();
+    uint8_t view_window_x = game.view_window_x;
+    game.view_window_x = THROW_TEST_END_X + 1;
+    ok = ok && count_throw_frames(dagger) <= ANIMATION_TEST_FRAME_TOLERANCE;
+    game.view_window_x = view_window_x;
+
+    dagger = put_animation_test_scene();
+    set_map_first_visible_row(COMBAT_PLAYER_Y + 1);
+    ok = ok && count_throw_frames(dagger) <= ANIMATION_TEST_FRAME_TOLERANCE;
+    set_map_first_visible_row(MAP_TOP_ROW);
+
+    dagger = put_animation_test_scene();
+    uint8_t option_flags = options.flags;
+    options.flags |= OPTION_JUMP_TO_RUN_END;
+    start_running(THROW_STEP_X, THROW_STEP_Y, false);
+    ok = ok && count_throw_frames(dagger) <= ANIMATION_TEST_FRAME_TOLERANCE;
+    stop_running();
+    options.flags = option_flags;
+
+    message_clear();
+    clear_combat_scene();
+    restore_test_program_screen();
     return ok;
 }
 
