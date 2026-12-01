@@ -14,7 +14,8 @@
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
 #define KERNAL_NMI_VECTOR     (*(void **)0x0318)
-#define RAM_NMI_VECTOR        (*(void * volatile *)0xfffa)
+#define RAM_NMI_VECTOR        ((void * volatile *)0xfffa)
+#define RAM_IRQ_VECTOR        ((void * volatile *)0xfffe)
 
 #define CIA_INTERRUPT_TIMER_A     0x01
 #define CIA_INTERRUPT_ENABLE      0x80  // az icr írásakor a megadott forrásokat engedélyezi, enélkül tiltja
@@ -32,6 +33,9 @@
 #define STOP_KEY_RELEASED      0xff
 #define HELD_REGISTER_A        0x5a                     // a raszter-IRQ alatt megtartandó értékek
 #define HELD_REGISTER_Y        0xc3
+
+// a KERNAL nélküli IRQ-belépés eleje: az A, X és Y mentése (PHA, TXA, PHA, TYA, PHA)
+static const uint8_t register_saving_entry[] = { 0x48, 0x8a, 0x48, 0x98, 0x48 };
 
 static volatile uint8_t processor_status;
 
@@ -138,8 +142,8 @@ int test_copy_text_pairs(uint16_t i)
     return true;
 }
 
-// a KERNAL ROM alatti RAM-ból
-static void *read_ram_nmi_vector(void)
+// a KERNAL ROM alatti RAM-ból, a KERNAL lapozásától függetlenül
+static void *read_ram_vector(void * volatile *address)
 {
     __asm {
         php
@@ -148,7 +152,7 @@ static void *read_ram_nmi_vector(void)
     uint8_t memory_configuration = MEMORY_CONFIGURATION;
     MEMORY_CONFIGURATION = MMAP_RAM;
 
-    void *vector = RAM_NMI_VECTOR;
+    void *vector = *address;
 
     MEMORY_CONFIGURATION = memory_configuration;
     __asm {
@@ -198,9 +202,13 @@ static bool is_interrupt_returning_registers(uint8_t memory_configuration)
         (uint16_t)(jiffy_after - jiffy_before) == 1;
 }
 
-// rossz IRQ-vektornál vagy elrontott veremnél a gép elszáll, és a tesztprogram nem ér véget
+// rossz IRQ-vektornál vagy elrontott veremnél a gép elszáll, és a tesztprogram nem ér véget; a RAM-beli vektor ellenőrzése ezt
+// előzi meg: a regisztereket mentő belépésre mutat (a kód a fő régióban van, ott a $01-től függetlenül olvasható)
 int test_raster_interrupt(uint16_t i)
 {
+    const uint8_t *entry = read_ram_vector(RAM_IRQ_VECTOR);
+    if (memcmp(entry, register_saving_entry, sizeof(register_saving_entry)) != 0) return false;
+
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
 
     open_file_for_reading(MISSING_FILE_NAME, get_game_device());
@@ -221,7 +229,7 @@ int test_nmi_during_copy(uint16_t i)
     static char text[NMI_TEST_TEXT_LENGTH + 1];
     static char buffer[NMI_TEST_TEXT_LENGTH + 1];
 
-    if (read_ram_nmi_vector() != KERNAL_NMI_VECTOR) {
+    if (read_ram_vector(RAM_NMI_VECTOR) != KERNAL_NMI_VECTOR) {
         return false;
     }
 
