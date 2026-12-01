@@ -17,6 +17,7 @@ static const struct DevTest equipment_tests[] = {
     { "THROW-DAMAGE", test_thrown_damage, 1 },
     { "THROW-LANDING", test_throw_landing, 1 },
     { "THROW-ATTACK", test_throw_attack, 1 },
+    { "THROW-XEROC", test_throw_xeroc, 1 },
 };
 
 int main(void)

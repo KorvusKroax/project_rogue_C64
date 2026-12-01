@@ -94,6 +94,7 @@ int test_ring_bonuses(uint16_t i);              // a dexterity és az increase d
 int test_thrown_damage(uint16_t i);             // a dobott tárgy sebzése: íjjal kilőtt nyíl 2x3 az íj bónuszaival, íj nélkül 1x1, tőr 1x4, bot 2x3, pálca 1x1, bájital 0x0; a gyűrűk nem hatnak
 int test_throw_landing(uint16_t i);             // a kötegből egy darab repül, címke nélkül, a kőzet és az ajtó előtt esik le; a kéz kiürül; ha nincs helye, elvész a saját szavával (J8); az átkozott használt tárgy és a betelt tárgytábla
 int test_throw_attack(uint16_t i);              // a szörnyön megáll a tárgy, felébreszti; találatnál elfogy, hibánál mellé esik; a fegyver és a nem fegyver üzenete
+int test_throw_xeroc(uint16_t i);               // az álcázott xeroc megállítja a tőrt (J12), az első dobás leleplezi, és a dobás eltalálhatja
 int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0; a protection gyűrűk modja levonódik, a státuszsorban is (J11), más modos gyűrűé nem; az Str az add strength gyűrűvel együtt, a legnagyobb erő nélküle (J42)
 int test_item_chances(uint16_t i);
 int test_levels_without_food(uint16_t i);

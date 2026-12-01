@@ -470,8 +470,8 @@ static bool is_throw_landing_valid(void)
            find_floor_item_at(COMBAT_PLAYER_X + 3, COMBAT_PLAYER_Y) == dagger;
 }
 
-// ha a tárgy a kőzetbe ütközve nem fér le (a folyosó egyetlen mezőjén már tárgy fekszik, amelyen átrepül), elvész a saját szavával:
-// „the potion vanishes as it hits the ground” (J8), és a rekordja felszabadul
+// ha a tárgy a kőzetbe ütközve nem fér le (a folyosó egyetlen mezőjén már tárgy fekszik, amelyen átrepül), elvész a saját szavával
+// (J8): pl. „the potion vanishes as it hits the ground”, és a rekordja felszabadul
 static bool is_vanishing_valid(uint8_t type, uint8_t which, const char *text)
 {
     put_combat_player();
@@ -524,11 +524,16 @@ static bool is_throw_refused_valid(void)
 int test_throw_landing(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
+    // a 0. pálcatípus a tesztben fémből: pálca (wand)
+    uint8_t material = game.stick_materials[0];
+    game.stick_materials[0] = 0;
     bool ok =
         is_throw_landing_valid() &&
         is_vanishing_valid(ITEM_TYPE_POTION, 0, "The potion vanishes as it hits the ground.") &&
         is_vanishing_valid(ITEM_TYPE_WEAPON, WEAPON_DAGGER, "The dagger vanishes as it hits the ground.") &&
+        is_vanishing_valid(ITEM_TYPE_STICK, 0, "The wand vanishes as it hits the ground.") &&
         is_throw_refused_valid();
+    game.stick_materials[0] = material;
 
     message_clear();
     clear_combat_scene();
@@ -588,6 +593,40 @@ int test_throw_attack(uint16_t i)
     message_clear();
     throw_item(potion, THROW_STEP_X, THROW_STEP_Y);
     ok = ok && (is_message_bar_text("You hit the kestrel.") || is_message_bar_text("You missed the kestrel."));
+
+    message_clear();
+    clear_combat_scene();
+    return ok;
+}
+
+// a tárgynak álcázott xeroc megállítja a dobott tőrt (J12), pedig a jele járható: az első dobás leleplezi („wait! That's a xeroc!”),
+// és a dobás ettől még lefut; előbb-utóbb el is találja; a hibás dobások tőrei a xeroc körül fekszenek, a mögötte lévő folyosó
+// második mezőjén egy sem (oda csak az átrepülő tőr esne)
+int test_throw_xeroc(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    put_throw_scene();
+    put_combat_tile(THROW_TEST_END_X + 1, COMBAT_PLAYER_Y);
+    put_combat_tile(THROW_TEST_END_X + 2, COMBAT_PLAYER_Y);
+    put_combat_monster('X', THROW_TEST_END_X, COMBAT_PLAYER_Y);
+    struct Monster *xeroc = &game.monsters[0];
+    xeroc->hit_points = THROW_ATTACK_TEST_HIT_POINTS;
+    uint8_t daggers = give_test_item(ITEM_TYPE_WEAPON, WEAPON_DAGGER);
+    get_item(daggers)->count = THROW_ATTACK_TEST_COUNT;
+
+    bool ok = xeroc->disguise != 'X';
+    message_clear();
+    throw_item(daggers, THROW_STEP_X, THROW_STEP_Y);
+    ok = ok && xeroc->disguise == 'X' && does_message_bar_start_with("Wait! That's a xeroc! The dagger");
+
+    uint8_t tries = 1;
+    while (xeroc->hit_points == THROW_ATTACK_TEST_HIT_POINTS && tries < THROW_ATTACK_TEST_TRIES_MAX) {
+        throw_item(daggers, THROW_STEP_X, THROW_STEP_Y);
+        tries++;
+    }
+    ok = ok &&
+        xeroc->hit_points < THROW_ATTACK_TEST_HIT_POINTS &&
+        find_floor_item_at(THROW_TEST_END_X + 2, COMBAT_PLAYER_Y) == NO_ITEM;
 
     message_clear();
     clear_combat_scene();
