@@ -103,11 +103,11 @@ A fegyvertípusok:
 | 1 | long sword | 11 | 15 | 3x4 | 1x2 | |
 | 2 | short bow | 12 | 15 | 1x1 | 1x1 | kilövő |
 | 3 | arrow | 12 | 1 | 1x1 | 2x3 | count rnd(8)+8, ISMANY, ISMISL, launch = bow |
-| 4 | dagger | 8 | 3 | 1x6 | 1x4 | count rnd(4)+2 |
+| 4 | dagger | 8 | 3 | 1x6 | 1x4 | count rnd(4)+2, ISMISL |
 | 5 | two handed sword | 10 | 75 | 4x4 | 1x2 | |
-| 6 | dart | 12 | 2 | 1x1 | 1x3 | count rnd(8)+8, ISMANY |
-| 7 | shuriken | 12 | 5 | 1x2 | 2x4 | count rnd(8)+8, ISMANY |
-| 8 | spear | 12 | 5 | 2x3 | 1x6 | |
+| 6 | dart | 12 | 2 | 1x1 | 1x3 | count rnd(8)+8, ISMANY, ISMISL |
+| 7 | shuriken | 12 | 5 | 1x2 | 2x4 | count rnd(8)+8, ISMANY, ISMISL |
+| 8 | spear | 12 | 5 | 2x3 | 1x6 | ISMISL |
 
 ```
 init_weapon(weapon):  // minden létrehozáskor (8.1)

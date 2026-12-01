@@ -177,7 +177,7 @@ Az eredeti ISREGEN flag (griff, troll, vámpír) hatástalan, elhagyható (E14).
 |---|---|
 | ISCURSED | használatban lévő tárgy nem vehető le / nem dobható |
 | ISKNOW | azonosítva: bónuszok, töltésszám látszik |
-| ISMISL | lövedék (nyíl íjjal, magic missile) |
+| ISMISL | lövedék (nyíl, tőr, dart, shuriken, lándzsa, magic missile); csak a kilövővel együtt számít: a nyíl íjjal kilőve ([7.4](07_harc.md#74-hajítás-t)) |
 | ISMANY | kötegelt: nyíl, dobótőr, shuriken, arany |
 | ISFOUND | a tárgy már volt a csomagban (minden felvételkor beáll). A scare monster tekercs ebből tudja, hogy a következő felvételkor porrá kell válnia ([8.3](08_targyak.md#83-tekercsek-r)) |
 | ISPROT | páncél véd a rozsdától |

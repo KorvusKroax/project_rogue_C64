@@ -55,15 +55,19 @@ throw():
   pos = player.pos                                                       // a tárgy aktuális helye repülés közben
   loop:
     next = pos + dir
-    if not walkable(next) or next is DOOR or monster at next: break  // "monster at": a mező F_MONST flagje (J12)
-    pos = next; animate(pos) ha látható és a nézőablakban van (3.5, 10.6)
-  landing = (monster at next) ? next : (next is wall/door ? next : pos)  // a drop_near innen keres helyet
+    if not walkable(next) or next is DOOR or monster at next: break  // nem járható: kőzet, fal; "monster at": a mező F_MONST flagje (J12)
+    pos = next; animate(pos)                                             // lent: Animáció
+  // a tárgy a megállító mezőn (kőzet, fal, ajtó vagy szörny) áll meg, a drop_near onnan keres helyet
   if monster at next:
-     if xeroc álcázott: "wait! That's a xeroc!" (de a dobás lefut)
-     hit = throw_attack(missile, monster)
-     monster.ISRUN = true; regen megszakad
-     if hit: if CANHUH: confuse monster, CANHUH le; missile elfogy; return TIME
-  drop_near(missile, landing)
+     a számprefixes ismétlés megszakad (4.2.5), a regen-számláló nullázódik (5.3)
+     monster.ISRUN = true; monster.ISHELD = false           // a támadás előtt, ezért az alvó szörnyre sem jár a +4 (7.1)
+     if xeroc álcázott és a játékos nem vak: leleplezés (6.7), "wait! That's a xeroc!"   // hallucinálva "heavy! That's a nasty critter!"; a dobás ettől még lefut
+     if throw_attack(missile, monster):
+        "the <fegyvertípus> hits <szörny>"                  // nem fegyvernél "you hit <szörny>"; változatok nélkül (7.7)
+        CANHUH (7.1); if monster.hpt <= 0: kill_monster (6.8)
+        a missile elfogy (a címkéje felszabadul, 1.4.1); return TIME
+     "the <fegyvertípus> misses <szörny>"                   // nem fegyvernél "you missed <szörny>"
+  drop_near(missile, next)
   return TIME
 
 throw_attack(missile, monster):
@@ -71,18 +75,21 @@ throw_attack(missile, monster):
        dice = missile.hurldmg (2x3); hit_bonus = missile.hplus + bow.hplus; dmg_bonus = missile.dplus + bow.dplus
   else if missile is arrow: dice = missile.damage (1x1); hit_bonus = missile.hplus; dmg_bonus = missile.dplus
   else if missile is weapon: dice = missile.hurldmg; hit_bonus = missile.hplus; dmg_bonus = missile.dplus
-  else: dice = "0x0"; hit_bonus = dmg_bonus = 0
-  roll = rnd(20) + hit_bonus + str_plus[str] (+4 ha !monster.ISRUN)
+  else: dice = a kézi sebzése (7.1): bot 2x3, pálca 1x1, minden más 0x0; hit_bonus = dmg_bonus = 0
+  roll = rnd(20) + hit_bonus + str_plus[str]
   hit if roll >= (20 - player.lvl) - monster.arm
-  dmg = ROLL(dice) + dmg_bonus + add_dam[str]  // gyűrűk (dex/dmg) NEM számítanak
+  dmg = ROLL(dice) + dmg_bonus + add_dam[str]  // gyűrűk (dex/dmg) NEM számítanak; levonás: max(dmg, 0)
 
 drop_near(item, center):
   free_cells = center 3×3 környezetéből azok a mezők, amelyek MAP-karaktere FLOOR vagy PASSAGE
                (tehát nincs rajta tárgy), a játékos mezője kivételével
+               // a szörny mezője is lehet: a tárgy a szörny alá kerül, és a szörny elmozdulásakor látszik
   if free_cells: item.pos = free_cells[rnd(len(free_cells))] else "the <név> vanishes as it hits the ground"
   // <név>: fegyvernél a fegyvertípus neve (pl. "dagger"), más tárgynál a kategória neve
   //        ("potion", "scroll", "food", "armor", "ring", "wand"/"staff", "amulet") (J8)
 ```
+- A nem fegyver tárgy dobva is a kézi sebzésével sebez: a tárgyaknak nincs kilövőjük, így a dobás nem a dobott sebzést (`hurldmg`) használja, hanem a kézit, mint az eredetiben.
+- **Animáció:** a repülő tárgy jele (a kategória jele, [8.1](08_targyak.md#81-generálás)) lépésenként közvetlenül a videomemóriába kerül, a SCREEN réteg nem változik; a következő lépés előtt a mező a SCREEN-ből áll vissza. Előtte a függő változások (pl. a páncél levételének üres köre alatt) a `show_map_changes`-szel kikerülnek a képernyőre. Csak az a lépés rajzolódik és vár ([10.6](10_platform.md#106-időzítés)), amelynek mezője látható (vakon egyik sem), a nézőablakban van ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)), és nem az üzenetsáv által takart sorban ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor)). Számprefixes ismétlés alatt `jump_to_run_end` mellett nincs animáció, mert a térkép sem frissül.
 
 > **C64-javítás (J12):** a repülés a mező F_MONST flagjét nézi ([1.4.5](01_adatmodell_es_flagek.md#145-térképrétegek)), ezért az álcázott Xeroc megállítja a dobott tárgyat, és a dobás eltalálhatja („wait! That's a xeroc!”, utána a normál dobott támadás). Ugyanez igaz a varázslövedékre és az „első szörnyig” haladó pálcákra ([8.7](08_targyak.md#87-pálcákbotok-z)). *Eredetileg* a repülés a képernyőjelet nézte: a tárgynak álcázott Xeroc jele járható volt, ezért a dobott tárgy, a lövedék és a pálca hatása áthaladt rajta.
 

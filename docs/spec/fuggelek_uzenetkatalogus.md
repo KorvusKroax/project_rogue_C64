@@ -64,7 +64,7 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | scare monster másodszor | the scroll turns to dust as you pick it up | |
 | lerakás foglalt mezőre | there is something there already | |
 | lerakás | dropped <név> | |
-| dobott tárgy nem fér le | the <fegyvernév> vanishes as it hits the ground | |
+| dobott tárgy nem fér le | the <név> vanishes as it hits the ground (fegyvernél a típus, más tárgynál a kategória neve, J8) | |
 | `w` páncélra | you can't wield armor | |
 | `w` siker | you are now wielding <név> (<b>) | |
 | `W` nem páncél | you can't wear that | |
