@@ -539,13 +539,17 @@ static void add_stick_name(const struct Item *item)
     }
 }
 
-// a használatban lévő tárgy utótagja: " (weapon in hand)", " (being worn)"; ide jön: a gyűrűké
+// a használatban lévő tárgy utótagja: " (weapon in hand)", " (being worn)", " (on left hand)", " (on right hand)"
 static void add_in_use_suffix(const struct Item *item)
 {
     if (game.wielded_item != NO_ITEM && item == get_item(game.wielded_item)) {
         add_text(text_weapon_in_hand);
     } else if (game.worn_armor != NO_ITEM && item == get_item(game.worn_armor)) {
         add_text(text_being_worn);
+    } else if (game.worn_rings[HAND_LEFT] != NO_ITEM && item == get_item(game.worn_rings[HAND_LEFT])) {
+        add_text(text_on_left_hand);
+    } else if (game.worn_rings[HAND_RIGHT] != NO_ITEM && item == get_item(game.worn_rings[HAND_RIGHT])) {
+        add_text(text_on_right_hand);
     }
 }
 

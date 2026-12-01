@@ -337,3 +337,5 @@ const char text_gold_pieces[] = " Gold pieces";
 const char text_amulet_name[] = "the Amulet of Yendor";
 const char text_weapon_in_hand[] = " (weapon in hand)";
 const char text_being_worn[] = " (being worn)";
+const char text_on_left_hand[] = " (on left hand)";
+const char text_on_right_hand[] = " (on right hand)";

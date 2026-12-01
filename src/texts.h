@@ -213,5 +213,7 @@ extern const char text_gold_pieces[];               // "25 Gold pieces"
 extern const char text_amulet_name[];
 extern const char text_weapon_in_hand[];            // a használatban lévő tárgy utótagja: a kézben tartott tárgyé
 extern const char text_being_worn[];                // a viselt páncélé
+extern const char text_on_left_hand[];              // a felhúzott gyűrűé
+extern const char text_on_right_hand[];
 
 #endif

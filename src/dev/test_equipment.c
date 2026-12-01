@@ -3,9 +3,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "../platform/key.h"
 #include "../equipment.h"
+#include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
 #include "../message.h"
@@ -219,6 +221,15 @@ int test_take_off_armor(uint16_t i)
 
 #define EQUIPMENT_TEST_RING  0                  // protection: a kő neve véletlen, így a tesztek csak a név elejét nézik
 
+// a tárgy neve (format_item_name) a suffix utótaggal végződik
+static bool does_item_name_end_with(uint8_t index, const char *suffix)
+{
+    const char *name = format_item_name(get_item(index));
+    uint8_t name_length = strlen(name);
+    uint8_t suffix_length = strlen(suffix);
+    return name_length > suffix_length && strcmp(name + name_length - suffix_length, suffix) == 0;
+}
+
 // egy új gyűrű a csomagba; a csomag tárgya
 static uint8_t add_test_ring_to_pack(uint8_t which)
 {
@@ -270,10 +281,12 @@ int test_put_on_ring(uint16_t i)
     ok = ok && put_on_ring_with_keys(first, "\033", false) && game.worn_rings[HAND_LEFT] == NO_ITEM && game.worn_rings[HAND_RIGHT] == NO_ITEM;
     ok = ok && put_on_ring_with_keys(first, "xl", true) && game.worn_rings[HAND_LEFT] == first;
     ok = ok && does_message_bar_start_with("You are now wearing a") && is_item_in_use(first);
+    ok = ok && does_item_name_end_with(first, " (on left hand)");
 
     // a használt gyűrű nem visz időt (J43); egy szabad kéznél nincs kérdés
     ok = ok && put_on_ring_with_keys(first, "", false) && does_message_bar_start_with("That's already in use.");
     ok = ok && put_on_ring_with_keys(second, "", true) && game.worn_rings[HAND_RIGHT] == second;
+    ok = ok && does_item_name_end_with(second, " (on right hand)");
 
     // két gyűrűnél nem visz időt (J43)
     ok = ok && put_on_ring_with_keys(third, "", false) && does_message_bar_start_with("You already have a ring on each hand.");
@@ -308,7 +321,7 @@ int test_take_off_ring(uint16_t i)
     // egy gyűrűnél nincs kérdés; a név utótag nélkül, utána közvetlenül a betű
     game.worn_rings[HAND_RIGHT] = first;
     ok = ok && take_off_ring_with_keys("", true) && game.worn_rings[HAND_RIGHT] == NO_ITEM && !is_item_in_use(first);
-    ok = ok && does_message_bar_start_with("Was wearing a");
+    ok = ok && does_message_bar_start_with("Was wearing a") && !does_item_name_end_with(first, " hand)");
 
     // két gyűrűnél a kézkérdés: ESC-re nem visz időt (J43)
     game.worn_rings[HAND_LEFT] = first;
