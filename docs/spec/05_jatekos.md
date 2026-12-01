@@ -99,17 +99,19 @@ player_armor():
 
 ## 5.6 Erő
 ```
-// az add strength gyűrű bónusza közvetlenül a str értékébe épül be (felhúzáskor +mod, levételkor −mod)
+// a str a játékos saját ereje, gyűrűk nélkül; az add strength gyűrű felhúzása és levétele nem változtatja meg (J42)
+player_str():  // a gyűrűkkel együtt számolt erő: ezzel számol a harc, és ezt mutatja a státuszsor (3.3)
+  return clamp(str + (a viselt add strength gyűrűk mod-jai), 3, 31)
 add_str(strength, amount): strength += amount; strength = clamp(strength, 3, 31)
 chg_str(amount):
-  if amount == 0: return
   add_str(str, amount)
-  base_str = str − (a viselt add strength gyűrűk mod-jai, add_str-rel)  // az erő gyűrűk nélkül
-  if base_str > str_max: str_max = base_str                             // a maximum a gyűrűk nélküli erő
-restore strength (bájital): gyűrűbónuszok le; if str < str_max: str = str_max; gyűrűbónuszok vissza
+  if str > str_max: str_max = str      // a maximum is a gyűrűk nélküli erő
+restore strength (bájital): str = str_max
 ```
-A harci táblák (`str_plus`, `add_dam`) a `str` aktuális értékével indexelnek (index = erő, 0..31):
+A harci táblák (`str_plus`, `add_dam`) a `player_str()` értékével indexelnek (index = erő, 0..31):
 ```
 str_plus[] = { -7,-6,-5,-4,-3,-2,-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3 }
 add_dam[]  = { -7,-6,-5,-4,-3,-2,-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6 }
 ```
+
+> **C64-javítás (J42):** az add strength gyűrű bónusza nem épül be a tárolt erőbe, a harc és a státuszsor a gyűrűkkel együtt számolja (`player_str`), így a felhúzás és a levétel a 3-as és a 31-es határon is pontosan visszaállítja az erőt. *Eredetileg* a felhúzás `chg_str(+mod)`-dal, a levétel `chg_str(−mod)`-dal változtatta a `str`-t, és ha közben a 3..31 határ levágta, az erő elveszett vagy nőtt: 31-es erőnél egy +2-es gyűrű felhúzva 31-et adott, levéve 29-et; 3-as erőnél a −1-es gyűrű levétele (remove curse után) 4-et. Ugyanezért a `chg_str` a maximumhoz és a restore strength a visszaállításhoz a viselt gyűrűk modját levonta, majd visszaadta, ami a határon szintén torzított.

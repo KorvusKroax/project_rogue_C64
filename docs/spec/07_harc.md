@@ -25,6 +25,7 @@ attack(attacker, defender, weapon /*közelharcban a kézben tartott tárgy; null
 - A regen-számláló ([5.3](05_jatekos.md#53-hp-regeneráció)) minden harci forduló elején nullázódik, és a számprefixes ismétlés is megszakad ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)), akár a játékos, akár a szörny támad, találattól függetlenül.
 - Védő páncél: játékosnál `player_armor()` ([5.5](05_jatekos.md#55-effektív-páncél-védekezéskor)), szörnynél `monster.arm`.
 - Játékos támad: a szörny azonnal ISRUN-t kap és ISHELD-je törlődik (ezért a +4 gyakorlatilag nem érvényesül).
+- Játékos támad: az erő a gyűrűkkel együtt számolt `player_str()` ([5.6](05_jatekos.md#56-erő), J42); a dobásnál és a varázslövedéknél is.
 - Szörny támad: `weapon = null`, `str = 10` → `str_plus = 0`, `add_dam = 0`.
 - A játékos közelharcának sebzés-stringje a kézben tartott tárgyé ([4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)): fegyvernél a típus kézi sebzése ([8.4](08_targyak.md#84-fegyverek)), botnál 2x3, pálcánál 1x1 ([8.7](08_targyak.md#87-pálcákbotok-z)), minden más tárgynál 0x0, így a találat csak a bónuszokat sebzi (16-os erőnél `add_dam` = 1). Üres kézzel `player.dmg` ("1x4"); szörnynél `monster.dmg` szegmensenként.
 - A `hplus` és a `dplus` csak fegyvernél számít, minden más tárgynál 0; a tárgyrekordban a helyükön más adat áll ([1.4.6](01_adatmodell_es_flagek.md#146-tárgyrekord)).

@@ -152,14 +152,14 @@ csak véletlen generáláskor (new_item), az init_armor után:
 | # | név | esély | étel/kör | érték | hatás |
 | --- | --- | --- | --- | --- | --- |
 | 0 | protection | 9 | +1 | 400 | páncél −arm, mentődobás + |
-| 1 | add strength | 9 | +1 | 400 | str += mod felhúzáskor, −mod levételkor ([5.6](05_jatekos.md#56-erő)) |
+| 1 | add strength | 9 | +1 | 400 | a harcban és a státuszsoron az erő + mod; a tárolt erőt nem változtatja ([5.6](05_jatekos.md#56-erő), J42) |
 | 2 | sustain strength | 5 | +1 | 280 | véd méreg/kígyó erővesztés ellen |
 | 3 | searching | 10 | −3 | 420 | minden körben search() |
 | 4 | see invisible | 10 | −5 | 310 | CANSEE |
 | 5 | adornment | 1 | 0 | 10 | – |
 | 6 | aggravate monster | 10 | 0 | 10 | mindig átkozott; felhúzáskor aggravate; új szörnyek ISRUN |
-| 7 | dexterity | 8 | −3 | 440 | találat + arm (csak kézben tartott fegyverrel) |
-| 8 | increase damage | 8 | −3 | 400 | sebzés + arm (csak kézben tartott fegyverrel) |
+| 7 | dexterity | 8 | −3 | 440 | találat + arm, ha van kézben tartott tárgy (bármi, nem csak fegyver); üres kézzel és dobásnál nem ([7.1](07_harc.md#71-közelharci-találat)) |
+| 8 | increase damage | 8 | −3 | 400 | sebzés + arm, ha van kézben tartott tárgy (bármi, nem csak fegyver); üres kézzel és dobásnál nem ([7.1](07_harc.md#71-közelharci-találat)) |
 | 9 | regeneration | 4 | +2 | 460 | +1 HP/kör |
 | 10 | slow digestion | 9 | −2 | 240 | 50%: −1 fogyás |
 | 11 | teleportation | 5 | 0 | 30 | mindig átkozott; körönként rnd(50)==0 → teleport() |

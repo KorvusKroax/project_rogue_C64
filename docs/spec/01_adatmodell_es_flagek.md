@@ -24,7 +24,8 @@ Room {
 ### 1.1.2 Creature (játékos és szörny közös rekord)
 ```
 Creature {
-  str       // erő (3..31); szörnynél mindig 10 (6.1) – szörnynél nem kell tárolni
+  str       // erő (3..31); játékosnál a gyűrűk nélküli erő, a gyűrűkkel együtt számolt a player_str() (5.6, J42);
+            // szörnynél mindig 10 (6.1) – szörnynél nem kell tárolni
   exp       // játékos: összegyűjtött tapasztalat; szörny: ennyi XP-t ad, ha megölik (6.2)
   lvl       // szint; játékos: a tapasztalatból (5.2), szörny: típus + mélységi módosító (6.2)
   arm       // páncélosztály: minél kisebb, annál nehezebb eltalálni (játékos alapból 10)
@@ -88,7 +89,7 @@ GameState {
   regen_counter          // HP-regeneráció számlálója (5.3)
   flytrap_grip           // a Venus flytrap szorítása (eredetileg vf_hit): a flytrap mellé ütése ennyit sebez; > 0, amíg a játékos fogva van (6.7, J4)
   has_amulet             // nem tárolt: igaz, ha az amulett a játékos csomagjában van (8.10, J29)
-  str_max                // a játékos legnagyobb elért ereje gyűrűk nélkül; a státuszsoron "Str:cur(max)" (5.6)
+  str_max                // a játékos legnagyobb elért ereje gyűrűk nélkül; a státuszsoron "Str:cur(max)", ahol cur = player_str() (5.6)
   turns_unable_to_act    // alvás/ájulás/fagyás: ennyi körig nem cselekedhet a játékos (eredetileg no_command); akciónként fogy (4.1)
   bear_trap              // ennyi körig nem léphet el a medvecsapdából (9.1); lépésenként fogy
   timers: {              // a bájitalok időzítői: hátralévő körök, a hatás addig tart, amíg nem 0; az AFTER fázisban ketyegnek,
