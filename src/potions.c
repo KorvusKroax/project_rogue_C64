@@ -221,10 +221,8 @@ static void apply_potion_effect(uint8_t which)
             haste_player();
             break;
         case POTION_RESTORE_STRENGTH:
-            // ide jön: a viselt add strength gyűrűk modja előtte lejön, utána vissza (5.6)
-            if (game.player.strength < game.max_strength) {
-                game.player.strength = game.max_strength;
-            }
+            // a gyűrűk nélküli erő sosem nagyobb a legnagyobbnál (5.6, J42)
+            game.player.strength = game.max_strength;
             message(text_feel_warm);
             break;
         case POTION_BLINDNESS:

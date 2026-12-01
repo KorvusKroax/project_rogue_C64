@@ -28,7 +28,7 @@ void draw_status(void)
 
     set_screen_cursor(0, STATUS_ROW + 1);
     put_text("Str:");
-    put_int(game.player.strength, 0);
+    put_int(calculate_player_strength(), 0);           // a gyűrűkkel együtt; a legnagyobb erő a gyűrűk nélküli (J42)
     put_text("(");
     put_int(game.max_strength, 0);
     put_text(") Arm:");

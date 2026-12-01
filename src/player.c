@@ -83,15 +83,16 @@ static uint8_t add_strength(uint8_t strength, int8_t amount)
     return result;
 }
 
+uint8_t calculate_player_strength(void)
+{
+    return add_strength(game.player.strength, calculate_ring_bonus(RING_ADD_STRENGTH));
+}
+
 void change_strength(int8_t amount)
 {
-    if (amount == 0) return;
-
     game.player.strength = add_strength(game.player.strength, amount);
-    // ide jön: a gyűrűk nélküli erő a viselt add strength gyűrűk módosítója nélkül (add_strength-tel levonva)
-    uint8_t strength_without_rings = game.player.strength;
-    if (strength_without_rings > game.max_strength) {
-        game.max_strength = strength_without_rings;
+    if (game.player.strength > game.max_strength) {
+        game.max_strength = game.player.strength;
     }
 }
 

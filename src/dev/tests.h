@@ -76,7 +76,7 @@ int test_ice_monster(uint16_t i);
 int test_vampire(uint16_t i);
 int test_wraith(uint16_t i);
 int test_rattlesnake(uint16_t i);               // a marás erőcsökkenésének aránya két szinten, a legnagyobb erő nem változik; sustain strength gyűrűvel nincs erőcsökkenés, és „a bite momentarily weakens you”
-int test_strength_change(uint16_t i);
+int test_strength_change(uint16_t i);           // az erő a határok között, a legnagyobb erő csak nő; az add strength gyűrű a tárolt erőt nem változtatja, a gyűrűkkel számolt is a határok között (J42)
 int test_flytrap(uint16_t i);
 int test_flytrap_hold(uint16_t i);
 int test_xeroc_reveal(uint16_t i);
@@ -91,7 +91,7 @@ int test_vanishing_monster_turn(uint16_t i);    // a lopás után eltűnő gyors
 int test_player_death(uint16_t i);
 int test_wielded_damage(uint16_t i);            // a kézben tartott tárgy sebzése az erő bónuszával: üres kéz 1x4, bot 2x3, pálca 1x1, más tárgy 0x0; a nem fegyver tárgy rekordja nem bónusz
 int test_ring_bonuses(uint16_t i);              // a dexterity és az increase damage gyűrű bármilyen kézben tartott tárggyal hat, üres kézzel nem; a protection gyűrű a mágia elleni mentődobást könnyíti
-int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0; a protection gyűrűk modja levonódik, a státuszsorban is (J11), más modos gyűrűé nem
+int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0; a protection gyűrűk modja levonódik, a státuszsorban is (J11), más modos gyűrűé nem; az Str az add strength gyűrűvel együtt, a legnagyobb erő nélküle (J42)
 int test_item_chances(uint16_t i);
 int test_levels_without_food(uint16_t i);
 int test_item_table(uint16_t i);                // a tárgytábla betelik, utána nincs hely; felszabadítás után újra van
@@ -124,7 +124,7 @@ int test_wear_armor(uint16_t i);                // a `W`: a `*` lista csak pánc
 int test_wear_stolen_armor(uint16_t i);         // a `W` üres körében a nimfa ellopja a felveendő páncélt: az nem kerül fel (J34)
 int test_take_off_armor(uint16_t i);            // a `T`: páncél nélkül nem visz időt; az átkozott rajta marad üres kör nélkül; egy üres kör után lekerül; halálnál elmarad
 int test_put_on_ring(uint16_t i);               // a `P`: a `*` lista csak gyűrű; a nem gyűrű időbe kerül; két szabad kéznél a kézkérdés (rossz billentyűre újra, nagybetű is jó), ESC-re, használt gyűrűre és két gyűrűnél nem visz időt (J43); egy szabad kéznél nincs kérdés; az aggravate monster gyűrű felébreszti a szörnyeket; üres kör nélkül
-int test_take_off_ring(uint16_t i);             // az `R`: gyűrű nélkül és a kézkérdés ESC-jére nem visz időt (J43); egy gyűrűnél nincs kérdés, a név utótag nélkül; az átkozott a kézen marad, időbe kerül; üres kör nélkül
+int test_take_off_ring(uint16_t i);             // az `R`: gyűrű nélkül és a kézkérdés ESC-jére nem visz időt (J43); egy gyűrűnél nincs kérdés, a név utótag nélkül; az átkozott a kézen marad, időbe kerül; üres kör nélkül; az add strength gyűrű felhúzása és levétele a 31-es határon is pontosan visszaállítja az erőt (J42)
 int test_starting_equipment(uint16_t i);        // az i. seeddel: a kezdő csomag betűi és sorrendje, a típusok, a bónuszok, az azonosítás, a nyilak száma; a páncél viselve, a buzogány kézben
 int test_report_items_in_use(uint16_t i);       // a `)` és a `]`: „you are wielding nothing” / „wearing nothing”; különben a betű és a név, utótag nélkül
 int test_drop_item_in_use(uint16_t i);          // a `d` a használt tárggyal: az átkozott marad; a kéz kiürül, egy darabnál is; hely nélkül a köteg a kézben marad; a felhúzott gyűrű lekerül a kézről, az átkozott marad; a páncél üres körrel; halálnál elmarad

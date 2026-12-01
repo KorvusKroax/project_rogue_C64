@@ -50,8 +50,13 @@ bool can_player_see_invisible(void);
 
 int8_t calculate_player_armor(void);    // a viselt páncél védelme (vagy a BASE_ARMOR) a védelem-gyűrűkkel együtt; kisebb = jobb
 
-// az erő változása (chg_str): STRENGTH_MIN és STRENGTH_MAX között marad, és ha a gyűrűk nélküli erő a legnagyobb
-// eddigi fölé nő, az is nő
+// a tárolt erő (game.player.strength) a gyűrűk nélküli; az add strength gyűrű nem változtatja meg (J42)
+
+// az erő a viselt add strength gyűrűk modjával, STRENGTH_MIN és STRENGTH_MAX között (player_str): ezzel számol a harc,
+// és ezt mutatja a státuszsor
+uint8_t calculate_player_strength(void);
+
+// a gyűrűk nélküli erő változása (chg_str): STRENGTH_MIN és STRENGTH_MAX között marad, és ha a legnagyobb eddigi fölé nő, az is nő
 void change_strength(int8_t amount);
 
 // a szint az XP-hez igazodik: ha magasabb jár, a szintkülönbségnyi kocka a max. HP-hoz és a HP-hoz adódik,

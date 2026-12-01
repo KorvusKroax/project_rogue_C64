@@ -142,8 +142,9 @@ static void report_attack(const char *const *hit_texts, const char *const *miss_
 bool roll_player_attack(struct Monster *monster)
 {
     // az erő és a kézben tartott fegyver bónusza, és a dexterity és az increase damage gyűrű bónusza
-    int16_t hit_bonus = strength_hit_bonus[game.player.strength];
-    int16_t damage_bonus = strength_damage_bonus[game.player.strength];
+    uint8_t strength = calculate_player_strength();
+    int16_t hit_bonus = strength_hit_bonus[strength];
+    int16_t damage_bonus = strength_damage_bonus[strength];
     const struct DamageSegment *damage = &empty_hand_damage;
 
     if (game.wielded_item != NO_ITEM) {

@@ -1038,6 +1038,23 @@ int test_strength_change(uint16_t i)
     change_strength(STRENGTH_MAX);
     ok = ok && game.player.strength == STRENGTH_MAX && game.max_strength == STRENGTH_MAX;
 
+    // az add strength gyűrű a tárolt erőt nem változtatja, a gyűrűkkel számolt is STRENGTH_MIN és STRENGTH_MAX között marad, és
+    // a legnagyobb erő a gyűrűk nélküli (J42)
+    init_player();
+    clear_item_table();
+    put_test_ring(HAND_LEFT, RING_ADD_STRENGTH, 2);
+    ok = ok && calculate_player_strength() == INITIAL_STRENGTH + 2 && game.player.strength == INITIAL_STRENGTH;
+    change_strength(1);
+    ok = ok && calculate_player_strength() == INITIAL_STRENGTH + 3 && game.max_strength == INITIAL_STRENGTH + 1;
+    game.player.strength = STRENGTH_MAX;
+    ok = ok && calculate_player_strength() == STRENGTH_MAX;
+    put_test_ring(HAND_RIGHT, RING_ADD_STRENGTH, -1);
+    ok = ok && calculate_player_strength() == STRENGTH_MAX;
+    game.player.strength = STRENGTH_MIN;
+    game.worn_rings[HAND_LEFT] = NO_ITEM;
+    ok = ok && calculate_player_strength() == STRENGTH_MIN;
+
+    clear_item_table();
     init_player();
     return ok;
 }
@@ -1657,6 +1674,11 @@ int test_player_armor(uint16_t i)
     put_test_ring(HAND_RIGHT, RING_DEXTERITY, 2);
     draw_status();
     ok = ok && calculate_player_armor() == BASE_ARMOR - 2 && is_in_second_status_row(" Arm:2 ");
+
+    // az Str az add strength gyűrűvel együtt, a legnagyobb erő nélküle (J42)
+    put_test_ring(HAND_RIGHT, RING_ADD_STRENGTH, 2);
+    draw_status();
+    ok = ok && is_in_second_status_row("Str:18(16) ");
 
     clear_item_table();
     for (uint8_t row = 0; row < STATUS_ROW_COUNT; row++) {

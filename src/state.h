@@ -21,7 +21,7 @@ struct Player {
     uint8_t  x;                                 // a pozíció a térképen
     uint8_t  y;
     uint8_t  room;                              // a szobatábla indexe: a szoba, vagy folyosó- és labirintusmezőn a folyosórendszer
-    uint8_t  strength;                          // 3..31
+    uint8_t  strength;                          // 3..31, gyűrűk nélkül (J42; a gyűrűkkel számolt: calculate_player_strength)
     uint8_t  experience_level;
     int16_t  hit_points;
     int16_t  max_hit_points;
