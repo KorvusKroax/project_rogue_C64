@@ -75,6 +75,14 @@ extern const char text_wielding_item[];             // \1: a kézben tartott tá
 extern const char text_wielding_nothing[];
 extern const char text_wearing_item[];              // \1: a viselt páncél betűje, \2: a neve
 extern const char text_wearing_nothing[];
+extern const char text_item_purpose_put_on[];
+extern const char text_not_a_ring[];
+extern const char text_ring_on_each_hand[];
+extern const char text_which_hand[];
+extern const char text_type_l_or_r[];
+extern const char text_now_wearing_ring[];          // \1: a gyűrű neve, \2: a betűje
+extern const char text_not_wearing_rings[];
+extern const char text_was_wearing[];               // \1: a gyűrű neve, \2: a betűje
 extern const char text_item_purpose_quaff[];
 extern const char text_undrinkable[];
 extern const char text_item_purpose_read[];

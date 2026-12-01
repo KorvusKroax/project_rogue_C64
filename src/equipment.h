@@ -19,7 +19,7 @@
 // rövid íj, nyílköteg; a páncél és a fegyverek azonosítva
 void create_starting_equipment(void);
 
-// a tárgy használatban van: a kézben tartott tárgy vagy a viselt páncél
+// a tárgy használatban van: a kézben tartott tárgy, a viselt páncél vagy egy felhúzott gyűrű
 bool is_item_in_use(uint8_t index);
 
 // valamelyik kézen which altípusú gyűrű van (ISWEARING)
@@ -41,15 +41,27 @@ bool wield_item(uint8_t index);
 bool wear_armor(uint8_t index);
 
 // a használatban lévő tárgy levétele, mielőtt a tárgy elhagyja a csomagot (`d`): az átkozott marad („you can't. It appears
-// to be cursed”), a kézben tartott tárgynál a kéz kiürül, a viselt páncél egy üres kör (waste_time) után kerül le; a használaton kívüli
-// tárgyhoz nem nyúl; igaz, ha a tárgy már nincs használatban, hamis, ha átkozott, vagy ha a játékos az üres körben meghalt (a parancs
-// ilyenkor véget ér, de időt vitt)
+// to be cursed”), a kézben tartott tárgynál a kéz kiürül, a gyűrű a levétel hatásával kerül le (mint az `R`-nél), a viselt páncél
+// egy üres kör (waste_time) után; a használaton kívüli tárgyhoz nem nyúl; igaz, ha a tárgy már nincs használatban, hamis, ha átkozott,
+// vagy ha a játékos az üres körben meghalt (a parancs ilyenkor véget ér, de időt vitt)
 bool release_item(uint8_t index);
 
 // `T`: a viselt páncél egy üres kör után lekerül („you used to be wearing <betű>) <név>”); ha nincs rajta páncél, „you aren't wearing
 // any armor”, átkozottra „you can't. It appears to be cursed”; ha a játékos az üres körben meghal, a parancs ott véget ér;
 // igaz, ha időt vitt
 bool take_off_armor(void);
+
+// `P`: a csomag gyűrűje egy szabad kézre kerül; ha mindkettő szabad, „left hand or right hand? ” („you are now wearing <név> (<betű>)”,
+// a név utótaggal); a see invisible gyűrű kirajzolja a látható láthatatlan szörnyeket, ha eddig nem látszottak, az aggravate monster
+// gyűrű felébreszti a szint szörnyeit; nem gyűrűre „it would be difficult to wrap that around a finger” (időbe kerül), használatban
+// lévő tárgyra „That's already in use”, két gyűrűnél „you already have a ring on each hand”, és a kézkérdés ESC-je (ezek nem visznek
+// időt, J43); igaz, ha időt vitt
+bool put_on_ring(uint8_t index);
+
+// `R`: a gyűrű lekerül a kézről, két gyűrűnél a kézkérdés után („was wearing <név>(<betű>)”); a see invisible gyűrű után, ha
+// a láthatatlan-látás is megszűnik, a látókörben álló láthatatlan szörnyek eltűnnek; gyűrű nélkül „you aren't wearing any rings”
+// és a kézkérdés ESC-je (nem visz időt, J43), átkozottra „you can't. It appears to be cursed” (időbe kerül); igaz, ha időt vitt
+bool take_off_ring(void);
 
 // `)`: „you are wielding (<betű>) <név>”, a név utótag nélkül; üres kéznél „you are wielding nothing”
 void report_wielded_item(void);

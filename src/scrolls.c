@@ -316,9 +316,7 @@ static void apply_scroll_effect(uint8_t which)
             message(choose_hallucinated_text(text_watching_over_you, text_universal_oneness));
             break;
         case SCROLL_AGGRAVATE_MONSTERS:
-            for (uint8_t index = 1; index <= game.monster_count; index++) {
-                start_monster_running(get_monster(index));
-            }
+            aggravate_monsters();
             message(text_humming_noise);
             break;
         case SCROLL_PROTECT_ARMOR:

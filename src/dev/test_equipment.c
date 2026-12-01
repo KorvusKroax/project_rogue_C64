@@ -1,8 +1,10 @@
 #include "tests.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
+#include "../platform/key.h"
 #include "../equipment.h"
 #include "../items.h"
 #include "../map.h"
@@ -215,6 +217,117 @@ int test_take_off_armor(uint16_t i)
     return ok;
 }
 
+#define EQUIPMENT_TEST_RING  0                  // protection: a kő neve véletlen, így a tesztek csak a név elejét nézik
+
+// egy új gyűrű a csomagba; a csomag tárgya
+static uint8_t add_test_ring_to_pack(uint8_t which)
+{
+    return add_item_to_pack(create_item(ITEM_TYPE_RING, which));
+}
+
+// a gyűrű felhúzása (put_on_ring) a keys leütéseivel a kézkérdésre; az eredménye, ha minden leütés elfogyott, különben hamis;
+// a felhúzásnak nem szabad időt vinnie, ha expected_time hamis
+static bool put_on_ring_with_keys(uint8_t index, const char *keys, bool expected_time)
+{
+    set_test_keys(keys);
+    message_clear();
+    bool took_time = put_on_ring(index);
+    bool ok = read_key() == 0;
+    set_test_keys(NULL);
+    return ok && took_time == expected_time;
+}
+
+// a gyűrű levétele (take_off_ring) a keys leütéseivel a kézkérdésre; mint a put_on_ring_with_keys
+static bool take_off_ring_with_keys(const char *keys, bool expected_time)
+{
+    set_test_keys(keys);
+    message_clear();
+    bool took_time = take_off_ring();
+    bool ok = read_key() == 0;
+    set_test_keys(NULL);
+    return ok && took_time == expected_time;
+}
+
+int test_put_on_ring(uint16_t i)
+{
+    struct Monster *monster = put_equipment_scene();
+    uint8_t potion = add_item_to_pack(create_item(ITEM_TYPE_POTION, 0));
+
+    // a `*` lista csak a gyűrűket mutatja
+    message_clear();
+    bool ok = !show_pack_list(PACK_FILTER_RING) && does_message_bar_start_with("You don't have anything appropriate.");
+    // egy tétel üzenetként jelenik meg, így a lista nem vár szóközre
+    uint8_t first = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+    message_clear();
+    ok = ok && show_pack_list(PACK_FILTER_RING) && does_message_bar_start_with("b) a");
+    uint8_t second = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+    uint8_t third = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+
+    // a nem gyűrű időbe kerül
+    ok = ok && put_on_ring_with_keys(potion, "", true) && is_message_bar_text("It would be difficult to wrap that around a finger.");
+
+    // két szabad kéznél a kézkérdés: rossz billentyűre újra kérdez, ESC-re nem visz időt (J43)
+    ok = ok && put_on_ring_with_keys(first, "\033", false) && game.worn_rings[HAND_LEFT] == NO_ITEM && game.worn_rings[HAND_RIGHT] == NO_ITEM;
+    ok = ok && put_on_ring_with_keys(first, "xl", true) && game.worn_rings[HAND_LEFT] == first;
+    ok = ok && does_message_bar_start_with("You are now wearing a") && is_item_in_use(first);
+
+    // a használt gyűrű nem visz időt (J43); egy szabad kéznél nincs kérdés
+    ok = ok && put_on_ring_with_keys(first, "", false) && does_message_bar_start_with("That's already in use.");
+    ok = ok && put_on_ring_with_keys(second, "", true) && game.worn_rings[HAND_RIGHT] == second;
+
+    // két gyűrűnél nem visz időt (J43)
+    ok = ok && put_on_ring_with_keys(third, "", false) && does_message_bar_start_with("You already have a ring on each hand.");
+    ok = ok && !is_item_in_use(third);
+
+    // a nagybetű is jó: R a jobb kéz
+    game.worn_rings[HAND_LEFT] = NO_ITEM;
+    game.worn_rings[HAND_RIGHT] = NO_ITEM;
+    ok = ok && put_on_ring_with_keys(third, "R", true) && game.worn_rings[HAND_RIGHT] == third;
+
+    // az aggravate monster gyűrű felébreszti a szint szörnyeit
+    monster->flags &= ~MONSTER_RUNNING;
+    uint8_t aggravate = add_test_ring_to_pack(RING_AGGRAVATE_MONSTER);
+    ok = ok && put_on_ring_with_keys(aggravate, "", true) && (monster->flags & MONSTER_RUNNING);
+
+    // a felhúzás nem jár üres körrel
+    ok = ok && has_monster_stayed(monster);
+
+    clear_equipment_scene();
+    return ok;
+}
+
+int test_take_off_ring(uint16_t i)
+{
+    struct Monster *monster = put_equipment_scene();
+    uint8_t first = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+    uint8_t second = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+
+    // gyűrű nélkül nem visz időt (J43)
+    bool ok = take_off_ring_with_keys("", false) && does_message_bar_start_with("You aren't wearing any rings.");
+
+    // egy gyűrűnél nincs kérdés; a név utótag nélkül, utána közvetlenül a betű
+    game.worn_rings[HAND_RIGHT] = first;
+    ok = ok && take_off_ring_with_keys("", true) && game.worn_rings[HAND_RIGHT] == NO_ITEM && !is_item_in_use(first);
+    ok = ok && does_message_bar_start_with("Was wearing a");
+
+    // két gyűrűnél a kézkérdés: ESC-re nem visz időt (J43)
+    game.worn_rings[HAND_LEFT] = first;
+    game.worn_rings[HAND_RIGHT] = second;
+    ok = ok && take_off_ring_with_keys("\033", false) && game.worn_rings[HAND_LEFT] == first && game.worn_rings[HAND_RIGHT] == second;
+    ok = ok && take_off_ring_with_keys("l", true) && game.worn_rings[HAND_LEFT] == NO_ITEM && game.worn_rings[HAND_RIGHT] == second;
+
+    // az átkozott gyűrű a kézen marad, és időbe kerül
+    get_item(second)->flags |= ITEM_CURSED;
+    ok = ok && take_off_ring_with_keys("", true) && does_message_bar_start_with("You can't. It appears to be cursed.");
+    ok = ok && game.worn_rings[HAND_RIGHT] == second;
+
+    // a levétel nem jár üres körrel
+    ok = ok && has_monster_stayed(monster);
+
+    clear_equipment_scene();
+    return ok;
+}
+
 #define EQUIPMENT_TEST_POTION_COUNT  3          // a kézben tartott bájitalköteg darabszáma
 
 // a játékos mezőjére lerakott tárgy; lekerül a padlóról, hogy a következő lerakásnak is legyen helye; NO_ITEM, ha nincs ott tárgy
@@ -236,6 +349,7 @@ int test_drop_item_in_use(uint16_t i)
         potion = add_item_to_pack(create_item(ITEM_TYPE_POTION, 0));
     }
     uint8_t armor = add_item_to_pack(create_item(ITEM_TYPE_ARMOR, EQUIPMENT_TEST_ARMOR));
+    uint8_t ring = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
 
     // az átkozott fegyver a kézben marad; időbe kerül, de üres kör nélkül
     game.wielded_item = mace;
@@ -260,6 +374,14 @@ int test_drop_item_in_use(uint16_t i)
     message_clear();
     ok = ok && !drop_item(potion) && does_message_bar_start_with("There's no room for that.");
     ok = ok && game.wielded_item == potion && get_item(potion)->count == EQUIPMENT_TEST_POTION_COUNT - 1;
+
+    // az átkozott gyűrű a kézen marad; különben lekerül a kézről, és lerakódik
+    game.worn_rings[HAND_LEFT] = ring;
+    get_item(ring)->flags |= ITEM_CURSED;
+    message_clear();
+    ok = ok && drop_item(ring) && does_message_bar_start_with("You can't. It appears to be cursed.") && game.worn_rings[HAND_LEFT] == ring;
+    get_item(ring)->flags &= ~ITEM_CURSED;
+    ok = ok && drop_item(ring) && game.worn_rings[HAND_LEFT] == NO_ITEM && take_dropped_item() == ring;
 
     // eddig egyik lerakás sem járt üres körrel; a viselt páncél egy üres kör után kerül le
     ok = ok && has_monster_stayed(monster);

@@ -2,10 +2,12 @@
 
 #include <stddef.h>
 
+#include "platform/key.h"
 #include "game.h"
 #include "item_names.h"
 #include "items.h"
 #include "message.h"
+#include "monsters.h"
 #include "pack.h"
 #include "player.h"
 #include "rng.h"
@@ -55,8 +57,8 @@ void create_starting_equipment(void)
 
 bool is_item_in_use(uint8_t index)
 {
-    // ide jön: a felhúzott gyűrűk
-    return index == game.wielded_item || index == game.worn_armor;
+    return index == game.wielded_item || index == game.worn_armor ||
+           index == game.worn_rings[HAND_LEFT] || index == game.worn_rings[HAND_RIGHT];
 }
 
 bool is_wearing_ring(uint8_t which)
@@ -147,7 +149,16 @@ bool release_item(uint8_t index)
         game.wielded_item = NO_ITEM;
         return true;
     }
-    // ide jön: a gyűrű, a levétel hatásával (mint az `R`-nél)
+    // a gyűrű; ha a see invisible gyűrűvel a láthatatlan-látás is megszűnik, a látókörben álló láthatatlan szörnyek eltűnnek (unsee, J5)
+    for (uint8_t hand = 0; hand < HAND_COUNT; hand++) {
+        if (index == game.worn_rings[hand]) {
+            game.worn_rings[hand] = NO_ITEM;
+            if (get_item(index)->which == RING_SEE_INVISIBLE && !can_player_see_invisible()) {
+                hide_invisible_monsters();
+            }
+            return true;
+        }
+    }
 
     // a viselt páncél: az üres körben még véd
     waste_time();
@@ -169,6 +180,88 @@ bool take_off_armor(void)
     const struct Item *item = get_item(index);
     char letter_text[2] = { item->location.pack_letter, 0 };
     message_format(text_used_to_be_wearing, letter_text, format_item_name(item), 0);
+    return true;
+}
+
+// „left hand or right hand? ”: `l` / `L` a bal, `r` / `R` a jobb kéz (HAND_); más billentyűre „please type L or R”, és újra a kérdés;
+// ESC-re HAND_COUNT
+static uint8_t ask_ring_hand(void)
+{
+    while (true) {
+        message_prompt(text_which_hand);
+        uint8_t code = wait_for_key();
+        message_clear();
+
+        if (code == KEY_ESCAPE) return HAND_COUNT;
+        if (code == 'l' || code == 'L') return HAND_LEFT;
+        if (code == 'r' || code == 'R') return HAND_RIGHT;
+        message(text_type_l_or_r);
+    }
+}
+
+bool put_on_ring(uint8_t index)
+{
+    const struct Item *item = get_item(index);
+    if (item->type != ITEM_TYPE_RING) {
+        message(text_not_a_ring);
+        return true;
+    }
+    // a használt tárgy, a kézkérdés ESC-je és a két foglalt kéz nem visz időt (J43)
+    if (is_item_in_use(index)) {
+        message(text_already_in_use);
+        return false;
+    }
+    uint8_t hand;
+    if (game.worn_rings[HAND_LEFT] == NO_ITEM && game.worn_rings[HAND_RIGHT] == NO_ITEM) {
+        hand = ask_ring_hand();
+        if (hand == HAND_COUNT) return false;
+    } else if (game.worn_rings[HAND_LEFT] == NO_ITEM) {
+        hand = HAND_LEFT;
+    } else if (game.worn_rings[HAND_RIGHT] == NO_ITEM) {
+        hand = HAND_RIGHT;
+    } else {
+        message(text_ring_on_each_hand);
+        return false;
+    }
+
+    // a see invisible gyűrűvel a látható láthatatlan szörnyek kirajzolódnak, ha eddig nem látszottak (invis_on, J5)
+    bool could_see_invisible = can_player_see_invisible();
+    game.worn_rings[hand] = index;
+    if (item->which == RING_SEE_INVISIBLE && !could_see_invisible) {
+        show_invisible_monsters();
+    } else if (item->which == RING_AGGRAVATE_MONSTER) {
+        aggravate_monsters();
+    }
+
+    // a név a felhúzás után készül, így van utótagja (8.8)
+    char letter_text[2] = { item->location.pack_letter, 0 };
+    message_format(text_now_wearing_ring, format_item_name(item), letter_text, 0);
+    return true;
+}
+
+bool take_off_ring(void)
+{
+    // a gyűrű nélküli kéz és a kézkérdés ESC-je nem visz időt (J43)
+    uint8_t hand;
+    if (game.worn_rings[HAND_LEFT] == NO_ITEM && game.worn_rings[HAND_RIGHT] == NO_ITEM) {
+        message(text_not_wearing_rings);
+        return false;
+    } else if (game.worn_rings[HAND_LEFT] == NO_ITEM) {
+        hand = HAND_RIGHT;
+    } else if (game.worn_rings[HAND_RIGHT] == NO_ITEM) {
+        hand = HAND_LEFT;
+    } else {
+        hand = ask_ring_hand();
+        if (hand == HAND_COUNT) return false;
+    }
+
+    uint8_t index = game.worn_rings[hand];
+    if (!release_item(index)) return true;
+
+    // a név a levétel után készül, így nincs utótagja (8.8)
+    const struct Item *item = get_item(index);
+    char letter_text[2] = { item->location.pack_letter, 0 };
+    message_format(text_was_wearing, format_item_name(item), letter_text, 0);
     return true;
 }
 

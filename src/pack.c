@@ -264,6 +264,8 @@ bool is_item_in_filter(const struct Item *item, uint8_t filter)
             return item->type == ITEM_TYPE_SCROLL;
         case PACK_FILTER_RING_OR_STICK:
             return item->type == ITEM_TYPE_RING || item->type == ITEM_TYPE_STICK;
+        case PACK_FILTER_RING:
+            return item->type == ITEM_TYPE_RING;
         default:
             return true;
     }

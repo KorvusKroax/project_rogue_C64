@@ -310,6 +310,13 @@ void start_monster_running(struct Monster *monster)
     monster->destination_item = choose_monster_destination(monster);
 }
 
+void aggravate_monsters(void)
+{
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        start_monster_running(get_monster(index));
+    }
+}
+
 void redirect_monsters_to_player(uint8_t item_index)
 {
     for (uint8_t index = 1; index <= game.monster_count; index++) {

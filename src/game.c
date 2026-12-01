@@ -333,6 +333,17 @@ static bool execute_wear_command(bool is_repeat)
     return index != NO_ITEM && wear_armor(index);
 }
 
+// P: gyűrű felhúzása (put_on_ring); igaz, ha időt vitt
+static bool execute_put_on_command(bool is_repeat)
+{
+    // az üres csomag és az elfogyott tárgy időbe kerül
+    if (report_missing_command_item(is_repeat)) return true;
+
+    uint8_t index = get_command_item(is_repeat, text_item_purpose_put_on, PACK_FILTER_RING);
+    // egy kifejezésben, mint a lerakásnál (README, Oscar64-hibák, 14.)
+    return index != NO_ITEM && put_on_ring(index);
+}
+
 // q: bájital ivása (quaff_potion); igaz, ha időt vitt
 static bool execute_quaff_command(bool is_repeat)
 {
@@ -435,6 +446,10 @@ static bool execute_command(uint8_t code)
             return execute_wear_command(is_repeat);
         case 'T':
             return take_off_armor();
+        case 'P':
+            return execute_put_on_command(is_repeat);
+        case 'R':
+            return take_off_ring();
         case 'q':
             return execute_quaff_command(is_repeat);
         case 'r':

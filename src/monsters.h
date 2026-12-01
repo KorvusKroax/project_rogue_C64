@@ -106,6 +106,9 @@ void wake_monster(struct Monster *monster);
 // a célpontját a choose_monster_destination adja
 void start_monster_running(struct Monster *monster);
 
+// a szint minden szörnye felébred és üldöz (aggravate): az aggravate monsters tekercs és az aggravate monster gyűrű felhúzása
+void aggravate_monsters(void);
+
 // a szörny célpontja (find_dest): a játékos, ha a típus nem gyűjt tárgyat (carry 0), a játékos szobájában van, vagy a játékos látja;
 // különben a szobájában fekvő tárgyak közül az első, amelyre a carry értékének százalékos esélyével rádob, és nem egy másik szörny
 // célpontja (J3); ha nincs ilyen, a játékos

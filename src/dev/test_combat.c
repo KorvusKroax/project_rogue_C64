@@ -1503,11 +1503,14 @@ int test_nymph(uint16_t i)
     attack_player_until_monster_gone();
     ok = ok && game.monster_count == 0 && !is_carrying_amulet();
 
+    // a felhúzott gyűrű használatban van, nem lopja el
     put_special_attack_scene('N');
     make_bow_plain();
+    uint8_t ring = add_item_to_pack(create_item(ITEM_TYPE_RING, 0));
+    game.worn_rings[HAND_LEFT] = ring;
     item_count = game.item_count;
     attack_player_times(RUST_TEST_ATTACKS);
-    ok = ok && game.monster_count == 1 && game.item_count == item_count;
+    ok = ok && game.monster_count == 1 && game.item_count == item_count && is_item_in_pack(ring);
 
     clear_combat_scene();
     return ok;

@@ -7,6 +7,7 @@
 
 #include "../platform/charset.h"
 #include "../platform/key.h"
+#include "../equipment.h"
 #include "../explore.h"
 #include "../game.h"
 #include "../item_names.h"
@@ -323,6 +324,29 @@ int test_see_invisible(uint16_t i)
     draw_tile(x, y, 'P');
     game.timers[TIMER_SEE_INVISIBLE] = 1;
     waste_time();
+    ok = ok && is_monster_visible(phantom) && get_seen_character(x, y) == 'P';
+
+    // a felhúzott gyűrűvel a phantom kirajzolódik, levéve a helyére az alatta lévő jel kerül
+    game.worn_rings[HAND_RIGHT] = NO_ITEM;
+    draw_tile(x, y, CHAR_FLOOR);
+    uint8_t ring = add_item_to_pack(create_item(ITEM_TYPE_RING, RING_SEE_INVISIBLE));
+    set_test_keys("l");
+    put_on_ring(ring);
+    set_test_keys(NULL);
+    ok = ok && game.worn_rings[HAND_LEFT] == ring && get_seen_character(x, y) == 'P';
+    take_off_ring();
+    ok = ok && !is_monster_visible(phantom) && get_seen_character(x, y) == CHAR_FLOOR;
+
+    // futó bájitalnál a felhúzás nem rajzol, mert a phantom már látszott, és a levétel után a phantom marad (J5)
+    drink_new_potion(POTION_SEE_INVISIBLE);
+    ok = ok && get_seen_character(x, y) == 'P';
+    draw_tile(x, y, CHAR_FLOOR);
+    set_test_keys("l");
+    put_on_ring(ring);
+    set_test_keys(NULL);
+    ok = ok && get_seen_character(x, y) == CHAR_FLOOR;
+    draw_tile(x, y, 'P');
+    take_off_ring();
     ok = ok && is_monster_visible(phantom) && get_seen_character(x, y) == 'P';
 
     clear_seen_map();
