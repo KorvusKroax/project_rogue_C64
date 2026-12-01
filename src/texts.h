@@ -91,6 +91,16 @@ extern const char text_item_purpose_quaff[];
 extern const char text_undrinkable[];
 extern const char text_item_purpose_read[];
 extern const char text_unreadable[];
+extern const char text_item_purpose_throw[];
+// a dobott tárgy találata és hibája: \1 a fegyver típusneve, \2 a szörny neve; a nem fegyveré „you hit”, „you missed”, a \1 nélkül
+extern const char text_missile_hits[];
+extern const char text_missile_misses[];
+extern const char text_you_hit[];
+extern const char text_you_missed[];
+extern const char text_vanishes_as_it_hits[];       // \1: a tárgy szava: a fegyver típusneve, másnál a fajtája (pl. text_potion_kind)
+extern const char text_food_kind[];
+extern const char text_armor_kind[];
+extern const char text_amulet_kind[];
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

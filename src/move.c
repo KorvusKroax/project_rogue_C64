@@ -1,5 +1,7 @@
 #include "move.h"
 
+#include <stddef.h>
+
 #include "platform/key.h"
 #include "combat.h"
 #include "explore.h"
@@ -97,7 +99,7 @@ static bool take_player_step(int8_t step_x, int8_t step_y, bool is_pickup_wanted
 
     // szörny a célmezőn: támadás, a játékos helyben marad
     if (monster_index != NO_MONSTER) {
-        attack_monster(get_monster(monster_index));
+        attack_monster(get_monster(monster_index), NULL);
         return true;
     }
 

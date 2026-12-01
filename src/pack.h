@@ -45,6 +45,16 @@ void pick_up_item(uint8_t index);
 // az `m` parancs üzenete a padlón fekvő tárgyra lépve: „you moved onto <név>”
 void report_moving_onto_item(uint8_t index);
 
+// a köteg darabolásához (is_piece: egy darab válik le róla) szabad hely kell a tárgytáblában; ha nincs, „there's no room for that”;
+// igaz, ha nincs hely
+bool report_no_room_for_piece(bool is_piece);
+
+// a csomag tárgya elhagyja a csomagot (`d`, `t`): a használatban lévő előbb lekerül (release_item); is_piece mellett a kötegről
+// egy darab válik le új rekordként, címke nélkül, és a köteg a csomagban marad (a helyét a hívó report_no_room_for_piece-szel
+// előre ellenőrzi), különben a tárgy maga kerül ki a csomagból; az eredmény a kivett tárgy, amely egyik listában sincs,
+// vagy NO_ITEM, ha a levétel nem sikerült (átkozott, vagy a játékos meghalt az üres körben)
+uint8_t take_item_out_of_pack(uint8_t index, bool is_piece);
+
 // `d`: a csomag tárgya a játékos mezőjére kerül, amely üres padló vagy folyosó („dropped <név>”); bájital-, tekercs- és ételkötegből
 // egy darab, és a köteg többi darabja a csomagban marad, minden más egészben, a fegyverköteg is; ha a köteg darabolásához
 // nincs szabad hely a tárgytáblában, „there's no room for that”, és semmi nem változik; a használatban lévő tárgy előbb lekerül

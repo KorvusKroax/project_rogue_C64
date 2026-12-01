@@ -58,16 +58,22 @@ extern const struct DamageSegment weapon_melee_damage[WEAPON_SUBTYPE_COUNT];
 #define WAND_MELEE_DICE    1                    // (default: 1)
 #define WAND_MELEE_SIDES   1                    // (default: 1)
 
+// a dobott fegyver sebzése típusonként (8.4, a „dobva” oszlop), a fegyvertípusok sorrendjében; a nyílé csak íjjal kilőve,
+// különben a kézi sebzése; a nem fegyver tárgy dobva is a kézi sebzésével sebez (7.4)
+extern const struct DamageSegment weapon_thrown_damage[WEAPON_SUBTYPE_COUNT];
+
 // a szörny neve az üzenetekben: "the " + a típus neve, a nem látott szörnyé "something" (szörnyérzékeléssel ő is a nevén szerepel);
 // hallucinálva a képernyőn a szörny helyén látott betűhöz tartozó név; az eredmény a következő hívásig él (set_mname)
 #define MONSTER_NAME_TEXT_SIZE  18              // "the " + a leghosszabb név (13) + a lezáró nulla
 const char *prepare_monster_name(const struct Monster *monster);
 
-// a játékos megtámadja a szörnyet (fight): a szörny felébred és üldöz, a támadás dob, és f-harcon kívül
-// kiíródik a hit/miss üzenet; találatnál a CANHUH elsül (a szörny összezavarodik, „your hands stop glowing <red>”, és ha nem hal meg,
-// és a játékos nem vak, „<szörny> appears confused”); ha a szörny meghal, kikerül a táblából (a mutató utána a következőre mutat); igaz, ha talált;
-// az álcázott xeroc ellen nincs dobás, csak leleplezi („wait! That's a xeroc!”)
-bool attack_monster(struct Monster *monster);
+// a játékos megtámadja a szörnyet (fight) közelharcban (missile: NULL) vagy a dobott tárggyal: a futás és az ismétlés megáll,
+// a szörny felébred és üldöz, a támadás dob, és f-harcon kívül kiíródik a hit/miss üzenet (dobásnál „the <fegyver> hits <szörny>”,
+// a nem fegyverénél „you hit <szörny>”, illetve „misses”, „you missed”); találatnál a CANHUH elsül (a szörny összezavarodik,
+// „your hands stop glowing <red>”, és ha nem hal meg, és a játékos nem vak, „<szörny> appears confused”); ha a szörny meghal,
+// kikerül a táblából (a mutató utána a következőre mutat); igaz, ha talált; az álcázott xeroc megtámadása leleplezi („wait! That's
+// a xeroc!”): közelharcban dobás nélkül, a dobott tárgy viszont ettől még eltalálhatja
+bool attack_monster(struct Monster *monster, const struct Item *missile);
 
 // a szörny megtámadja a játékost (attack): az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
 // kívül kiíródik a hit/miss üzenet (az Ice monsternél nem);
@@ -79,6 +85,17 @@ bool attack_player(struct Monster *monster);
 // csak a dobás és a sebzés, üzenet és más hatás nélkül; igaz, ha talált
 bool roll_player_attack(struct Monster *monster);         // a szörnynek már ébren kell lennie: alvó szörnyre nem jár a +4
 bool roll_monster_attack(const struct Monster *monster);  // a cselekvésképtelen játékos ellen a szörny +4-et kap
+
+// a dobott tárgy támadása (7.4): a szörnynek már ébren kell lennie; a gyűrűk nem hatnak, a nyíl a kézben tartott íjjal kilőve
+// a dobott sebzésével és az íj bónuszaival is sebez
+bool roll_thrown_attack(struct Monster *monster, const struct Item *missile);
+
+// `t` (7.4): a csomag tárgya (kötegből egy darab) a játékostól a step_x, step_y irányba repül, amíg kőzetbe, falba, ajtóba vagy
+// szörnybe nem ütközik; a szörnyet megtámadja (attack_monster), és ha eltalálja, a tárgy elfogy; különben a tárgy az ütközés mezője
+// köré esik, és ha nincs helye, elvész („the <szó> vanishes as it hits the ground”: a fegyver típusneve, másnál a fajtája, J8);
+// a használatban lévő tárgy előbb lekerül (take_item_out_of_pack: az átkozott marad, és a kör eltelik); ha a köteg darabolásának
+// nincs helye, „there's no room for that”; igaz, ha időt vitt
+bool throw_item(uint8_t index, int8_t step_x, int8_t step_y);
 
 // az f-harc (f, F) a step_x, step_y irányban álló, látott (vagy szörnyérzékeléssel érzékelt) szörny ellen: az első ütés azonnal,
 // utána minden akcióban újabb, amíg a célpont el nem mozdul, más szörny nem támad, vagy (kamikaze nélkül) a játékos HP-ja a harc

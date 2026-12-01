@@ -192,31 +192,43 @@ void pick_up_item(uint8_t index)
     message_format(text_you_now_have, format_item_name(pack_item), letter_text, 0);
 }
 
+bool report_no_room_for_piece(bool is_piece)
+{
+    if (!is_piece || game.item_count < MAX_ITEMS) return false;
+
+    message(text_no_room_for_that);
+    return true;
+}
+
+uint8_t take_item_out_of_pack(uint8_t index, bool is_piece)
+{
+    if (!release_item(index)) return NO_ITEM;
+    if (!is_piece) {
+        remove_item_from_list(&game.first_pack_item, index);
+        return index;
+    }
+
+    // a hely megvan (report_no_room_for_piece): üres kör csak a páncél levételével jár, és a páncél nem köteg
+    uint8_t piece_index = allocate_item();
+    struct Item *piece = get_item(piece_index);
+    struct Item *item = get_item(index);
+    *piece = *item;
+    piece->count = 1;
+    // a címke a kötegen marad
+    piece->label = NO_NAME;
+    item->count--;
+    return piece_index;
+}
+
 bool drop_item(uint8_t index)
 {
-    struct Item *item = get_item(index);
-
-    // bájital-, tekercs- és ételkötegből egy darab új rekordként kerül le, a köteg a csomagban marad; ehhez szabad hely kell,
-    // és ez a levétel előtt dől el, így ha nincs, a tárgy használatban marad
+    // bájital-, tekercs- és ételkötegből egy darab kerül le, a köteg a csomagban marad
+    const struct Item *item = get_item(index);
     bool is_piece = item->count > 1 && is_stackable_type(item->type);
-    if (is_piece && game.item_count == MAX_ITEMS) {
-        message(text_no_room_for_that);
-        return false;
-    }
-    if (!release_item(index)) return true;
+    if (report_no_room_for_piece(is_piece)) return false;
 
-    uint8_t dropped_index = index;
-    if (is_piece) {
-        // a hely megvan: üres kör csak a páncél levételével jár, és a páncél nem köteg; a darabok nem kapnak címkét,
-        // így a másolatnak sincs
-        dropped_index = allocate_item();
-        struct Item *dropped = get_item(dropped_index);
-        *dropped = *item;
-        dropped->count = 1;
-        item->count--;
-    } else {
-        remove_item_from_list(&game.first_pack_item, index);
-    }
+    uint8_t dropped_index = take_item_out_of_pack(index, is_piece);
+    if (dropped_index == NO_ITEM) return true;
 
     put_item_on_floor(dropped_index, game.player.x, game.player.y);
     message_format(text_dropped, format_item_name(get_item(dropped_index)), NULL, 0);

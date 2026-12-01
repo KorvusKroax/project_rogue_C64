@@ -15,6 +15,7 @@
 #include "monsters.h"
 #include "move.h"
 #include "num.h"
+#include "pack.h"
 #include "player.h"
 #include "rng.h"
 #include "state.h"
@@ -50,20 +51,37 @@ const struct DamageSegment weapon_melee_damage[WEAPON_SUBTYPE_COUNT] = {
     { 2, 3 },   // spear
 };
 
+const struct DamageSegment weapon_thrown_damage[WEAPON_SUBTYPE_COUNT] = {
+    { 1, 3 },   // mace
+    { 1, 2 },   // long sword
+    { 1, 1 },   // short bow
+    { 2, 3 },   // arrow
+    { 1, 4 },   // dagger
+    { 1, 2 },   // two handed sword
+    { 1, 3 },   // dart
+    { 2, 4 },   // shuriken
+    { 1, 6 },   // spear
+};
+
 static const struct DamageSegment staff_melee_damage = { STAFF_MELEE_DICE, STAFF_MELEE_SIDES };
 static const struct DamageSegment wand_melee_damage = { WAND_MELEE_DICE, WAND_MELEE_SIDES };
 static const struct DamageSegment no_melee_damage = { 0, 0 };
 static const struct DamageSegment empty_hand_damage = { EMPTY_HAND_DAMAGE_DICE, EMPTY_HAND_DAMAGE_SIDES };
 
-// a kézben tartott tárgy sebzése közelharcban: fegyvernél a típusé, a pálcánál és a botnál az anyaguké (fém: pálca, fa: bot),
-// minden más tárgynál nincs
+// a pálcatípus anyaga fém: pálca (wand), különben fa: bot (staff)
+static bool is_wand(const struct Item *stick)
+{
+    return game.stick_materials[stick->which] < STICK_METAL_COUNT;
+}
+
+// a kézben tartott tárgy sebzése közelharcban: fegyvernél a típusé, a pálcánál és a botnál az anyaguké, minden más tárgynál nincs
 static const struct DamageSegment *get_melee_damage(const struct Item *item)
 {
     switch (item->type) {
         case ITEM_TYPE_WEAPON:
             return &weapon_melee_damage[item->which];
         case ITEM_TYPE_STICK:
-            return game.stick_materials[item->which] < STICK_METAL_COUNT ? &wand_melee_damage : &staff_melee_damage;
+            return is_wand(item) ? &wand_melee_damage : &staff_melee_damage;
         default:
             return &no_melee_damage;
     }
@@ -162,6 +180,39 @@ bool roll_player_attack(struct Monster *monster)
     return roll_attack(game.player.experience_level, hit_bonus, damage_bonus, monster->armor, damage, 1, &monster->hit_points);
 }
 
+// a kézben tartott tárgy a rövid íj: ezzel kilőve sebez a nyíl a dobott sebzésével
+static bool is_bow_wielded(void)
+{
+    if (game.wielded_item == NO_ITEM) return false;
+    const struct Item *item = get_item(game.wielded_item);
+    return item->type == ITEM_TYPE_WEAPON && item->which == WEAPON_SHORT_BOW;
+}
+
+bool roll_thrown_attack(struct Monster *monster, const struct Item *missile)
+{
+    // az erő bónusza, fegyvernél a tárgy bónuszai is; a gyűrűk nem hatnak, mert a tárgy nincs a kézben
+    uint8_t strength = calculate_player_strength();
+    int16_t hit_bonus = strength_hit_bonus[strength];
+    int16_t damage_bonus = strength_damage_bonus[strength];
+    const struct DamageSegment *damage = get_melee_damage(missile);
+
+    if (missile->type == ITEM_TYPE_WEAPON) {
+        hit_bonus += missile->properties.weapon.hit_bonus;
+        damage_bonus += missile->properties.weapon.damage_bonus;
+        // a nyíl csak íjjal kilőve sebez a dobott sebzésével, és ekkor az íj bónuszai is hozzáadódnak; a többi fegyvernek
+        // nincs kilövője, ezek mindig a dobott sebzésükkel sebeznek
+        if (missile->which != WEAPON_ARROW) {
+            damage = &weapon_thrown_damage[missile->which];
+        } else if (is_bow_wielded()) {
+            const struct Item *bow = get_item(game.wielded_item);
+            damage = &weapon_thrown_damage[WEAPON_ARROW];
+            hit_bonus += bow->properties.weapon.hit_bonus;
+            damage_bonus += bow->properties.weapon.damage_bonus;
+        }
+    }
+    return roll_attack(game.player.experience_level, hit_bonus, damage_bonus, monster->armor, damage, 1, &monster->hit_points);
+}
+
 bool roll_monster_attack(const struct Monster *monster)
 {
     const struct MonsterType *type_data = &monster_types[monster->type - 'A'];
@@ -205,31 +256,64 @@ static bool choose_fall_position(uint8_t center_x, uint8_t center_y, uint8_t *x,
     return count != 0;
 }
 
-// a szörny csomagjának tárgyai a mezője köré esnek (fall), mielőtt a szörny kikerül a táblából; amelyiknek nincs helye, elvész;
-// ha a játékos látja a mezőt, a tárgy kirajzolódik, illetve ha szörny áll rajta (a haldokló is), az alatta lévő jel lesz a tárgyé,
-// így a haldokló mezőjére esett tárgy a kivételkor jelenik meg
+// a tárgy szava a „vanishes” üzenetben (J8): fegyvernél a típus neve, pálcánál „wand” vagy „staff”, más tárgynál a fajtája
+static const char *get_vanishing_item_word(const struct Item *item)
+{
+    switch (item->type) {
+        case ITEM_TYPE_WEAPON:
+            return get_text_from_table(text_weapon_names, item->which);
+        case ITEM_TYPE_STICK:
+            return is_wand(item) ? text_wand_kind : text_staff_kind;
+        case ITEM_TYPE_POTION:
+            return text_potion_kind;
+        case ITEM_TYPE_SCROLL:
+            return text_scroll_kind;
+        case ITEM_TYPE_FOOD:
+            return text_food_kind;
+        case ITEM_TYPE_ARMOR:
+            return text_armor_kind;
+        case ITEM_TYPE_RING:
+            return text_ring_kind;
+        default:
+            // az amulett; az arany nem kerül a csomagba, így nem is dobható
+            return text_amulet_kind;
+    }
+}
+
+// a tárgy (amely egyik listában sincs) a mező köré esik (fall): ha a játékos látja a helyét, kirajzolódik, illetve ha szörny áll
+// rajta, az alatta lévő jel lesz a tárgyé, így a szörny elmozdulásakor jelenik meg; ha nincs helye, elvész, és is_reported mellett
+// „the <szó> vanishes as it hits the ground”
+static void drop_item_near(uint8_t index, uint8_t center_x, uint8_t center_y, bool is_reported)
+{
+    uint8_t x;
+    uint8_t y;
+    if (!choose_fall_position(center_x, center_y, &x, &y)) {
+        if (is_reported) {
+            message_format(text_vanishes_as_it_hits, get_vanishing_item_word(get_item(index)), NULL, 0);
+        }
+        free_item(index);
+        return;
+    }
+    put_item_on_floor(index, x, y);
+    if (!is_tile_visible(x, y)) return;
+
+    uint8_t character = get_item_character(get_item(index)->type);
+    uint8_t monster_index = find_monster_at(x, y);
+    if (monster_index != NO_MONSTER) {
+        get_monster(monster_index)->character_below = character;
+    } else {
+        draw_tile(x, y, character);
+    }
+}
+
+// a szörny csomagjának tárgyai a mezője köré esnek, mielőtt a szörny kikerül a táblából; amelyiknek nincs helye, üzenet nélkül
+// elvész; a haldokló mezőjére esett tárgy a kivételkor jelenik meg
 static void drop_monster_pack(struct Monster *monster)
 {
     while (monster->first_pack_item != NO_ITEM) {
         uint8_t index = monster->first_pack_item;
         monster->first_pack_item = get_item(index)->next;
-
-        uint8_t x;
-        uint8_t y;
-        if (!choose_fall_position(monster->x, monster->y, &x, &y)) {
-            free_item(index);
-            continue;
-        }
-        put_item_on_floor(index, x, y);
-        if (!is_tile_visible(x, y)) continue;
-
-        uint8_t character = get_item_character(get_item(index)->type);
-        uint8_t monster_index = find_monster_at(x, y);
-        if (monster_index != NO_MONSTER) {
-            get_monster(monster_index)->character_below = character;
-        } else {
-            draw_tile(x, y, character);
-        }
+        drop_item_near(index, monster->x, monster->y, false);
     }
 }
 
@@ -304,20 +388,38 @@ static bool reveal_xeroc(struct Monster *monster)
     return true;
 }
 
-bool attack_monster(struct Monster *monster)
+// a dobott tárgy találatának vagy hibájának üzenete: fegyvernél „the <típusnév> hits <szörny>”, másnál „you hit <szörny>”, illetve
+// „misses”, „you missed”, változatok nélkül
+static void report_thrown_attack(const struct Item *missile, bool did_hit, const char *monster_name)
+{
+    if (missile->type == ITEM_TYPE_WEAPON) {
+        message_format(did_hit ? text_missile_hits : text_missile_misses,
+                       get_text_from_table(text_weapon_names, missile->which), monster_name, 0);
+    } else {
+        message_format(did_hit ? text_you_hit : text_you_missed, NULL, monster_name, 0);
+    }
+}
+
+bool attack_monster(struct Monster *monster, const struct Item *missile)
 {
     stop_running_and_repeating();
     // ide jön: a regen-számláló nullázása
     start_monster_running(monster);
-    // az álcázott xeroc megtámadása csak leleplezi: sebzés nincs, de a kör eltelik
+    // az álcázott xeroc megtámadása leleplezi: közelharcban sebzés nincs, de a kör eltelik; a dobott tárgy ettől még eltalálhatja
     if (reveal_xeroc(monster)) {
         message(choose_hallucinated_text(text_xeroc_revealed, text_nasty_critter));
-        return false;
+        if (missile == NULL) return false;
     }
 
     const char *monster_name = prepare_monster_name(monster);
-    bool did_hit = roll_player_attack(monster);
-    report_attack(text_player_hits, text_player_misses, did_hit, text_you, monster_name);
+    bool did_hit;
+    if (missile == NULL) {
+        did_hit = roll_player_attack(monster);
+        report_attack(text_player_hits, text_player_misses, did_hit, text_you, monster_name);
+    } else {
+        did_hit = roll_thrown_attack(monster, missile);
+        report_thrown_attack(missile, did_hit, monster_name);
+    }
     if (!did_hit) return false;
 
     // a monster confusion elsülése (CANHUH): a szörny összezavarodik; az üzenete f-harc közben is megjelenik
@@ -614,6 +716,46 @@ bool take_fight_step(void)
         stop_fight();
         return false;
     }
+    return true;
+}
+
+// a repülő tárgy megáll a mezőn: szörny áll rajta (TILE_MONSTER, így az álcázott xeroc is megállítja, J12), vagy a jele szerint
+// nem járható (kőzet, fal), vagy ajtó
+static bool is_flight_stopped_at(uint8_t x, uint8_t y)
+{
+    if (get_map_flags(x, y) & TILE_MONSTER) return true;
+    uint8_t character = get_map_character(x, y);
+    return !is_walkable_character(character) || character == CHAR_DOOR;
+}
+
+bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
+{
+    // kötegből egy darab repül; a darab helye a levétel előtt dől el, így ha nincs, a tárgy használatban marad
+    bool is_piece = get_item(index)->count > 1;
+    if (report_no_room_for_piece(is_piece)) return false;
+    uint8_t missile_index = take_item_out_of_pack(index, is_piece);
+    if (missile_index == NO_ITEM) return true;
+
+    // a tárgy az ütközés mezőjén áll meg, onnan esik le; a térkép szélén az utolsó mezőjén
+    uint8_t x = game.player.x;
+    uint8_t y = game.player.y;
+    while (true) {
+        // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
+        uint8_t next_x = x + step_x;
+        uint8_t next_y = y + step_y;
+        if (!is_on_map(next_x, next_y)) break;
+        x = next_x;
+        y = next_y;
+        if (is_flight_stopped_at(x, y)) break;
+    }
+
+    // a szörnyet eltaláló tárgy elfogy
+    uint8_t monster_index = find_monster_at(x, y);
+    if (monster_index != NO_MONSTER && attack_monster(get_monster(monster_index), get_item(missile_index))) {
+        free_item(missile_index);
+        return true;
+    }
+    drop_item_near(missile_index, x, y, true);
     return true;
 }
 

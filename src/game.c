@@ -50,6 +50,9 @@ static uint8_t last_code;
 static uint8_t previous_last_code;
 // az utolsó irányt kérő parancs iránya: az `a` ezt használja, nem kérdez újra
 static uint8_t last_direction_index;
+// az előtte beolvasott parancs után érvényes irány: ha az utolsó parancs tárgykérdése az irány után ESC-vel elmarad, ez lesz megint
+// az utolsó irány
+static uint8_t previous_last_direction_index;
 // az utolsó parancs bekért tárgya: az `a` ezt használja, nem kérdez újra, ha a tárgy még a csomagban van (J30); NO_ITEM, ha a parancs
 // nem kért tárgyat
 static uint8_t last_item_index;
@@ -193,6 +196,7 @@ static uint8_t read_command(void)
     last_code = code;
     previous_last_item_index = last_item_index;
     last_item_index = NO_ITEM;
+    previous_last_direction_index = last_direction_index;
     return code;
 }
 
@@ -214,10 +218,12 @@ static uint8_t ask_direction(void)
     return direction_index;
 }
 
-// a parancs kérdése (irány, tárgy) ESC-vel elmaradt: az utolsó parancs és a tárgya az előző marad, a számprefixes ismétlés véget ér (J27)
+// a parancs kérdése (irány, tárgy) ESC-vel elmaradt: az utolsó parancs, az iránya és a tárgya az előző marad, a számprefixes
+// ismétlés véget ér (J27)
 static void cancel_command(void)
 {
     last_code = previous_last_code;
+    last_direction_index = previous_last_direction_index;
     last_item_index = previous_last_item_index;
     repeat_count = 0;
 }
@@ -376,6 +382,19 @@ static bool execute_read_command(bool is_repeat)
     return true;
 }
 
+// t + irány: a tárgy eldobása (throw_item); az irány előbb, mint az eredetiben, így üres csomagnál is kérdezi; igaz, ha időt vitt
+static bool execute_throw_command(bool is_repeat)
+{
+    uint8_t direction_index = get_command_direction(is_repeat);
+    if (direction_index == DIRECTION_COUNT) return false;
+    // az üres csomag és az elfogyott tárgy időbe kerül
+    if (report_missing_command_item(is_repeat)) return true;
+
+    uint8_t index = get_command_item(is_repeat, text_item_purpose_throw, PACK_FILTER_WEAPON);
+    // egy kifejezésben, mint a lerakásnál (README, Oscar64-hibák, 14.)
+    return index != NO_ITEM && throw_item(index, direction_steps_x[direction_index], direction_steps_y[direction_index]);
+}
+
 // c: a tárgy vagy a típusa elnevezése (name_item); nem visz időt, az üres csomag és az elfogyott tárgy sem
 static void execute_name_command(bool is_repeat)
 {
@@ -454,6 +473,8 @@ static bool execute_command(uint8_t code)
             return execute_quaff_command(is_repeat);
         case 'r':
             return execute_read_command(is_repeat);
+        case 't':
+            return execute_throw_command(is_repeat);
         case ')':
             report_wielded_item();
             return false;

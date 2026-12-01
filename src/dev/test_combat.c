@@ -13,6 +13,7 @@
 #include "../combat.h"
 #include "../equipment.h"
 #include "../explore.h"
+#include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
 #include "../message.h"
@@ -181,9 +182,17 @@ int test_monster_names(uint16_t i)
     return ok;
 }
 
-// COMBAT_TEST_SWINGS csapás a játékostól: a találatok száma a hit_bonus-szal a képletből számolt; találatnál a sebzés a damage kockái
-// és a damage_bonus, hibánál nincs sebzés
-static bool player_attacks_valid(struct Monster *monster, const struct DamageSegment *damage, int16_t hit_bonus, int16_t damage_bonus)
+// a játékos támadása közelharcban (missile: NO_ITEM) vagy a dobott tárggyal, üzenet nélkül; index, nem mutató: a csak közelharcot
+// próbáló programban a NULL állandó a dobás ágában „nullptr dereferenced” figyelmeztetést adna
+static bool roll_test_attack(struct Monster *monster, uint8_t missile)
+{
+    return missile == NO_ITEM ? roll_player_attack(monster) : roll_thrown_attack(monster, get_item(missile));
+}
+
+// COMBAT_TEST_SWINGS csapás vagy dobás a játékostól (roll_test_attack): a találatok száma a hit_bonus-szal a képletből számolt;
+// találatnál a sebzés a damage kockái és a damage_bonus, hibánál nincs sebzés
+static bool player_attacks_valid(struct Monster *monster, uint8_t missile, const struct DamageSegment *damage,
+                                 int16_t hit_bonus, int16_t damage_bonus)
 {
     int16_t damage_min = calculate_damage_limit(damage->dice + damage_bonus);
     int16_t damage_max = calculate_damage_limit(damage->dice * damage->sides + damage_bonus);
@@ -192,7 +201,7 @@ static bool player_attacks_valid(struct Monster *monster, const struct DamageSeg
 
     for (uint16_t swing = 0; swing < COMBAT_TEST_SWINGS; swing++) {
         monster->hit_points = monster->max_hit_points;
-        bool did_hit = roll_player_attack(monster);
+        bool did_hit = roll_test_attack(monster, missile);
         int16_t dealt = monster->max_hit_points - monster->hit_points;
         if (did_hit) {
             hits++;
@@ -214,7 +223,7 @@ int test_player_hit_rate(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
     put_combat_scene();
-    bool ok = player_attacks_valid(&game.monsters[0], &weapon_melee_damage[WEAPON_MACE],
+    bool ok = player_attacks_valid(&game.monsters[0], NO_ITEM, &weapon_melee_damage[WEAPON_MACE],
                                    STARTING_MACE_HIT_BONUS + strength_hit_bonus[INITIAL_STRENGTH],
                                    STARTING_MACE_DAMAGE_BONUS + strength_damage_bonus[INITIAL_STRENGTH]);
 
@@ -227,9 +236,9 @@ int test_player_hit_rate(uint16_t i)
 // a nem fegyver tárgy rekordjában a bónuszok helyére írt érték: ha a támadás bónusznak olvasná, egyszer sem találna, és nem sebezne
 #define MISREAD_BONUS  (-20)
 
-// WIELDED_TEST_SWINGS csapás a kézben tartott tárggyal: van találat, minden találat sebzése damage_min..damage_max között van,
-// és a két szélső érték is előfordul; hibánál nincs sebzés
-static bool wielded_damage_valid(struct Monster *monster, int16_t damage_min, int16_t damage_max)
+// WIELDED_TEST_SWINGS csapás a kézben tartott tárggyal vagy dobás (roll_test_attack): van találat, minden találat sebzése
+// damage_min..damage_max között van, és a két szélső érték is előfordul; hibánál nincs sebzés
+static bool attack_damage_valid(struct Monster *monster, uint8_t missile, int16_t damage_min, int16_t damage_max)
 {
     bool ok = true;
     bool is_min_seen = false;
@@ -237,7 +246,7 @@ static bool wielded_damage_valid(struct Monster *monster, int16_t damage_min, in
 
     for (uint16_t swing = 0; swing < WIELDED_TEST_SWINGS; swing++) {
         monster->hit_points = monster->max_hit_points;
-        bool did_hit = roll_player_attack(monster);
+        bool did_hit = roll_test_attack(monster, missile);
         int16_t damage = monster->max_hit_points - monster->hit_points;
         if (did_hit) {
             if (damage < damage_min || damage > damage_max) {
@@ -265,8 +274,8 @@ int test_wielded_damage(uint16_t i)
     int16_t strength_damage = strength_damage_bonus[INITIAL_STRENGTH];
 
     game.wielded_item = NO_ITEM;
-    bool ok = wielded_damage_valid(monster, EMPTY_HAND_DAMAGE_DICE + strength_damage,
-                                   EMPTY_HAND_DAMAGE_DICE * EMPTY_HAND_DAMAGE_SIDES + strength_damage);
+    bool ok = attack_damage_valid(monster, NO_ITEM, EMPTY_HAND_DAMAGE_DICE + strength_damage,
+                                  EMPTY_HAND_DAMAGE_DICE * EMPTY_HAND_DAMAGE_SIDES + strength_damage);
 
     // a 0. pálcatípus a tesztben fából (bot), majd fémből (pálca); a töltés helyén a rossz bónusz
     uint8_t stick = create_item(ITEM_TYPE_STICK, 0);
@@ -275,9 +284,9 @@ int test_wielded_damage(uint16_t i)
     uint8_t material = game.stick_materials[0];
     game.wielded_item = stick;
     game.stick_materials[0] = STICK_METAL_COUNT;
-    ok = ok && wielded_damage_valid(monster, STAFF_MELEE_DICE + strength_damage, STAFF_MELEE_DICE * STAFF_MELEE_SIDES + strength_damage);
+    ok = ok && attack_damage_valid(monster, NO_ITEM, STAFF_MELEE_DICE + strength_damage, STAFF_MELEE_DICE * STAFF_MELEE_SIDES + strength_damage);
     game.stick_materials[0] = 0;
-    ok = ok && wielded_damage_valid(monster, WAND_MELEE_DICE + strength_damage, WAND_MELEE_DICE * WAND_MELEE_SIDES + strength_damage);
+    ok = ok && attack_damage_valid(monster, NO_ITEM, WAND_MELEE_DICE + strength_damage, WAND_MELEE_DICE * WAND_MELEE_SIDES + strength_damage);
     game.stick_materials[0] = material;
 
     // a bájital találata csak az erő sebzésbónuszát sebzi
@@ -285,7 +294,7 @@ int test_wielded_damage(uint16_t i)
     get_item(potion)->properties.weapon.hit_bonus = MISREAD_BONUS;
     get_item(potion)->properties.weapon.damage_bonus = MISREAD_BONUS;
     game.wielded_item = potion;
-    ok = ok && wielded_damage_valid(monster, strength_damage, strength_damage);
+    ok = ok && attack_damage_valid(monster, NO_ITEM, strength_damage, strength_damage);
 
     clear_combat_scene();
     return ok;
@@ -306,17 +315,17 @@ int test_ring_bonuses(uint16_t i)
     int16_t strength_hit = strength_hit_bonus[INITIAL_STRENGTH];
     int16_t strength_damage = strength_damage_bonus[INITIAL_STRENGTH];
 
-    bool ok = player_attacks_valid(monster, &weapon_melee_damage[WEAPON_MACE],
+    bool ok = player_attacks_valid(monster, NO_ITEM, &weapon_melee_damage[WEAPON_MACE],
                                    STARTING_MACE_HIT_BONUS + strength_hit + RING_TEST_BONUS,
                                    STARTING_MACE_DAMAGE_BONUS + strength_damage + RING_TEST_BONUS);
 
     // a bájital találata csak az erő és a gyűrű sebzésbónuszát sebzi
     game.wielded_item = create_item(ITEM_TYPE_POTION, 0);
-    ok = ok && wielded_damage_valid(monster, strength_damage + RING_TEST_BONUS, strength_damage + RING_TEST_BONUS);
+    ok = ok && attack_damage_valid(monster, NO_ITEM, strength_damage + RING_TEST_BONUS, strength_damage + RING_TEST_BONUS);
 
     const struct DamageSegment empty_hand_damage = { EMPTY_HAND_DAMAGE_DICE, EMPTY_HAND_DAMAGE_SIDES };
     game.wielded_item = NO_ITEM;
-    ok = ok && player_attacks_valid(monster, &empty_hand_damage, strength_hit, strength_damage);
+    ok = ok && player_attacks_valid(monster, NO_ITEM, &empty_hand_damage, strength_hit, strength_damage);
 
     put_test_ring(HAND_LEFT, RING_PROTECTION, RING_TEST_BONUS);
     uint16_t saves = 0;
@@ -328,6 +337,259 @@ int test_ring_bonuses(uint16_t i)
     uint16_t expected = (uint32_t)COMBAT_TEST_SWINGS * (SAVING_THROW_SIDES + 1 - (MAGIC_SAVE_TARGET - RING_TEST_BONUS)) / SAVING_THROW_SIDES;
     ok = ok && is_hit_count_close(saves, expected, COMBAT_TEST_SWINGS);
 
+    clear_combat_scene();
+    return ok;
+}
+
+// a dobott tárgy tesztbónuszai: a nyílé, az íjé és a tőré; a nyílé és az íjé különböző, így látszik, ha valamelyik kimarad
+#define THROW_TEST_ARROW_HIT_BONUS     1
+#define THROW_TEST_ARROW_DAMAGE_BONUS  1
+#define THROW_TEST_BOW_HIT_BONUS       2
+#define THROW_TEST_BOW_DAMAGE_BONUS    2
+#define THROW_TEST_DAGGER_DAMAGE_BONUS 1
+
+// egy fegyver a megadott bónuszokkal, a csomagon kívül; az indexe
+static uint8_t create_test_weapon(uint8_t which, int8_t hit_bonus, int8_t damage_bonus)
+{
+    uint8_t index = create_item(ITEM_TYPE_WEAPON, which);
+    get_item(index)->properties.weapon.hit_bonus = hit_bonus;
+    get_item(index)->properties.weapon.damage_bonus = damage_bonus;
+    return index;
+}
+
+// a dobott tárgy sebzése az erő bónuszával (7.4): a kézben tartott íjjal kilőtt nyílé 2x3, a nyíl és az íj bónuszaival, a találati
+// esély is ezekkel számol; íj nélkül a nyílé 1x1, a tőré 1x4, a boté 2x3, a pálcáé 1x1, a bájitalé 0x0, a nem fegyver tárgy
+// rekordjának bónusznak látszó helye nem számít; a dexterity és az increase damage gyűrű a dobásra nem hat
+int test_thrown_damage(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    struct Monster *monster = put_combat_scene();
+    put_test_ring(HAND_LEFT, RING_DEXTERITY, RING_TEST_BONUS);
+    put_test_ring(HAND_RIGHT, RING_INCREASE_DAMAGE, RING_TEST_BONUS);
+    int16_t strength_hit = strength_hit_bonus[INITIAL_STRENGTH];
+    int16_t strength_damage = strength_damage_bonus[INITIAL_STRENGTH];
+
+    uint8_t arrow = create_test_weapon(WEAPON_ARROW, THROW_TEST_ARROW_HIT_BONUS, THROW_TEST_ARROW_DAMAGE_BONUS);
+    game.wielded_item = create_test_weapon(WEAPON_SHORT_BOW, THROW_TEST_BOW_HIT_BONUS, THROW_TEST_BOW_DAMAGE_BONUS);
+    bool ok = player_attacks_valid(monster, arrow, &weapon_thrown_damage[WEAPON_ARROW],
+                                   THROW_TEST_ARROW_HIT_BONUS + THROW_TEST_BOW_HIT_BONUS + strength_hit,
+                                   THROW_TEST_ARROW_DAMAGE_BONUS + THROW_TEST_BOW_DAMAGE_BONUS + strength_damage);
+
+    // íj nélkül (a buzogánnyal a kézben) a nyíl kézi sebzése, csak a saját bónuszával
+    game.wielded_item = create_test_weapon(WEAPON_MACE, 0, 0);
+    int16_t arrow_damage = 1 + THROW_TEST_ARROW_DAMAGE_BONUS + strength_damage;
+    ok = ok && attack_damage_valid(monster, arrow, arrow_damage, arrow_damage);
+
+    uint8_t dagger = create_test_weapon(WEAPON_DAGGER, 0, THROW_TEST_DAGGER_DAMAGE_BONUS);
+    const struct DamageSegment *dagger_damage = &weapon_thrown_damage[WEAPON_DAGGER];
+    ok = ok && attack_damage_valid(monster, dagger, dagger_damage->dice + THROW_TEST_DAGGER_DAMAGE_BONUS + strength_damage,
+                                   dagger_damage->dice * dagger_damage->sides + THROW_TEST_DAGGER_DAMAGE_BONUS + strength_damage);
+
+    // a 0. pálcatípus a tesztben fából (bot), majd fémből (pálca); a töltés helyén a rossz bónusz
+    uint8_t stick = create_item(ITEM_TYPE_STICK, 0);
+    get_item(stick)->properties.weapon.hit_bonus = MISREAD_BONUS;
+    get_item(stick)->properties.weapon.damage_bonus = MISREAD_BONUS;
+    uint8_t material = game.stick_materials[0];
+    game.stick_materials[0] = STICK_METAL_COUNT;
+    ok = ok && attack_damage_valid(monster, stick, STAFF_MELEE_DICE + strength_damage,
+                                   STAFF_MELEE_DICE * STAFF_MELEE_SIDES + strength_damage);
+    game.stick_materials[0] = 0;
+    ok = ok && attack_damage_valid(monster, stick, WAND_MELEE_DICE + strength_damage,
+                                   WAND_MELEE_DICE * WAND_MELEE_SIDES + strength_damage);
+    game.stick_materials[0] = material;
+
+    uint8_t potion = create_item(ITEM_TYPE_POTION, 0);
+    get_item(potion)->properties.weapon.hit_bonus = MISREAD_BONUS;
+    get_item(potion)->properties.weapon.damage_bonus = MISREAD_BONUS;
+    ok = ok && attack_damage_valid(monster, potion, strength_damage, strength_damage);
+
+    clear_combat_scene();
+    return ok;
+}
+
+// a dobás tesztfolyosója: a játékos mezőjétől jobbra THROW_TEST_LENGTH folyosó-mező, utána kőzet
+#define THROW_TEST_LENGTH  4
+#define THROW_TEST_END_X   (COMBAT_PLAYER_X + THROW_TEST_LENGTH)       // a folyosó utolsó mezője
+#define THROW_STEP_X       1
+#define THROW_STEP_Y       0
+
+static void put_throw_scene(void)
+{
+    put_combat_player();
+    for (uint8_t x = COMBAT_PLAYER_X + 1; x <= THROW_TEST_END_X; x++) {
+        put_combat_tile(x, COMBAT_PLAYER_Y);
+    }
+}
+
+// a csomag tárgya: egy új tárgy a csomagban; az indexe (a köteg, ha egy meglévőhöz csatolódott)
+static uint8_t give_test_item(uint8_t type, uint8_t which)
+{
+    return add_item_to_pack(create_item(type, which));
+}
+
+// a padlón fekvő tárgyak száma
+static uint8_t count_floor_items(void)
+{
+    uint8_t count = 0;
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        count++;
+    }
+    return count;
+}
+
+// a dobott köteg (nyíl) egy darabja a folyosó végén a kőzetbe ütközik, és mellé, a folyosó utolsó mezőjére esik, címke nélkül;
+// a köteg eggyel kevesebb, a címkéje marad; a kézben tartott kötegből dobva a kéz kiürül; az egyetlen tárgy (tőr) kikerül
+// a csomagból; az ajtó is megállítja a tárgyat, és a két oldala közül valamelyikre esik
+static bool is_throw_landing_valid(void)
+{
+    put_throw_scene();
+    uint8_t arrows = give_test_item(ITEM_TYPE_WEAPON, WEAPON_ARROW);
+    struct Item *stack = get_item(arrows);
+    uint8_t count = stack->count;
+    uint8_t label = store_name("test");
+    stack->label = label;
+    game.wielded_item = arrows;
+
+    bool took_time = throw_item(arrows, THROW_STEP_X, THROW_STEP_Y);
+    uint8_t piece = find_floor_item_at(THROW_TEST_END_X, COMBAT_PLAYER_Y);
+    bool is_label_kept = stack->label == label && (piece == NO_ITEM || get_item(piece)->label == NO_NAME);
+    // a név a következő tesztek névkészletéből ne hiányozzon
+    free_name(label);
+    stack->label = NO_NAME;
+    if (!took_time || !is_label_kept || piece == NO_ITEM || count_floor_items() != 1) return false;
+    const struct Item *piece_item = get_item(piece);
+    if (piece_item->type != ITEM_TYPE_WEAPON || piece_item->which != WEAPON_ARROW || piece_item->count != 1) return false;
+    if (stack->count != count - 1 || !is_item_in_pack(arrows) || game.wielded_item != NO_ITEM) return false;
+    if (get_map_character(THROW_TEST_END_X, COMBAT_PLAYER_Y) != CHAR_WEAPON) return false;
+
+    uint8_t dagger = give_test_item(ITEM_TYPE_WEAPON, WEAPON_DAGGER);
+    get_item(dagger)->count = 1;
+    set_map_character(COMBAT_PLAYER_X + 2, COMBAT_PLAYER_Y, CHAR_DOOR);
+    if (!throw_item(dagger, THROW_STEP_X, THROW_STEP_Y) || is_item_in_pack(dagger)) return false;
+    return find_floor_item_at(COMBAT_PLAYER_X + 1, COMBAT_PLAYER_Y) == dagger ||
+           find_floor_item_at(COMBAT_PLAYER_X + 3, COMBAT_PLAYER_Y) == dagger;
+}
+
+// ha a tárgy a kőzetbe ütközve nem fér le (a folyosó egyetlen mezőjén már tárgy fekszik, amelyen átrepül), elvész a saját szavával:
+// „the potion vanishes as it hits the ground” (J8), és a rekordja felszabadul
+static bool is_vanishing_valid(uint8_t type, uint8_t which, const char *text)
+{
+    put_combat_player();
+    put_combat_tile(COMBAT_PLAYER_X + 1, COMBAT_PLAYER_Y);
+    put_item_on_floor(create_item(ITEM_TYPE_FOOD, FOOD_RATION), COMBAT_PLAYER_X + 1, COMBAT_PLAYER_Y);
+    // egy darab: a köteg darabjának rekordja nem a csomagból jönne
+    uint8_t index = give_test_item(type, which);
+    get_item(index)->count = 1;
+    uint8_t item_count = game.item_count;
+    message_clear();
+
+    return
+        throw_item(index, THROW_STEP_X, THROW_STEP_Y) &&
+        game.item_count == item_count - 1 &&
+        count_floor_items() == 1 &&
+        is_message_bar_text(text);
+}
+
+// a használatban lévő átkozott tárgy (a buzogány) nem dobható: „you can't. It appears to be cursed”, a kör eltelik, a tárgy a kézben
+// marad; betelt tárgytáblánál a köteg (a kézben tartott nyilak) nem darabolható: „there's no room for that”, nem visz időt, és a köteg
+// a kézben marad
+static bool is_throw_refused_valid(void)
+{
+    put_throw_scene();
+    uint8_t mace = game.wielded_item;
+    get_item(mace)->flags |= ITEM_CURSED;
+    message_clear();
+    if (!throw_item(mace, THROW_STEP_X, THROW_STEP_Y)) return false;
+    if (game.wielded_item != mace || !is_item_in_pack(mace) || count_floor_items() != 0) return false;
+    if (!is_message_bar_text("You can't. It appears to be cursed.")) return false;
+
+    uint8_t arrows = give_test_item(ITEM_TYPE_WEAPON, WEAPON_ARROW);
+    uint8_t count = get_item(arrows)->count;
+    game.wielded_item = arrows;
+    // a tábla foglaltsága csak a számlálóban: a darab helyét ez alapján keresné
+    uint8_t item_count = game.item_count;
+    game.item_count = MAX_ITEMS;
+    message_clear();
+    bool took_time = throw_item(arrows, THROW_STEP_X, THROW_STEP_Y);
+    game.item_count = item_count;
+
+    return
+        !took_time &&
+        get_item(arrows)->count == count &&
+        game.wielded_item == arrows &&
+        count_floor_items() == 0 &&
+        is_message_bar_text("There's no room for that.");
+}
+
+int test_throw_landing(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    bool ok =
+        is_throw_landing_valid() &&
+        is_vanishing_valid(ITEM_TYPE_POTION, 0, "The potion vanishes as it hits the ground.") &&
+        is_vanishing_valid(ITEM_TYPE_WEAPON, WEAPON_DAGGER, "The dagger vanishes as it hits the ground.") &&
+        is_throw_refused_valid();
+
+    message_clear();
+    clear_combat_scene();
+    return ok;
+}
+
+#define THROW_ATTACK_TEST_TRIES_MAX   50        // ennyi dobáson belül a tőr eltalálja és el is téveszti a szörnyet (rögzített maggal)
+#define THROW_ATTACK_TEST_COUNT       60        // a tőrköteg darabszáma: a próbákra elég
+#define THROW_ATTACK_TEST_HIT_POINTS  1000      // a szörny HP-ja: a próbák alatt nem fogy el
+
+// a folyosó végén álló kestrelre dobott tőr megáll rajta; az első dobás felébreszti; találatnál a darab elfogy, „the dagger hits
+// the kestrel”, hibánál a szörny mezőjére vagy mellé esik, „the dagger misses the kestrel”; a köteg minden dobással eggyel kevesebb;
+// a bájital találata „you hit the kestrel”, illetve „you missed the kestrel”; a tesztfolyosó világos (a szobák nincsenek beállítva),
+// ezért a játékos látja a kestrelt
+int test_throw_attack(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    put_throw_scene();
+    put_combat_monster(COMBAT_TEST_MONSTER, THROW_TEST_END_X, COMBAT_PLAYER_Y);
+    struct Monster *monster = &game.monsters[0];
+    monster->hit_points = THROW_ATTACK_TEST_HIT_POINTS;
+    uint8_t daggers = give_test_item(ITEM_TYPE_WEAPON, WEAPON_DAGGER);
+    get_item(daggers)->count = THROW_ATTACK_TEST_COUNT;
+
+    bool ok = true;
+    bool is_hit_seen = false;
+    bool is_miss_seen = false;
+    uint8_t tries = 0;
+    while (!(is_hit_seen && is_miss_seen) && tries < THROW_ATTACK_TEST_TRIES_MAX) {
+        // a hibás dobások tőrei a padlón maradnak: a szörny mezője és a mellette lévő mező legfeljebb egyet-egyet fogad
+        free_item_list(&game.first_floor_item);
+        set_map_character(THROW_TEST_END_X - 1, COMBAT_PLAYER_Y, CHAR_PASSAGE);
+        set_map_character(THROW_TEST_END_X, COMBAT_PLAYER_Y, CHAR_PASSAGE);
+        int16_t hit_points = monster->hit_points;
+        uint8_t item_count = game.item_count;
+        uint8_t count = get_item(daggers)->count;
+        message_clear();
+
+        throw_item(daggers, THROW_STEP_X, THROW_STEP_Y);
+        ok = ok && get_item(daggers)->count == count - 1 && (monster->flags & MONSTER_RUNNING);
+        if (monster->hit_points < hit_points) {
+            is_hit_seen = true;
+            ok = ok && game.item_count == item_count && count_floor_items() == 0 &&
+                 is_message_bar_text("The dagger hits the kestrel.");
+        } else {
+            is_miss_seen = true;
+            uint8_t dagger = game.first_floor_item;
+            ok = ok && game.item_count == item_count + 1 && count_floor_items() == 1 &&
+                 get_item(dagger)->location.floor_position.x >= THROW_TEST_END_X - 1 &&
+                 is_message_bar_text("The dagger misses the kestrel.");
+        }
+        tries++;
+    }
+    ok = ok && is_hit_seen && is_miss_seen;
+
+    uint8_t potion = give_test_item(ITEM_TYPE_POTION, 0);
+    message_clear();
+    throw_item(potion, THROW_STEP_X, THROW_STEP_Y);
+    ok = ok && (is_message_bar_text("You hit the kestrel.") || is_message_bar_text("You missed the kestrel."));
+
+    message_clear();
     clear_combat_scene();
     return ok;
 }

@@ -77,6 +77,15 @@ const char text_item_purpose_quaff[] = "quaff";
 const char text_undrinkable[] = "yuk! Why would you want to drink that?";
 const char text_item_purpose_read[] = "read";
 const char text_unreadable[] = "there is nothing on it to read";
+const char text_item_purpose_throw[] = "throw";
+const char text_missile_hits[] = "the \1 hits \2";
+const char text_missile_misses[] = "the \1 misses \2";
+const char text_you_hit[] = "you hit \2";
+const char text_you_missed[] = "you missed \2";
+const char text_vanishes_as_it_hits[] = "the \1 vanishes as it hits the ground";
+const char text_food_kind[] = "food";
+const char text_armor_kind[] = "armor";
+const char text_amulet_kind[] = "amulet";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";
