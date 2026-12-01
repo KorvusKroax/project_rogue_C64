@@ -312,11 +312,16 @@ int test_enchant_scrolls(uint16_t i)
     ok = ok && is_read_message(SCROLL_ENCHANT_WEAPON, "Your mace glows blue for a moment.");
     ok = ok && mace->properties.weapon.hit_bonus + mace->properties.weapon.damage_bonus == 1 && !(mace->flags & ITEM_CURSED);
 
-    // a remove curse a viselt páncélról és a kézben tartott tárgyról is leveszi az átkot
+    // a remove curse a viselt páncélról, a kézben tartott tárgyról és a két felhúzott gyűrűről is leveszi az átkot, a csomagban lévő
+    // gyűrűről nem
     armor->flags |= ITEM_CURSED;
     mace->flags |= ITEM_CURSED;
+    struct Item *left_ring = get_item(put_test_ring(HAND_LEFT, RING_TELEPORTATION, 0));
+    struct Item *right_ring = get_item(put_test_ring(HAND_RIGHT, RING_AGGRAVATE_MONSTER, 0));
+    struct Item *pack_ring = get_item(add_item_to_pack(create_item(ITEM_TYPE_RING, RING_TELEPORTATION)));
     read_scroll(add_scroll_to_pack(SCROLL_REMOVE_CURSE));
     ok = ok && !(armor->flags & ITEM_CURSED) && !(mace->flags & ITEM_CURSED);
+    ok = ok && !(left_ring->flags & ITEM_CURSED) && !(right_ring->flags & ITEM_CURSED) && (pack_ring->flags & ITEM_CURSED);
 
     clear_scroll_scene();
     return ok;

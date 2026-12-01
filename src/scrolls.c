@@ -312,7 +312,8 @@ static void apply_scroll_effect(uint8_t which)
         case SCROLL_REMOVE_CURSE:
             uncurse_item(game.worn_armor);
             uncurse_item(game.wielded_item);
-            // ide jön: a két felhúzott gyűrű
+            uncurse_item(game.worn_rings[HAND_LEFT]);
+            uncurse_item(game.worn_rings[HAND_RIGHT]);
             message(choose_hallucinated_text(text_watching_over_you, text_universal_oneness));
             break;
         case SCROLL_AGGRAVATE_MONSTERS:
