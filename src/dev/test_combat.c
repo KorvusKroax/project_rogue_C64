@@ -653,7 +653,8 @@ static void throw_right(uint8_t daggers)
 // a monster confusion után az első dobott találat összezavarja a folyosó végén álló kestrelt, és elsüti a CANHUH-t, ugyanúgy, mint
 // a közelharc (7.1): a három üzenet („the dagger hits the kestrel”, „your hands stop glowing red”, „the kestrel appears confused”)
 // nem fér a sávba, a tesztprogramban a --More-- nem vár, így az utolsó látszik; a második találat már nem zavar össze, üzenete sincs;
-// vakon a szörny „something”, és a „confused” üzenet elmarad, így a kéz üzenete is látszik
+// vakon a szörny „something”, és a „confused” üzenet elmarad, így a kéz üzenete is látszik; a denevérre dobott bájitalnál mindhárom
+// üzenet elfér, és egyszerre látszik
 int test_throw_monster_confusion(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
@@ -684,6 +685,18 @@ int test_throw_monster_confusion(uint16_t i)
         (monster->flags & MONSTER_CONFUSED) &&
         is_message_bar_text("The dagger hits something. Your hands stop glowing red.");
     game.timers[TIMER_BLINDNESS] = 0;
+
+    // a denevérre dobott bájital rövidebb üzenetei együtt is elférnek a sávban: a találat, a kéz és a „confused” üzenete egyszerre látszik
+    put_throw_scene();
+    game.player.experience_level = THROW_CONFUSION_TEST_LEVEL;
+    put_combat_monster('B', THROW_TEST_END_X, COMBAT_PLAYER_Y);
+    game.monsters[0].hit_points = THROW_ATTACK_TEST_HIT_POINTS;
+    uint8_t potion = give_test_item(ITEM_TYPE_POTION, 0);
+    game.can_confuse_monster = true;
+    throw_right(potion);
+    ok = ok &&
+        (game.monsters[0].flags & MONSTER_CONFUSED) &&
+        is_message_bar_text("You hit the bat. Your hands stop glowing red. The bat appears confused.");
 
     message_clear();
     clear_combat_scene();
