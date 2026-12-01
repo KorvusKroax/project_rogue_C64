@@ -97,10 +97,14 @@
 // a külön kezelt gyűrűtípusok: a gyűrűk esélytáblájának (ring_chances) indexei
 #define RING_PROTECTION         0
 #define RING_ADD_STRENGTH       1
+#define RING_SUSTAIN_STRENGTH   2
+#define RING_SEE_INVISIBLE      4
 #define RING_AGGRAVATE_MONSTER  6
 #define RING_DEXTERITY          7
 #define RING_INCREASE_DAMAGE    8
 #define RING_TELEPORTATION      11
+#define RING_STEALTH            12
+#define RING_MAINTAIN_ARMOR     13
 
 // a külön kezelt pálcatípus: a pálcák esélytáblájának (stick_chances) indexe
 #define STICK_LIGHT  0

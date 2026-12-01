@@ -4,7 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// a kézben tartott tárgy (game.wielded_item) és a viselt páncél (game.worn_armor): mindkettő a csomag tárgya
+// a kézben tartott tárgy (game.wielded_item), a viselt páncél (game.worn_armor) és a felhúzott gyűrűk (game.worn_rings): mind
+// a csomag tárgya
 
 // a kezdőfelszerelés (5.1)
 #define STARTING_ARMOR_ENCHANTMENT  1           // a gyűrűs ing védelme ennyivel jobb az alapértékénél
@@ -20,6 +21,12 @@ void create_starting_equipment(void);
 
 // a tárgy használatban van: a kézben tartott tárgy vagy a viselt páncél
 bool is_item_in_use(uint8_t index);
+
+// valamelyik kézen which altípusú gyűrű van (ISWEARING)
+bool is_wearing_ring(uint8_t which);
+
+// a which altípusú felhúzott gyűrűk modjának összege (a modos gyűrűké, 8.6); ha nincs ilyen gyűrű, 0
+int8_t calculate_ring_bonus(uint8_t which);
 
 // `w` előtt: ha a kézben tartott tárgy átkozott, „you can't. It appears to be cursed”, és nem cserélhető; igaz, ha átkozott
 bool report_cursed_wielded_item(void);

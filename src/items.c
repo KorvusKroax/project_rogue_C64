@@ -196,6 +196,8 @@ void clear_item_table(void)
     game.first_pack_item = NO_ITEM;
     game.wielded_item = NO_ITEM;
     game.worn_armor = NO_ITEM;
+    game.worn_rings[HAND_LEFT] = NO_ITEM;
+    game.worn_rings[HAND_RIGHT] = NO_ITEM;
 }
 
 uint8_t allocate_item(void)

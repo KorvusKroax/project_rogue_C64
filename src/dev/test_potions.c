@@ -198,6 +198,16 @@ int test_potion_messages(uint16_t i)
         ok = ok && is_message_bar_text(test_case->text) && are_running_timers_right(test_case);
     }
 
+    // sustain strength gyűrűvel a poison csak üzen: az erő és a futó hallucináció marad
+    init_player();
+    put_test_ring(HAND_LEFT, RING_SUSTAIN_STRENGTH, 0);
+    game.timers[TIMER_HALLUCINATION] = POTION_TEST_TIMER_TURNS;
+    message_clear();
+    drink_new_potion(POTION_POISON);
+    ok = ok && is_message_bar_text("You feel momentarily sick.") && game.player.strength == INITIAL_STRENGTH;
+    ok = ok && game.timers[TIMER_HALLUCINATION] == POTION_TEST_TIMER_TURNS;
+    game.worn_rings[HAND_LEFT] = NO_ITEM;
+
     // a szörnyérzékelés üzenete csak akkor jön, ha nincs nem látott szörny: a szomszédos szörny látszik, a láthatatlan nem
     init_player();
     create_monster(POTION_TEST_MONSTER, POTION_PLAYER_X + 1, POTION_PLAYER_Y);
@@ -301,6 +311,19 @@ int test_see_invisible(uint16_t i)
     game.timers[TIMER_HALLUCINATION] = 1;
     drink_new_potion(POTION_SEE_INVISIBLE);
     ok = ok && is_monster_visible(phantom) && get_seen_character(x, y) == CHAR_FLOOR;
+    game.timers[TIMER_HALLUCINATION] = 0;
+    game.timers[TIMER_SEE_INVISIBLE] = 0;
+
+    // see invisible gyűrűvel a phantom bájital nélkül is látható; a megivott bájital nem rajzol, mert a láthatatlan már látszott, és
+    // a hatása végén a phantom marad (J5)
+    put_test_ring(HAND_RIGHT, RING_SEE_INVISIBLE, 0);
+    ok = ok && is_monster_visible(phantom);
+    drink_new_potion(POTION_SEE_INVISIBLE);
+    ok = ok && game.timers[TIMER_SEE_INVISIBLE] > 0 && get_seen_character(x, y) == CHAR_FLOOR;
+    draw_tile(x, y, 'P');
+    game.timers[TIMER_SEE_INVISIBLE] = 1;
+    waste_time();
+    ok = ok && is_monster_visible(phantom) && get_seen_character(x, y) == 'P';
 
     clear_seen_map();
     clear_potion_scene();

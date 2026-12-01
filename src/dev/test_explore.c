@@ -944,6 +944,45 @@ static bool is_levitating_waking_valid(void)
     return !(hobgoblin->flags & MONSTER_RUNNING) && (orc->flags & MONSTER_RUNNING);
 }
 
+// a tesztgyűrű levétele a hand kézről, a tárgytábla helye felszabadul
+static void remove_test_ring(uint8_t hand)
+{
+    free_item(game.worn_rings[hand]);
+    game.worn_rings[hand] = NO_ITEM;
+}
+
+// stealth gyűrűvel az aljas szörny (hobgoblin) sem belépéskor, sem a játékos mellett nem ébred; a kapzsi (ork) igen
+static bool is_stealthy_waking_valid(void)
+{
+    put_see_test_room(ROOM_DARK);
+    struct Monster *hobgoblin = put_see_test_monster('H', 2, 3);
+    struct Monster *orc = put_see_test_monster('O', 6, 2);
+    put_test_ring(HAND_LEFT, RING_STEALTH, 0);
+
+    for (uint8_t round = 0; round < WAKE_TEST_ROUNDS; round++) {
+        enter_room(game.player.x, game.player.y);
+        look_around(true);
+    }
+    remove_test_ring(HAND_LEFT);
+    return !(hobgoblin->flags & MONSTER_RUNNING) && (orc->flags & MONSTER_RUNNING);
+}
+
+// aggravate monster gyűrűvel az új szörny (kentaur, nem aljas) ébren születik, a célpontja a játékos; gyűrű nélkül alszik
+static bool is_aggravated_creation_valid(void)
+{
+    put_see_test_room(0);
+    put_see_test_monster('C', 6, 2);
+    bool ok = !(game.monsters[0].flags & MONSTER_RUNNING);
+
+    put_test_ring(HAND_RIGHT, RING_AGGRAVATE_MONSTER, 0);
+    put_see_test_monster('C', 5, 2);
+    // a rekord címe a táblából jön, nem egy hívás eredményéből (README, Oscar64-hibák, 8.)
+    const struct Monster *centaur = &game.monsters[1];
+    ok = ok && (centaur->flags & MONSTER_RUNNING) && centaur->destination_item == DESTINATION_PLAYER;
+    remove_test_ring(HAND_RIGHT);
+    return ok;
+}
+
 // a kapzsi szörny (ork) mindig ébred: belépéskor, kilépéskor és a játékos mellett, a célpontja a játékos;
 // a look_around csak a szomszédosat ébreszti
 static bool is_greedy_monster_waking_valid(void)
@@ -1005,9 +1044,11 @@ int test_monster_waking(uint16_t i)
         is_mean_monster_waking_valid() &&
         is_sleeping_monster_waking_valid() &&
         is_levitating_waking_valid() &&
+        is_stealthy_waking_valid() &&
         is_greedy_monster_waking_valid() &&
         is_passage_entry_waking_valid() &&
-        is_forced_waking_valid();
+        is_forced_waking_valid() &&
+        is_aggravated_creation_valid();
 
     memcpy(game.rooms, saved_rooms, sizeof(saved_rooms));
     clear_monsters();

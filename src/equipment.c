@@ -59,6 +59,29 @@ bool is_item_in_use(uint8_t index)
     return index == game.wielded_item || index == game.worn_armor;
 }
 
+bool is_wearing_ring(uint8_t which)
+{
+    for (uint8_t hand = 0; hand < HAND_COUNT; hand++) {
+        uint8_t index = game.worn_rings[hand];
+        if (index != NO_ITEM && get_item(index)->which == which) return true;
+    }
+    return false;
+}
+
+int8_t calculate_ring_bonus(uint8_t which)
+{
+    int8_t bonus = 0;
+    for (uint8_t hand = 0; hand < HAND_COUNT; hand++) {
+        uint8_t index = game.worn_rings[hand];
+        if (index == NO_ITEM) continue;
+        const struct Item *ring = get_item(index);
+        if (ring->which == which) {
+            bonus += ring->properties.ring_modifier;
+        }
+    }
+    return bonus;
+}
+
 // ha a tárgy átkozott, „you can't. It appears to be cursed”; igaz, ha átkozott
 static bool report_cursed_item(uint8_t index)
 {

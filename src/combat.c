@@ -141,7 +141,7 @@ static void report_attack(const char *const *hit_texts, const char *const *miss_
 
 bool roll_player_attack(struct Monster *monster)
 {
-    // az erő és a kézben tartott fegyver bónusza; ide jön: a dexterity és az increase damage gyűrű bónusza
+    // az erő és a kézben tartott fegyver bónusza, és a dexterity és az increase damage gyűrű bónusza
     int16_t hit_bonus = strength_hit_bonus[game.player.strength];
     int16_t damage_bonus = strength_damage_bonus[game.player.strength];
     const struct DamageSegment *damage = &empty_hand_damage;
@@ -149,6 +149,9 @@ bool roll_player_attack(struct Monster *monster)
     if (game.wielded_item != NO_ITEM) {
         const struct Item *item = get_item(game.wielded_item);
         damage = get_melee_damage(item);
+        // a gyűrűk bármilyen kézben tartott tárggyal hatnak, üres kézzel nem (7.1)
+        hit_bonus += calculate_ring_bonus(RING_DEXTERITY);
+        damage_bonus += calculate_ring_bonus(RING_INCREASE_DAMAGE);
         // a bónuszok csak fegyvernél: más tárgy rekordjában a helyükön más adat áll (pl. a pálca töltése)
         if (item->type == ITEM_TYPE_WEAPON) {
             hit_bonus += item->properties.weapon.hit_bonus;
@@ -231,8 +234,9 @@ static void drop_monster_pack(struct Monster *monster)
 
 bool roll_magic_save(void)
 {
-    // ide jön: a protection gyűrűk módja is könnyít
-    return (int16_t)rnd(SAVING_THROW_SIDES) + 1 >= MAGIC_SAVE_TARGET - game.player.experience_level / 2;
+    // a protection gyűrűk modja is könnyít
+    return (int16_t)rnd(SAVING_THROW_SIDES) + 1 >=
+           MAGIC_SAVE_TARGET - game.player.experience_level / 2 - calculate_ring_bonus(RING_PROTECTION);
 }
 
 // a leprechaun aranyának további dobásai összesen: LEPRECHAUN_EXTRA_GOLD_ROLLS külön aranydobás
@@ -396,16 +400,15 @@ static void grip_player(void)
 }
 
 // az Aquator rozsdája a viselt páncélon: a védelme eggyel romlik („your armor appears to be weaker now. Oh my!”); páncél nélkül,
-// bőrpáncélon és RUST_ARMOR_CLASS_LIMIT védelemtől nincs hatása; a védett páncélról (ITEM_PROTECTED) f-harcon kívül
-// „the rust vanishes instantly”
+// bőrpáncélon és RUST_ARMOR_CLASS_LIMIT védelemtől nincs hatása; a védett páncélról (ITEM_PROTECTED) és maintain armor gyűrűvel
+// f-harcon kívül „the rust vanishes instantly”
 static void rust_armor(void)
 {
     if (game.worn_armor == NO_ITEM) return;
     struct Item *armor = get_item(game.worn_armor);
     if (armor->which == ARMOR_LEATHER || armor->properties.armor_class >= RUST_ARMOR_CLASS_LIMIT) return;
 
-    // ide jön: a maintain armor gyűrű is megvédi
-    if (armor->flags & ITEM_PROTECTED) {
+    if ((armor->flags & ITEM_PROTECTED) || is_wearing_ring(RING_MAINTAIN_ARMOR)) {
         if (!is_fight_active) {
             message(text_rust_vanishes);
         }
@@ -497,10 +500,13 @@ static void apply_special_attack(struct Monster *monster, const char *monster_na
             steal_magic_item(monster);
             break;
         case 'R':
-            if (!roll_poison_save()) {
-                // ide jön: sustain strength gyűrűvel nincs erőcsökkenés, és f-harcon kívül „a bite momentarily weakens you”
+            if (roll_poison_save()) break;
+            // sustain strength gyűrűvel nincs erőcsökkenés
+            if (!is_wearing_ring(RING_SUSTAIN_STRENGTH)) {
                 change_strength(-1);
                 message(text_bite_weaker);
+            } else if (!is_fight_active) {
+                message(text_bite_momentarily_weakens);
             }
             break;
         case 'V':

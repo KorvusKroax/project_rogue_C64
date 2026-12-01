@@ -181,38 +181,42 @@ int test_monster_names(uint16_t i)
     return ok;
 }
 
-// az 1. szintű, kezdőfelszerelésű játékos a kézben tartott +1,+1 buzogánnyal a kestrelt a képletből számolt eséllyel találja el
-// (most 9/20); találatnál a sebzés a buzogány kockái, a sebzésbónusza és az erő sebzésbónusza, hibánál nincs sebzés
-int test_player_hit_rate(uint16_t i)
+// COMBAT_TEST_SWINGS csapás a játékostól: a találatok száma a hit_bonus-szal a képletből számolt; találatnál a sebzés a damage kockái
+// és a damage_bonus, hibánál nincs sebzés
+static bool player_attacks_valid(struct Monster *monster, const struct DamageSegment *damage, int16_t hit_bonus, int16_t damage_bonus)
 {
-    game.seed = COMBAT_TEST_SEED;
-    struct Monster *monster = put_combat_scene();
-    const struct DamageSegment *mace_damage = &weapon_melee_damage[WEAPON_MACE];
-    int16_t hit_bonus = STARTING_MACE_HIT_BONUS + strength_hit_bonus[INITIAL_STRENGTH];
-    int16_t damage_bonus = STARTING_MACE_DAMAGE_BONUS + strength_damage_bonus[INITIAL_STRENGTH];
-    int16_t damage_min = calculate_damage_limit(mace_damage->dice + damage_bonus);
-    int16_t damage_max = calculate_damage_limit(mace_damage->dice * mace_damage->sides + damage_bonus);
+    int16_t damage_min = calculate_damage_limit(damage->dice + damage_bonus);
+    int16_t damage_max = calculate_damage_limit(damage->dice * damage->sides + damage_bonus);
     bool ok = true;
     uint16_t hits = 0;
 
     for (uint16_t swing = 0; swing < COMBAT_TEST_SWINGS; swing++) {
         monster->hit_points = monster->max_hit_points;
         bool did_hit = roll_player_attack(monster);
-        int16_t damage = monster->max_hit_points - monster->hit_points;
+        int16_t dealt = monster->max_hit_points - monster->hit_points;
         if (did_hit) {
             hits++;
-            if (damage < damage_min || damage > damage_max) {
+            if (dealt < damage_min || dealt > damage_max) {
                 ok = false;
             }
-        } else if (damage != 0) {
+        } else if (dealt != 0) {
             ok = false;
         }
     }
 
     uint16_t expected = calculate_expected_hits(COMBAT_TEST_SWINGS, hit_bonus, game.player.experience_level, monster->armor);
-    if (!is_hit_count_close(hits, expected, COMBAT_TEST_SWINGS)) {
-        ok = false;
-    }
+    return ok && is_hit_count_close(hits, expected, COMBAT_TEST_SWINGS);
+}
+
+// az 1. szintű, kezdőfelszerelésű játékos a kézben tartott +1,+1 buzogánnyal a kestrelt a képletből számolt eséllyel találja el
+// (most 9/20); találatnál a sebzés a buzogány kockái, a sebzésbónusza és az erő sebzésbónusza, hibánál nincs sebzés
+int test_player_hit_rate(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    put_combat_scene();
+    bool ok = player_attacks_valid(&game.monsters[0], &weapon_melee_damage[WEAPON_MACE],
+                                   STARTING_MACE_HIT_BONUS + strength_hit_bonus[INITIAL_STRENGTH],
+                                   STARTING_MACE_DAMAGE_BONUS + strength_damage_bonus[INITIAL_STRENGTH]);
 
     clear_combat_scene();
     return ok;
@@ -282,6 +286,47 @@ int test_wielded_damage(uint16_t i)
     get_item(potion)->properties.weapon.damage_bonus = MISREAD_BONUS;
     game.wielded_item = potion;
     ok = ok && wielded_damage_valid(monster, strength_damage, strength_damage);
+
+    clear_combat_scene();
+    return ok;
+}
+
+#define RING_TEST_BONUS  2                      // a tesztgyűrűk modja
+
+// a dexterity és az increase damage gyűrű bármilyen kézben tartott tárggyal a modjával növeli a találati esélyt és a sebzést (a buzogánnyal
+// és a bájitallal is), üres kézzel nem hat (7.1); a protection gyűrű a mágia elleni mentődobást a modjával könnyíti: az 1. szinten
+// (SAVING_THROW_SIDES + 1 − (MAGIC_SAVE_TARGET − mod)) / 20 eséllyel sikerül
+int test_ring_bonuses(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    put_combat_scene();
+    put_test_ring(HAND_LEFT, RING_DEXTERITY, RING_TEST_BONUS);
+    put_test_ring(HAND_RIGHT, RING_INCREASE_DAMAGE, RING_TEST_BONUS);
+    struct Monster *monster = &game.monsters[0];
+    int16_t strength_hit = strength_hit_bonus[INITIAL_STRENGTH];
+    int16_t strength_damage = strength_damage_bonus[INITIAL_STRENGTH];
+
+    bool ok = player_attacks_valid(monster, &weapon_melee_damage[WEAPON_MACE],
+                                   STARTING_MACE_HIT_BONUS + strength_hit + RING_TEST_BONUS,
+                                   STARTING_MACE_DAMAGE_BONUS + strength_damage + RING_TEST_BONUS);
+
+    // a bájital találata csak az erő és a gyűrű sebzésbónuszát sebzi
+    game.wielded_item = create_item(ITEM_TYPE_POTION, 0);
+    ok = ok && wielded_damage_valid(monster, strength_damage + RING_TEST_BONUS, strength_damage + RING_TEST_BONUS);
+
+    const struct DamageSegment empty_hand_damage = { EMPTY_HAND_DAMAGE_DICE, EMPTY_HAND_DAMAGE_SIDES };
+    game.wielded_item = NO_ITEM;
+    ok = ok && player_attacks_valid(monster, &empty_hand_damage, strength_hit, strength_damage);
+
+    put_test_ring(HAND_LEFT, RING_PROTECTION, RING_TEST_BONUS);
+    uint16_t saves = 0;
+    for (uint16_t roll = 0; roll < COMBAT_TEST_SWINGS; roll++) {
+        if (roll_magic_save()) {
+            saves++;
+        }
+    }
+    uint16_t expected = (uint32_t)COMBAT_TEST_SWINGS * (SAVING_THROW_SIDES + 1 - (MAGIC_SAVE_TARGET - RING_TEST_BONUS)) / SAVING_THROW_SIDES;
+    ok = ok && is_hit_count_close(saves, expected, COMBAT_TEST_SWINGS);
 
     clear_combat_scene();
     return ok;
@@ -949,9 +994,35 @@ static bool rattlesnake_bite_rate_valid(uint8_t level)
     return ok;
 }
 
+// sustain strength gyűrűvel a marás nem csökkenti az erőt; a sikertelen mentődobásnál „a bite momentarily weakens you” az utolsó üzenet
+static bool is_sustained_bite_valid(void)
+{
+    game.seed = COMBAT_TEST_SEED;
+    put_special_attack_scene('R');
+    put_test_ring(HAND_LEFT, RING_SUSTAIN_STRENGTH, 0);
+    bool ok = true;
+    uint16_t weakenings = 0;
+
+    for (uint16_t attack = 0; attack < RATTLESNAKE_TEST_ATTACKS; attack++) {
+        game.player.hit_points = SPECIAL_TEST_HIT_POINTS;
+        attack_player(&game.monsters[0]);
+        if (game.player.strength != INITIAL_STRENGTH) {
+            ok = false;
+        }
+        message_clear();
+        repeat_last_message();
+        if (does_message_bar_start_with("A bite momentarily weakens you.")) {
+            weakenings++;
+        }
+    }
+    message_clear();
+    clear_combat_scene();
+    return ok && weakenings > 0;
+}
+
 int test_rattlesnake(uint16_t i)
 {
-    return rattlesnake_bite_rate_valid(1) && rattlesnake_bite_rate_valid(RATTLESNAKE_TEST_LEVEL);
+    return rattlesnake_bite_rate_valid(1) && rattlesnake_bite_rate_valid(RATTLESNAKE_TEST_LEVEL) && is_sustained_bite_valid();
 }
 
 // az erő STRENGTH_MIN és STRENGTH_MAX között marad; a legnagyobb erő a növekedéssel nő, a csökkenéssel nem változik
@@ -1328,7 +1399,7 @@ static void attack_player_times(uint16_t count)
 }
 
 // az Aquator találata a viselt páncél védelmét eggyel rontja, RUST_ARMOR_CLASS_LIMIT-ig; a védett páncélt, a bőrpáncélt nem,
-// és a kikapcsolt Aquator sem; páncél nélkül nincs hatása
+// a maintain armor gyűrűvel sem, és a kikapcsolt Aquator sem; páncél nélkül nincs hatása
 int test_aquator(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
@@ -1361,6 +1432,11 @@ int test_aquator(uint16_t i)
     ok = ok && armor->properties.armor_class == RUST_TEST_ARMOR_CLASS;
 
     game.monsters[0].flags &= ~MONSTER_CANCELLED;
+    put_test_ring(HAND_RIGHT, RING_MAINTAIN_ARMOR, 0);
+    attack_player_times(RUST_TEST_ATTACKS);
+    ok = ok && armor->properties.armor_class == RUST_TEST_ARMOR_CLASS;
+
+    game.worn_rings[HAND_RIGHT] = NO_ITEM;
     game.worn_armor = NO_ITEM;
     attack_player_times(RUST_TEST_ATTACKS);
     ok = ok && armor->properties.armor_class == RUST_TEST_ARMOR_CLASS;
@@ -1558,9 +1634,26 @@ int test_player_armor(uint16_t i)
     ok = ok && is_in_second_status_row(" Arm:4 ");
 
     // levéve az alapérték, a csomagban maradt páncél nem számít
+    uint8_t armor = game.worn_armor;
     game.worn_armor = NO_ITEM;
     draw_status();
     ok = ok && calculate_player_armor() == BASE_ARMOR && is_in_second_status_row(" Arm:0 ");
+
+    // a protection gyűrűk modja levonódik, a kijelzett érték is ezt mutatja (J11): egy +2-es és egy −1-es együtt eggyel jobb
+    game.worn_armor = armor;
+    put_test_ring(HAND_LEFT, RING_PROTECTION, 2);
+    put_test_ring(HAND_RIGHT, RING_PROTECTION, -1);
+    draw_status();
+    ok = ok && calculate_player_armor() == get_armor_base_class(ARMOR_RING_MAIL) - STARTING_ARMOR_ENCHANTMENT - 1;
+    ok = ok && is_in_second_status_row(" Arm:5 ");
+    game.worn_armor = NO_ITEM;
+    draw_status();
+    ok = ok && calculate_player_armor() == BASE_ARMOR - 1 && is_in_second_status_row(" Arm:1 ");
+
+    // más modos gyűrű nem számít
+    put_test_ring(HAND_RIGHT, RING_DEXTERITY, 2);
+    draw_status();
+    ok = ok && calculate_player_armor() == BASE_ARMOR - 2 && is_in_second_status_row(" Arm:2 ");
 
     clear_item_table();
     for (uint8_t row = 0; row < STATUS_ROW_COUNT; row++) {

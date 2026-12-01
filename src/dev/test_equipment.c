@@ -345,3 +345,11 @@ int test_report_items_in_use(uint16_t i)
     clear_item_table();
     return ok;
 }
+
+uint8_t put_test_ring(uint8_t hand, uint8_t which, int8_t modifier)
+{
+    uint8_t ring = create_item(ITEM_TYPE_RING, which);
+    get_item(ring)->properties.ring_modifier = modifier;
+    game.worn_rings[hand] = ring;
+    return ring;
+}

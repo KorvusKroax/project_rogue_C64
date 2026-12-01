@@ -5,6 +5,7 @@
 
 #include "platform/charset.h"
 #include "combat.h"
+#include "equipment.h"
 #include "explore.h"
 #include "items.h"
 #include "level.h"
@@ -246,6 +247,11 @@ uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
     monster->disguise = type == 'X' ? choose_random_thing_character() : type;
 
     add_map_flags(x, y, TILE_MONSTER);
+    // aggravate monster gyűrűvel az új szörny azonnal ébren van; a rekord címe a táblából jön, nem egy hívás eredményéből
+    // (README, Oscar64-hibák, 8.)
+    if (is_wearing_ring(RING_AGGRAVATE_MONSTER)) {
+        start_monster_running(&game.monsters[index - 1]);
+    }
     return index;
 }
 
@@ -279,9 +285,9 @@ static void try_medusa_gaze(struct Monster *monster)
 
 void wake_monster(struct Monster *monster)
 {
-    // lebegve az aljas szörny nem ébred; ide jön: lopakodás-gyűrűvel (R_STEALTH) sem
+    // lebegve és stealth gyűrűvel az aljas szörny nem ébred
     if (!(monster->flags & (MONSTER_RUNNING | MONSTER_HELD)) && (monster->flags & MONSTER_MEAN) && game.timers[TIMER_LEVITATION] == 0 &&
-        rnd(3) != 0) {
+        !is_wearing_ring(RING_STEALTH) && rnd(3) != 0) {
         monster->destination_item = DESTINATION_PLAYER;
         monster->flags |= MONSTER_RUNNING;
     }

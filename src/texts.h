@@ -95,6 +95,7 @@ extern const char text_you_can_move_again[];
 extern const char text_frozen_by[];
 extern const char text_suddenly_weaker[];
 extern const char text_bite_weaker[];
+extern const char text_bite_momentarily_weakens[];  // sustain strength gyűrűvel
 extern const char text_armor_weaker[];
 extern const char text_rust_vanishes[];
 extern const char text_purse_lighter[];
@@ -113,6 +114,7 @@ extern const char text_huh_what_who[];
 extern const char text_trippy_feeling[];
 extern const char text_seems_cosmic[];
 extern const char text_very_sick[];
+extern const char text_momentarily_sick[];          // a poison sustain strength gyűrűvel
 extern const char text_feel_stronger[];
 extern const char text_tastes_like_juice[];         // \1: a gyümölcs neve
 extern const char text_feel_better[];

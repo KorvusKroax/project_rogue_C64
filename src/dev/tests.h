@@ -49,7 +49,7 @@ int test_tile_visibility(uint16_t i);           // a mező látszik-e (cansee): 
 int test_blind_view(uint16_t i);                // vakon semmi nem látszik: a szobába lépés és a look_around nem rajzol (az ébresztés lefut), a lámpafény és kilépéskor a padló marad; a látás visszatértekor szobában a szoba kirajzolódik, folyosón nem
 int test_monster_detection_view(uint16_t i);    // szörnyérzékeléskor minden szörny kirajzolódik, a nem látott inverzen, a végén eltűnik; belépéskor inverzen, kilépéskor inverzen marad; a look_around a láthatatlant kihagyja, nem ébreszti
 int test_hallucination_view(uint16_t i);        // hallucinálva a körülnézés és a kör eleji újrasorsolás véletlen jelei (a látott lépcső marad), a vége a valódi jelekkel (vakon csendben); a dobások és a látott térkép nem függenek a nézőablaktól
-int test_monster_waking(uint16_t i);
+int test_monster_waking(uint16_t i);            // az aljas, az alvó, a kapzsi szörny ébredése, lebegve és belépéskor; a kényszerített ébresztés; stealth gyűrűvel az aljas nem ébred, a kapzsi igen; aggravate monster gyűrűvel az új szörny ébren születik
 int test_medusa_gaze(uint16_t i);               // a Medusa pillantása egyszeri esély, a sikeres mentődobás után sem próbálkozik újra; világos szobában messziről, sötétben és folyosón csak a szomszédból; vakon, hallucinálva és kikapcsolva nem; a nem látott neve "something"
 int test_monster_chase(uint16_t i);
 int test_monster_destination(uint16_t i);       // a célpont: a szoba tárgya, ha a játékos nincs a szobában és nem látja a szörnyet; a carry 0 típusé és a foglalt tárgy nem; J3
@@ -75,7 +75,7 @@ int test_experience_levels(uint16_t i);
 int test_ice_monster(uint16_t i);
 int test_vampire(uint16_t i);
 int test_wraith(uint16_t i);
-int test_rattlesnake(uint16_t i);
+int test_rattlesnake(uint16_t i);               // a marás erőcsökkenésének aránya két szinten, a legnagyobb erő nem változik; sustain strength gyűrűvel nincs erőcsökkenés, és „a bite momentarily weakens you”
 int test_strength_change(uint16_t i);
 int test_flytrap(uint16_t i);
 int test_flytrap_hold(uint16_t i);
@@ -83,14 +83,15 @@ int test_xeroc_reveal(uint16_t i);
 int test_confused_steps(uint16_t i);            // zavarodottan a lépések 80%-a véletlen, a 3×3 mezői egyforma eséllyel; a helyben maradás nem visz időt, és a futás véget ér
 int test_confused_monsters(uint16_t i);         // a zavarodott véletlen lépés szörnyre és kőzetbe nem lép, a körülzárt játékos helyben marad idő nélkül; az álcázott xerocot megtámadja
 int test_confused_fight(uint16_t i);            // zavarodottan az f-harc a véletlen lépésnél véget ér, az ellépőnél is (J37)
-int test_aquator(uint16_t i);                   // a rozsda a viselt páncélt eggyel rontja, a határig; a védettet, a bőrpáncélt nem, a kikapcsolt Aquator sem; páncél nélkül nincs hatása
+int test_aquator(uint16_t i);                   // a rozsda a viselt páncélt eggyel rontja, a határig; a védettet, a bőrpáncélt nem, maintain armor gyűrűvel sem, a kikapcsolt Aquator sem; páncél nélkül nincs hatása
 int test_nymph(uint16_t i);                     // a nimfa egy használaton kívüli mágikus tárgyat lop, kötegből egy darabot (J31), az amulettet is, és eltűnik a tárgyaival; ha nincs mit, marad
 int test_leprechaun(uint16_t i);                // a leprechaun aranyat lop (pénz nélkül is), és eltűnik a tárgyaival; a megölt leprechaun aranya leesik
 int test_lit_room_drops(uint16_t i);            // világos szobában a megölt szörny tárgyai a játékostól két mezőre esve is azonnal kirajzolódnak
 int test_vanishing_monster_turn(uint16_t i);    // a lopás után eltűnő gyorsított nimfának nincs második lépése, a többi szörny egyszer lép, a TILE_MONSTER bitek rendben; a nimfa a tábla végén és elején
 int test_player_death(uint16_t i);
 int test_wielded_damage(uint16_t i);            // a kézben tartott tárgy sebzése az erő bónuszával: üres kéz 1x4, bot 2x3, pálca 1x1, más tárgy 0x0; a nem fegyver tárgy rekordja nem bónusz
-int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0
+int test_ring_bonuses(uint16_t i);              // a dexterity és az increase damage gyűrű bármilyen kézben tartott tárggyal hat, üres kézzel nem; a protection gyűrű a mágia elleni mentődobást könnyíti
+int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0; a protection gyűrűk modja levonódik, a státuszsorban is (J11), más modos gyűrűé nem
 int test_item_chances(uint16_t i);
 int test_levels_without_food(uint16_t i);
 int test_item_table(uint16_t i);                // a tárgytábla betelik, utána nincs hely; felszabadítás után újra van
@@ -127,9 +128,9 @@ int test_report_items_in_use(uint16_t i);       // a `)` és a `]`: „you are w
 int test_drop_item_in_use(uint16_t i);          // a `d` a használt tárggyal: az átkozott marad; a kéz kiürül, egy darabnál is; hely nélkül a köteg a kézben marad; a páncél üres körrel; halálnál elmarad
 int test_timer_expiry(uint16_t i);              // a bájitalok időzítői körönként egyet lépnek, az üres körben is; az egy körben lejárók üzenetei a TIMER_ sorrendben; vakon a hallucináció csendben ér véget; a see invisible és a monster detection vége üzenet nélkül; hallucinálva a hallucinált szövegek
 int test_quaff_item(uint16_t i);                // a `q`: a `*` lista csak bájital; a nem bájital marad; kötegből egy darab fogy, a kéz kiürül; az utolsó darab rekordja felszabadul
-int test_potion_messages(uint16_t i);           // mind a 14 bájital üzenetei a leírt sorrendben, futó vaksággal, hallucinációval (a hallucinált szövegekkel), gyorsítással is, és amit a bájital megszüntet, annak az időzítője 0; a szörnyérzékelés üzenete csak nem látott szörny nélkül
+int test_potion_messages(uint16_t i);           // mind a 14 bájital üzenetei a leírt sorrendben, futó vaksággal, hallucinációval (a hallucinált szövegekkel), gyorsítással is, és amit a bájital megszüntet, annak az időzítője 0; a szörnyérzékelés üzenete csak nem látott szörny nélkül; a poison sustain strength gyűrűvel csak „you feel momentarily sick”
 int test_hallucination_stairs(uint16_t i);      // a hallucináció kezdetén a lépcső látott, ha a jele a képernyőn van, a játékos rajta áll, látható ébren lévő szörny áll rajta, vagy szörnyérzékeléssel a szörny alatti emlék lépcső; futó hallucinációnál nem dől el újra
-int test_see_invisible(uint16_t i);             // a see invisible után a szomszédos phantom látszik és kirajzolódik, a hatás végén a helyére az alatta lévő jel kerül; futó hatásnál és hallucinálva a bájital nem rajzol
+int test_see_invisible(uint16_t i);             // a see invisible után a szomszédos phantom látszik és kirajzolódik, a hatás végén a helyére az alatta lévő jel kerül; futó hatásnál és hallucinálva a bájital nem rajzol; see invisible gyűrűvel a phantom látszik, a bájital nem rajzol, és a hatás vége sem törli (J5)
 int test_magic_screen(uint16_t i);              // a mágia-képernyő csak a jelet tartalmazó felet mutatja (--More--, szóközre tovább): a padló mágikus tárgya vagy a mágikus tárgyat vivő szörny; mindkét félben jelnél két --More--
 int test_magic_detection(uint16_t i);           // a magic detection csak tárgyas padlónál mutat: a padló vagy egy szörny csomagjának mágikus tárgya; ekkor azonosítódik, és a típus neve felszabadul, különben „strange feeling”
 int test_potion_identification(uint16_t i);     // iváskor mely típusok azonosítódnak (a confusion hallucinálva nem), a többinél a kérdés: ESC-re és üres beírásra nincs név, a beírt név a típusé, az elnevezett nem kérdez; az azonosított típus neve felszabadul; betelt névkészletnél az üzenet
@@ -161,6 +162,9 @@ bool is_item_type_and_subtype_valid(uint8_t type, uint8_t which);   // a véletl
 bool are_item_initial_values_valid(const struct Item *item);        // a tárgy kezdőértékei a típusa szerint érvényesek (test_items.c)
 uint8_t get_tested_subtype_count(uint8_t type);                     // a típus altípusainak száma; az aranynak és az amulettnek egy van, which = 0 (test_items.c)
 bool is_item_list(uint8_t list_first, const uint8_t *expected, uint8_t count);  // a lista elemei sorban éppen az expected első count eleme, utána vége (test_items.c)
+// a hand kézre egy új which altípusú gyűrű kerül modifier moddal, a csomagba nem; a clear_item_table leveszi; a tárgy indexe
+// (test_equipment.c)
+uint8_t put_test_ring(uint8_t hand, uint8_t which, int8_t modifier);
 bool does_message_bar_start_with(const char *text);     // az üzenetsáv első sora ezzel a szöveggel kezdődik (test_text_list.c)
 bool is_message_bar_empty(void);                        // az üzenetsáv első sora üres (test_text_list.c)
 // az üzenetsáv sorai a záró szóközök nélkül, a sortörésnél szóközzel összefűzve éppen ez a szöveg; a sor, amelyben véget ér, utána üres,

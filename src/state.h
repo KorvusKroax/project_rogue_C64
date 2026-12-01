@@ -189,6 +189,11 @@ struct Exit {
 #define TIMER_MONSTER_DETECTION  6              // szörnyérzékelés (SEEMONST)
 #define TIMER_COUNT              7
 
+// a két kéz a gyűrűkhöz (8.6): a GameState.worn_rings indexei
+#define HAND_LEFT   0
+#define HAND_RIGHT  1
+#define HAND_COUNT  2
+
 // a játékállapot-blokk: a mentés és a betöltés egyben írja és olvassa (kezdőcím: &game, méret: sizeof(game))
 // csak ide kerülhet perzisztens adat; mutató nem, csak index
 // a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
@@ -231,6 +236,7 @@ struct GameState {
     uint8_t  first_pack_item;                   // a csomag listájának eleje (0 = üres; pack.h)
     uint8_t  wielded_item;                      // a kézben tartott tárgy a csomagból: bármi lehet, ami nem páncél (0 = üres kéz; equipment.h)
     uint8_t  worn_armor;                        // a viselt páncél a csomagból (0 = nincs)
+    uint8_t  worn_rings[HAND_COUNT];            // a felhúzott gyűrűk a csomagból, kezenként (HAND_; 0 = nincs)
     uint8_t  stairs_x;                          // a lépcső helye (place_stairs)
     uint8_t  stairs_y;
     bool     has_seen_stairs;                   // látta-e már a játékos a lépcsőt: a hallucináció a látott lépcsőt nem cseréli le (3.2)

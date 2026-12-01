@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "equipment.h"
 #include "items.h"
 #include "message.h"
 #include "rng.h"
@@ -64,15 +65,13 @@ bool report_floating_off_ground(void)
 
 bool can_player_see_invisible(void)
 {
-    // ide jön: a see invisible gyűrű mint második forrás
-    return game.timers[TIMER_SEE_INVISIBLE] > 0;
+    return game.timers[TIMER_SEE_INVISIBLE] > 0 || is_wearing_ring(RING_SEE_INVISIBLE);
 }
 
-// ide jön: a védelem-gyűrűk
 int8_t calculate_player_armor(void)
 {
-    if (game.worn_armor == NO_ITEM) return BASE_ARMOR;
-    return get_item(game.worn_armor)->properties.armor_class;
+    int8_t armor = game.worn_armor == NO_ITEM ? BASE_ARMOR : get_item(game.worn_armor)->properties.armor_class;
+    return armor - calculate_ring_bonus(RING_PROTECTION);
 }
 
 // az erő növelése vagy csökkentése STRENGTH_MIN és STRENGTH_MAX között (add_str)

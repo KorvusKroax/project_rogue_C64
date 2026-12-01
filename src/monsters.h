@@ -88,7 +88,8 @@ uint8_t choose_random_monster_letter(void);
 // a game.dungeon_level mélységhez illő típus ('A'..'Z'), a kezdő vagy a vándorló sorrendből
 uint8_t choose_monster_type(bool wandering);
 
-// új szörny a megadott típussal az (x, y) mezőre, a mélység szerinti statokkal, a mezőn a TILE_MONSTER bittel; NO_MONSTER, ha betelt a tábla
+// új szörny a megadott típussal az (x, y) mezőre, a mélység szerinti statokkal, a mezőn a TILE_MONSTER bittel; NO_MONSTER, ha betelt a tábla;
+// aggravate monster gyűrűvel ébren születik (start_monster_running)
 // a mezőn nem állhat másik szörny
 uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y);
 
@@ -96,8 +97,9 @@ uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y);
 uint8_t generate_monster(bool wandering, uint8_t x, uint8_t y);
 
 // a játékos meglátja (look_around), vagy belép a szobájába, illetve kilép onnan (enter_room, leave_room):
-// az alvó aljas szörny 2/3 eséllyel felébred (a lebegő játékosra nem), a kapzsi mindig, és a játékos szobájának aranyára megy; a többit csak
-// a start_monster_running indítja el; az ébren lévő Medusa pillantása egyszer, mentődobás ellenében megzavarhatja a játékost
+// az alvó aljas szörny 2/3 eséllyel felébred (a lebegő és a stealth gyűrűt viselő játékosra nem), a kapzsi mindig, és a játékos
+// szobájának aranyára megy; a többit csak a start_monster_running indítja el; az ébren lévő Medusa pillantása egyszer, mentődobás
+// ellenében megzavarhatja a játékost
 void wake_monster(struct Monster *monster);
 
 // a szörny mindenképp felébred és üldöz (runto), a fogva tartás (MONSTER_HELD) is megszűnik: pl. ha a játékos megtámadja;

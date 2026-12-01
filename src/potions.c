@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "detection.h"
+#include "equipment.h"
 #include "explore.h"
 #include "item_names.h"
 #include "items.h"
@@ -160,7 +161,11 @@ static void apply_potion_effect(uint8_t which)
             message(text_seems_cosmic);
             break;
         case POTION_POISON:
-            // ide jön: sustain strength gyűrűvel csak „you feel momentarily sick”
+            // sustain strength gyűrűvel csak az üzenet; a hallucináció is megmarad
+            if (is_wearing_ring(RING_SUSTAIN_STRENGTH)) {
+                message(text_momentarily_sick);
+                break;
+            }
             change_strength(-(int8_t)(rnd(POISON_STRENGTH_LOSS_RANGE) + POISON_STRENGTH_LOSS_MIN));
             message(text_very_sick);
             end_timer_early(TIMER_HALLUCINATION);
