@@ -83,6 +83,10 @@ extern const char text_type_l_or_r[];
 extern const char text_now_wearing_ring[];          // \1: a gyűrű neve, \2: a betűje
 extern const char text_not_wearing_rings[];
 extern const char text_was_wearing[];               // \1: a gyűrű neve, \2: a betűje
+extern const char text_wearing_on_left_hand[];      // \1: a gyűrű betűje, \2: a neve
+extern const char text_wearing_on_right_hand[];
+extern const char text_nothing_on_left_hand[];
+extern const char text_nothing_on_right_hand[];
 extern const char text_item_purpose_quaff[];
 extern const char text_undrinkable[];
 extern const char text_item_purpose_read[];

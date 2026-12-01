@@ -69,4 +69,8 @@ void report_wielded_item(void);
 // `]`: „you are wearing (<betű>) <név>”, a név utótag nélkül; páncél nélkül „you are wearing nothing”
 void report_worn_armor(void);
 
+// `=`: kezenként egy üzenet, „you are wearing (<betű>) <név> on left hand”, a név utótag nélkül, üres kéznél „you are wearing nothing
+// on left hand”; utána ugyanígy a jobb kéz („on right hand”)
+void report_worn_rings(void);
+
 #endif

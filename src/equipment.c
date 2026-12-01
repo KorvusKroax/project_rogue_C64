@@ -287,4 +287,10 @@ void report_worn_armor(void)
     report_item_in_use(game.worn_armor, text_wearing_item, text_wearing_nothing);
 }
 
+void report_worn_rings(void)
+{
+    report_item_in_use(game.worn_rings[HAND_LEFT], text_wearing_on_left_hand, text_nothing_on_left_hand);
+    report_item_in_use(game.worn_rings[HAND_RIGHT], text_wearing_on_right_hand, text_nothing_on_right_hand);
+}
+
 #pragma optimize(pop)

@@ -491,6 +491,24 @@ int test_report_items_in_use(uint16_t i)
     report_worn_armor();
     ok = ok && does_message_bar_start_with("You are wearing (a) leather armor.");
 
+    // a `=` kezenként egy üzenet, előbb a bal, aztán a jobb kéz; a kettő nem fér egy sávba, és a teszt sávja nem vár a --More--
+    // után, így csak a jobb kéz üzenete marad látható
+    message_clear();
+    report_worn_rings();
+    ok = ok && is_message_bar_text("You are wearing nothing on right hand.");
+
+    // a gyűrű betűje és a neve utótag nélkül; a kő rögzítve, a típus ismeretlen
+    uint8_t stone = game.ring_stones[EQUIPMENT_TEST_RING];
+    uint8_t knowledge = game.ring_knowledge[EQUIPMENT_TEST_RING];
+    game.ring_stones[EQUIPMENT_TEST_RING] = 0;
+    game.ring_knowledge[EQUIPMENT_TEST_RING] = SUBTYPE_UNKNOWN;
+    game.worn_rings[HAND_RIGHT] = add_test_ring_to_pack(EQUIPMENT_TEST_RING);
+    message_clear();
+    report_worn_rings();
+    ok = ok && is_message_bar_text("You are wearing (c) an agate ring on right hand.");
+    game.ring_stones[EQUIPMENT_TEST_RING] = stone;
+    game.ring_knowledge[EQUIPMENT_TEST_RING] = knowledge;
+
     message_clear();
     clear_item_table();
     return ok;

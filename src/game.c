@@ -460,6 +460,9 @@ static bool execute_command(uint8_t code)
         case ']':
             report_worn_armor();
             return false;
+        case '=':
+            report_worn_rings();
+            return false;
         case 'c':
             execute_name_command(is_repeat);
             return false;
