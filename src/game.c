@@ -131,6 +131,7 @@ static bool is_repeatable_command(uint8_t code)
         case 'm':
         case 'q':
         case 'r':
+        case 't':
             return true;
         default:
             return false;

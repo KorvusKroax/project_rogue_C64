@@ -549,7 +549,7 @@ int test_throw_landing(uint16_t i)
 // a folyosó végén álló kestrelre dobott tőr megáll rajta; az első dobás felébreszti; találatnál a darab elfogy, „the dagger hits
 // the kestrel”, hibánál a szörny mezőjére vagy mellé esik, „the dagger misses the kestrel”; a köteg minden dobással eggyel kevesebb;
 // a bájital találata „you hit the kestrel”, illetve „you missed the kestrel”; a tesztfolyosó világos (a szobák nincsenek beállítva),
-// ezért a játékos látja a kestrelt
+// ezért a játékos látja a kestrelt; a szörnyhöz érő dobás a futást (és ugyanígy a számprefixes ismétlést) megállítja
 int test_throw_attack(uint16_t i)
 {
     game.seed = COMBAT_TEST_SEED;
@@ -574,9 +574,10 @@ int test_throw_attack(uint16_t i)
         uint8_t item_count = game.item_count;
         uint8_t count = get_item(daggers)->count;
         message_clear();
+        start_running(THROW_STEP_X, THROW_STEP_Y, false);
 
         throw_item(daggers, THROW_STEP_X, THROW_STEP_Y);
-        ok = ok && get_item(daggers)->count == count - 1 && (monster->flags & MONSTER_RUNNING);
+        ok = ok && get_item(daggers)->count == count - 1 && (monster->flags & MONSTER_RUNNING) && !is_running();
         if (monster->hit_points < hit_points) {
             is_hit_seen = true;
             ok = ok && game.item_count == item_count && count_floor_items() == 0 &&
