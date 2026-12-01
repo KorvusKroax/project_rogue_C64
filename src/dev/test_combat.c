@@ -640,6 +640,57 @@ int test_throw_xeroc(uint16_t i)
     return ok;
 }
 
+// ezen a szinten a dobott tőr mindig talál
+#define THROW_CONFUSION_TEST_LEVEL  EXPERIENCE_LEVEL_MAX
+
+// a tőr dobása jobbra, a sáv törlésével előtte
+static void throw_right(uint8_t daggers)
+{
+    message_clear();
+    throw_item(daggers, THROW_STEP_X, THROW_STEP_Y);
+}
+
+// a monster confusion után az első dobott találat összezavarja a folyosó végén álló kestrelt, és elsüti a CANHUH-t, ugyanúgy, mint
+// a közelharc (7.1): a három üzenet („the dagger hits the kestrel”, „your hands stop glowing red”, „the kestrel appears confused”)
+// nem fér a sávba, a tesztprogramban a --More-- nem vár, így az utolsó látszik; a második találat már nem zavar össze, üzenete sincs;
+// vakon a szörny „something”, és a „confused” üzenet elmarad, így a kéz üzenete is látszik
+int test_throw_monster_confusion(uint16_t i)
+{
+    game.seed = COMBAT_TEST_SEED;
+    save_test_program_screen();
+    put_throw_scene();
+    game.player.experience_level = THROW_CONFUSION_TEST_LEVEL;
+    put_combat_monster(COMBAT_TEST_MONSTER, THROW_TEST_END_X, COMBAT_PLAYER_Y);
+    struct Monster *monster = &game.monsters[0];
+    monster->hit_points = THROW_ATTACK_TEST_HIT_POINTS;
+    uint8_t daggers = give_test_item(ITEM_TYPE_WEAPON, WEAPON_DAGGER);
+    get_item(daggers)->count = THROW_ATTACK_TEST_COUNT;
+
+    game.can_confuse_monster = true;
+    throw_right(daggers);
+    bool ok =
+        (monster->flags & MONSTER_CONFUSED) &&
+        !game.can_confuse_monster &&
+        is_message_bar_text("The kestrel appears confused.");
+
+    monster->flags &= ~MONSTER_CONFUSED;
+    throw_right(daggers);
+    ok = ok && !(monster->flags & MONSTER_CONFUSED) && is_message_bar_text("The dagger hits the kestrel.");
+
+    game.can_confuse_monster = true;
+    game.timers[TIMER_BLINDNESS] = 1;
+    throw_right(daggers);
+    ok = ok &&
+        (monster->flags & MONSTER_CONFUSED) &&
+        is_message_bar_text("The dagger hits something. Your hands stop glowing red.");
+    game.timers[TIMER_BLINDNESS] = 0;
+
+    message_clear();
+    clear_combat_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
 // a repülés kirajzolásának tesztjéhez: a tesztfolyosó, és a játékos csomagjában egyetlen tőr; az indexe
 static uint8_t put_animation_test_scene(void)
 {

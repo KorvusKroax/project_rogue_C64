@@ -18,6 +18,7 @@ static const struct DevTest equipment_tests[] = {
     { "THROW-LANDING", test_throw_landing, 1 },
     { "THROW-ATTACK", test_throw_attack, 1 },
     { "THROW-XEROC", test_throw_xeroc, 1 },
+    { "THROW-CONFUSION", test_throw_monster_confusion, 1 },
     { "THROW-ANIMATION", test_throw_animation, 1 },
 };
 

@@ -95,6 +95,7 @@ int test_thrown_damage(uint16_t i);             // a dobott tárgy sebzése: íj
 int test_throw_landing(uint16_t i);             // a kötegből egy darab repül, címke nélkül, a kőzet és az ajtó előtt esik le; a kéz kiürül; ha nincs helye, elvész a saját szavával (J8); az átkozott használt tárgy és a betelt tárgytábla
 int test_throw_attack(uint16_t i);              // a szörnyön megáll a tárgy, felébreszti; találatnál elfogy, hibánál mellé esik; a fegyver és a nem fegyver üzenete
 int test_throw_xeroc(uint16_t i);               // az álcázott xeroc megállítja a tőrt (J12), az első dobás leleplezi, és a dobás eltalálhatja
+int test_throw_monster_confusion(uint16_t i);   // a monster confusion után az első dobott találat összezavarja a szörnyet, a közelharc üzeneteivel; a második már nem; vakon a „confused” üzenet elmarad
 int test_throw_animation(uint16_t i);           // a repülés mezőnként 2 képkockát vár, utána a sor a látott térkép; vakon, a nézőablakon kívül, az üzenetsáv alatt és jump_to_run_end melletti futás közben nem vár
 int test_player_armor(uint16_t i);              // a védelem a viselt páncélé, levéve a BASE_ARMOR; a státuszsorban a kezdő páncéllal Arm:4, levéve Arm:0; a protection gyűrűk modja levonódik, a státuszsorban is (J11), más modos gyűrűé nem; az Str az add strength gyűrűvel együtt, a legnagyobb erő nélküle (J42)
 int test_item_chances(uint16_t i);
