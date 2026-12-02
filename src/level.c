@@ -145,6 +145,11 @@ bool find_walkable_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
     return find_tile(room_index, FIND_FOR_PLAYER, x, y);
 }
 
+// innen a fájl végéig a szint létrehozása és benépesítése (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van, a
+// lépcsők kezelése kivételével: lemezműveletet egyik sem hív; a fenti mezőkeresés a fő régióban marad, mert játék közben is fut
+// (teleport, create monster)
+#pragma code(code_under_kernal)
+
 // járható mező szörny nélkül, nem a játékos helye: szörnynek
 static bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 {
@@ -346,11 +351,9 @@ static void choose_player_position(void)
     find_walkable_tile(ANY_ROOM, &game.player.x, &game.player.y);
 }
 
-// a generate_level és a new_level kódja (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van: lemezműveletet egyik sem
-// hív; a new_level is, mert a méretre fordítás a generate_level-t beleolvaszthatja
-#pragma code(code_under_kernal)
-
-void generate_level(void)
+// __noinline: a new_level-be olvasztva a benépesítés helyi változói a new_level keretébe kerülnének, és az enter_room üzeneteinek
+// lánca fölé tolnák a keretek tetejét: a fejlesztői buildben a dinamikus veremnek nem maradna elég hely (platform.c, stacksize)
+__noinline void generate_level(void)
 {
     if (game.dungeon_level > game.max_level) {
         game.max_level = game.dungeon_level;
