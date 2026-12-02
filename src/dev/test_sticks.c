@@ -464,7 +464,11 @@ int test_bolt_player(uint16_t i)
     uint8_t tries = 0;
     while (!(is_hit_seen && is_miss_seen) && tries < BOLT_TEST_TRIES_MAX) {
         int16_t hit_points = game.player.hit_points;
+        // a játékost érő saját sugár a futást (és a számprefixes ismétlést) nem állítja meg
+        start_running(1, 0, false);
         zap_bolt_from(STICK_COLD, BOLT_WALL_X - 1);
+        ok = ok && is_running();
+        stop_running();
         int16_t damage = hit_points - game.player.hit_points;
         if (damage > 0) {
             is_hit_seen = true;
@@ -508,18 +512,21 @@ int test_bolt_monster(uint16_t i)
     while (!(is_hit_seen && is_miss_seen) && tries < BOLT_TEST_TRIES_MAX) {
         monster->flags &= ~MONSTER_RUNNING;
         int16_t hit_points = monster->hit_points;
+        // a találat a futást (és ugyanígy a számprefixes ismétlést) megállítja, az elkerülés nem
+        start_running(1, 0, false);
         zap_bolt_from(STICK_LIGHTNING, STICK_PLAYER_X);
         int16_t damage = hit_points - monster->hit_points;
         ok = ok && (monster->flags & MONSTER_RUNNING);
         if (damage > 0) {
             is_hit_seen = true;
-            ok = ok && damage >= BOLT_DICE + 1 && damage <= BOLT_DICE * BOLT_SIDES + 1;
+            ok = ok && damage >= BOLT_DICE + 1 && damage <= BOLT_DICE * BOLT_SIDES + 1 && !is_running();
             ok = ok && is_message_bar_text("The bolt hits the kestrel.");
         } else {
             // a sugár továbbmegy, és a falról visszapattan; a 6. lépés előtt nem éri el a játékost
             is_miss_seen = true;
-            ok = ok && is_message_bar_text("The bolt whizzes past the kestrel. The bolt bounces.");
+            ok = ok && is_running() && is_message_bar_text("The bolt whizzes past the kestrel. The bolt bounces.");
         }
+        stop_running();
         tries++;
     }
     ok = ok && is_hit_seen && is_miss_seen;
