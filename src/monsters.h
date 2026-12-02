@@ -93,6 +93,10 @@ uint8_t choose_monster_type(bool wandering);
 // a mezőn nem állhat másik szörny
 uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y);
 
+// a polymorph pálca: a szörny egy véletlen típus ('A'..'Z', a régi is lehet) új szörnyeként, a mélység szerinti statokkal, alvó flagekkel
+// (aggravate monster gyűrűvel ébren); a helye, az alatta lévő jel és a csomagja marad; nem rajzol
+void polymorph_monster(struct Monster *monster);
+
 // új szörny a mélységhez illő véletlen típussal; betelt táblánál nincs dobás, NO_MONSTER
 uint8_t generate_monster(bool wandering, uint8_t x, uint8_t y);
 

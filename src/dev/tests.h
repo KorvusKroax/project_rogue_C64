@@ -162,6 +162,9 @@ int test_hallucinated_colors(uint16_t i);       // hallucinálva az üzenetek sz
 int test_monster_confusion_hit(uint16_t i);     // a monster confusion után az első találat összezavarja a szörnyet, a két üzenettel; vakon csak az elsővel; ha a szörny meghal, a második elmarad
 int test_zap_item(uint16_t i);                  // a `z`: a `*` lista csak pálca; nem pálcára „you can't zap with that!”, nem visz időt, a tárgy marad; üres pálcánál „nothing happens”, időbe kerül, a töltés 0 marad és a pálca is; különben a töltés eggyel fogy; a nothing pálca nem azonosítódik
 int test_light_stick(uint16_t i);               // a light pálca: sötét szobában a szoba világos lesz és kirajzolódik, ajtón állva is; világos szobában is az üzenet; folyosón „the corridor glows and then fades”; mindig azonosítódik
+int test_stick_monster_path(uint16_t i);        // az első szörnyig ható pálca a szoba távoli szörnyéig ér, az ajtón át a folyosóig is, a falon nem megy át; az álcázott xeroc megállítja (J12), mögé nem ér el
+int test_stick_monster_effects(uint16_t i);     // invisibility, cancellation, polymorph (a helye, a jel alatta, a csomag marad, elalszik, látható új szörnynél azonosítódik), haste és slow monster (a sebesség, felébred, a fogva tartás megszűnik, a slow után a következő körben lép), teleport away (a szoba másik mezőjére, fut, a fogva tartás marad) és teleport to (a játékos mellé)
+int test_stick_flytrap(uint16_t i);             // a Venus flytrap a haste és a slow monster után is fogva tartja a játékost, a többi pálca után elengedi (J4)
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

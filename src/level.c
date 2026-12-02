@@ -145,16 +145,15 @@ bool find_walkable_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
     return find_tile(room_index, FIND_FOR_PLAYER, x, y);
 }
 
-// innen a fájl végéig a szint létrehozása és benépesítése (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van, a
-// lépcsők kezelése kivételével: lemezműveletet egyik sem hív; a fenti mezőkeresés a fő régióban marad, mert játék közben is fut
-// (teleport, create monster)
-#pragma code(code_under_kernal)
-
-// járható mező szörny nélkül, nem a játékos helye: szörnynek
-static bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
+bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 {
     return find_tile(room_index, FIND_FOR_MONSTER, x, y);
 }
+
+// innen a fájl végéig a szint létrehozása és benépesítése (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van, a
+// lépcsők kezelése kivételével: lemezműveletet egyik sem hív; a fenti mezőkeresés a fő régióban marad, mert játék közben is fut
+// (teleport, create monster, teleport away)
+#pragma code(code_under_kernal)
 
 // a szörny kezdő tárgya (give_pack): a legmélyebb elért szinten a típus carry értékének százalékos esélyével egy véletlen tárgy
 // a csomagjába; kimarad, ha betelt a tárgytábla

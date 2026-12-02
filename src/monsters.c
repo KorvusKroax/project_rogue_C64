@@ -217,19 +217,14 @@ static uint16_t calculate_experience_bonus(uint8_t level, int16_t max_hit_points
     return bonus;
 }
 
-uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
+// a szörny típusa és a típus szerinti, a mélységtől függő statjai, flagjei (alvó), álcája; a célpontja a játékos (new_monster); a helye,
+// a szobája, az alatta lévő jel és a csomagja nem változik
+static void set_monster_type(struct Monster *monster, uint8_t type)
 {
-    uint8_t index = allocate_monster();
-    if (index == NO_MONSTER) return NO_MONSTER;
-
     const struct MonsterType *type_data = &monster_types[type - 'A'];
-    struct Monster *monster = get_monster(index);
     uint8_t depth_bonus = game.dungeon_level > AMULET_LEVEL ? game.dungeon_level - AMULET_LEVEL : 0;
     int16_t armor = type_data->armor - depth_bonus;
 
-    monster->x = x;
-    monster->y = y;
-    monster->room = get_room_at(x, y);
     monster->type = type;
     monster->experience_level = type_data->experience_level + depth_bonus;
     monster->max_hit_points = ROLL(monster->experience_level, MONSTER_HIT_DIE_SIDES);
@@ -241,10 +236,22 @@ uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
     if (game.dungeon_level >= HASTED_MONSTER_DEPTH) {
         monster->flags |= MONSTER_HASTED;
     }
-    monster->character_below = get_seen_character(x, y);
     monster->destination_item = DESTINATION_PLAYER;
-    monster->first_pack_item = 0;
     monster->disguise = type == 'X' ? choose_random_thing_character() : type;
+}
+
+uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
+{
+    uint8_t index = allocate_monster();
+    if (index == NO_MONSTER) return NO_MONSTER;
+
+    struct Monster *monster = get_monster(index);
+    monster->x = x;
+    monster->y = y;
+    monster->room = get_room_at(x, y);
+    set_monster_type(monster, type);
+    monster->character_below = get_seen_character(x, y);
+    monster->first_pack_item = 0;
 
     add_map_flags(x, y, TILE_MONSTER);
     // aggravate monster gyűrűvel az új szörny azonnal ébren van; a rekord címe a táblából jön, nem egy hívás eredményéből
@@ -253,6 +260,14 @@ uint8_t create_monster(uint8_t type, uint8_t x, uint8_t y)
         start_monster_running(&game.monsters[index - 1]);
     }
     return index;
+}
+
+void polymorph_monster(struct Monster *monster)
+{
+    set_monster_type(monster, choose_random_monster_letter());
+    if (is_wearing_ring(RING_AGGRAVATE_MONSTER)) {
+        start_monster_running(monster);
+    }
 }
 
 uint8_t generate_monster(bool wandering, uint8_t x, uint8_t y)

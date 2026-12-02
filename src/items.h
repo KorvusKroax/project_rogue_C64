@@ -107,8 +107,15 @@
 #define RING_MAINTAIN_ARMOR     13
 
 // a külön kezelt pálcatípusok: a pálcák esélytáblájának (stick_chances) indexei
-#define STICK_LIGHT    0
-#define STICK_NOTHING  10                       // hatása nincs, csak a töltése fogy
+#define STICK_LIGHT          0
+#define STICK_INVISIBILITY   1
+#define STICK_POLYMORPH      5
+#define STICK_HASTE_MONSTER  7
+#define STICK_SLOW_MONSTER   8
+#define STICK_NOTHING        10                 // hatása nincs, csak a töltése fogy
+#define STICK_TELEPORT_AWAY  11
+#define STICK_TELEPORT_TO    12
+#define STICK_CANCELLATION   13
 
 #define FRUIT_CHANCE_DIVISOR  10                // az étel 1 / FRUIT_CHANCE_DIVISOR eséllyel gyümölcs, különben adag (default: 10)
 

@@ -196,9 +196,7 @@ static void pick_up_destination_item(struct Monster *monster)
     monster->destination_item = choose_monster_destination(monster);
 }
 
-// a szörny az x, y mezőre lép, ha az nem a saját mezője: a régi mezőn az emléke jelenik meg, az új mezőnek új emléke lesz;
-// végül a jele kirajzolódik, ha a játékos látja, szörnyérzékeléssel különben a típusa inverzen (relocate)
-static void relocate_monster(struct Monster *monster, uint8_t x, uint8_t y)
+void relocate_monster(struct Monster *monster, uint8_t x, uint8_t y)
 {
     if (x != monster->x || y != monster->y) {
         draw_tile(monster->x, monster->y, monster->character_below);

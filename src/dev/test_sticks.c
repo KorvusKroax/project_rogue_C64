@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../explore.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
@@ -173,6 +174,163 @@ int test_light_stick(uint16_t i)
     game.player.room = ROOM_COUNT;
     ok = ok && is_light_zapped(STICK_PLAYER_X, STICK_PLAYER_Y, "The corridor glows and then fades.");
     ok = ok && (game.rooms[0].flags & ROOM_DARK) && get_seen_character(STICK_FAR_X, STICK_FAR_Y) == CHAR_SOLID_ROCK;
+
+    clear_stick_scene();
+    return ok;
+}
+
+#define STICK_TEST_MONSTER  'K'
+#define STICK_PASSAGE_NUMBER  1                 // a jelenet folyosómezői az első folyosórendszerben (game.rooms[ROOM_COUNT])
+
+// folyosómező a szobán kívül, az első folyosórendszerben
+static void put_test_passage(uint8_t x, uint8_t y)
+{
+    set_map_character(x, y, CHAR_PASSAGE);
+    add_map_flags(x, y, TILE_PASSAGE | STICK_PASSAGE_NUMBER);
+}
+
+// új próbaszörny az x, y mezőn; az eredmény a rekordja
+static struct Monster *put_test_monster(uint8_t type, uint8_t x, uint8_t y)
+{
+    return get_monster(create_monster(type, x, y));
+}
+
+// egy új which pálca elsütése a step_x, step_y irányba
+static void zap_new_stick(uint8_t which, int8_t step_x, int8_t step_y)
+{
+    message_clear();
+    zap_stick(add_stick_to_pack(which, ZAP_TEST_CHARGES), step_x, step_y);
+}
+
+int test_stick_monster_path(uint16_t i)
+{
+    // a szobában a távoli szörnyig ér
+    put_stick_scene(0);
+    struct Monster *monster = put_test_monster(STICK_TEST_MONSTER, STICK_ROOM_X + STICK_ROOM_WIDTH - 2, STICK_PLAYER_Y);
+    zap_new_stick(STICK_CANCELLATION, 1, 0);
+    bool ok = (monster->flags & MONSTER_CANCELLED) != 0;
+
+    // az ajtón átmegy, a folyosón álló szörnyig
+    put_stick_scene(0);
+    put_test_passage(STICK_ROOM_X - 1, STICK_DOOR_Y);
+    put_test_passage(STICK_ROOM_X - 2, STICK_DOOR_Y);
+    monster = put_test_monster(STICK_TEST_MONSTER, STICK_ROOM_X - 2, STICK_DOOR_Y);
+    zap_new_stick(STICK_CANCELLATION, -1, 0);
+    ok = ok && (monster->flags & MONSTER_CANCELLED);
+
+    // a falon nem megy át
+    put_stick_scene(0);
+    uint8_t beyond_wall_y = STICK_ROOM_Y + STICK_ROOM_HEIGHT;
+    put_test_passage(STICK_PLAYER_X, beyond_wall_y);
+    monster = put_test_monster(STICK_TEST_MONSTER, STICK_PLAYER_X, beyond_wall_y);
+    zap_new_stick(STICK_CANCELLATION, 0, 1);
+    ok = ok && !(monster->flags & MONSTER_CANCELLED);
+
+    // az álcázott xeroc megállítja (J12), és a cancellation leveszi az álcáját; a mögötte álló szörnyig nem ér el
+    put_stick_scene(0);
+    struct Monster *xeroc = put_test_monster('X', STICK_PLAYER_X + 2, STICK_PLAYER_Y);
+    monster = put_test_monster(STICK_TEST_MONSTER, STICK_PLAYER_X + 3, STICK_PLAYER_Y);
+    ok = ok && xeroc->disguise != 'X';
+    zap_new_stick(STICK_CANCELLATION, 1, 0);
+    ok = ok && (xeroc->flags & MONSTER_CANCELLED) && xeroc->disguise == 'X' && !(monster->flags & MONSTER_CANCELLED);
+
+    clear_stick_scene();
+    return ok;
+}
+
+// a próbaszörny a játékostól jobbra, a második mezőn, a világos szobában; a képernyőn a betűje, alatta padló
+static struct Monster *put_visible_test_monster(void)
+{
+    uint8_t x = STICK_PLAYER_X + 2;
+    struct Monster *monster = put_test_monster(STICK_TEST_MONSTER, x, STICK_PLAYER_Y);
+    monster->character_below = CHAR_FLOOR;
+    draw_tile(x, STICK_PLAYER_Y, STICK_TEST_MONSTER);
+    return monster;
+}
+
+int test_stick_monster_effects(uint16_t i)
+{
+    // invisibility: láthatatlan lesz, a helyén a padló látszik, és nem ébred fel
+    put_stick_scene(0);
+    struct Monster *monster = put_visible_test_monster();
+    zap_new_stick(STICK_INVISIBILITY, 1, 0);
+    bool ok = (monster->flags & MONSTER_INVISIBLE) && !(monster->flags & MONSTER_RUNNING);
+    ok = ok && get_seen_character(monster->x, monster->y) == CHAR_FLOOR;
+
+    // cancellation: a láthatatlanság megszűnik, újra látszik
+    zap_new_stick(STICK_CANCELLATION, 1, 0);
+    ok = ok && !(monster->flags & (MONSTER_INVISIBLE | MONSTER_RUNNING)) && (monster->flags & MONSTER_CANCELLED);
+    ok = ok && get_seen_character(monster->x, monster->y) == STICK_TEST_MONSTER;
+
+    // polymorph: a helye, az alatta lévő jel és a csomagja marad, elalszik; csak akkor azonosítódik, ha az új szörny látható
+    put_stick_scene(0);
+    monster = put_visible_test_monster();
+    uint8_t pack_item = create_item(ITEM_TYPE_FOOD, FOOD_RATION);
+    insert_item_after(&monster->first_pack_item, NO_ITEM, pack_item);
+    monster->flags |= MONSTER_RUNNING;
+    uint8_t x = monster->x;
+    zap_new_stick(STICK_POLYMORPH, 1, 0);
+    ok = ok && monster->x == x && monster->y == STICK_PLAYER_Y && monster->character_below == CHAR_FLOOR;
+    ok = ok && monster->first_pack_item == pack_item && !(monster->flags & MONSTER_RUNNING);
+    bool is_visible = is_monster_visible(monster);
+    ok = ok && (game.stick_knowledge[STICK_POLYMORPH] == SUBTYPE_IDENTIFIED) == is_visible;
+    ok = ok && get_seen_character(x, STICK_PLAYER_Y) == (is_visible ? monster->disguise : CHAR_FLOOR);
+
+    // haste monster: a lassított szörny csak normál lesz, a normál gyorsított; felébred, a fogva tartás megszűnik
+    put_stick_scene(0);
+    monster = put_visible_test_monster();
+    monster->flags |= MONSTER_SLOW | MONSTER_HELD;
+    zap_new_stick(STICK_HASTE_MONSTER, 1, 0);
+    ok = ok && !(monster->flags & (MONSTER_SLOW | MONSTER_HASTED | MONSTER_HELD)) && (monster->flags & MONSTER_RUNNING);
+    zap_new_stick(STICK_HASTE_MONSTER, 1, 0);
+    ok = ok && (monster->flags & MONSTER_HASTED);
+
+    // slow monster: a gyorsított csak normál lesz, a normál lassított; a következő körben lép, felébred
+    monster->flags = (monster->flags | MONSTER_HELD) & ~(MONSTER_SLOW_TURN | MONSTER_RUNNING);
+    zap_new_stick(STICK_SLOW_MONSTER, 1, 0);
+    ok = ok && !(monster->flags & (MONSTER_SLOW | MONSTER_HASTED | MONSTER_HELD));
+    ok = ok && (monster->flags & (MONSTER_SLOW_TURN | MONSTER_RUNNING)) == (MONSTER_SLOW_TURN | MONSTER_RUNNING);
+    monster->flags &= ~MONSTER_SLOW_TURN;
+    zap_new_stick(STICK_SLOW_MONSTER, 1, 0);
+    ok = ok && (monster->flags & (MONSTER_SLOW | MONSTER_SLOW_TURN)) == (MONSTER_SLOW | MONSTER_SLOW_TURN);
+
+    // teleport away: a szoba egy másik mezőjére kerül (nem a játékoséra), és a játékos felé fut; a fogva tartás marad
+    put_stick_scene(0);
+    monster = put_visible_test_monster();
+    monster->flags |= MONSTER_HELD;
+    x = monster->x;
+    zap_new_stick(STICK_TELEPORT_AWAY, 1, 0);
+    ok = ok && (monster->x != x || monster->y != STICK_PLAYER_Y) && (monster->x != STICK_PLAYER_X || monster->y != STICK_PLAYER_Y);
+    ok = ok && monster->x > STICK_ROOM_X && monster->x < STICK_ROOM_X + STICK_ROOM_WIDTH - 1;
+    ok = ok && monster->y > STICK_ROOM_Y && monster->y < STICK_ROOM_Y + STICK_ROOM_HEIGHT - 1;
+    ok = ok && (get_map_flags(monster->x, monster->y) & TILE_MONSTER) && !(get_map_flags(x, STICK_PLAYER_Y) & TILE_MONSTER);
+    ok = ok && (monster->flags & (MONSTER_RUNNING | MONSTER_HELD)) == (MONSTER_RUNNING | MONSTER_HELD);
+    ok = ok && monster->destination_item == DESTINATION_PLAYER;
+
+    // teleport to: a játékos mellé, a lövés irányába
+    put_stick_scene(0);
+    monster = put_visible_test_monster();
+    zap_new_stick(STICK_TELEPORT_TO, 1, 0);
+    ok = ok && monster->x == STICK_PLAYER_X + 1 && monster->y == STICK_PLAYER_Y && (monster->flags & MONSTER_RUNNING);
+    ok = ok && (get_map_flags(STICK_PLAYER_X + 1, STICK_PLAYER_Y) & TILE_MONSTER);
+
+    clear_stick_scene();
+    return ok;
+}
+
+#define FLYTRAP_TEST_GRIP  3                    // a szorítás a próba előtt
+
+int test_stick_flytrap(uint16_t i)
+{
+    // a sebességet változtató pálca nem engedi el a játékost, a többi igen (J4)
+    put_stick_scene(0);
+    put_test_monster('F', STICK_PLAYER_X + 1, STICK_PLAYER_Y);
+    game.flytrap_grip = FLYTRAP_TEST_GRIP;
+    zap_new_stick(STICK_HASTE_MONSTER, 1, 0);
+    zap_new_stick(STICK_SLOW_MONSTER, 1, 0);
+    bool ok = game.flytrap_grip == FLYTRAP_TEST_GRIP;
+    zap_new_stick(STICK_INVISIBILITY, 1, 0);
+    ok = ok && game.flytrap_grip == 0;
 
     clear_stick_scene();
     return ok;

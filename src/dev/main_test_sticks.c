@@ -7,6 +7,9 @@
 static const struct DevTest stick_tests[] = {
     { "ZAP", test_zap_item, 1 },
     { "LIGHT", test_light_stick, 1 },
+    { "MONSTER-PATH", test_stick_monster_path, 1 },
+    { "MONSTER-STICKS", test_stick_monster_effects, 1 },
+    { "STICK-FLYTRAP", test_stick_flytrap, 1 },
 };
 
 int main(void)
