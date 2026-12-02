@@ -101,6 +101,11 @@ extern const char text_vanishes_as_it_hits[];       // \1: a tárgy szava: a feg
 extern const char text_food_kind[];
 extern const char text_armor_kind[];
 extern const char text_amulet_kind[];
+extern const char text_item_purpose_zap[];
+extern const char text_cant_zap[];
+extern const char text_nothing_happens[];
+extern const char text_corridor_glows[];
+extern const char text_room_is_lit[];               // \1: a szín
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

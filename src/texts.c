@@ -86,6 +86,11 @@ const char text_vanishes_as_it_hits[] = "the \1 vanishes as it hits the ground";
 const char text_food_kind[] = "food";
 const char text_armor_kind[] = "armor";
 const char text_amulet_kind[] = "amulet";
+const char text_item_purpose_zap[] = "zap with";
+const char text_cant_zap[] = "you can't zap with that!";
+const char text_nothing_happens[] = "nothing happens";
+const char text_corridor_glows[] = "the corridor glows and then fades";
+const char text_room_is_lit[] = "the room is lit by a shimmering \1 light";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";

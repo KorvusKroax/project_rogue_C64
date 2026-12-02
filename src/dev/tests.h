@@ -160,6 +160,8 @@ int test_create_monster(uint16_t i);            // a create monster csak járhat
 int test_food_detection(uint16_t i);            // a food detection csak a padló ételére azonosítódik, és ekkor az étel-képernyő megjelenik; különben „your nose tingles”
 int test_hallucinated_colors(uint16_t i);       // hallucinálva az üzenetek színe véletlen bájitalszín
 int test_monster_confusion_hit(uint16_t i);     // a monster confusion után az első találat összezavarja a szörnyet, a két üzenettel; vakon csak az elsővel; ha a szörny meghal, a második elmarad
+int test_zap_item(uint16_t i);                  // a `z`: a `*` lista csak pálca; nem pálcára „you can't zap with that!”, nem visz időt, a tárgy marad; üres pálcánál „nothing happens”, időbe kerül, a töltés 0 marad és a pálca is; különben a töltés eggyel fogy; a nothing pálca nem azonosítódik
+int test_light_stick(uint16_t i);               // a light pálca: sötét szobában a szoba világos lesz és kirajzolódik, ajtón állva is; világos szobában is az üzenet; folyosón „the corridor glows and then fades”; mindig azonosítódik
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

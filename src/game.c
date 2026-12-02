@@ -27,6 +27,7 @@
 #include "player.h"
 #include "state.h"
 #include "status.h"
+#include "sticks.h"
 #include "texts.h"
 #include "timers.h"
 
@@ -402,6 +403,19 @@ static bool execute_throw_command(bool is_repeat)
     return index != NO_ITEM && throw_item(index, direction_steps_x[direction_index], direction_steps_y[direction_index]);
 }
 
+// z + irány: pálca elsütése (zap_stick); az irány előbb, minden pálcánál, mint az eredetiben; igaz, ha időt vitt
+static bool execute_zap_command(bool is_repeat)
+{
+    uint8_t direction_index = get_command_direction(is_repeat);
+    if (direction_index == DIRECTION_COUNT) return false;
+    // az üres csomag és az elfogyott tárgy időbe kerül
+    if (report_missing_command_item(is_repeat)) return true;
+
+    uint8_t index = get_command_item(is_repeat, text_item_purpose_zap, PACK_FILTER_STICK);
+    // egy kifejezésben, mint a lerakásnál (README, Oscar64-hibák, 14.)
+    return index != NO_ITEM && zap_stick(index, direction_steps_x[direction_index], direction_steps_y[direction_index]);
+}
+
 // c: a tárgy vagy a típusa elnevezése (name_item); nem visz időt, az üres csomag és az elfogyott tárgy sem
 static void execute_name_command(bool is_repeat)
 {
@@ -482,6 +496,8 @@ static bool execute_command(uint8_t code)
             return execute_read_command(is_repeat);
         case 't':
             return execute_throw_command(is_repeat);
+        case 'z':
+            return execute_zap_command(is_repeat);
         case ')':
             report_wielded_item();
             return false;

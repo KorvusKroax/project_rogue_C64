@@ -75,6 +75,7 @@ void use_up_pack_item(uint8_t index);
 #define PACK_FILTER_SCROLL    5                 // a tekercsek (`r`)
 #define PACK_FILTER_RING_OR_STICK  6            // a gyűrűk és a pálcák (identify ring, wand or staff)
 #define PACK_FILTER_RING      7                 // a gyűrűk (`P`)
+#define PACK_FILTER_STICK     8                 // a pálcák és a botok (`z`)
 
 struct Item;
 bool is_item_in_filter(const struct Item *item, uint8_t filter);   // a tárgy átjut-e a csomaglista szűrőjén
