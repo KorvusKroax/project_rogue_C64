@@ -127,7 +127,7 @@ fire_bolt(origin, dir, name /* "bolt" | "flame" | "ice" */):
        if !save_throw_magic(monster):
           used = true
           if name == "flame" and monster is 'D': "the flame bounces off the dragon" (nincs sebzés)
-          else: hit_monster(dobott fegyverként: 6x6 sebzés, +100 találat)  // gyakorlatilag mindig talál; J6: kié a támadás
+          else: hit_monster(dobott fegyverként: 6x6 sebzés, +100 találat)  // így mindig talál (az elkerülés a mentődobás); J6: kié a támadás
        else:
           if origin == player: runto(monster)
           "the <name> whizzes past <monster>"
@@ -141,10 +141,11 @@ fire_bolt(origin, dir, name /* "bolt" | "flame" | "ice" */):
 ```
 A sugár egy körben legfeljebb egyszer hat valakire, utána a „cél” felváltva szörny/játékos. A játékos sugara csak visszapattanás után találhatja el a játékost; a sárkányé először a játékost.
 - A pattanás a képernyőjel alapján történik: ' ' (kő, rejtett folyosó), `|`, `-` és ajtó.
-- A **játékos** sugara a szörnyet a játékos dobott támadásaként éri (`fight`): a játékos erő-bónusza számít, a CANHUH hatás elsül, a szörny halálakor a játékos kapja az XP-t. Üzenet: „the <bolt|flame|ice> hits <szörny>”.
-- A **sárkány** (vagy bármely szörny) sugara egy szörnyet erő-bónusz nélkül (`str_plus`/`add_dam` = 0, mint a szörnyek támadásainál, [7.1](#71-közelharci-találat)) talál; a CANHUH nem sül el, és ha a szörny meghal, senki nem kap XP-t (a halál üzenete és a tárgyak leesése a szokásos, 6.8).
+- A **játékos** sugara a szörnyet a játékos dobott támadásaként éri (`fight`): a szörny felébred (runto), az álcázott xeroc lelepleződik ([7.1](#71-közelharci-találat)), a játékos erő-bónusza számít, a CANHUH hatás elsül, a szörny halálakor a játékos kapja az XP-t. Üzenet: „the <bolt|flame|ice> hits <szörny>”. A számprefixes ismétlést csak ez a lefutott találat szakítja meg ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)); ha a szörny ellenáll („whizzes past”), vagy a visszapattant sugár a játékost éri, az ismétlés folytatódik.
+- A **sárkány** (vagy bármely szörny) sugara egy szörnyet erő-bónusz nélkül (`str_plus`/`add_dam` = 0, mint a szörnyek támadásainál, [7.1](#71-közelharci-találat)) talál. A szörny ugyanúgy felébred (runto), és az álcázott xeroc lelepleződik, mint a játékos sugaránál; a CANHUH viszont nem sül el. Ha a szörny meghal, senki nem kap XP-t, és szintlépés-ellenőrzés sincs; a „you have defeated” helyett véletlenszerűen „<szörny> dies” vagy „<szörny> is burnt to a crisp” jelenik meg (a név a 7.7 szerint), a tárgyak leesése a szokásos ([6.8](06_szornyek.md#68-szörny-halála)). Szörnyet a játékoson kívül csak a sárkány lángja ölhet meg, ezért a szöveg mindig a lángra illik.
+- **Animáció:** előtte a függő változások (a játékos lépése, a már lépett szörnyek) a `show_map_changes`-szel kikerülnek a képernyőre, mert a sárkánytűz a szörnyek körében, a játékos lépése után jön. A sugár jelei közvetlenül a videomemóriába kerülnek, a SCREEN réteg nem változik; a hatások (sebzés, halál, leeső tárgyak) a szokásos módon a SCREEN-be íródnak, és a végén a sugár útja a SCREEN-ből áll vissza, így már a hatások utáni állapotot mutatja. Az időzítés a [10.6](10_platform.md#106-időzítés) szerint; a nézőablakon kívüli és az üzenetsáv által takart lépések nem rajzolódnak, `jump_to_run_end` melletti ismétléskor nincs animáció ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)).
 
-> **C64-javítás (J6):** *eredetileg* minden szörnyet érő sugár a játékos támadásaként futott le, akkor is, ha a sárkány visszapattant lángja talált el egy másik szörnyet: ilyenkor is a játékos erő-bónusza számított, a CANHUH elsült, és a játékos kapta az XP-t.
+> **C64-javítás (J6):** *eredetileg* minden szörnyet érő sugár a játékos támadásaként futott le, akkor is, ha a sárkány visszapattant lángja talált el egy másik szörnyet: ilyenkor is a játékos erő-bónusza számított, a CANHUH elsült, a játékos kapta az XP-t, és „you have defeated <szörny>” jelent meg.
 
 ## 7.7 Harci üzenetek
 ```

@@ -177,15 +177,15 @@ Két kéz (bal/jobb). Átkozott nem vehető le.
 ## 8.7 Pálcák/botok (`z`)
 | # | név | esély | érték | hatás |
 | --- | --- | --- | --- | --- |
-| 0 | light | 12 | 250 | sötét szobában DARK le, szoba kirajzolva; folyosón „the corridor glows and then fades” |
+| 0 | light | 12 | 250 | szobában (ajtón állva is, a világos szobában is): DARK le, a szoba kirajzolódik (`enter_room`), „the room is lit by a shimmering <blue> light”; folyosón „the corridor glows and then fades” |
 | 1 | invisibility | 6 | 5 | első szörny a sugár útjában: ISINVIS |
 | 2 | lightning | 3 | 330 | fire_bolt "bolt" |
 | 3 | fire | 3 | 330 | fire_bolt "flame" |
 | 4 | cold | 3 | 330 | fire_bolt "ice" |
 | 5 | polymorph | 15 | 310 | első szörny: `new_monster` a 26 típus közül egyenletesen (a régi típus is lehet), teljesen új statokkal és flagekkel – ezért **elalszik** (nincs ISRUN); tárgyait megtartja; csak akkor azonosítódik, ha az új szörny látható |
-| 6 | magic missile | 10 | 170 | lövedék, a dobott tárgy mozgásával (falig/szörnyig, J12); ha szörnyet ér és az !save_throw_magic: dobott támadás +100 találattal (gyakorlatilag mindig talál), sebzés 1d4 + 1 + add_dam[str] + kézben lévő fegyver dplus (a fegyver hplus-a is hozzáadódik); kézben tartott fegyver nélkül 1d4 + 1 + add_dam[str] (J9). Egyébként „the missile vanishes with a puff of smoke” (J17) |
-| 7 | haste monster | 10 | 5 | ISRUN; ha ISSLOW: le, különben ISHASTE |
-| 8 | slow monster | 11 | 350 | ISRUN; ha ISHASTE: le, különben ISSLOW |
+| 6 | magic missile | 10 | 170 | lövedék `*` jellel, a dobott tárgy mozgásával ([7.4](07_harc.md#74-hajítás-t): falig, ajtóig, szörnyig, J12); ha szörnyet ér és az !save_throw_magic: dobott támadás +100 találattal (így mindig talál; az elkerülés a mentődobáson múlik), sebzés 1d4 + 1 + add_dam[str] + kézben lévő fegyver dplus (a fegyver hplus-a is hozzáadódik); kézben tartott fegyver nélkül 1d4 + 1 + add_dam[str] (J9). A találat üzenete „you hit <szörny>” (a lövedék nem fegyver; változatok nélkül, 7.7). Egyébként „the missile vanishes with a puff of smoke” (J17); ha a szörny állt ellen, nem ébred fel |
+| 7 | haste monster | 10 | 5 | első szörny: runto (ISRUN, ISHELD le, dest újra, [6.4](06_szornyek.md#64-ébresztés)); ha ISSLOW: le, különben ISHASTE |
+| 8 | slow monster | 11 | 350 | első szörny: runto; ha ISHASTE: le, különben ISSLOW, és a szörny a következő körben lép (`turn` be, [6.6](06_szornyek.md#66-mozgás)) |
 | 9 | drain life | 9 | 300 | ha hpt < 2: „you are too weak to use it”, nincs töltésfogyás. Célpontok: szobában a szoba összes szörnye; folyosón az **egész összefüggő folyosórendszer** szörnyei és az ahhoz tartozó ajtókon állók ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)); ajtón állva a szoba és a folyosó is. Ha nincs célpont: „you have a tingling feeling” (a töltés fogy). Ha van: `hpt /= 2`; minden célpont `hpt / n`-t veszít (a *maradék* hp-ból számolva), aki túléli, runto |
 | 10 | nothing | 1 | 5 | – |
 | 11 | teleport away | 6 | 340 | első szörny: find_floor(null, monster), de nem a játékos mezője; ISRUN, dest = játékos |
@@ -198,16 +198,19 @@ init_stick(stick):
   // sebzés (nem tárolt; bot vagy pálca az anyagából, 8.8): bot közelharcban 2x3, pálca 1x1; dobva mindkettő 1x1
 
 zap():
-  stick = ask_item(STICK); dir = ask_direction (ha kell)
+  dir = ask_direction()             // 4.2.2: minden pálcánál, a tárgy előtt; ESC: nincs idő
+  stick = ask_item(STICK)
   if stick.arm == 0: "nothing happens"; return TIME  // a pálca nem tűnik el
   hatás; stick.arm--
-  "első szörny az útban": a sugár a játékostól indul dir irányba, falig/ajtóig; az első szörnyön megáll
-                          (a mező F_MONST flagje szerint, így az álcázott Xeroc is megállítja, J12)
+  "első szörny az útban": a keresés a játékostól indul dir irányba, és a nem járható jelnél (kőzet, rejtett folyosó, fal)
+                          vagy az első szörnyön áll meg; az ajtón átmegy (az eredeti step_ok szerint)
+                          (a szörny a mező F_MONST flagje szerint, így az álcázott Xeroc is megállítja, J12)
   ha a célpont Venus flytrap (invisibility/polymorph/teleport away/to/cancellation): player.ISHELD le; flytrap_grip = 0 (J4)
 ```
 - Nem pálcára: „you can't zap with that!” (nem visz időt).
 - Azonosítódik: light (folyosón is), magic missile, lightning/fire/cold mindig; polymorph, ha az új szörny látható. Nem azonosítódik: invisibility, haste/slow monster, drain life, nothing, teleport away/to, cancellation.
 - Az invisibility, polymorph és cancellation nem ébreszti fel a szörnyet. A teleport away/to ISRUN-t ad, de a Hold monster okozta ISHELD-et nem törli.
+- A polymorph után a szörny a táblában a helyén marad. *Eredetileg* a láncolt listából kivéve a lista elejére, a legújabbak közé került, így a következő körökben elsőként cselekedett; a sorrend csak azt dönti el, ki lép előbb egy körön belül, a játékban gyakorlatilag nem érzékelhető.
 
 > **C64-javítás (J9):** *eredetileg* kézben tartott fegyver nélkül a magic missile nem sebzett (a lövedéknek csak dobott sebzése volt, ami csak kilövő fegyverrel érvényes, a kézi sebzése pedig üres), csak felébresztette a szörnyet. Most fegyver nélkül a fegyver bónuszai maradnak el, a lövedék alapsebzése (1d4 + 1 + add_dam[str]) megmarad.
 

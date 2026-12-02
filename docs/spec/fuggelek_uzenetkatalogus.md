@@ -153,10 +153,13 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | light – szobában | the room is lit by a shimmering <blue> light |
 | drain life – túl gyenge | you are too weak to use it |
 | drain life – nincs célpont | you have a tingling feeling |
+| magic missile – találat | you hit <szörny> |
 | magic missile – mellé | the missile vanishes with a puff of smoke |
 | sugár visszapattan | the <bolt/flame/ice> bounces |
 | láng a sárkányon | the flame bounces off the dragon |
+| sugár eltalálja a szörnyet | the <bolt> hits <szörny> |
 | sugár elkerüli a szörnyet | the <bolt> whizzes past <szörny> |
+| a sárkány lángja megöli a szörnyet (J6), véletlenszerűen | <szörny> dies / <szörny> is burnt to a crisp |
 | sugár eltalálja a játékost | you are hit by the <bolt> |
 | sugár elkerüli a játékost | the <bolt> whizzes by you |
 

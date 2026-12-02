@@ -36,6 +36,35 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 | `$E000–$FFF9` | KERNAL ROM, játék közben kilapozva; alatta RAM: a KERNAL alatti kód és a `$D000–$DFFF` alá nem fért szövegek (lásd lent) |
 | `$FFFA–$FFFF` | KERNAL ROM; alatta RAM: az NMI-, RESET- és IRQ-vektor, játék közben ezek érvényesek |
 
+**A mért kiosztás** (2026-12-02, kiadási build, az M08-02 után; a `.map` fájlból):
+
+| terület | méret | tartalom | szabad |
+|---|---|---|---|
+| `$0400–$07FF` | 1 024 | az RNG szorzótáblái | 0 |
+| `$0801–$087F` | 127 | BASIC-indítósor | – |
+| `$0880–$BFFF` fő régió | 46 976 | kód 35 191, állandó adatok 1 056 (és kb. 190 bájt igazítás és indítókód), játékállapot 8 204, verem 512 | 1 824 |
+| `$C000–$C3FF` | 1 024 | képernyő | – |
+| `$C400–$C7FF` | 1 024 | pufferek 744 | 280 |
+| `$C800–$CFFF` | 2 048 | karakterkészlet | – |
+| `$D000–$DFFF` | 4 096 | szövegek (tömörítve) | 0 |
+| `$E000–$FFF9` | 8 186 | a szövegek maradéka 1 526, a KERNAL alatti kód 3 817 | 2 843 |
+
+A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hívott függvényeket beolvasztja a hívóba, ezért a függvények méretét a köztes kód (`.int`) forrásfájl-arányai szerint osztottuk szét; fájlonként kb. ±10%.
+
+| csoport | fájlok | kód |
+|---|---|---|
+| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `discoveries`, `potions`, `scrolls` | 9 963 |
+| megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input` | 4 458 |
+| felderítés, mozgás | `explore`, `move`, `detection` | 4 359 |
+| platform és alap | `screen`, `platform`, `key`, `disk`, `rng`, `num`, a fordító könyvtára | 4 327 |
+| harc | `combat` (a hajítással) | 4 004 |
+| szörnyek | `monsters`, `chase` | 3 725 |
+| játékciklus, parancsok | `game`, `timers` | 2 442 |
+| szint: lépcsők, szintváltás, a szint benépesítése | `level` | 1 483 |
+| játékos | `player` | 430 |
+
+A KERNAL alatt a szintgenerálás van (`corridors`, `rooms`, a `level` generáló része), 3 817 bájt. A hátralévő részek becslése és a hely terve: [10.8](#108-erőforrás-keretek).
+
 **Verem:** a fordító szoftveres vermének 512 bájtja a régió végén van. A teteje a függvények rögzített helyű keretei a helyi változóiknak, alattuk a dinamikus verem. A `.map` fájl STACK sora a megmaradt dinamikus verem, a keretek a sor vége (`StackEnd`) és a régió vége között vannak. A dinamikus verem 2 bájttal a `StackEnd` alatt indul, ezért a STACK sornál 2 bájttal kevesebb használható. A dinamikus vermet csak a listák visszahívásai használják (`show_text_list` és `draw_list_entries` 3–3 bájt), legfeljebb 6 bájtot; a tesztprogramokban a tesztfuttató (`run_test_table`) még 4-et, összesen legfeljebb 10-et. A `build.bat` figyelmeztet, ha ennél kevesebb használható. 2026-11-28-án, az M07-01 végén a keretek a fejlesztői buildben 474, a játékban 360 bájtot foglalnak (a nem időkritikus fájlok méretre fordítása előtt 383, illetve 293 bájtot); a dinamikus veremből a fejlesztői buildben 36, a játékban 150, a tesztprogramokban legalább 143 bájt (`monsters`) használható. Ha a keretek tovább nőnek, a verem mérete (`#pragma stacksize`, `platform.c`) növelhető, a szabad hely rovására.
 
 **Szövegek:** minden játékszöveg ([1.4.4](01_adatmodell_es_flagek.md#144-szövegek)) a `$D000–$FFF9` alatti RAM-ban van (12 282 bájt, a KERNAL alatti kóddal közösen; a rezidens szövegek a végén tömörítés nélkül kb. 10,2 KB-ot foglalnának; 2026-11-30-án a szakasz tömörítve 5 306 bájt, tömörítés nélkül 7 291 lenne). A szövegek és a tábláik egy külön szakaszban (`texts`) vannak, amely `$D000`-nál kezdődik; ami a `$D000–$DFFF` alá nem fér, az a KERNAL alatti kód elé, mögé vagy közé kerül. A folytatásukra a `$C400–$C7FF` már nem jöhet szóba, mert ott pufferek vannak.
@@ -191,6 +220,11 @@ A négy lépés a lemezes modulok nélkül kb. 15 KB helyet ad (a kiinduló 5 98
 - lemezes modulok: kb. 1–2 KB.
 
 A játékban ez kb. 8,8–9,8 KB a kb. 10–17 KB-os (az M7 arányával 12,3 KB-os) igényhez: kb. 0–8 KB, az M7 arányával kb. 2,5–3,5 KB hiányozhat. A fejlesztői buildben nincs `-Os`-tartalék, így ott kb. 5,5–6,5 KB jut, kb. 3,5–11,5 KB, az M7 arányával kb. 6 KB hiányozhat: a fejlesztői build előbb telik be, mint a játék; ott a kettéosztás (fent, a lehetőségeknél: +848, illetve +1 032 bájt) vagy fejlesztői funkciók elhagyása jöhet szóba.
+
+**A hely az M08-02 után** (2026-12-02; a kiosztás a [10.2](#102-memória)-ben): a fő régióban a játékban 1 824, a fejlesztői buildben 1 168, a KERNAL alatt 2 843 / 3 442 bájt szabad. A gyűrűk és a hajítás kb. 2,2 KB-ot foglaltak, a becslés 1,3–2,1 KB volt. A hátralévő rész (kód és szöveg) kb. 13–14 KB a kb. 4,7 KB szabad hely mellett; a teljes `-Os`, a lemezes modulok és a kisebb tételek után is kb. 2,5–3,5 KB hiányozhat.
+- **Elv:** a kiadott játékban a kód összefüggő egységenként kerül egy-egy területre (fő régió, KERNAL alatt, lemezes modul); egy funkciócsoport (pl. a tárgyak) nem oszlik meg a területek között azért, mert épp ott volt hely. A fejlesztői build felosztása ettől független.
+- **A pálcák előtt** (M08-03): a szint benépesítése (a `level` fájl `place_…` függvényei, a kezdő tárgyak és a játékos helye) a szintgenerálás mellé, a KERNAL alá kerül (becslés: kb. 0,9 KB), így a pálcák a többi tárggyal együtt a fő régióba férnek (becslés: 2,3–3,8 KB).
+- **Az M8 végén:** a teljes elhelyezési terv a mért számokkal: melyik egység hová kerül a játék végére, mennyi `-Os` és egyszerűsítés kell, és mi történik, ha a becslés a felső vége felé csúszik.
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.

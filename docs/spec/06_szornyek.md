@@ -161,7 +161,7 @@ find_dest(monster):
 ## 6.6 Mozgás
 ```
 runners():  // az AFTER fázisban, egyszer körönként
-  for each monster (a szörnytábla hátulról, a legújabbal kezdve; az index globális, a kör közbeni halált a kivevő függvény igazítja: 1.4.1):
+  for each monster (a szörnytábla hátulról, a legújabbal kezdve; a soron lévő szörny mutatója globális, a kör közbeni halált a kivevő függvény igazítja: 1.4.1):
     if monster.ISHELD or !monster.ISRUN: continue
     old_pos = monster.pos
     if move_monst(monster) == MEGHALT: continue  // pl. a játékost támadva eltűnt (nimfa, leprechaun)
