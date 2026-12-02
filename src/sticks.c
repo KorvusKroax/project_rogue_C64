@@ -19,6 +19,13 @@
 #include "timers.h"
 #include "view.h"
 
+// a fejlesztői buildben (és a tesztprogramokban) a fájl kódja a KERNAL ROM alatt van, mert a fő régióban nem fér el (10.8); lemezműveletet
+// nem hív
+#ifdef DEVMODE
+    #include "platform/code_under_kernal.h"
+    #pragma code(code_under_kernal)
+#endif
+
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
 #pragma optimize(size)
@@ -198,3 +205,7 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
 }
 
 #pragma optimize(pop)
+
+#ifdef DEVMODE
+    #pragma code(code)
+#endif
