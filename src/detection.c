@@ -10,7 +10,7 @@
 
 // ritkán futó kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // a most mutatott fél első oszlopa, és hány jel esett bele
 static uint8_t half_first_x;

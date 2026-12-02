@@ -17,7 +17,7 @@
 
 // méretre fordítva: a körönkénti ketyegés csak hét számláló, a lejárat és a hosszabbítás ritka; itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 const char *choose_hallucinated_text(const char *normal_text, const char *hallucinated_text)
 {

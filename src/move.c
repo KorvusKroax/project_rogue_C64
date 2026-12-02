@@ -289,7 +289,7 @@ bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 void teleport_player(void)
 {

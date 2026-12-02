@@ -24,7 +24,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // a cselekvésképtelenség számlálója 8 bites
 #if SLEEP_TURNS_MIN + SLEEP_TURNS_RANGE - 1 > 0xff

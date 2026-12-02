@@ -15,7 +15,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // minden típusnak jut álnév, így a választó ciklusok véget érnek
 #if POTION_COLOR_COUNT < POTION_SUBTYPE_COUNT || RING_STONE_COUNT < RING_SUBTYPE_COUNT

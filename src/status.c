@@ -6,7 +6,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // a hunger_state szerint: 0 rendben (üres), 1 Hungry, 2 Weak, 3 Faint
 static const char *const hunger_state_words[] = { "", "Hungry", "Weak", "Faint" };

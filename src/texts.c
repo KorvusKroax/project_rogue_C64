@@ -92,6 +92,12 @@ const char text_nothing_happens[] = "nothing happens";
 const char text_corridor_glows[] = "the corridor glows and then fades";
 const char text_room_is_lit[] = "the room is lit by a shimmering \1 light";
 const char text_missile_vanishes[] = "the missile vanishes with a puff of smoke";
+const char *const text_bolt_names[BOLT_TYPE_COUNT] = { "bolt", "flame", "ice" };
+const char text_bolt_bounces[] = "the \1 bounces";
+const char text_flame_bounces_off_dragon[] = "the flame bounces off the dragon";
+const char text_bolt_whizzes_past[] = "the \1 whizzes past \2";
+const char text_hit_by_bolt[] = "you are hit by the \1";
+const char text_bolt_whizzes_by_you[] = "the \1 whizzes by you";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";
@@ -170,7 +176,7 @@ const char text_hands_stop_glowing[] = "your hands stop glowing \1";
 const char text_appears_confused[] = "\1 appears confused";
 const char text_killed_by[] = "killed by \1\2";
 
-const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia" };
+const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt" };
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

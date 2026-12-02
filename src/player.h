@@ -31,7 +31,8 @@ void init_player(void);                 // új játékhoz: kezdőértékek, szin
 
 // a halál oka: a szörny típusa ('A'..'Z'), vagy ha nem szörny okozta, egy DEATH_CAUSE_ kód (a text_death_causes indexe)
 #define DEATH_CAUSE_HYPOTHERMIA  0              // fagyás (az Ice monster túl sokszor fagyasztott)
-#define DEATH_CAUSE_COUNT        1
+#define DEATH_CAUSE_BOLT         1              // a játékos saját, visszapattant sugara (bármelyik fajta)
+#define DEATH_CAUSE_COUNT        2
 
 #if DEATH_CAUSE_COUNT > 'A'
     #error "a halálok-kódok ütköznek a szörnyek betűivel"

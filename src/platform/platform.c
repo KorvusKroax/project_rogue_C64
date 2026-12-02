@@ -60,8 +60,13 @@ extern void texts_section_start, texts_section_end;
 
 // a main régió végén: a függvények rögzített helyű keretei, alattuk a dinamikus verem; a .map fájl STACK sora a megmaradt dinamikus
 // verem, a keretek a sor vége (StackEnd) és a régió vége között vannak, 2026-11-28-án mérve a dev buildben 474, a játékban 360 bájt;
-// a build.bat figyelmeztet, ha a dinamikus veremből kevesebb marad a legnagyobb igénynél
-#pragma stacksize(512)
+// a build.bat figyelmeztet, ha a dinamikus veremből kevesebb marad a legnagyobb igénynél; a fejlesztői buildben (és a
+// tesztprogramokban) a keretek nagyobbak (a fejlesztői build egésze méretre fordul), 2026-12-02-én a sugár hívási láncával 516 bájt
+#ifdef DEVMODE
+    #pragma stacksize(544)
+#else
+    #pragma stacksize(512)
+#endif
 
 #define IRQ_VECTOR            (*(void **)0x0314)
 #define NMI_VECTOR            (*(void **)0x0318)
@@ -79,7 +84,7 @@ extern void texts_section_start, texts_section_end;
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 volatile uint8_t frame_count;
 

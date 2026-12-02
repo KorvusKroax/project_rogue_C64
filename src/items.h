@@ -109,6 +109,9 @@
 // a külön kezelt pálcatípusok: a pálcák esélytáblájának (stick_chances) indexei
 #define STICK_LIGHT          0
 #define STICK_INVISIBILITY   1
+#define STICK_LIGHTNING      2                  // a három elemi sugár egymás után: a sugár fajtája a STICK_LIGHTNING-től számolva
+#define STICK_FIRE           3
+#define STICK_COLD           4
 #define STICK_POLYMORPH      5
 #define STICK_MAGIC_MISSILE  6
 #define STICK_HASTE_MONSTER  7

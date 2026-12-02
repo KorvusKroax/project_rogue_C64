@@ -89,6 +89,14 @@ bool attack_monster(struct Monster *monster, const struct Item *missile);
 // az álcázott xeroc lelepleződik, de a lövedék ettől még eltalálja); „you hit <szörny>”, a CANHUH elsül, a halott szörny kikerül
 void attack_monster_with_magic_missile(struct Monster *monster);
 
+// az elemi sugár találata: BOLT_DICE × BOLT_SIDES, a találatra BOLT_HIT_BONUS, mindkettőre az erő bónusza
+#define BOLT_DICE       6                       // (default: 6)
+#define BOLT_SIDES      6                       // (default: 6)
+#define BOLT_HIT_BONUS  100                     // így mindig talál (default: 100)
+
+// a játékos sugara eltalálja a szörnyet (7.6): mint a magic missile-nál, de „the <bolt_name> hits <szörny>”
+void attack_monster_with_bolt(struct Monster *monster, const char *bolt_name);
+
 // a szörny megtámadja a játékost (attack): az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
 // kívül kiíródik a hit/miss üzenet (az Ice monsternél nem);
 // találat után jön a különleges hatás, ha a szörnynek van és nincs kikapcsolva (MONSTER_CANCELLED); a Venus flytrap mellé ütése

@@ -4,7 +4,7 @@
 
 // ritkán futó fejlesztői kód: méretre fordítva, a sebessége nem számít
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 void dev_fail(const char *message, const char *file, int line)
 {

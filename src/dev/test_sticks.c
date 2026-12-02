@@ -407,6 +407,151 @@ int test_magic_missile(uint16_t i)
     return ok;
 }
 
+#define BOLT_SAVING_LEVEL     40                // ilyen szintű játékos és szörny mindig ellenáll a sugárnak
+#define BOLT_TEST_TRIES_MAX   50                // ennyi sugáron belül a találat és az elkerülés is előjön (rögzített maggal)
+#define BOLT_TEST_HIT_POINTS  1000              // a játékos és a szörny HP-ja: a próbák alatt nem fogy el
+#define BOLT_WALL_X           (STICK_ROOM_X + STICK_ROOM_WIDTH - 1)     // a szoba jobb fala: innen pattan vissza a jobbra lőtt sugár
+
+// egy új which sugárpálca elsütése jobbra, üres üzenetsávval, a játékos az x mezőn
+static void zap_bolt_from(uint8_t which, uint8_t x)
+{
+    game.player.x = x;
+    message_clear();
+    zap_stick(add_stick_to_pack(which, 1), 1, 0);
+}
+
+int test_bolt_bounce(uint16_t i)
+{
+    save_test_program_screen();
+
+    // a fal előtt álló, mindig ellenálló játékos: a visszapattant villám elkerüli, és a 6. lépésben a 3 mezővel mögötte álló szörnyet
+    // éri el (a pattanás nem lépés), az elkerülő szörny felébred; a villám azonosítódik
+    put_stick_scene(0);
+    game.player.experience_level = BOLT_SAVING_LEVEL;
+    struct Monster *monster = put_test_monster(STICK_TEST_MONSTER, BOLT_WALL_X - 5, STICK_PLAYER_Y);
+    monster->experience_level = BOLT_SAVING_LEVEL;
+    int16_t hit_points = game.player.hit_points;
+    zap_bolt_from(STICK_LIGHTNING, BOLT_WALL_X - 2);
+    bool ok = (monster->flags & MONSTER_RUNNING) && game.player.hit_points == hit_points;
+    ok = ok && game.stick_knowledge[STICK_LIGHTNING] == SUBTYPE_IDENTIFIED;
+    // a három üzenet nem fér a sávba: a tesztprogramban a teli sáv szóközre várás nélkül törlődik, így csak az utolsó marad
+    ok = ok && is_message_bar_text("The bolt whizzes past the kestrel.");
+
+    // egy mezővel távolabb a 7. lépés lenne: oda nem ér el
+    put_stick_scene(0);
+    game.player.experience_level = BOLT_SAVING_LEVEL;
+    monster = put_test_monster(STICK_TEST_MONSTER, BOLT_WALL_X - 6, STICK_PLAYER_Y);
+    monster->experience_level = BOLT_SAVING_LEVEL;
+    zap_bolt_from(STICK_LIGHTNING, BOLT_WALL_X - 2);
+    ok = ok && !(monster->flags & MONSTER_RUNNING);
+
+    clear_stick_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_bolt_player(uint16_t i)
+{
+    game.seed = STICK_TEST_SEED;
+    save_test_program_screen();
+
+    // a játékos saját sugara csak a visszapattanás után éri el: mentődobással elkerüli, különben 6d6 sebzést kap
+    put_stick_scene(0);
+    game.player.hit_points = BOLT_TEST_HIT_POINTS;
+    bool ok = true;
+    bool is_hit_seen = false;
+    bool is_miss_seen = false;
+    uint8_t tries = 0;
+    while (!(is_hit_seen && is_miss_seen) && tries < BOLT_TEST_TRIES_MAX) {
+        int16_t hit_points = game.player.hit_points;
+        zap_bolt_from(STICK_COLD, BOLT_WALL_X - 1);
+        int16_t damage = hit_points - game.player.hit_points;
+        if (damage > 0) {
+            is_hit_seen = true;
+            ok = ok && damage >= BOLT_DICE && damage <= BOLT_DICE * BOLT_SIDES;
+            ok = ok && is_message_bar_text("The ice bounces. You are hit by the ice.");
+        } else {
+            is_miss_seen = true;
+            ok = ok && is_message_bar_text("The ice bounces. The ice whizzes by you.");
+        }
+        tries++;
+    }
+    ok = ok && is_hit_seen && is_miss_seen && !is_player_dead();
+
+    // a saját sugara is ölhet: a halál oka a sugár
+    tries = 0;
+    while (!is_player_dead() && tries < BOLT_TEST_TRIES_MAX) {
+        game.player.hit_points = 1;
+        zap_bolt_from(STICK_COLD, BOLT_WALL_X - 1);
+        tries++;
+    }
+    ok = ok && is_player_dead() && get_death_cause() == DEATH_CAUSE_BOLT;
+
+    clear_stick_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_bolt_monster(uint16_t i)
+{
+    game.seed = STICK_TEST_SEED;
+    save_test_program_screen();
+
+    // a szörnyet a sugár eltalálja (6d6 és az erő sebzésbónusza, 16-os erőnél 1), vagy elkerüli, és felébreszti
+    put_stick_scene(0);
+    struct Monster *monster = put_test_monster(STICK_TEST_MONSTER, STICK_PLAYER_X + 2, STICK_PLAYER_Y);
+    monster->hit_points = BOLT_TEST_HIT_POINTS;
+    bool ok = true;
+    bool is_hit_seen = false;
+    bool is_miss_seen = false;
+    uint8_t tries = 0;
+    while (!(is_hit_seen && is_miss_seen) && tries < BOLT_TEST_TRIES_MAX) {
+        monster->flags &= ~MONSTER_RUNNING;
+        int16_t hit_points = monster->hit_points;
+        zap_bolt_from(STICK_LIGHTNING, STICK_PLAYER_X);
+        int16_t damage = hit_points - monster->hit_points;
+        ok = ok && (monster->flags & MONSTER_RUNNING);
+        if (damage > 0) {
+            is_hit_seen = true;
+            ok = ok && damage >= BOLT_DICE + 1 && damage <= BOLT_DICE * BOLT_SIDES + 1;
+            ok = ok && is_message_bar_text("The bolt hits the kestrel.");
+        } else {
+            // a sugár továbbmegy, és a falról visszapattan; a 6. lépés előtt nem éri el a játékost
+            is_miss_seen = true;
+            ok = ok && is_message_bar_text("The bolt whizzes past the kestrel. The bolt bounces.");
+        }
+        tries++;
+    }
+    ok = ok && is_hit_seen && is_miss_seen;
+
+    // monster confusion után a találat összezavarja a szörnyet (CANHUH)
+    tries = 0;
+    game.can_confuse_monster = true;
+    while (game.can_confuse_monster && tries < BOLT_TEST_TRIES_MAX) {
+        zap_bolt_from(STICK_LIGHTNING, STICK_PLAYER_X);
+        tries++;
+    }
+    ok = ok && !game.can_confuse_monster && (monster->flags & MONSTER_CONFUSED);
+
+    // a tűz a sárkányról visszapattan, sebzés nélkül
+    put_stick_scene(0);
+    game.player.hit_points = BOLT_TEST_HIT_POINTS;
+    monster = put_test_monster('D', STICK_PLAYER_X + 2, STICK_PLAYER_Y);
+    int16_t hit_points = monster->hit_points;
+    bool is_bounce_seen = false;
+    tries = 0;
+    while (!is_bounce_seen && tries < BOLT_TEST_TRIES_MAX) {
+        zap_bolt_from(STICK_FIRE, STICK_PLAYER_X);
+        is_bounce_seen = is_message_bar_text("The flame bounces off the dragon.");
+        tries++;
+    }
+    ok = ok && is_bounce_seen && monster->hit_points == hit_points;
+
+    clear_stick_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
 #define FLYTRAP_TEST_GRIP  3                    // a szorítás a próba előtt
 
 int test_stick_flytrap(uint16_t i)

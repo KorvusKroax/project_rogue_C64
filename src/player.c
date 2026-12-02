@@ -12,7 +12,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
     10, 20, 40, 80, 160, 320, 640, 1300, 2600, 5200, 13000, 26000,

@@ -25,7 +25,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 #if MONSTER_STRENGTH > STRENGTH_MAX
     #error "a szörnyek ereje nagyobb a legnagyobb erőnél"
@@ -456,18 +456,31 @@ bool attack_monster(struct Monster *monster, const struct Item *missile)
     return did_hit;
 }
 
+// a pálca lövedékének vagy sugarának találata a játékos dobott támadásaként (fight): mint az attack_monster-nél, de az álcázott xeroc
+// leleplezése után is lefut; a találati és a sebzésbónuszhoz az erő bónusza adódik; az üzenet a missile_name-mel (NULL: „you hit”)
+static void attack_monster_with_magic(struct Monster *monster, const struct DamageSegment *damage, int16_t hit_bonus,
+                                      int16_t damage_bonus, const char *missile_name)
+{
+    start_player_attack(monster);
+
+    const char *monster_name = prepare_monster_name(monster);
+    uint8_t strength = calculate_player_strength();
+    hit_bonus += strength_hit_bonus[strength];
+    damage_bonus += strength_damage_bonus[strength];
+    bool did_hit = roll_attack(game.player.experience_level, hit_bonus, damage_bonus, monster->armor, damage, 1, &monster->hit_points);
+    report_missile_attack(missile_name, did_hit, monster_name);
+    if (did_hit) {
+        finish_player_hit(monster, monster_name);
+    }
+}
+
 static const struct DamageSegment magic_missile_damage = { MAGIC_MISSILE_DICE, MAGIC_MISSILE_SIDES };
 
 void attack_monster_with_magic_missile(struct Monster *monster)
 {
-    // az álcázott xeroc leleplezése után is lefut
-    start_player_attack(monster);
-
-    const char *monster_name = prepare_monster_name(monster);
-    // az erő bónusza, és a kézben tartott fegyveré; kézben tartott fegyver nélkül csak a lövedék alapsebzése (J9)
-    uint8_t strength = calculate_player_strength();
-    int16_t hit_bonus = MAGIC_MISSILE_HIT_BONUS + strength_hit_bonus[strength];
-    int16_t damage_bonus = MAGIC_MISSILE_DAMAGE_BONUS + strength_damage_bonus[strength];
+    // a kézben tartott fegyver bónusza; kézben tartott fegyver nélkül csak a lövedék alapsebzése (J9)
+    int16_t hit_bonus = MAGIC_MISSILE_HIT_BONUS;
+    int16_t damage_bonus = MAGIC_MISSILE_DAMAGE_BONUS;
     if (game.wielded_item != NO_ITEM) {
         const struct Item *weapon = get_item(game.wielded_item);
         if (weapon->type == ITEM_TYPE_WEAPON) {
@@ -475,12 +488,14 @@ void attack_monster_with_magic_missile(struct Monster *monster)
             damage_bonus += weapon->properties.weapon.damage_bonus;
         }
     }
-    bool did_hit = roll_attack(game.player.experience_level, hit_bonus, damage_bonus, monster->armor, &magic_missile_damage, 1,
-                               &monster->hit_points);
-    report_missile_attack(NULL, did_hit, monster_name);
-    if (did_hit) {
-        finish_player_hit(monster, monster_name);
-    }
+    attack_monster_with_magic(monster, &magic_missile_damage, hit_bonus, damage_bonus, NULL);
+}
+
+static const struct DamageSegment bolt_damage = { BOLT_DICE, BOLT_SIDES };
+
+void attack_monster_with_bolt(struct Monster *monster, const char *bolt_name)
+{
+    attack_monster_with_magic(monster, &bolt_damage, BOLT_HIT_BONUS, 0, bolt_name);
 }
 
 // az Ice monster fagyasztása: a fagyott körök összeadódnak, és ha túl sok lesz, a játékos megfagy;

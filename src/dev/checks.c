@@ -8,7 +8,7 @@
 
 // ritkán futó fejlesztői kód: méretre fordítva, a sebessége nem számít
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 bool are_monster_tiles_valid(void)
 {

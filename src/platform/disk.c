@@ -7,7 +7,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 #define CURRENT_DEVICE             (*(volatile uint8_t *)0x00ba)    // a KERNAL legutóbb használt egysége: induláskor az, amelyről a játék betöltődött
 #define FIRST_DISK_DEVICE          8

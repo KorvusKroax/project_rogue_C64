@@ -11,7 +11,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // clear módban egy oldal ennyi sor; a képernyő utolsó sora a TEXT_PRESS_SPACE-é
 #define CLEAR_PAGE_ROW_COUNT  (SCREEN_HEIGHT - 1)

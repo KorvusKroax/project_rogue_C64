@@ -21,7 +21,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 #define MEDUSA_GAZE_DISTANCE_SQUARED  3         // sötétben ennél közelebbről, azaz a szomszédos mezőről néz (LAMPDIST, default: 3)
 

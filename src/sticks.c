@@ -5,15 +5,19 @@
 #include <stdint.h>
 
 #include "platform/charset.h"
+#include "platform/platform.h"
 #include "chase.h"
 #include "combat.h"
 #include "explore.h"
+#include "game.h"
 #include "item_names.h"
 #include "items.h"
 #include "level.h"
 #include "map.h"
 #include "message.h"
 #include "monsters.h"
+#include "player.h"
+#include "rng.h"
 #include "state.h"
 #include "texts.h"
 #include "timers.h"
@@ -28,7 +32,7 @@
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 // light: mindig azonosítódik; szobában (ajtón állva is, a világos szobában is) a szoba világos lesz, és kirajzolódik (enter_room, a
 // szoba szörnyei felébredhetnek); folyosón és labirintusban, ahol a játékos szobája a folyosórendszer, csak üzenet
@@ -64,6 +68,129 @@ static void fire_magic_missile(int8_t step_x, int8_t step_y)
         }
     }
     message(text_missile_vanishes);
+}
+
+// a sugarak sorrendje a pálcatípusoké
+#if STICK_FIRE - STICK_LIGHTNING != BOLT_FLAME || STICK_COLD - STICK_LIGHTNING + 1 != BOLT_TYPE_COUNT
+    #error "az elemi sugarak sorrendje eltér a pálcatípusokétól"
+#endif
+
+// a sugár jele az iránytól függően: vízszintesen '-', függőlegesen '|', átlósan balról fentről jobbra le '\', a másik átlón '/'
+static uint8_t get_bolt_character(int8_t step_x, int8_t step_y)
+{
+    if (step_y == 0) return '-';
+    if (step_x == 0) return '|';
+    return step_x == step_y ? '\\' : '/';
+}
+
+// a sugár visszapattan a mezőről: kőzet (a titkos folyosó is), fal, és ajtó, ha nem a játékos áll rajta; a szörny mezőjéről nem
+static bool is_bolt_bounced_at(uint8_t x, uint8_t y)
+{
+    if (get_map_flags(x, y) & TILE_MONSTER) return false;
+    uint8_t character = get_map_character(x, y);
+    if (character == CHAR_DOOR) return x != game.player.x || y != game.player.y;
+    return !is_walkable_character(character);
+}
+
+// a sugár kirajzolt mezői; a végén ezek állnak vissza; nem a fire_bolt keretében, mert az a leghosszabb hívási lánc (a találat, a
+// halál, az üzenet) alá kerül, és a statikus keretek nem férnének a verem szakaszába
+static uint8_t bolt_path_x[BOLT_LENGTH];
+static uint8_t bolt_path_y[BOLT_LENGTH];
+
+static void wait_frames(uint8_t count)
+{
+    while (count > 0) {
+        wait_for_next_frame();
+        count--;
+    }
+}
+
+// a játékos elemi sugara (7.6) a step_x, step_y irányba, bolt_type fajtával (text_bolt_names indexe), legfeljebb BOLT_LENGTH
+// lépésig (a visszapattanás nem lépés); egyszer hat valakire, utána a célja felváltva szörny és játékos: először csak szörny, a
+// visszapattanás után a játékos is; a szörny mágia elleni mentődobással kerüli el (és felébred), különben a sugár eltalálja (a tűz a
+// sárkányról visszapattan); a játékos a mentődobásával kerüli el, különben BOLT_DICE × BOLT_SIDES sebzés, és ha meghal, a halál
+// oka a sugár; a jelei a nézőablakba és az üzenetsáv alá eső mezőkön látszanak, lépésenként BOLT_ANIMATION_STEP_FRAMES, a végén
+// BOLT_ANIMATION_END_FRAMES képkockáig, utána a mezők a látott térképből állnak vissza (jump_to_run_end mellett ismétlés közben nincs
+// rajzolás)
+static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
+{
+    const char *name = get_text_from_table(text_bolt_names, bolt_type);
+    uint8_t character = get_bolt_character(step_x, step_y);
+    // a sugár a térkép eddigi változásai után látszik
+    bool is_animated = !is_map_drawing_deferred();
+    if (is_animated) {
+        show_map_changes();
+    }
+
+    uint8_t drawn_count = 0;
+
+    uint8_t x = game.player.x;
+    uint8_t y = game.player.y;
+    uint8_t steps = 0;
+    bool can_hit_player = false;
+    // a cél a legutóbbi visszapattanás óta váltott-e
+    bool has_target_changed = false;
+    bool is_used = false;
+    while (steps < BOLT_LENGTH && !is_used) {
+        x += step_x;
+        y += step_y;
+        // a sugár feje a falon marad, a következő lépés visszahozza
+        if (is_bolt_bounced_at(x, y)) {
+            if (!has_target_changed) {
+                can_hit_player = !can_hit_player;
+            }
+            has_target_changed = false;
+            step_x = -step_x;
+            step_y = -step_y;
+            message_format(text_bolt_bounces, name, NULL, 0);
+            continue;
+        }
+        steps++;
+
+        if (!can_hit_player && (get_map_flags(x, y) & TILE_MONSTER)) {
+            can_hit_player = true;
+            has_target_changed = !has_target_changed;
+            struct Monster *monster = get_monster(find_monster_at(x, y));
+            if (!roll_monster_magic_save(monster)) {
+                is_used = true;
+                if (bolt_type == BOLT_FLAME && monster->type == 'D') {
+                    message(text_flame_bounces_off_dragon);
+                } else {
+                    attack_monster_with_bolt(monster, name);
+                }
+            } else {
+                start_monster_running(monster);
+                message_format(text_bolt_whizzes_past, name, prepare_monster_name(monster), 0);
+            }
+        } else if (can_hit_player && x == game.player.x && y == game.player.y) {
+            can_hit_player = false;
+            has_target_changed = !has_target_changed;
+            if (!roll_magic_save()) {
+                is_used = true;
+                game.player.hit_points -= ROLL(BOLT_DICE, BOLT_SIDES);
+                if (game.player.hit_points <= 0) {
+                    kill_player(DEATH_CAUSE_BOLT);
+                    break;
+                }
+                message_format(text_hit_by_bolt, name, NULL, 0);
+            } else {
+                message_format(text_bolt_whizzes_by_you, name, NULL, 0);
+            }
+        }
+
+        if (is_animated && draw_animation_tile(x, y, character)) {
+            bolt_path_x[drawn_count] = x;
+            bolt_path_y[drawn_count] = y;
+            drawn_count++;
+            wait_frames(BOLT_ANIMATION_STEP_FRAMES);
+        }
+    }
+
+    if (drawn_count == 0) return;
+    wait_frames(BOLT_ANIMATION_END_FRAMES);
+    for (uint8_t index = 0; index < drawn_count; index++) {
+        draw_animation_tile(bolt_path_x[index], bolt_path_y[index], get_seen_character(bolt_path_x[index], bolt_path_y[index]));
+    }
 }
 
 // az első szörny a játékostól a step_x, step_y irányban: a keresés a nem járható jelnél (kőzet, titkos folyosó, fal) áll meg, az ajtón
@@ -184,6 +311,12 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
             break;
         case STICK_MAGIC_MISSILE:
             fire_magic_missile(step_x, step_y);
+            break;
+        case STICK_LIGHTNING:
+        case STICK_FIRE:
+        case STICK_COLD:
+            fire_bolt(step_x, step_y, which - STICK_LIGHTNING);
+            identify_item_type(ITEM_TYPE_STICK, which);
             break;
         case STICK_INVISIBILITY:
         case STICK_POLYMORPH:

@@ -107,6 +107,15 @@ extern const char text_nothing_happens[];
 extern const char text_corridor_glows[];
 extern const char text_room_is_lit[];               // \1: a szín
 extern const char text_missile_vanishes[];
+// az elemi sugarak neve (lightning, fire, cold pálca), a sorrendjük a pálcatípusoké (STICK_LIGHTNING-től)
+#define BOLT_TYPE_COUNT  3
+#define BOLT_FLAME       1                      // a tűz: a sárkányról visszapattan
+extern const char *const text_bolt_names[BOLT_TYPE_COUNT];
+extern const char text_bolt_bounces[];              // \1: a sugár neve
+extern const char text_flame_bounces_off_dragon[];
+extern const char text_bolt_whizzes_past[];         // \1: a sugár neve, \2: a szörny neve
+extern const char text_hit_by_bolt[];               // \1: a sugár neve
+extern const char text_bolt_whizzes_by_you[];       // \1: a sugár neve
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

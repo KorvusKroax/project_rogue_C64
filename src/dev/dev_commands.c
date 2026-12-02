@@ -21,7 +21,7 @@
 
 // ritkán futó fejlesztői kód: méretre fordítva, a sebessége nem számít
 #pragma optimize(push)
-#pragma optimize(size)
+#pragma optimize(size, outline)
 
 #define DEPTH_DIGITS_MAX  3         // 1..DUNGEON_LEVEL_MAX (254)
 
