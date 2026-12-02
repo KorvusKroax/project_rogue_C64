@@ -5,12 +5,14 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../combat.h"
 #include "../explore.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
+#include "../move.h"
 #include "../pack.h"
 #include "../player.h"
 #include "../rooms.h"
@@ -315,6 +317,93 @@ int test_stick_monster_effects(uint16_t i)
     ok = ok && (get_map_flags(STICK_PLAYER_X + 1, STICK_PLAYER_Y) & TILE_MONSTER);
 
     clear_stick_scene();
+    return ok;
+}
+
+#define STICK_TEST_SEED          1              // rögzített mag: a dobássorozat minden futásban ugyanaz
+#define MISSILE_TEST_TRIES       100            // ennyi lövés a sebzés tartományára (a 4 kockaérték mind előjön)
+#define MISSILE_TEST_HIT_POINTS  1000           // a szörny HP-ja: a próbák alatt nem fogy el
+#define MISSILE_SAVING_LEVEL     40             // ilyen szintű szörny mindig ellenáll: MAGIC_SAVE_TARGET − 20 < 1
+#define MISSILE_TEST_WEAPON_DAMAGE_BONUS  2     // a kézben tartott fegyver sebzésbónusza a második sorozatban
+
+static const char missile_vanishes_text[] = "The missile vanishes with a puff of smoke.";
+
+// a magic missile elsütése jobbra, futás közben; igaz, ha a szörny eltalálásakor (HP-vesztés) a futás megállt, a szörny felébredt,
+// és „You hit the kestrel.”, hibánál a futás folytatódik, a szörny HP-ja nem változott, és „the missile vanishes”; a sebzés a
+// damage-be kerül (hibánál 0)
+static bool is_missile_zap_valid(uint8_t stick, struct Monster *monster, int16_t *damage)
+{
+    get_item(stick)->properties.charges = 1;
+    int16_t hit_points = monster->hit_points;
+    start_running(1, 0, false);
+    bool ok = zap_test_stick(stick);
+    *damage = hit_points - monster->hit_points;
+    if (*damage > 0) {
+        ok = ok && !is_running() && (monster->flags & MONSTER_RUNNING) && is_message_bar_text("You hit the kestrel.");
+    } else {
+        ok = ok && is_running() && is_message_bar_text(missile_vanishes_text);
+    }
+    stop_running();
+    return ok;
+}
+
+// MISSILE_TEST_TRIES lövés az 1. szintű szörnyre; igaz, ha mind érvényes (is_missile_zap_valid), és a találatok sebzése éppen a
+// min_damage..max_damage tartomány
+static bool is_missile_damage_range(uint8_t stick, struct Monster *monster, int16_t min_damage, int16_t max_damage)
+{
+    monster->hit_points = MISSILE_TEST_HIT_POINTS;
+    int16_t lowest = INT16_MAX;
+    int16_t highest = 0;
+    bool ok = true;
+    for (uint8_t shot = 0; shot < MISSILE_TEST_TRIES; shot++) {
+        int16_t damage;
+        ok = ok && is_missile_zap_valid(stick, monster, &damage);
+        if (damage > 0) {
+            if (damage < lowest) {
+                lowest = damage;
+            }
+            if (damage > highest) {
+                highest = damage;
+            }
+        }
+    }
+    return ok && lowest == min_damage && highest == max_damage;
+}
+
+int test_magic_missile(uint16_t i)
+{
+    game.seed = STICK_TEST_SEED;
+    save_test_program_screen();
+    put_stick_scene(0);
+
+    // szörny nélkül a falnál eltűnik; mindig azonosítódik
+    uint8_t stick = add_stick_to_pack(STICK_MAGIC_MISSILE, ZAP_TEST_CHARGES);
+    bool ok = zap_test_stick(stick) && is_message_bar_text(missile_vanishes_text);
+    ok = ok && game.stick_knowledge[STICK_MAGIC_MISSILE] == SUBTYPE_IDENTIFIED;
+
+    // az ellenálló szörny nem sebződik, és nem ébred fel
+    struct Monster *monster = put_visible_test_monster();
+    monster->experience_level = MISSILE_SAVING_LEVEL;
+    monster->hit_points = MISSILE_TEST_HIT_POINTS;
+    int16_t damage;
+    ok = ok && is_missile_zap_valid(stick, monster, &damage) && damage == 0 && !(monster->flags & MONSTER_RUNNING);
+
+    // kézben tartott fegyver nélkül 1d4 + 1 + az erő sebzésbónusza (16-os erőnél 1) (J9)
+    monster->experience_level = 1;
+    ok = ok && is_missile_damage_range(stick, monster, MAGIC_MISSILE_DICE + MAGIC_MISSILE_DAMAGE_BONUS + 1,
+                                       MAGIC_MISSILE_DICE * MAGIC_MISSILE_SIDES + MAGIC_MISSILE_DAMAGE_BONUS + 1);
+
+    // a kézben tartott fegyver sebzésbónusza is hozzáadódik
+    uint8_t weapon = add_item_to_pack(create_item(ITEM_TYPE_WEAPON, WEAPON_MACE));
+    get_item(weapon)->properties.weapon.damage_bonus = MISSILE_TEST_WEAPON_DAMAGE_BONUS;
+    game.wielded_item = weapon;
+    ok = ok && is_missile_damage_range(stick, monster,
+                                       MAGIC_MISSILE_DICE + MAGIC_MISSILE_DAMAGE_BONUS + 1 + MISSILE_TEST_WEAPON_DAMAGE_BONUS,
+                                       MAGIC_MISSILE_DICE * MAGIC_MISSILE_SIDES + MAGIC_MISSILE_DAMAGE_BONUS + 1 +
+                                       MISSILE_TEST_WEAPON_DAMAGE_BONUS);
+
+    clear_stick_scene();
+    restore_test_program_screen();
     return ok;
 }
 

@@ -91,6 +91,7 @@ const char text_cant_zap[] = "you can't zap with that!";
 const char text_nothing_happens[] = "nothing happens";
 const char text_corridor_glows[] = "the corridor glows and then fades";
 const char text_room_is_lit[] = "the room is lit by a shimmering \1 light";
+const char text_missile_vanishes[] = "the missile vanishes with a puff of smoke";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";

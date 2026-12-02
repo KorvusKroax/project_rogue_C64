@@ -20,6 +20,9 @@
 // a mágia elleni mentődobás (save_magic): igaz, ha a játékos ellenáll; magasabb szinten és protection gyűrűvel könnyebb
 bool roll_magic_save(void);
 
+// a szörny mágia elleni mentődobása (save_throw): igaz, ha ellenáll; magasabb szinten könnyebb
+bool roll_monster_magic_save(const struct Monster *monster);
+
 // a nem cselekvő védőt (alvó szörnyet, cselekvésképtelen játékost) ennyivel könnyebb eltalálni
 #define INACTIVE_DEFENDER_HIT_BONUS  4          // (default: 4)
 
@@ -75,6 +78,17 @@ const char *prepare_monster_name(const struct Monster *monster);
 // a xeroc!”): közelharcban dobás nélkül, a dobott tárgy viszont ettől még eltalálhatja
 bool attack_monster(struct Monster *monster, const struct Item *missile);
 
+// a magic missile találata: MAGIC_MISSILE_DICE × MAGIC_MISSILE_SIDES, a találatra MAGIC_MISSILE_HIT_BONUS, a sebzésre
+// MAGIC_MISSILE_DAMAGE_BONUS, és mindkettőre az erő és a kézben tartott fegyver bónusza (kézben tartott fegyver nélkül is sebez, J9)
+#define MAGIC_MISSILE_DICE          1           // (default: 1)
+#define MAGIC_MISSILE_SIDES         4           // (default: 4)
+#define MAGIC_MISSILE_HIT_BONUS     100         // így mindig talál (default: 100)
+#define MAGIC_MISSILE_DAMAGE_BONUS  1           // (default: 1)
+
+// a játékos magic missile-lal támad (a dobott támadás, mint az attack_monster-nél: a futás és az ismétlés megáll, a szörny felébred,
+// az álcázott xeroc lelepleződik, de a lövedék ettől még eltalálja); „you hit <szörny>”, a CANHUH elsül, a halott szörny kikerül
+void attack_monster_with_magic_missile(struct Monster *monster);
+
 // a szörny megtámadja a játékost (attack): az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
 // kívül kiíródik a hit/miss üzenet (az Ice monsternél nem);
 // találat után jön a különleges hatás, ha a szörnynek van és nincs kikapcsolva (MONSTER_CANCELLED); a Venus flytrap mellé ütése
@@ -92,10 +106,14 @@ bool roll_thrown_attack(struct Monster *monster, const struct Item *missile);
 
 #define THROW_ANIMATION_STEP_FRAMES  2          // a repülő tárgy ennyi képkockáig látszik egy mezőn (10.6)
 
-// `t` (7.4): a csomag tárgya (kötegből egy darab) a játékostól a step_x, step_y irányba repül, amíg kőzetbe, falba, ajtóba vagy
-// szörnybe nem ütközik; a repülés a látható, a nézőablakba és az üzenetsáv alá eső mezőkön látszik, mezőnként
-// THROW_ANIMATION_STEP_FRAMES képkockáig, előtte a térkép függő változásai is kirajzolódnak (jump_to_run_end mellett ismétlés közben
-// nincs rajzolás); a szörnyet megtámadja (attack_monster), és ha eltalálja, a tárgy elfogy; különben a tárgy az ütközés mezője
+// a dobott tárgy és a magic missile repülése a játékostól a step_x, step_y irányba, amíg kőzetbe, falba, ajtóba vagy szörnybe nem ütközik
+// (a TILE_MONSTER bit szerint, így az álcázott xeroc is megállítja, J12); a megállás mezője (a térkép szélén az utolsó mező) a
+// stop_x, stop_y-ba kerül; a character jel a látható, a nézőablakba és az üzenetsáv alá eső mezőkön látszik, mezőnként
+// THROW_ANIMATION_STEP_FRAMES képkockáig, előtte a térkép függő változásai is kirajzolódnak (jump_to_run_end mellett ismétlés
+// közben nincs rajzolás)
+void fly_missile(uint8_t character, int8_t step_x, int8_t step_y, uint8_t *stop_x, uint8_t *stop_y);
+
+// `t` (7.4): a csomag tárgya (kötegből egy darab) a játékostól a step_x, step_y irányba repül (fly_missile); a szörnyet megtámadja (attack_monster), és ha eltalálja, a tárgy elfogy; különben a tárgy az ütközés mezője
 // köré esik, és ha nincs helye, elvész („the <szó> vanishes as it hits the ground”: a fegyver típusneve, másnál a fajtája, J8);
 // a használatban lévő tárgy előbb lekerül (take_item_out_of_pack: az átkozott marad, és a kör eltelik); ha a köteg darabolásának
 // nincs helye, „there's no room for that”; igaz, ha időt vitt

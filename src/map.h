@@ -23,6 +23,7 @@
 #define CHAR_RING              '='
 #define CHAR_STICK             '/'
 #define CHAR_MAGIC             '$'
+#define CHAR_MAGIC_MISSILE     '*'              // a repülő magic missile, csak az animációban (mint az arany)
 #define CHAR_SOLID_ROCK        ' '
 
 // a mezőflagek; az alsó mező a folyosórendszer sorszáma vagy a csapda típusa, a mező fajtája szerint

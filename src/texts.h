@@ -106,6 +106,7 @@ extern const char text_cant_zap[];
 extern const char text_nothing_happens[];
 extern const char text_corridor_glows[];
 extern const char text_room_is_lit[];               // \1: a szín
+extern const char text_missile_vanishes[];
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

@@ -110,6 +110,7 @@
 #define STICK_LIGHT          0
 #define STICK_INVISIBILITY   1
 #define STICK_POLYMORPH      5
+#define STICK_MAGIC_MISSILE  6
 #define STICK_HASTE_MONSTER  7
 #define STICK_SLOW_MONSTER   8
 #define STICK_NOTHING        10                 // hatása nincs, csak a töltése fogy

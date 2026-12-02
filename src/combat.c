@@ -324,6 +324,11 @@ bool roll_magic_save(void)
            MAGIC_SAVE_TARGET - game.player.experience_level / 2 - calculate_ring_bonus(RING_PROTECTION);
 }
 
+bool roll_monster_magic_save(const struct Monster *monster)
+{
+    return (int16_t)rnd(SAVING_THROW_SIDES) + 1 >= MAGIC_SAVE_TARGET - (int16_t)(monster->experience_level / 2);
+}
+
 // a leprechaun aranyának további dobásai összesen: LEPRECHAUN_EXTRA_GOLD_ROLLS külön aranydobás
 static uint16_t roll_extra_leprechaun_gold(void)
 {
@@ -388,41 +393,35 @@ static bool reveal_xeroc(struct Monster *monster)
     return true;
 }
 
-// a dobott tárgy találatának vagy hibájának üzenete: fegyvernél „the <típusnév> hits <szörny>”, másnál „you hit <szörny>”, illetve
-// „misses”, „you missed”, változatok nélkül
-static void report_thrown_attack(const struct Item *missile, bool did_hit, const char *monster_name)
+// a repülő támadás találatának vagy hibájának üzenete: a nevével (missile_name, pl. a fegyver típusneve) „the <név> hits <szörny>”,
+// név nélkül (NULL) „you hit <szörny>”, illetve „misses”, „you missed”, változatok nélkül
+static void report_missile_attack(const char *missile_name, bool did_hit, const char *monster_name)
 {
-    if (missile->type == ITEM_TYPE_WEAPON) {
-        message_format(did_hit ? text_missile_hits : text_missile_misses,
-                       get_text_from_table(text_weapon_names, missile->which), monster_name, 0);
+    if (missile_name != NULL) {
+        message_format(did_hit ? text_missile_hits : text_missile_misses, missile_name, monster_name, 0);
     } else {
         message_format(did_hit ? text_you_hit : text_you_missed, NULL, monster_name, 0);
     }
 }
 
-bool attack_monster(struct Monster *monster, const struct Item *missile)
+// a játékos támadásának eleje (fight): a futás és az ismétlés megáll, a szörny felébred és üldöz, az álcázott xeroc lelepleződik
+// („wait! That's a xeroc!”); igaz, ha lelepleződött
+static bool start_player_attack(struct Monster *monster)
 {
     stop_running_and_repeating();
     // ide jön: a regen-számláló nullázása
     start_monster_running(monster);
-    // az álcázott xeroc megtámadása leleplezi: közelharcban sebzés nincs, de a kör eltelik; a dobott tárgy ettől még eltalálhatja
-    if (reveal_xeroc(monster)) {
-        message(choose_hallucinated_text(text_xeroc_revealed, text_nasty_critter));
-        if (missile == NULL) return false;
-    }
+    if (!reveal_xeroc(monster)) return false;
 
-    const char *monster_name = prepare_monster_name(monster);
-    bool did_hit;
-    if (missile == NULL) {
-        did_hit = roll_player_attack(monster);
-        report_attack(text_player_hits, text_player_misses, did_hit, text_you, monster_name);
-    } else {
-        did_hit = roll_thrown_attack(monster, missile);
-        report_thrown_attack(missile, did_hit, monster_name);
-    }
-    if (!did_hit) return false;
+    message(choose_hallucinated_text(text_xeroc_revealed, text_nasty_critter));
+    return true;
+}
 
-    // a monster confusion elsülése (CANHUH): a szörny összezavarodik; az üzenete f-harc közben is megjelenik
+// a játékos találata után: a monster confusion elsülése (CANHUH), és ha a szörny meghal, a halála (a mutató utána a következőre
+// mutat); különben a „confused” üzenet
+static void finish_player_hit(struct Monster *monster, const char *monster_name)
+{
+    // a szörny összezavarodik; az üzenete f-harc közben is megjelenik
     bool is_confused_now = game.can_confuse_monster;
     if (is_confused_now) {
         monster->flags |= MONSTER_CONFUSED;
@@ -434,7 +433,54 @@ bool attack_monster(struct Monster *monster, const struct Item *missile)
     } else if (is_confused_now && game.timers[TIMER_BLINDNESS] == 0) {
         message_format(text_appears_confused, monster_name, NULL, 0);
     }
-    return true;
+}
+
+bool attack_monster(struct Monster *monster, const struct Item *missile)
+{
+    // az álcázott xeroc megtámadása leleplezi: közelharcban sebzés nincs, de a kör eltelik; a dobott tárgy ettől még eltalálhatja
+    if (start_player_attack(monster) && missile == NULL) return false;
+
+    const char *monster_name = prepare_monster_name(monster);
+    bool did_hit;
+    if (missile == NULL) {
+        did_hit = roll_player_attack(monster);
+        report_attack(text_player_hits, text_player_misses, did_hit, text_you, monster_name);
+    } else {
+        did_hit = roll_thrown_attack(monster, missile);
+        const char *missile_name = missile->type == ITEM_TYPE_WEAPON ? get_text_from_table(text_weapon_names, missile->which) : NULL;
+        report_missile_attack(missile_name, did_hit, monster_name);
+    }
+    if (did_hit) {
+        finish_player_hit(monster, monster_name);
+    }
+    return did_hit;
+}
+
+static const struct DamageSegment magic_missile_damage = { MAGIC_MISSILE_DICE, MAGIC_MISSILE_SIDES };
+
+void attack_monster_with_magic_missile(struct Monster *monster)
+{
+    // az álcázott xeroc leleplezése után is lefut
+    start_player_attack(monster);
+
+    const char *monster_name = prepare_monster_name(monster);
+    // az erő bónusza, és a kézben tartott fegyveré; kézben tartott fegyver nélkül csak a lövedék alapsebzése (J9)
+    uint8_t strength = calculate_player_strength();
+    int16_t hit_bonus = MAGIC_MISSILE_HIT_BONUS + strength_hit_bonus[strength];
+    int16_t damage_bonus = MAGIC_MISSILE_DAMAGE_BONUS + strength_damage_bonus[strength];
+    if (game.wielded_item != NO_ITEM) {
+        const struct Item *weapon = get_item(game.wielded_item);
+        if (weapon->type == ITEM_TYPE_WEAPON) {
+            hit_bonus += weapon->properties.weapon.hit_bonus;
+            damage_bonus += weapon->properties.weapon.damage_bonus;
+        }
+    }
+    bool did_hit = roll_attack(game.player.experience_level, hit_bonus, damage_bonus, monster->armor, &magic_missile_damage, 1,
+                               &monster->hit_points);
+    report_missile_attack(NULL, did_hit, monster_name);
+    if (did_hit) {
+        finish_player_hit(monster, monster_name);
+    }
 }
 
 // az Ice monster fagyasztása: a fagyott körök összeadódnak, és ha túl sok lesz, a játékos megfagy;
@@ -740,22 +786,15 @@ static void show_flight_step(uint8_t x, uint8_t y, uint8_t character)
     redraw_map_row(y);
 }
 
-bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
+void fly_missile(uint8_t character, int8_t step_x, int8_t step_y, uint8_t *stop_x, uint8_t *stop_y)
 {
-    // kötegből egy darab repül; a darab helye a levétel előtt dől el, így ha nincs, a tárgy használatban marad
-    bool is_piece = get_item(index)->count > 1;
-    if (report_no_room_for_piece(is_piece)) return false;
-    uint8_t missile_index = take_item_out_of_pack(index, is_piece);
-    if (missile_index == NO_ITEM) return true;
-
     // a repülés a térkép eddigi változásai (pl. a páncél levételének üres köre) után látszik
     bool is_animated = !is_map_drawing_deferred();
     if (is_animated) {
         show_map_changes();
     }
-    uint8_t character = get_item_character(get_item(missile_index)->type);
 
-    // a tárgy az ütközés mezőjén áll meg, onnan esik le; a térkép szélén az utolsó mezőjén
+    // a térkép szélén az utolsó mezőjén áll meg
     uint8_t x = game.player.x;
     uint8_t y = game.player.y;
     while (true) {
@@ -770,6 +809,22 @@ bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
             show_flight_step(x, y, character);
         }
     }
+    *stop_x = x;
+    *stop_y = y;
+}
+
+bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
+{
+    // kötegből egy darab repül; a darab helye a levétel előtt dől el, így ha nincs, a tárgy használatban marad
+    bool is_piece = get_item(index)->count > 1;
+    if (report_no_room_for_piece(is_piece)) return false;
+    uint8_t missile_index = take_item_out_of_pack(index, is_piece);
+    if (missile_index == NO_ITEM) return true;
+
+    // a tárgy az ütközés mezőjén áll meg, onnan esik le
+    uint8_t x;
+    uint8_t y;
+    fly_missile(get_item_character(get_item(missile_index)->type), step_x, step_y, &x, &y);
 
     // a szörnyet eltaláló tárgy elfogy
     uint8_t monster_index = find_monster_at(x, y);

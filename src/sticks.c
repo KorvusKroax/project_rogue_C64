@@ -6,6 +6,7 @@
 
 #include "platform/charset.h"
 #include "chase.h"
+#include "combat.h"
 #include "explore.h"
 #include "item_names.h"
 #include "items.h"
@@ -36,6 +37,26 @@ static void light_room(void)
     room->flags &= ~ROOM_DARK;
     enter_room(game.player.x, game.player.y);
     message_format(text_room_is_lit, choose_hallucinated_color(POTION_COLOR_BLUE), NULL, 0);
+}
+
+// magic missile: mindig azonosítódik; a lövedék a dobott tárgy módján repül (falig, ajtóig, szörnyig, J12), és ha szörnyet ér, amely
+// nem áll ellen (mágia elleni mentődobás), megtámadja; különben „the missile vanishes with a puff of smoke”, és a szörny nem ébred fel
+static void fire_magic_missile(int8_t step_x, int8_t step_y)
+{
+    identify_item_type(ITEM_TYPE_STICK, STICK_MAGIC_MISSILE);
+
+    uint8_t x;
+    uint8_t y;
+    fly_missile(CHAR_MAGIC_MISSILE, step_x, step_y, &x, &y);
+    uint8_t monster_index = find_monster_at(x, y);
+    if (monster_index != NO_MONSTER) {
+        struct Monster *monster = get_monster(monster_index);
+        if (!roll_monster_magic_save(monster)) {
+            attack_monster_with_magic_missile(monster);
+            return;
+        }
+    }
+    message(text_missile_vanishes);
 }
 
 // az első szörny a játékostól a step_x, step_y irányban: a keresés a nem járható jelnél (kőzet, titkos folyosó, fal) áll meg, az ajtón
@@ -153,6 +174,9 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
     switch (which) {
         case STICK_LIGHT:
             light_room();
+            break;
+        case STICK_MAGIC_MISSILE:
+            fire_magic_missile(step_x, step_y);
             break;
         case STICK_INVISIBILITY:
         case STICK_POLYMORPH:

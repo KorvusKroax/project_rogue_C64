@@ -10,6 +10,7 @@ static const struct DevTest stick_tests[] = {
     { "MONSTER-PATH", test_stick_monster_path, 1 },
     { "MONSTER-STICKS", test_stick_monster_effects, 1 },
     { "STICK-FLYTRAP", test_stick_flytrap, 1 },
+    { "MAGIC-MISSILE", test_magic_missile, 1 },
 };
 
 int main(void)
