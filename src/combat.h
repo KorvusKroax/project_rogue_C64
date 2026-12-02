@@ -97,6 +97,10 @@ void attack_monster_with_magic_missile(struct Monster *monster);
 // a játékos sugara eltalálja a szörnyet (7.6): mint a magic missile-nál, de „the <bolt_name> hits <szörny>”
 void attack_monster_with_bolt(struct Monster *monster, const char *bolt_name);
 
+// a drain life egy célpontja amount HP-t veszít; ha meghal, a játékos megkapja az XP-jét, és csak a látható szörnynél jön a
+// „you have defeated”; ha túléli, felébred és üldöz (runto); ha meghal, kikerül a táblából (a mögötte állók előrecsúsznak)
+void drain_monster(struct Monster *monster, int16_t amount);
+
 // a szörny megtámadja a játékost (attack): az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
 // kívül kiíródik a hit/miss üzenet (az Ice monsternél nem);
 // találat után jön a különleges hatás, ha a szörnynek van és nincs kikapcsolva (MONSTER_CANCELLED); a Venus flytrap mellé ütése

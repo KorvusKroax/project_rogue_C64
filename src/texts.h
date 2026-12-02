@@ -116,6 +116,8 @@ extern const char text_flame_bounces_off_dragon[];
 extern const char text_bolt_whizzes_past[];         // \1: a sugár neve, \2: a szörny neve
 extern const char text_hit_by_bolt[];               // \1: a sugár neve
 extern const char text_bolt_whizzes_by_you[];       // \1: a sugár neve
+extern const char text_too_weak_to_use[];
+extern const char text_tingling_feeling[];
 
 // a harci üzenetek: a találat és a hiba szövege véletlenül választva a változatok közül; \1 a támadó, \2 a megtámadott
 #define ATTACK_TEXT_VARIANT_COUNT  4

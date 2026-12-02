@@ -98,6 +98,8 @@ const char text_flame_bounces_off_dragon[] = "the flame bounces off the dragon";
 const char text_bolt_whizzes_past[] = "the \1 whizzes past \2";
 const char text_hit_by_bolt[] = "you are hit by the \1";
 const char text_bolt_whizzes_by_you[] = "the \1 whizzes by you";
+const char text_too_weak_to_use[] = "you are too weak to use it";
+const char text_tingling_feeling[] = "you have a tingling feeling";
 
 static const char text_excellent_hit[] = "\1 scored an excellent hit on \2";
 static const char text_plain_hit[] = "\1 hit \2";

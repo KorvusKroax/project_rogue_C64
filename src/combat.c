@@ -360,8 +360,8 @@ static void add_leprechaun_gold(struct Monster *leprechaun)
 }
 
 // a szörny halála (killed): a játékos megkapja az XP-jét, a csomagja a környező mezőkre esik, a szörny kikerül a táblából,
-// „you have defeated <név>”, és jöhet a szintlépés
-static void kill_monster(struct Monster *monster)
+// is_reported mellett „you have defeated <név>”, és jöhet a szintlépés
+static void kill_monster(struct Monster *monster, bool is_reported)
 {
     game.player.experience = capped_add(game.player.experience, monster->experience);
     // bármelyik Venus flytrap halálával a játékos kiszabadul
@@ -376,8 +376,20 @@ static void kill_monster(struct Monster *monster)
     // a név a kivétel előtt, amíg a szörny még a helyén van
     const char *monster_name = prepare_monster_name(monster);
     remove_monster(monster);
-    message_format(text_defeated, monster_name, NULL, 0);
+    if (is_reported) {
+        message_format(text_defeated, monster_name, NULL, 0);
+    }
     update_experience_level();
+}
+
+void drain_monster(struct Monster *monster, int16_t amount)
+{
+    monster->hit_points -= amount;
+    if (monster->hit_points <= 0) {
+        kill_monster(monster, is_monster_visible(monster));
+    } else {
+        start_monster_running(monster);
+    }
 }
 
 // az álcázott xeroc leleplezése: a jele a saját betűje lesz; igaz, ha álcázva volt; vakon nincs leleplezés, az álca marad
@@ -429,7 +441,7 @@ static void finish_player_hit(struct Monster *monster, const char *monster_name)
         message_format(text_hands_stop_glowing, choose_hallucinated_color(POTION_COLOR_RED), NULL, 0);
     }
     if (monster->hit_points <= 0) {
-        kill_monster(monster);
+        kill_monster(monster, true);
     } else if (is_confused_now && game.timers[TIMER_BLINDNESS] == 0) {
         message_format(text_appears_confused, monster_name, NULL, 0);
     }

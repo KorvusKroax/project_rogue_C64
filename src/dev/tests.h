@@ -168,6 +168,7 @@ int test_magic_missile(uint16_t i);             // a magic missile mindig azonos
 int test_bolt_bounce(uint16_t i);               // a visszapattant villám a mindig ellenálló játékost elkerüli, és a 6. lépésben eléri a mögötte álló szörnyet (a pattanás nem lépés), a 7.-ben nem; az elkerülő szörny felébred; az üzenetek; a villám azonosítódik
 int test_bolt_player(uint16_t i);               // a játékos visszapattant sugara: „you are hit by the ice” 6d6 sebzéssel, vagy „the ice whizzes by you”; a saját sugara is ölhet, a halál oka a sugár
 int test_bolt_monster(uint16_t i);              // a sugár a szörnyet eltalálja (6d6 és az erő bónusza, „the bolt hits the kestrel”) vagy elkerüli, mindkettő felébreszti; monster confusion után a találat összezavarja; a tűz a sárkányról visszapattan, sebzés nélkül
+int test_drain_life(uint16_t i);                // a drain life: túl gyengén „too weak”, a töltés nem fogy; célpont nélkül „tingling feeling”; szobában a szoba (az ajtón álló is), folyosón az egész folyosórendszer és az ajtóin állók, ajtón állva a szoba és a folyosó szörnyei veszítenek a játékos megfelezett HP-jából egyenlő részt, és felébrednek, más folyosóé nem; a meghalt célpont XP-t ad, „defeated” csak a látható után
 int test_stick_flytrap(uint16_t i);             // a Venus flytrap a haste és a slow monster után is fogva tartja a játékost, a többi pálca után elengedi (J4)
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében

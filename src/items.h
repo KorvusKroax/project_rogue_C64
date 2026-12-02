@@ -116,6 +116,7 @@
 #define STICK_MAGIC_MISSILE  6
 #define STICK_HASTE_MONSTER  7
 #define STICK_SLOW_MONSTER   8
+#define STICK_DRAIN_LIFE     9
 #define STICK_NOTHING        10                 // hatása nincs, csak a töltése fogy
 #define STICK_TELEPORT_AWAY  11
 #define STICK_TELEPORT_TO    12

@@ -552,6 +552,111 @@ int test_bolt_monster(uint16_t i)
     return ok;
 }
 
+#define DRAIN_TEST_PLAYER_HIT_POINTS   40       // a játékos HP-ja: 20 marad, két célpontnál mindkettő 10-et veszít
+#define DRAIN_TEST_MONSTER_HIT_POINTS  100      // a célpontok HP-ja: túlélik
+#define DRAIN_TEST_LOSS                10       // két célpontnál ennyit veszítenek
+#define DRAIN_TEST_WEAK_HIT_POINTS     5        // ennyivel a célpont meghal
+#define DRAIN_OTHER_PASSAGE_NUMBER     2        // a másik folyosórendszer
+#define DRAIN_OTHER_PASSAGE_X          (STICK_ROOM_X + STICK_ROOM_WIDTH + 3)
+
+// a drain life jelenete: a szoba bal falának ajtaja az első folyosórendszeré, előtte két folyosómező; a második folyosórendszer
+// egy mezője a szobától jobbra; szörnyek: a szobában (room), az ajtón (door, ha is_door_monster), az első folyosó távolabbi
+// mezőjén (passage) és a második folyosón (other); a játékos x, y mezőn, DRAIN_TEST_PLAYER_HIT_POINTS HP-val
+static struct Monster *drain_monsters[4];
+#define DRAIN_ROOM_MONSTER     0
+#define DRAIN_DOOR_MONSTER     1
+#define DRAIN_PASSAGE_MONSTER  2
+#define DRAIN_OTHER_MONSTER    3
+
+static void put_drain_scene(uint8_t x, uint8_t y, bool is_door_monster)
+{
+    put_stick_scene(0);
+    game.rooms[PASSAGE_ROOM_INDEX(DRAIN_OTHER_PASSAGE_NUMBER)].flags = ROOM_PHANTOM | ROOM_DARK;
+    add_map_flags(STICK_ROOM_X, STICK_DOOR_Y, STICK_PASSAGE_NUMBER);
+    put_test_passage(STICK_ROOM_X - 1, STICK_DOOR_Y);
+    put_test_passage(STICK_ROOM_X - 2, STICK_DOOR_Y);
+    set_map_character(DRAIN_OTHER_PASSAGE_X, STICK_DOOR_Y, CHAR_PASSAGE);
+    add_map_flags(DRAIN_OTHER_PASSAGE_X, STICK_DOOR_Y, TILE_PASSAGE | DRAIN_OTHER_PASSAGE_NUMBER);
+
+    // a legújabb szörny az utolsó: a NULL helyű nincs
+    drain_monsters[DRAIN_ROOM_MONSTER] = put_test_monster(STICK_TEST_MONSTER, STICK_PLAYER_X + 2, STICK_PLAYER_Y);
+    drain_monsters[DRAIN_DOOR_MONSTER] = NULL;
+    if (is_door_monster) {
+        drain_monsters[DRAIN_DOOR_MONSTER] = put_test_monster(STICK_TEST_MONSTER, STICK_ROOM_X, STICK_DOOR_Y);
+    }
+    drain_monsters[DRAIN_PASSAGE_MONSTER] = put_test_monster(STICK_TEST_MONSTER, STICK_ROOM_X - 2, STICK_DOOR_Y);
+    drain_monsters[DRAIN_OTHER_MONSTER] = put_test_monster(STICK_TEST_MONSTER, DRAIN_OTHER_PASSAGE_X, STICK_DOOR_Y);
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        get_monster(index)->hit_points = DRAIN_TEST_MONSTER_HIT_POINTS;
+    }
+
+    game.player.x = x;
+    game.player.y = y;
+    game.player.room = get_room_at(x, y);
+    game.player.hit_points = DRAIN_TEST_PLAYER_HIT_POINTS;
+}
+
+// a drain life elsütése után: igaz, ha a játékos HP-ja megfeleződött, és pontosan a targets bitjeinek szörnyei (1 << DRAIN_..._MONSTER)
+// veszítettek DRAIN_TEST_LOSS HP-t és ébredtek fel
+static bool is_drain_valid(uint8_t targets)
+{
+    zap_new_stick(STICK_DRAIN_LIFE, 1, 0);
+    bool ok = game.player.hit_points == DRAIN_TEST_PLAYER_HIT_POINTS / 2;
+    for (uint8_t slot = 0; slot < 4; slot++) {
+        const struct Monster *monster = drain_monsters[slot];
+        if (monster == NULL) continue;
+        bool is_target = (targets >> slot) & 1;
+        int16_t expected = is_target ? DRAIN_TEST_MONSTER_HIT_POINTS - DRAIN_TEST_LOSS : DRAIN_TEST_MONSTER_HIT_POINTS;
+        ok = ok && monster->hit_points == expected && ((monster->flags & MONSTER_RUNNING) != 0) == is_target;
+    }
+    return ok;
+}
+
+int test_drain_life(uint16_t i)
+{
+    // túl gyengén nem használható, és a töltés sem fogy
+    put_stick_scene(0);
+    game.player.hit_points = DRAIN_LIFE_MIN_HIT_POINTS - 1;
+    uint8_t stick = add_stick_to_pack(STICK_DRAIN_LIFE, ZAP_TEST_CHARGES);
+    bool ok = zap_test_stick(stick) && is_message_bar_text("You are too weak to use it.");
+    ok = ok && get_item(stick)->properties.charges == ZAP_TEST_CHARGES && game.player.hit_points == DRAIN_LIFE_MIN_HIT_POINTS - 1;
+
+    // célpont nélkül csak az üzenet; a töltés fogy, a HP marad
+    game.player.hit_points = DRAIN_TEST_PLAYER_HIT_POINTS;
+    ok = ok && zap_test_stick(stick) && is_message_bar_text("You have a tingling feeling.");
+    ok = ok && get_item(stick)->properties.charges == ZAP_TEST_CHARGES - 1 && game.player.hit_points == DRAIN_TEST_PLAYER_HIT_POINTS;
+
+    // szobában: a szoba szörnyei, az ajtón állóé is
+    put_drain_scene(STICK_PLAYER_X, STICK_PLAYER_Y, true);
+    ok = ok && is_drain_valid(1 << DRAIN_ROOM_MONSTER | 1 << DRAIN_DOOR_MONSTER);
+
+    // folyosón: az egész folyosórendszer szörnyei, és az ajtóin állók; a másik folyosórendszeré és a szobáé nem
+    put_drain_scene(STICK_ROOM_X - 1, STICK_DOOR_Y, true);
+    ok = ok && is_drain_valid(1 << DRAIN_PASSAGE_MONSTER | 1 << DRAIN_DOOR_MONSTER);
+
+    // ajtón állva a szoba és az ajtó folyosórendszere is
+    put_drain_scene(STICK_ROOM_X, STICK_DOOR_Y, false);
+    ok = ok && is_drain_valid(1 << DRAIN_ROOM_MONSTER | 1 << DRAIN_PASSAGE_MONSTER);
+
+    // a meghalt célpont XP-t ad; a látható „you have defeated”, a nem látott üzenet nélkül
+    put_drain_scene(STICK_PLAYER_X, STICK_PLAYER_Y, true);
+    drain_monsters[DRAIN_ROOM_MONSTER]->hit_points = DRAIN_TEST_WEAK_HIT_POINTS;
+    uint32_t experience = game.player.experience;
+    zap_new_stick(STICK_DRAIN_LIFE, 1, 0);
+    ok = ok && game.player.experience > experience && is_message_bar_text("You have defeated the kestrel.");
+    ok = ok && game.monster_count == 3;
+
+    put_drain_scene(STICK_PLAYER_X, STICK_PLAYER_Y, true);
+    drain_monsters[DRAIN_ROOM_MONSTER]->hit_points = DRAIN_TEST_WEAK_HIT_POINTS;
+    drain_monsters[DRAIN_ROOM_MONSTER]->flags |= MONSTER_INVISIBLE;
+    experience = game.player.experience;
+    zap_new_stick(STICK_DRAIN_LIFE, 1, 0);
+    ok = ok && game.player.experience > experience && is_message_bar_empty() && game.monster_count == 3;
+
+    clear_stick_scene();
+    return ok;
+}
+
 #define FLYTRAP_TEST_GRIP  3                    // a szorítás a próba előtt
 
 int test_stick_flytrap(uint16_t i)

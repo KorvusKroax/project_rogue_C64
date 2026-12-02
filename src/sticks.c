@@ -193,6 +193,57 @@ static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
     }
 }
 
+#define NO_DOOR_PASSAGE  0xff                   // a játékos nem ajtón áll; szobaindex nem lehet (1.4.7)
+
+// a drain life célpontja-e a szörny: a játékos szobájában áll (folyosón és labirintusban a folyosórendszerében); ajtón álló
+// játékosnál az ajtó folyosórendszerében (door_passage_room) is; folyosón a folyosórendszer ajtóin álló szörny is (az ajtó a
+// szobához tartozik, de a sorszáma a folyosórendszeréé)
+static bool is_drain_target(const struct Monster *monster, uint8_t door_passage_room)
+{
+    uint8_t player_room = game.player.room;
+    if (monster->room == player_room || monster->room == door_passage_room) return true;
+    if (!(game.rooms[player_room].flags & ROOM_PHANTOM)) return false;
+    if (get_map_character(monster->x, monster->y) != CHAR_DOOR) return false;
+    return PASSAGE_ROOM_INDEX(get_map_flags(monster->x, monster->y) & TILE_PASSAGE_NUMBER) == player_room;
+}
+
+// drain life: DRAIN_LIFE_MIN_HIT_POINTS alatt „you are too weak to use it”; célpont nélkül „you have a tingling feeling”; különben a
+// játékos HP-ja megfeleződik, és a maradék HP-t a célpontok egyenlő részekben (lefelé kerekítve) veszítik (drain_monster); hamis, ha a
+// játékos túl gyenge volt (ekkor a töltés sem fogy)
+static bool drain_life(void)
+{
+    if (game.player.hit_points < DRAIN_LIFE_MIN_HIT_POINTS) {
+        message(text_too_weak_to_use);
+        return false;
+    }
+
+    uint8_t door_passage_room = NO_DOOR_PASSAGE;
+    if (get_map_character(game.player.x, game.player.y) == CHAR_DOOR) {
+        door_passage_room = PASSAGE_ROOM_INDEX(get_map_flags(game.player.x, game.player.y) & TILE_PASSAGE_NUMBER);
+    }
+    uint8_t target_count = 0;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        if (is_drain_target(get_monster(index), door_passage_room)) {
+            target_count++;
+        }
+    }
+    if (target_count == 0) {
+        message(text_tingling_feeling);
+        return true;
+    }
+
+    game.player.hit_points /= 2;
+    int16_t amount = game.player.hit_points / target_count;
+    // hátulról, a legújabbal kezdve: a kivett szörny mögött állók már sorra kerültek, így a kivétel a bejárást nem zavarja
+    for (uint8_t index = game.monster_count; index != NO_MONSTER; index--) {
+        struct Monster *monster = get_monster(index);
+        if (is_drain_target(monster, door_passage_room)) {
+            drain_monster(monster, amount);
+        }
+    }
+    return true;
+}
+
 // az első szörny a játékostól a step_x, step_y irányban: a keresés a nem járható jelnél (kőzet, titkos folyosó, fal) áll meg, az ajtón
 // átmegy, és a TILE_MONSTER bit szerint az álcázott xerocon is megáll (J12); NULL, ha nincs ilyen szörny
 static struct Monster *find_monster_in_path(int8_t step_x, int8_t step_y)
@@ -317,6 +368,10 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
         case STICK_COLD:
             fire_bolt(step_x, step_y, which - STICK_LIGHTNING);
             identify_item_type(ITEM_TYPE_STICK, which);
+            break;
+        case STICK_DRAIN_LIFE:
+            // a túl gyenge játékosnál a töltés nem fogy
+            if (!drain_life()) return true;
             break;
         case STICK_INVISIBILITY:
         case STICK_POLYMORPH:
