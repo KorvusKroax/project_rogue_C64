@@ -99,11 +99,15 @@ drop_near(item, center):
 ```
 trap_hit(eff_lvl): rnd(20) + 1 >= (20 - eff_lvl) - player_armor()   // 5.5: viselt páncél + védelem-gyűrű (J10)
 arrow: trap_hit(player.lvl - 1) → hpt -= ROLL(1,6) "oh no! An arrow shot you" (halál: "an arrow killed you")
-       különben: 1 nyílvessző leesik (fall) "an arrow shoots past you"
+       különben: egy +0,+0-s, azonosítatlan nyílvessző a játékos köré esik (drop_near(arrow, player.pos), 7.4), üzenet nélkül;
+                 "an arrow shoots past you"
+                 // ha nincs helye, csendben elvész; ha betelt a tárgytábla (1.4.1), nem jön létre, az üzenet akkor is megjelenik
 dart:  trap_hit(player.lvl + 1) → hpt -= ROLL(1,4); if !sustain and !save_poison(): chg_str(-1)
        "a small dart just hit you in the shoulder"
        különben "a small dart whizzes by your ear and vanishes"
 ```
+
+**Eltérés az eredetitől (a nyílvessző helye):** a csapda a lépés után sül el, a játékos már a csapdán áll, ezért a nyílvessző az ő mezője köré esik. *Eredetileg* a csapda még a lépés előtt sült el, így a nyílvessző a játékos előző mezője köré esett (arra a mezőre és a csapdára nem).
 
 > **C64-javítás (J10):** a csapda találati dobása a játékos tényleges páncélja ellen megy. *Eredetileg* a védekező érték mindig a játékos alap 10-es páncélja volt (`pstats.s_arm`), a viselt páncél és a védelem-gyűrű nem számított.
 

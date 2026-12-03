@@ -119,7 +119,7 @@ move(dir):
   else: target = player.pos + dir                                      // target: a mező, ahová lépni akar
   if target a pályán kívül (0. sor, 23. sor, oszlop < 0 vagy ≥ 80): mint falnál (lent)
   átlós lépés tilos, ha bármelyik ortogonális szomszéd fal/kő (sarokvágás tilalom) – ajtón átlósan sem lehet ki/be lépni; no time
-  if target rejtett csapda és !ISLEVIT: felfedődik (TRAP, F_REAL be)
+  if target rejtett csapda, nincs rajta szörny, és !ISLEVIT: felfedődik (TRAP, F_REAL be)   // szörny alatt rejtve marad
   else if ISHELD and target-en nem a flytrap jele áll:
      "you are being held"; futás, ismétlés, 'f'-harc vége (J25); uses turn
   if monster at target: attack(target)

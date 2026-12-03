@@ -39,7 +39,7 @@ search():
     penalty = (ISHALU ? 3 : 0) + (ISBLIND ? 2 : 0)  // hallucinálva és vakon nehezebb megtalálni
     titkos ajtó (fal jele):       if rnd(5 + penalty) == 0: MAP[cell] = DOOR; reveal(cell); "a secret door"
     rejtett csapda (padló jele):  if rnd(2 + penalty) == 0: MAP[cell] = TRAP; reveal(cell)
-                                    "you found <csapdanév>"   // hallucinálva véletlen csapdanév, különben a valódi, és a mező F_SEEN-t kap
+                                    "you found <csapdanév>"   // hallucinálva véletlen csapdanév, különben a valódi
     titkos folyosó (kőzet jele):  if rnd(3 + penalty) == 0: MAP[cell] = PASSAGE; reveal(cell)
   reveal(cell): F_REAL be, futás/ismétlés megszakad
   // a felfedett mezőt a következő look rajzolja ki (3.1)

@@ -187,13 +187,15 @@ Az eredeti ISREGEN flag (griff, troll, vámpír) hatástalan, elhagyható (E14).
 | flag | jelentés |
 |---|---|
 | F_PASS | folyosó vagy labirintus mező |
-| F_SEEN | a játékos már látta a mezőt |
+| F_SEEN | a játékos már látta a mezőt; csak folyosó-mezőn van hatása: a kanyarkövetés első bejárásakor frissül a képernyő ([4.2.1](04_jatekciklus_es_parancsok.md#421-mozgás)) |
 | F_REAL | nem rejtett („amit látsz, az van ott”); ha hiányzik, a mező rejtett (lásd lent) |
 | F_PNUM | a folyosórendszer sorszáma (alsó 4 bit, 1-től), folyosó-, labirintus- és ajtómezőn ([1.4.7](#147-kijáratok-és-folyosók)) |
 | F_TMASK | a csapda típusa (alsó 3 bit), csapda-mezőn ([9.1](09_csapdak.md#91-rálépés)) |
 | F_MONST | a mezőn szörny áll; hogy melyik, azt a szörnytábla adja meg ([1.4.5](#145-térképrétegek)) |
 
 *Megjegyzés:* az F_PNUM és az F_TMASK ugyanazokat a biteket használja, ezért egy mező nem lehet egyszerre folyosó és csapda. Emiatt nem kerül csapda labirintusba ([2.9](02_szintgeneralas.md#29-csapdák)). Egy mezőflag-bájt elég: F_PASS, F_SEEN, F_REAL, F_MONST és 4 bit F_PNUM/F_TMASK, ezzel mind a 8 bit foglalt.
+
+*Megjegyzés:* a csapdamező nem kap F_SEEN-t, mert ott nincs hatása. *Eredetileg* a rálépés, a keresés, a `^` parancs és a térképezés megadta, de semmi nem olvasta: a 3.6-os változat csapdalistájának `ISFOUND` flagjéből maradt, amely ott a csapda láthatóságát döntötte el. Az 5.4.4-ben ezt a mező jele (TRAP vagy FLOOR) és az F_REAL vette át.
 
 **Rejtett mező** (F_REAL nélkül) megjelenése, amíg fel nem fedezik:
 

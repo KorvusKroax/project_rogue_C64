@@ -370,7 +370,7 @@ find_floor(room /*null = véletlen nem fantom szoba*/, mode):
     r = room, ha meg van adva; különben egy véletlen, még nem próbált nem fantom szoba
     candidates = r falakon belüli mezői, amelyek a mode szerint alkalmasak:
       item:    MAP[pos] == (MAZE(r) ? PASSAGE : FLOOR)              // nincs rajta semmi
-      trap:    MAP[pos] == FLOOR                                    // labirintusban nincs ilyen
+      trap:    MAP[pos] == FLOOR és F_REAL                          // nincs rajta rejtett csapda (J45); labirintusban nincs ilyen
       player:  a jele járható, és nincs rajta szörny                // a játékos saját mezője is lehet (teleport, 8.3)
       monster: a jele járható, nincs rajta szörny, és nem a játékos helye   // tárgy, arany, lépcső, rejtett csapda lehet
     if candidates nem üres: return candidates[count > 1 ? rnd(count) : 0]
@@ -430,11 +430,13 @@ Tárgy és szörny csak a táblák szabad helyeinek erejéig jön létre ([1.4.1
 if rnd(10) < level:
   trap_count = min(rnd(level/4) + 1, MAX_TRAPS)                  // MAX_TRAPS = 10
   repeat trap_count:
-    pos = find_floor(null, trap)                                 // csak FLOOR: labirintusba nem kerül
+    pos = find_floor(null, trap)                                 // csak rejtett csapda nélküli FLOOR: labirintusba nem kerül (J45)
     if pos nincs: kimarad (J19)                                  // eredetileg itt végtelen ciklus, ha nincs FLOOR mező
     F_REAL le                                                    // rejtett: padlóként látszik
     trap_type[pos] = level == 254 ? rnd(7) + 1 : rnd(8)          // TRAPDOOR, ARROW, SLEEP, BEAR, TELEPORT, DART, RUST, MYSTERY (F_TMASK); a legmélyebb szinten nincs csapóajtó (E16)
 ```
+
+> **C64-javítás (J45):** egy mezőre legfeljebb egy csapda kerül: a helykeresés kihagyja a már rejtett csapdás mezőt, így annyi csapda lesz, amennyit a dobás ad, és minden típus egyforma eséllyel jön. *Eredetileg* a rejtett csapda jele `FLOOR` volt, ezért egy későbbi csapda ugyanarra a mezőre is kerülhetett, és a típusa VAGY-olódott az előzőéhez (`*sp |= rnd(NTRAPS)`): eggyel kevesebb csapda lett, és olyan típus jöhetett ki, amilyet egyik dobás sem adott (például a nyíl és az altatógáz együtt medvecsapda). Ezért a nagyobb sorszámú típusok gyakoribbak voltak.
 
 ## 2.10 Lépcső
 ```
