@@ -12,6 +12,7 @@
 #include "rooms.h"
 #include "state.h"
 #include "texts.h"
+#include "traps.h"
 #include "view.h"
 #include "platform/code_under_kernal.h"
 
@@ -19,6 +20,7 @@
 #define FIND_FOR_ITEM     0                     // üres padló, labirintusban üres járat
 #define FIND_FOR_PLAYER   1                     // járható jel, szörny nélkül
 #define FIND_FOR_MONSTER  2                     // járható jel, szörny nélkül, és nem a játékos helye
+#define FIND_FOR_TRAP     3                     // padló, rejtett csapda nélkül
 
 // a legnagyobb szoba a szektor utolsó oszlopa és sora nélkül, a falai nélkül ennyi mezője van (default: 23 × 5 = 115)
 #define MAX_ROOM_INNER_TILES  ((SECTOR_WIDTH - 3) * (SECTOR_HEIGHT - 3))
@@ -36,6 +38,10 @@ static bool is_tile_suitable(const struct Room *room, uint8_t x, uint8_t y, uint
 
     if (purpose == FIND_FOR_ITEM) {
         return character == (room->flags & ROOM_MAZE ? CHAR_PASSAGE : CHAR_FLOOR);
+    }
+    // a rejtett csapda jele is padló, csak a TILE_REAL hiányzik róla (J45)
+    if (purpose == FIND_FOR_TRAP) {
+        return character == CHAR_FLOOR && (get_map_flags(x, y) & TILE_REAL);
     }
 
     if (get_map_flags(x, y) & TILE_MONSTER) return false;
@@ -148,6 +154,11 @@ bool find_walkable_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 {
     return find_tile(room_index, FIND_FOR_MONSTER, x, y);
+}
+
+bool find_trap_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
+{
+    return find_tile(room_index, FIND_FOR_TRAP, x, y);
 }
 
 // innen a fájl végéig a szint létrehozása és benépesítése (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van, a
@@ -350,6 +361,42 @@ static void choose_player_position(void)
     find_walkable_tile(ANY_ROOM, &game.player.x, &game.player.y);
 }
 
+#define TRAP_CHANCE_DIVISOR       10            // a szinten mélység / TRAP_CHANCE_DIVISOR eséllyel vannak csapdák (default: 10)
+#define TRAP_COUNT_DEPTH_DIVISOR  4             // a csapdák száma 1..mélység / TRAP_COUNT_DEPTH_DIVISOR, legalább 1, legfeljebb MAX_TRAPS (default: 4)
+
+#if TRAP_TYPE_COUNT > TILE_TRAP_TYPE + 1
+    #error "túl sok csapdatípus: a típus nem fér el a TILE_TRAP_TYPE bitjein"
+#endif
+
+#if TRAP_TYPE_TRAPDOOR != 0
+    #error "a legmélyebb szinten a csapóajtó kihagyása a 0. típust feltételezi"
+#endif
+
+// rejtett csapdák mélység / TRAP_CHANCE_DIVISOR eséllyel, a nem fantom szobák padlójára (labirintusba nem), egy mezőre legfeljebb egy;
+// a legmélyebb szinten csapóajtó nélkül, mert onnan nincs lejjebb; ami nem fér el, kimarad
+static void place_traps(void)
+{
+    if (rnd(TRAP_CHANCE_DIVISOR) >= game.dungeon_level) return;
+
+    uint8_t trap_count = rnd(game.dungeon_level / TRAP_COUNT_DEPTH_DIVISOR) + 1;
+    if (trap_count > MAX_TRAPS) {
+        trap_count = MAX_TRAPS;
+    }
+
+    for (uint8_t i = 0; i < trap_count; i++) {
+        uint8_t x;
+        uint8_t y;
+
+        // ha nincs több alkalmas mező, a többi csapda sem fér el
+        if (!find_trap_tile(ANY_ROOM, &x, &y)) return;
+
+        uint8_t type = game.dungeon_level == DUNGEON_LEVEL_MAX ? rnd(TRAP_TYPE_COUNT - 1) + 1 : rnd(TRAP_TYPE_COUNT);
+        // rejtett csapda: a jele padló marad
+        remove_map_flags(x, y, TILE_REAL);
+        add_map_flags(x, y, type);
+    }
+}
+
 // __noinline: a new_level-be olvasztva a benépesítés helyi változói a new_level keretébe kerülnének, és az enter_room üzeneteinek
 // lánca fölé tolnák a keretek tetejét: a fejlesztői buildben a dinamikus veremnek nem maradna elég hely (platform.c, stacksize)
 __noinline void generate_level(void)
@@ -381,7 +428,7 @@ __noinline void generate_level(void)
         game.levels_without_food++;
     }
     place_items();
-    // ide jön: csapdák
+    place_traps();
 }
 
 void new_level(void)

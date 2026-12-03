@@ -34,11 +34,12 @@ static uint8_t full_map_row[VIEW_WINDOW_WIDTH];
 #pragma bss(bss)
 static uint8_t normal_border_color;
 
-// a titkos folyosó-mező a játékban üresnek, a titkos ajtó falnak látszik
+// a rejtett mezők inverzen: a titkos folyosó-mező a játékban üresnek, a titkos ajtó falnak, a rejtett csapda padlónak látszik
 static uint8_t choose_full_map_character(uint8_t character, uint8_t flags)
 {
     if (flags & TILE_REAL) return character;
-    return (flags & TILE_PASSAGE ? CHAR_PASSAGE : CHAR_DOOR) + INVERSE_OFFSET;
+    if (flags & TILE_PASSAGE) return CHAR_PASSAGE + INVERSE_OFFSET;
+    return (character == CHAR_FLOOR ? CHAR_TRAP : CHAR_DOOR) + INVERSE_OFFSET;
 }
 
 bool is_full_map_shown(void)

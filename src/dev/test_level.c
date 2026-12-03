@@ -19,6 +19,7 @@
 #include "../rng.h"
 #include "../rooms.h"
 #include "../state.h"
+#include "../traps.h"
 #include "../view.h"
 
 // a szint-önteszt mélységei (LEVEL_TEST_DEPTH_COUNT, tests.h): a próbák sorban ezeken mennek körbe
@@ -151,11 +152,18 @@ static bool is_maze_tree(const struct Room *room)
     return count_reachable_maze_cells(room) == cell_count;
 }
 
-// a titkos ajtó és a titkos folyosó-mező rejtett (nincs TILE_REAL); a titkos ajtó nem folyosó-mező
+// a rejtett csapda jele padló, és nincs TILE_REAL-je; folyosó-mezőn nincs csapda
+static bool is_hidden_trap_tile(uint8_t x, uint8_t y)
+{
+    return !(get_map_flags(x, y) & (TILE_REAL | TILE_PASSAGE)) && get_map_character(x, y) == CHAR_FLOOR;
+}
+
+// ajtó: a látható és a titkos (nincs TILE_REAL); a titkos folyosó-mező és a rejtett csapda is rejtett, de nem ajtó
 static bool is_door_tile(uint8_t x, uint8_t y)
 {
     uint8_t flags = get_map_flags(x, y);
     if (flags & TILE_PASSAGE) return false;
+    if (is_hidden_trap_tile(x, y)) return false;
     return !(flags & TILE_REAL) || get_map_character(x, y) == CHAR_DOOR;
 }
 
@@ -184,14 +192,15 @@ static bool is_door_on_room_wall(uint8_t x, uint8_t y)
     return false;
 }
 
-// a teljes térkép: minden ajtó egy szoba falán, és az 1. szinten nincs rejtett mező; közben a TILE_SEEN törlődik az elárasztáshoz
+// a teljes térkép: minden ajtó egy szoba falán, és az 1. szinten csak rejtett csapda lehet rejtett mező; közben a TILE_SEEN törlődik
+// az elárasztáshoz
 static bool are_map_tiles_valid(void)
 {
     for (uint8_t y = MAP_TOP_ROW; y < MAP_TOP_ROW + MAP_ROWS; y++) {
         for (uint8_t x = 0; x < MAP_COLUMNS; x++) {
             remove_map_flags(x, y, TILE_SEEN);
 
-            if (game.dungeon_level == 1 && !(get_map_flags(x, y) & TILE_REAL)) return false;
+            if (game.dungeon_level == 1 && !(get_map_flags(x, y) & TILE_REAL) && !is_hidden_trap_tile(x, y)) return false;
             if (is_door_tile(x, y) && !is_door_on_room_wall(x, y)) return false;
         }
     }
@@ -275,7 +284,8 @@ static uint8_t get_passage_number_at(uint8_t x, uint8_t y)
     return get_map_flags(x, y) & TILE_PASSAGE_NUMBER;
 }
 
-// a folyosórendszerek: minden folyosó-mező és ajtó sorszámot kap (1..MAX_PASSAGES), más mező nem; az ortogonális szomszédoké egyezik;
+// a folyosórendszerek: minden folyosó-mező és ajtó sorszámot kap (1..MAX_PASSAGES), más mező nem (a rejtett csapdán ugyanezeken a
+// biteken a típusa áll, azt az are_traps_valid nézi); az ortogonális szomszédoké egyezik;
 // a sorszámok 1-től hézag nélkül követik egymást; az ajtó bejegyzésében az ajtó sorszáma áll, a labirintus kijáratáéban semmi;
 // a rendszerek rekordja fantom és sötét; a kitöltés munkaterülete, a látott térkép, a bejárt mezőkön újra üres
 static bool are_passage_numbers_valid(void)
@@ -288,7 +298,7 @@ static bool are_passage_numbers_valid(void)
             uint8_t number = get_passage_number_at(x, y);
 
             if (!is_passage_system_tile(x, y)) {
-                if (number != NO_PASSAGE_NUMBER) return false;
+                if (number != NO_PASSAGE_NUMBER && !is_hidden_trap_tile(x, y)) return false;
                 continue;
             }
 
@@ -392,18 +402,47 @@ static bool is_stairs_valid(void)
     return is_inside_room(stairs_x, stairs_y);
 }
 
-// a játékos egy nem fantom szoba falain belül, járható, nem rejtett mezőn áll
+// a játékos egy nem fantom szoba falain belül, járható mezőn áll; rejtett mezőn csak akkor, ha az rejtett csapda
 static bool is_player_position_valid(void)
 {
     uint8_t x = game.player.x;
     uint8_t y = game.player.y;
 
-    if (!(get_map_flags(x, y) & TILE_REAL)) return false;
+    if (!(get_map_flags(x, y) & TILE_REAL) && !is_hidden_trap_tile(x, y)) return false;
     if (!is_walkable_character(get_map_character(x, y))) return false;
     return is_inside_room(x, y);
 }
 
-// a kezdő szörnyek: egy nem fantom szoba falain belül, nem rejtett, járható mezőn, nem a játékos helyén; alszanak;
+// a szintteszt eddigi szintjein a rejtett csapdák összesen: a teszt végére legalább egynek lennie kell
+static uint16_t level_trap_count;
+
+// a csapdák: mind rejtett, egy normál szoba falain belül (labirintusban nincs csapda), a típusuk a TILE_TRAP_TYPE bitjein, a legmélyebb
+// szinten csapóajtó nélkül; legfeljebb MAX_TRAPS van; hogy a lépcső nem rejtett mezőn áll (J16), azt az is_stairs_valid nézi
+static bool are_traps_valid(void)
+{
+    uint8_t trap_count = 0;
+
+    for (uint8_t y = MAP_TOP_ROW; y < MAP_TOP_ROW + MAP_ROWS; y++) {
+        for (uint8_t x = 0; x < MAP_COLUMNS; x++) {
+            if (get_map_character(x, y) == CHAR_TRAP) return false;
+            if (!is_hidden_trap_tile(x, y)) continue;
+
+            uint8_t room_index = get_room_around(x, y);
+            if (room_index == ROOM_COUNT || (game.rooms[room_index].flags & ROOM_MAZE)) return false;
+
+            // a folyosórendszer sorszámának bitjei közül csak a típuséi lehetnek beállítva
+            uint8_t type = get_map_flags(x, y) & TILE_PASSAGE_NUMBER;
+            if (type >= TRAP_TYPE_COUNT) return false;
+            if (game.dungeon_level == DUNGEON_LEVEL_MAX && type == TRAP_TYPE_TRAPDOOR) return false;
+            trap_count++;
+        }
+    }
+
+    level_trap_count += trap_count;
+    return trap_count <= MAX_TRAPS;
+}
+
+// a kezdő szörnyek: egy nem fantom szoba falain belül, járható mezőn (rejtett mezőn csak rejtett csapdán), nem a játékos helyén; alszanak;
 // a room mezőjük a mező szobája (labirintusban a folyosórendszer); szobánként legfeljebb egy, kivéve a kincses szobát,
 // ahol a szoba kezdő szörnye mellett aljasak vannak: minden szobában legfeljebb egy nem aljas, és legfeljebb egy szobában több szörny
 static bool are_initial_monsters_valid(void)
@@ -421,7 +460,7 @@ static bool are_initial_monsters_valid(void)
         if (monster->type < 'A' || monster->type > 'Z') return false;
         if (monster->flags & MONSTER_RUNNING) return false;
         if (x == game.player.x && y == game.player.y) return false;
-        if (!(get_map_flags(x, y) & TILE_REAL)) return false;
+        if (!(get_map_flags(x, y) & TILE_REAL) && !is_hidden_trap_tile(x, y)) return false;
         if (!is_walkable_character(get_map_character(x, y))) return false;
         if (monster->room != get_room_at(x, y)) return false;
 
@@ -722,6 +761,7 @@ int test_level_generation(uint16_t i)
             level_max_frames[d] = 0;
         }
         level_starting_item_count = 0;
+        level_trap_count = 0;
     }
     level_test_run_count = i + 1;
 
@@ -793,6 +833,7 @@ int test_level_generation(uint16_t i)
 
     if (!is_stairs_valid()) return false;
     if (!is_player_position_valid()) return false;
+    if (!are_traps_valid()) return false;
     if (!are_room_lookups_valid()) return false;
     if (!are_map_tiles_valid()) return false;
     if (!is_exit_table_valid()) return false;
@@ -814,8 +855,8 @@ int test_level_generation(uint16_t i)
     generate_level();
     if (calculate_level_checksum() != level_checksum) return false;
 
-    // a teljes futás alatt legalább egy szörny kapott kezdő tárgyat
-    return i < LEVEL_TEST_LEVEL_COUNT - 1 || level_starting_item_count > 0;
+    // a teljes futás alatt legalább egy szörny kapott kezdő tárgyat, és legalább egy csapda került a szintekre
+    return i < LEVEL_TEST_LEVEL_COUNT - 1 || (level_starting_item_count > 0 && level_trap_count > 0);
 }
 
 int test_level_amulet_loot(uint16_t i)
@@ -838,6 +879,40 @@ int test_level_amulet_loot(uint16_t i)
     game.first_pack_item = NO_ITEM;
     free_item(amulet);
     return ok;
+}
+
+int test_level_traps(uint16_t i)
+{
+    game.seed = LEVEL_TEST_FIRST_SEED + i;
+    game.dungeon_level = DUNGEON_LEVEL_MAX;
+    game.max_level = DUNGEON_LEVEL_MAX;
+    generate_level();
+    if (!are_traps_valid()) return false;
+
+    // a térkép utolsó nem rejtett padlója (soronként balról jobbra) marad szabadon, a többi rejtett csapda lesz
+    bool has_free_floor = false;
+    uint8_t free_x = 0;
+    uint8_t free_y = 0;
+    for (uint8_t y = MAP_TOP_ROW; y < MAP_TOP_ROW + MAP_ROWS; y++) {
+        for (uint8_t x = 0; x < MAP_COLUMNS; x++) {
+            if (get_map_character(x, y) != CHAR_FLOOR || !(get_map_flags(x, y) & TILE_REAL)) continue;
+
+            if (has_free_floor) {
+                remove_map_flags(free_x, free_y, TILE_REAL);
+            }
+            has_free_floor = true;
+            free_x = x;
+            free_y = y;
+        }
+    }
+    if (!has_free_floor) return false;
+
+    uint8_t x;
+    uint8_t y;
+    if (!find_trap_tile(ANY_ROOM, &x, &y) || x != free_x || y != free_y) return false;
+
+    remove_map_flags(free_x, free_y, TILE_REAL);
+    return !find_trap_tile(ANY_ROOM, &x, &y);
 }
 
 #define MONSTER_MOVE_TEST_TURNS     20          // ennyi kör TURN_TEST_RUNNING_MONSTERS ébren lévő szörnnyel, aztán ennyi mindegyikkel

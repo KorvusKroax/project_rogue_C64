@@ -8,6 +8,7 @@
 static const struct DevTest level_tests[] = {
     { "LEVEL-GENERATION", test_level_generation, LEVEL_TEST_LEVEL_COUNT },
     { "LEVEL-AMULET LOOT", test_level_amulet_loot, LEVEL_AMULET_TEST_LEVEL_COUNT },
+    { "LEVEL-TRAPS", test_level_traps, LEVEL_TRAP_TEST_LEVEL_COUNT },
 };
 
 // hosszú (normál sebességen percekig), VICE-ben warp módban; ESC-re leáll, az eredmény az addigi szintekből jön

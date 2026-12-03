@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 #define AMULET_LEVEL  26                        // ezen a mélységen van az amulett; ez alatt a szörnyek erősebbek (default: 26)
+#define MAX_TRAPS     10                        // egy szinten legfeljebb ennyi csapda (default: 10)
 
 // a keresés egy véletlen nem fantom szobában kezd, és ha ott nincs alkalmas mező, másikban folytatja;
 // nem lehet szobaindex, mert a szobatáblában legfeljebb 255 elem van (state.h), így a legnagyobb index 254
@@ -15,8 +16,9 @@
 bool find_empty_floor(uint8_t room_index, uint8_t *x, uint8_t *y);         // üres padló, labirintusban üres járat: tárgynak, lépcsőnek
 bool find_walkable_tile(uint8_t room_index, uint8_t *x, uint8_t *y);       // járható mező szörny nélkül: a játékosnak
 bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y);        // járható mező szörny nélkül, nem a játékos helye: szörnynek
+bool find_trap_tile(uint8_t room_index, uint8_t *x, uint8_t *y);           // padló rejtett csapda nélkül (labirintusban nincs ilyen): csapdának
 // a szint a MAP-ba a game.dungeon_level mélységen: szobák, folyosók, lépcső, a játékos helye (game.player.x, y), titkos folyosó-mezők, arany,
-// kezdő szörnyek, tárgyak, amulett; ha a mélység nagyobb a game.max_level-nél, az lesz az új; az előző szint padlón lévő tárgyai
+// kezdő szörnyek, tárgyak, amulett, rejtett csapdák; ha a mélység nagyobb a game.max_level-nél, az lesz az új; az előző szint padlón lévő tárgyai
 // felszabadulnak; a képernyőhöz nem nyúl, ezért a fejlesztői tesztek is ezt hívják
 void generate_level(void);
 

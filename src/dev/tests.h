@@ -201,10 +201,12 @@ void restore_test_program_screen(void);
 
 #define LEVEL_MOVE_TEST_LEVEL_COUNT  100        // ennyi szinten lépnek a szörnyek, ugyanazokkal a magokkal, mint a generálás tesztjében
 
-int test_level_generation(uint16_t i);          // az i. szint generálása és ellenőrzése: szobák, labirintusok, összekötés, tárgyak, a szörnyek kezdő tárgyai
+int test_level_generation(uint16_t i);          // az i. szint generálása és ellenőrzése: szobák, labirintusok, összekötés, tárgyak, a szörnyek kezdő tárgyai, csapdák
 int test_level_monster_moves(uint16_t i);       // az i. szinten körök a játékos lépésével, előbb 5, aztán minden szörny üldöz (a tárgygyűjtők a szobájuk tárgyait is felveszik): a lépéseik után is érvényesek a szörnymezők és a tárgylisták; közben a kör idejét méri
 #define LEVEL_AMULET_TEST_LEVEL_COUNT  10       // ennyi maggal, magonként két szint
 int test_level_amulet_loot(uint16_t i);         // amulettel a legmélyebb elért szint fölött üres a padló, a legmélyebb elért szinten van arany vagy tárgy, de újabb amulett nincs
+#define LEVEL_TRAP_TEST_LEVEL_COUNT  10         // ennyi szint a legmélyebb mélységen
+int test_level_traps(uint16_t i);               // a legmélyebb szinten csapóajtó nélküli csapdák; a csapda helykeresése rejtett csapdát nem ad (J45): ha egy kivételével minden padló rejtett csapda, azt az egyet adja, ha az is, semmit
 bool show_level_room_ratios(void);              // mélységenként a sötét szobák és a labirintusok várt és kapott száma, a test_level_generation után; igaz, ha mind a tűrésen belül (leállított futásnál nem ítél, igazat ad)
 bool show_level_generation_times(void);         // mélységenként a leglassabb szintgenerálás képkockában, a test_level_generation után; igaz, ha mind a 3 másodperces kereten belül
 void show_level_turn_times(void);               // mélységenként egy kör ideje a képkocka százalékában, a test_level_monster_moves után
