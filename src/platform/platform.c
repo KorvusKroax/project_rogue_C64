@@ -61,9 +61,10 @@ extern void texts_section_start, texts_section_end;
 // a main régió végén: a függvények rögzített helyű keretei, alattuk a dinamikus verem; a .map fájl STACK sora a megmaradt dinamikus
 // verem, a keretek a sor vége (StackEnd) és a régió vége között vannak, 2026-11-28-án mérve a dev buildben 474, a játékban 360 bájt;
 // a build.bat figyelmeztet, ha a dinamikus veremből kevesebb marad a legnagyobb igénynél; a fejlesztői buildben (és a
-// tesztprogramokban) a keretek nagyobbak (a fejlesztői build egésze méretre fordul), 2026-12-02-én a sugár hívási láncával 516 bájt
+// tesztprogramokban) a keretek nagyobbak (a fejlesztői build egésze méretre fordul), 2026-12-03-án a sárkánytűz hívási láncával
+// (szörnyek köre, láng, találat, halál, üzenet) 556 bájt
 #ifdef DEVMODE
-    #pragma stacksize(544)
+    #pragma stacksize(576)
 #else
     #pragma stacksize(512)
 #endif

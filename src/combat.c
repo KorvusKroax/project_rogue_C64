@@ -359,11 +359,10 @@ static void add_leprechaun_gold(struct Monster *leprechaun)
     insert_item_after(&leprechaun->first_pack_item, NO_ITEM, index);
 }
 
-// a szörny halála (killed): a játékos megkapja az XP-jét, a csomagja a környező mezőkre esik, a szörny kikerül a táblából,
-// is_reported mellett „you have defeated <név>”, és jöhet a szintlépés
-static void kill_monster(struct Monster *monster, bool is_reported)
+// a szörny halála, bárki okozza: a Venus flytrap elengedi a játékost, a leprechaun aranya a csomagjába kerül, a csomagja a környező
+// mezőkre esik, a szörny kikerül a táblából (a mögötte állók előrecsúsznak); ha a death_text nem NULL, a szöveg a szörny nevével
+static void remove_dead_monster(struct Monster *monster, const char *death_text)
 {
-    game.player.experience = capped_add(game.player.experience, monster->experience);
     // bármelyik Venus flytrap halálával a játékos kiszabadul
     if (monster->type == 'F') {
         game.flytrap_grip = 0;
@@ -376,9 +375,17 @@ static void kill_monster(struct Monster *monster, bool is_reported)
     // a név a kivétel előtt, amíg a szörny még a helyén van
     const char *monster_name = prepare_monster_name(monster);
     remove_monster(monster);
-    if (is_reported) {
-        message_format(text_defeated, monster_name, NULL, 0);
+    if (death_text != NULL) {
+        message_format(death_text, monster_name, NULL, 0);
     }
+}
+
+// a szörnyet a játékos öli meg (killed): a játékos megkapja az XP-jét, a szörny halála (remove_dead_monster), is_reported mellett
+// „you have defeated <név>”, és jöhet a szintlépés
+static void kill_monster(struct Monster *monster, bool is_reported)
+{
+    game.player.experience = capped_add(game.player.experience, monster->experience);
+    remove_dead_monster(monster, is_reported ? text_defeated : NULL);
     update_experience_level();
 }
 
@@ -508,6 +515,22 @@ static const struct DamageSegment bolt_damage = { BOLT_DICE, BOLT_SIDES };
 void attack_monster_with_bolt(struct Monster *monster, const char *bolt_name)
 {
     attack_monster_with_magic(monster, &bolt_damage, BOLT_HIT_BONUS, 0, bolt_name);
+}
+
+void hit_monster_with_monster_bolt(struct Monster *monster, const char *bolt_name, uint8_t shooter_level)
+{
+    // felébred, és az álcázott xeroc lelepleződik, mint a játékos támadásánál; az erő bónusza és a CANHUH nem jár
+    start_monster_running(monster);
+    if (reveal_xeroc(monster)) {
+        message(choose_hallucinated_text(text_xeroc_revealed, text_nasty_critter));
+    }
+    const char *monster_name = prepare_monster_name(monster);
+    bool did_hit = roll_attack(shooter_level, BOLT_HIT_BONUS, 0, monster->armor, &bolt_damage, 1, &monster->hit_points);
+    report_missile_attack(bolt_name, did_hit, monster_name);
+    // a halálért senki nem kap XP-t
+    if (monster->hit_points <= 0) {
+        remove_dead_monster(monster, get_text_from_table(text_burnt_monster_deaths, rnd(BURNT_MONSTER_DEATH_TEXT_COUNT)));
+    }
 }
 
 // az Ice monster fagyasztása: a fagyott körök összeadódnak, és ha túl sok lesz, a játékos megfagy;

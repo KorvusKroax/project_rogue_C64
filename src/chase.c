@@ -2,10 +2,12 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "platform/charset.h"
 #include "combat.h"
 #include "explore.h"
+#include "game.h"
 #include "items.h"
 #include "map.h"
 #include "monsters.h"
@@ -15,6 +17,8 @@
 #include "rng.h"
 #include "rooms.h"
 #include "state.h"
+#include "sticks.h"
+#include "texts.h"
 #include "view.h"
 
 // a mező a játékos körüli 3×3-ban van (a játékos mezője is)
@@ -61,8 +65,9 @@ static bool is_exit_of_room(const struct Exit *exit, uint8_t room_index)
 
 // a lépés célja: ha a célpont a szörny szobájában van, maga a célpont; különben a szoba kijáratai közül a célponthoz legközelebbi;
 // ajtón állva a folyosórendszeré is, mert az ajtó mindkettőhöz tartozik: ha a célpont a folyosórendszerben van, maga a célpont,
-// különben a folyosórendszer kijárata, ha közelebb van a szoba legjobb kijáratánál
-static void choose_chase_goal(const struct Monster *monster, uint8_t *goal_x, uint8_t *goal_y)
+// különben a folyosórendszer kijárata, ha közelebb van a szoba legjobb kijáratánál; igaz, ha a cél maga a célpont (ugyanabban a
+// szobában vagy folyosórendszerben van)
+static bool choose_chase_goal(const struct Monster *monster, uint8_t *goal_x, uint8_t *goal_y)
 {
     uint8_t destination_x = game.player.x;
     uint8_t destination_y = game.player.y;
@@ -93,7 +98,7 @@ static void choose_chase_goal(const struct Monster *monster, uint8_t *goal_x, ui
                 *goal_y = exit->y;
             }
         }
-        if (!is_on_door) return;
+        if (!is_on_door) return false;
 
         room_index = PASSAGE_ROOM_INDEX(get_map_flags(monster->x, monster->y) & TILE_PASSAGE_NUMBER);
         is_on_door = false;
@@ -101,7 +106,39 @@ static void choose_chase_goal(const struct Monster *monster, uint8_t *goal_x, ui
 
     *goal_x = destination_x;
     *goal_y = destination_y;
-    // ide jön: a sárkány tüze, ha a játékos vele egy vonalban és lőtávolságon belül van; ilyenkor a sárkány nem lép
+    return true;
+}
+
+#define DRAGON_FLAME_CHANCE_DIVISOR  5          // a sárkány 1 / DRAGON_FLAME_CHANCE_DIVISOR eséllyel okád tüzet (DRAGONSHOT, default: 5)
+
+// a lépés iránya (−1, 0, 1)
+static int8_t get_step_sign(int8_t offset)
+{
+    if (offset > 0) return 1;
+    if (offset < 0) return -1;
+    return 0;
+}
+
+// a sárkány tüzet okád (6.6): a ki nem kapcsolt sárkány, ha a játékos vele egy vonalban (vízszintesen, függőlegesen vagy átlósan) és
+// BOLT_LENGTH távolságon belül van, 1 / DRAGON_FLAME_CHANCE_DIVISOR eséllyel; a futás, az ismétlés és (ha nem ő a célpont) az f-harc
+// véget ér, utána a láng (fire_bolt, a lángban szörnyek halhatnak meg); igaz, ha okádott: ekkor nem lép
+static bool try_breathing_fire(struct Monster *monster)
+{
+    if (monster->type != 'D' || (monster->flags & MONSTER_CANCELLED)) return false;
+
+    int8_t offset_x = game.player.x - monster->x;
+    int8_t offset_y = game.player.y - monster->y;
+    if (offset_x != 0 && offset_y != 0 && offset_x != offset_y && offset_x != -offset_y) return false;
+    if (calculate_distance_squared(monster->x, monster->y, game.player.x, game.player.y) > BOLT_LENGTH * BOLT_LENGTH) return false;
+    if (rnd(DRAGON_FLAME_CHANCE_DIVISOR) != 0) return false;
+
+    stop_running_and_repeating();
+    // ide jön: a regen-számláló nullázása
+    if (is_fighting() && !(monster->flags & MONSTER_TARGET)) {
+        stop_fight();
+    }
+    fire_bolt(monster, get_step_sign(offset_x), get_step_sign(offset_y), BOLT_FLAME);
+    return true;
 }
 
 // a következő mező a cél felé: a szomszédok közül a célhoz legközelebbi, az egyformán közeliek közül egyenletes eséllyel;
@@ -234,9 +271,11 @@ static bool take_chase_step(struct Monster *monster)
         monster->destination_item = DESTINATION_PLAYER;
     }
 
+    // a célpontja szobájában a sárkány tüzet okádhat; ilyenkor nem lép, és a lángban más szörnyek halhatnak meg (a rekordja előrébb
+    // csúszhat: a hívó az acting_monster-ből veszi újra)
     uint8_t goal_x;
     uint8_t goal_y;
-    choose_chase_goal(monster, &goal_x, &goal_y);
+    if (choose_chase_goal(monster, &goal_x, &goal_y) && try_breathing_fire(monster)) return true;
 
     // a játékos mezőjére sosem lép: ha a legjobb mező az, megtámadja; a játékos célpontnál ez a cél is, tárgy célpontnál a játékos
     // az útjában áll (J33); a többi megérkezésnél a lépés maga a cél
@@ -269,15 +308,19 @@ static bool take_chase_step(struct Monster *monster)
     return true;
 }
 
-// a lassított szörny minden második körben lép, a gyorsított kétszer (move_monst); hamis, ha a szörny közben eltűnt:
-// akkor a további lépései és a lassítás váltása elmarad
-static bool take_monster_turn(struct Monster *monster)
+// a soron lévő szörny (acting_monster) egy köre: a lassított minden második körben lép, a gyorsított kétszer (move_monst); a szörnyet
+// minden lépés után az acting_monster-ből veszi újra, mert a sárkány lángja egy előtte álló szörnyet megölhet; hamis, ha a szörny
+// közben eltűnt: akkor a további lépései és a lassítás váltása elmarad
+static bool take_monster_turn(void)
 {
+    struct Monster *monster = acting_monster;
     if (!(monster->flags & MONSTER_SLOW) || (monster->flags & MONSTER_SLOW_TURN)) {
         if (!take_chase_step(monster)) return false;
+        monster = acting_monster;
     }
     if (monster->flags & MONSTER_HASTED) {
         if (!take_chase_step(monster)) return false;
+        monster = acting_monster;
     }
     monster->flags ^= MONSTER_SLOW_TURN;
     return true;
@@ -285,19 +328,25 @@ static bool take_monster_turn(struct Monster *monster)
 
 void move_monsters(void)
 {
-    for (uint8_t index = game.monster_count; index != NO_MONSTER; index--) {
-        struct Monster *monster = get_monster(index);
+    // a soron lévő a tábla végéről indul; a kivétel csak a mutatót igazítja (remove_monster), így a bejárás a következővel folytatódik
+    acting_monster = &game.monsters[game.monster_count];
+    while (acting_monster != game.monsters) {
+        acting_monster--;
+        struct Monster *monster = acting_monster;
         if ((monster->flags & (MONSTER_RUNNING | MONSTER_HELD)) != MONSTER_RUNNING) continue;
 
         bool is_fight_target = (monster->flags & MONSTER_TARGET) != 0;
         uint8_t old_x = monster->x;
         uint8_t old_y = monster->y;
 
-        // ha a szörny eltűnt (a játékost megtámadva), a mögötte állók előrecsúsztak; a következő a kisebb indexű, azt ez nem érinti
-        if (!take_monster_turn(monster)) continue;
+        // ha a szörny eltűnt (a játékost megtámadva), a mutató a helyén maradt, ott már a mögötte álló van; a következő lépés a kisebb
+        // indexűre lép
+        if (!take_monster_turn()) continue;
+        monster = acting_monster;
         // a repülő a játékostól távol kétszer lép
         if ((monster->flags & MONSTER_FLYING) && !is_beside_player(monster->x, monster->y)) {
-            if (!take_monster_turn(monster)) continue;
+            if (!take_monster_turn()) continue;
+            monster = acting_monster;
         }
 
         // az f-harc célpontja elmozdult
@@ -305,4 +354,5 @@ void move_monsters(void)
             stop_fight();
         }
     }
+    acting_monster = NULL;
 }

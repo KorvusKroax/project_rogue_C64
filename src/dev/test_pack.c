@@ -354,10 +354,11 @@ int test_amulet_carried(uint16_t i)
     uint8_t amulet = create_item(ITEM_TYPE_AMULET, 0);
     put_item_on_floor(amulet, PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y);
 
-    // a padlón fekvő amulett nincs a játékosnál, felvéve nála van, lerakva újra nincs
+    // a padlón fekvő amulett nincs a játékosnál, felvéve nála van, lerakva újra nincs; a felvétel közvetlenül, nem rálépéssel (azt a
+    // PICKUP-STEP nézi), így a teszt nem húzza be a mozgás kódját
     bool ok = !is_carrying_amulet();
+    pick_up_item(amulet);
     ok = ok &&
-        move_player(1, 0) &&
         is_carrying_amulet() &&
         drop_item(amulet) &&
         !is_carrying_amulet();

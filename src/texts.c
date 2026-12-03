@@ -98,6 +98,7 @@ const char text_flame_bounces_off_dragon[] = "the flame bounces off the dragon";
 const char text_bolt_whizzes_past[] = "the \1 whizzes past \2";
 const char text_hit_by_bolt[] = "you are hit by the \1";
 const char text_bolt_whizzes_by_you[] = "the \1 whizzes by you";
+const char *const text_burnt_monster_deaths[BURNT_MONSTER_DEATH_TEXT_COUNT] = { "\1 dies", "\1 is burnt to a crisp" };
 const char text_too_weak_to_use[] = "you are too weak to use it";
 const char text_tingling_feeling[] = "you have a tingling feeling";
 

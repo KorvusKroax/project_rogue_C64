@@ -12,6 +12,11 @@ static const struct DevTest equipment_tests[] = {
     { "EQUIP-PUT ON RING", test_put_on_ring, 1 },
     { "EQUIP-REMOVE RING", test_take_off_ring, 1 },
     { "EQUIP-DROP IN USE", test_drop_item_in_use, 1 },
+    // a lerakás (test_pack.c) a viselt páncélnál üres kört futtat (a szörnyek köre a sárkánytűzzel együtt), így a tesztjei ide kerülnek,
+    // nem az items programba, amelybe már nem férnének
+    { "DROP-STACK PIECE", test_drop_stack_piece, 1 },
+    { "DROP-FULL TABLE", test_drop_full_table, 1 },
+    { "AMULET-CARRIED", test_amulet_carried, 1 },
     { "EQUIP-STARTING", test_starting_equipment, STARTING_EQUIPMENT_TEST_SEED_COUNT },
     { "EQUIP-IN USE", test_report_items_in_use, 1 },
     { "THROW-DAMAGE", test_thrown_damage, 1 },

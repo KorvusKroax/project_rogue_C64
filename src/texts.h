@@ -116,6 +116,9 @@ extern const char text_flame_bounces_off_dragon[];
 extern const char text_bolt_whizzes_past[];         // \1: a sugár neve, \2: a szörny neve
 extern const char text_hit_by_bolt[];               // \1: a sugár neve
 extern const char text_bolt_whizzes_by_you[];       // \1: a sugár neve
+// a sárkány lángja által megölt szörny (J6), véletlenszerűen: \1 a szörny neve
+#define BURNT_MONSTER_DEATH_TEXT_COUNT  2
+extern const char *const text_burnt_monster_deaths[BURNT_MONSTER_DEATH_TEXT_COUNT];
 extern const char text_too_weak_to_use[];
 extern const char text_tingling_feeling[];
 

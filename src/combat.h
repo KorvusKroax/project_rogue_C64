@@ -97,6 +97,11 @@ void attack_monster_with_magic_missile(struct Monster *monster);
 // a játékos sugara eltalálja a szörnyet (7.6): mint a magic missile-nál, de „the <bolt_name> hits <szörny>”
 void attack_monster_with_bolt(struct Monster *monster, const char *bolt_name);
 
+// egy szörny (a sárkány) sugara eltalálja a szörnyet (7.6, J6): a szörny felébred, az álcázott xeroc lelepleződik, a találat
+// shooter_level szinten, erőbónusz nélkül dob; „the <bolt_name> hits <szörny>”; a CANHUH nem sül el; ha a szörny meghal, senki nem
+// kap XP-t, és véletlenszerűen „<szörny> dies” vagy „<szörny> is burnt to a crisp” (a mögötte állók előrecsúsznak)
+void hit_monster_with_monster_bolt(struct Monster *monster, const char *bolt_name, uint8_t shooter_level);
+
 // a drain life egy célpontja amount HP-t veszít; ha meghal, a játékos megkapja az XP-jét, és csak a látható szörnynél jön a
 // „you have defeated”; ha túléli, felébred és üldöz (runto); ha meghal, kikerül a táblából (a mögötte állók előrecsúsznak)
 void drain_monster(struct Monster *monster, int16_t amount);

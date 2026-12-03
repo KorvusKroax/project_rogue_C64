@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../chase.h"
 #include "../combat.h"
 #include "../explore.h"
 #include "../item_names.h"
@@ -18,6 +19,7 @@
 #include "../rooms.h"
 #include "../state.h"
 #include "../sticks.h"
+#include "../texts.h"
 #include "../view.h"
 
 // a próbaszoba a falaival együtt, a bal falában egy ajtóval; a játékos a belsejében áll
@@ -661,6 +663,131 @@ int test_drain_life(uint16_t i)
     ok = ok && game.player.experience > experience && is_message_bar_empty() && game.monster_count == 3;
 
     clear_stick_scene();
+    return ok;
+}
+
+#define DRAGON_TEST_TRIES_MAX  60               // ennyi próbán belül a láng megöli a szörnyet (rögzített maggal)
+
+static const char *const burnt_deaths[] = {
+    "The flame bounces. The flame hits the kestrel. The kestrel dies.",
+    "The flame bounces. The flame hits the kestrel. The kestrel is burnt to a crisp.",
+    // ha a szöveg nem fér a sávba, a tesztprogramban a teli sáv törlődik, és csak az utolsó üzenet marad
+    "The kestrel dies.",
+    "The kestrel is burnt to a crisp.",
+};
+
+int test_dragon_flame(uint16_t i)
+{
+    game.seed = STICK_TEST_SEED;
+    save_test_program_screen();
+
+    // a sárkány lángja előbb a játékost célozza: a sorában álló szörnyet csak a falról visszapattanva éri el; az általa megölt
+    // szörnyért a játékos nem kap XP-t, és a halál üzenete véletlenszerűen a két szöveg egyike
+    bool ok = true;
+    bool is_dies_seen = false;
+    bool is_burnt_seen = false;
+    uint8_t tries = 0;
+    while (!(is_dies_seen && is_burnt_seen) && tries < DRAGON_TEST_TRIES_MAX) {
+        put_stick_scene(0);
+        game.player.y = STICK_ROOM_Y + 1;
+        struct Monster *dragon = put_test_monster('D', STICK_ROOM_X + 1, STICK_PLAYER_Y);
+        struct Monster *monster = put_test_monster(STICK_TEST_MONSTER, BOLT_WALL_X - 1, STICK_PLAYER_Y);
+        monster->hit_points = 1;
+        uint32_t experience = game.player.experience;
+        message_clear();
+        fire_bolt(dragon, 1, 0, BOLT_FLAME);
+        if (game.monster_count == 1) {
+            ok = ok && game.player.experience == experience;
+            bool is_valid = false;
+            for (uint8_t text = 0; text < 4; text++) {
+                if (is_message_bar_text(burnt_deaths[text])) {
+                    is_valid = true;
+                    if (text % 2 == 0) {
+                        is_dies_seen = true;
+                    } else {
+                        is_burnt_seen = true;
+                    }
+                }
+            }
+            ok = ok && is_valid;
+        }
+        tries++;
+    }
+    ok = ok && is_dies_seen && is_burnt_seen;
+
+    // a játékost a sárkány lángja előbb célozza; ha megöli, a halál oka a sárkány
+    put_stick_scene(0);
+    struct Monster *dragon = put_test_monster('D', STICK_ROOM_X + 1, STICK_PLAYER_Y);
+    tries = 0;
+    while (!is_player_dead() && tries < DRAGON_TEST_TRIES_MAX) {
+        game.player.hit_points = 1;
+        fire_bolt(dragon, 1, 0, BOLT_FLAME);
+        tries++;
+    }
+    ok = ok && is_player_dead() && get_death_cause() == 'D';
+
+    clear_stick_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a mező távolsága az előző helyétől: a nagyobbik tengelyirányú eltérés (egy lépés: 1)
+static uint8_t get_step_distance(const struct Monster *monster, uint8_t x, uint8_t y)
+{
+    uint8_t distance_x = monster->x > x ? monster->x - x : x - monster->x;
+    uint8_t distance_y = monster->y > y ? monster->y - y : y - monster->y;
+    return distance_x > distance_y ? distance_x : distance_y;
+}
+
+int test_dragon_round(uint16_t i)
+{
+    game.seed = STICK_TEST_SEED;
+    save_test_program_screen();
+
+    // a szörnyek a létrehozás sorrendjében: a, a láng áldozata, a gyorsított sárkány, w; a kör hátulról halad: w, a sárkány, a;
+    // a sárkány lángja (a mindig ellenálló játékoson át) megöli a még nem cselekedett áldozatot; utána a sárkány a második lépését is
+    // megteszi (a lassítás jelzője egyszer vált), w és a pontosan egyet lép, a futás megáll, a játékos XP-je nem változik
+    bool ok = true;
+    bool is_kill_seen = false;
+    uint8_t tries = 0;
+    while (!is_kill_seen && tries < DRAGON_TEST_TRIES_MAX) {
+        put_stick_scene(0);
+        game.player.experience_level = BOLT_SAVING_LEVEL;
+        struct Monster *first = put_test_monster('Z', STICK_ROOM_X + 1, STICK_PLAYER_Y + 1);
+        struct Monster *victim = put_test_monster('Z', STICK_PLAYER_X + 2, STICK_PLAYER_Y);
+        put_test_monster('D', STICK_PLAYER_X - 2, STICK_PLAYER_Y);
+        struct Monster *last = put_test_monster('Z', BOLT_WALL_X - 1, STICK_PLAYER_Y + 1);
+        victim->hit_points = 1;
+        for (uint8_t index = 1; index <= game.monster_count; index++) {
+            get_monster(index)->flags |= MONSTER_RUNNING;
+        }
+        get_monster(3)->flags |= MONSTER_HASTED;
+        uint8_t first_x = first->x;
+        uint8_t first_y = first->y;
+        uint8_t last_x = last->x;
+        uint8_t last_y = last->y;
+        uint16_t dragon_slow_turn = get_monster(3)->flags & MONSTER_SLOW_TURN;
+        uint32_t experience = game.player.experience;
+        start_running(1, 0, false);
+
+        message_clear();
+        move_monsters();
+        if (game.monster_count == 3) {
+            is_kill_seen = true;
+            // a kivétel után: 1. a, 2. a sárkány, 3. w
+            const struct Monster *dragon = get_monster(2);
+            ok = ok && dragon->type == 'D' && (dragon->flags & MONSTER_SLOW_TURN) != dragon_slow_turn;
+            ok = ok && get_step_distance(get_monster(1), first_x, first_y) == 1;
+            ok = ok && get_step_distance(get_monster(3), last_x, last_y) == 1;
+            ok = ok && !is_running() && game.player.experience == experience && acting_monster == NULL;
+        }
+        stop_running();
+        tries++;
+    }
+    ok = ok && is_kill_seen;
+
+    clear_stick_scene();
+    restore_test_program_screen();
     return ok;
 }
 

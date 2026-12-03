@@ -105,14 +105,7 @@ static void wait_frames(uint8_t count)
     }
 }
 
-// a játékos elemi sugara (7.6) a step_x, step_y irányba, bolt_type fajtával (text_bolt_names indexe), legfeljebb BOLT_LENGTH
-// lépésig (a visszapattanás nem lépés); egyszer hat valakire, utána a célja felváltva szörny és játékos: először csak szörny, a
-// visszapattanás után a játékos is; a szörny mágia elleni mentődobással kerüli el (és felébred), különben a sugár eltalálja (a tűz a
-// sárkányról visszapattan); a játékos a mentődobásával kerüli el, különben BOLT_DICE × BOLT_SIDES sebzés, és ha meghal, a halál
-// oka a sugár; a jelei a nézőablakba és az üzenetsáv alá eső mezőkön látszanak, lépésenként BOLT_ANIMATION_STEP_FRAMES, a végén
-// BOLT_ANIMATION_END_FRAMES képkockáig, utána a mezők a látott térképből állnak vissza (jump_to_run_end mellett ismétlés közben nincs
-// rajzolás)
-static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
+void fire_bolt(const struct Monster *shooter, int8_t step_x, int8_t step_y, uint8_t bolt_type)
 {
     const char *name = get_text_from_table(text_bolt_names, bolt_type);
     uint8_t character = get_bolt_character(step_x, step_y);
@@ -124,10 +117,20 @@ static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
 
     uint8_t drawn_count = 0;
 
+    // a lövő adatai az elején: ha közben egy előtte álló szörny meghal, a rekordja előrébb csúszik
     uint8_t x = game.player.x;
     uint8_t y = game.player.y;
+    uint8_t shooter_level = 0;
+    uint8_t death_cause = DEATH_CAUSE_BOLT;
+    if (shooter != NULL) {
+        x = shooter->x;
+        y = shooter->y;
+        shooter_level = shooter->experience_level;
+        death_cause = shooter->type;
+    }
     uint8_t steps = 0;
-    bool can_hit_player = false;
+    // a játékos sugara először csak szörnyet érhet, a szörnyé először a játékost
+    bool can_hit_player = shooter != NULL;
     // a cél a legutóbbi visszapattanás óta váltott-e
     bool has_target_changed = false;
     bool is_used = false;
@@ -155,11 +158,16 @@ static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
                 is_used = true;
                 if (bolt_type == BOLT_FLAME && monster->type == 'D') {
                     message(text_flame_bounces_off_dragon);
-                } else {
+                } else if (shooter == NULL) {
                     attack_monster_with_bolt(monster, name);
+                } else {
+                    hit_monster_with_monster_bolt(monster, name, shooter_level);
                 }
             } else {
-                start_monster_running(monster);
+                // csak a játékos sugara ébreszt
+                if (shooter == NULL) {
+                    start_monster_running(monster);
+                }
                 message_format(text_bolt_whizzes_past, name, prepare_monster_name(monster), 0);
             }
         } else if (can_hit_player && x == game.player.x && y == game.player.y) {
@@ -169,7 +177,7 @@ static void fire_bolt(int8_t step_x, int8_t step_y, uint8_t bolt_type)
                 is_used = true;
                 game.player.hit_points -= ROLL(BOLT_DICE, BOLT_SIDES);
                 if (game.player.hit_points <= 0) {
-                    kill_player(DEATH_CAUSE_BOLT);
+                    kill_player(death_cause);
                     break;
                 }
                 message_format(text_hit_by_bolt, name, NULL, 0);
@@ -366,7 +374,7 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
         case STICK_LIGHTNING:
         case STICK_FIRE:
         case STICK_COLD:
-            fire_bolt(step_x, step_y, which - STICK_LIGHTNING);
+            fire_bolt(NULL, step_x, step_y, which - STICK_LIGHTNING);
             identify_item_type(ITEM_TYPE_STICK, which);
             break;
         case STICK_DRAIN_LIFE:

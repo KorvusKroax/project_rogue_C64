@@ -15,6 +15,8 @@ static const struct DevTest stick_tests[] = {
     { "BOLT-PLAYER", test_bolt_player, 1 },
     { "BOLT-MONSTER", test_bolt_monster, 1 },
     { "DRAIN-LIFE", test_drain_life, 1 },
+    { "DRAGON-FLAME", test_dragon_flame, 1 },
+    { "DRAGON-ROUND", test_dragon_round, 1 },
 };
 
 int main(void)

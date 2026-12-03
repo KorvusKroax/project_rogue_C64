@@ -55,6 +55,8 @@ const struct MonsterType monster_types[MONSTER_TYPE_COUNT] = {
     /* Z */ {   0, MONSTER_MEAN,                       2,   8,    6, 1, { { 1, 8 } } },
 };
 
+struct Monster *acting_monster = NULL;
+
 struct Monster *get_monster(uint8_t index)
 {
     return &game.monsters[index - 1];
@@ -96,6 +98,11 @@ void remove_monster(struct Monster *monster)
     const struct Monster *table_end = &game.monsters[game.monster_count];
     memmove(monster, monster + 1, (const uint8_t *)table_end - (const uint8_t *)(monster + 1));
     game.monster_count--;
+    // a szörnyek körében a soron lévő is előrébb csúszott, ha előtte álló kerül ki; a körön kívül a mutató NULL, ennél egy rekord sem
+    // kisebb
+    if (monster < acting_monster) {
+        acting_monster--;
+    }
 }
 
 void show_invisible_monsters(void)

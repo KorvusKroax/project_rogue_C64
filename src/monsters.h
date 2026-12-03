@@ -62,8 +62,13 @@ uint8_t allocate_monster(void);                 // új, kitöltetlen hely a táb
 void clear_monsters(void);                      // a szörnytábla üres: új szintnél
 uint8_t find_monster_at(uint8_t x, uint8_t y);  // az x, y mezőn álló szörny indexe, vagy NO_MONSTER; a táblát csak TILE_MONSTER bitnél nézi végig
 
+// a szörnyek körében (move_monsters) a soron lévő szörny rekordja, a körön kívül NULL; a remove_monster lépteti vissza, ha előtte
+// álló szörny kerül ki (pl. a sárkány lángja megöli), így a soron lévőn marad, és a köre a következővel folytatódik (1.4.1, J44)
+extern struct Monster *acting_monster;
+
 // a szörny kivétele a táblából (remove_mon): a mezőjén törlődik a TILE_MONSTER bit, és kirajzolódik az alatta lévő jel;
-// ha ő volt az f-harc célpontja, a harc véget ér; a mögötte állók egy hellyel előrecsúsznak, így a mutató utána a következőre mutat
+// ha ő volt az f-harc célpontja, a harc véget ér; a mögötte állók egy hellyel előrecsúsznak, így a mutató utána a következőre mutat;
+// ha a szörnyek körében a soron lévő előtt állt, az acting_monster eggyel visszalép
 void remove_monster(struct Monster *monster);
 
 // a láthatatlan-látás bekapcsolásakor (invis_on): a látható láthatatlan szörnyek kirajzolódnak; hallucinálva nem
