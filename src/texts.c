@@ -201,6 +201,18 @@ const char *const text_mystery_trap_effects[MYSTERY_TRAP_TEXT_COUNT] = {
     "time now seems to be going slower",
     "your pack turns \1!",
 };
+const char text_you_have_found[] = "you have found \1";
+const char text_no_trap_there[] = "no trap there";
+const char *const text_trap_names[TRAP_TYPE_COUNT] = {
+    "a trapdoor",
+    "an arrow trap",
+    "a sleeping gas trap",
+    "a beartrap",
+    "a teleport trap",
+    "a poison dart trap",
+    "a rust trap",
+    "a mysterious trap",
+};
 const char text_killed_by[] = "killed by \1\2";
 
 const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt", "an arrow", "a dart" };

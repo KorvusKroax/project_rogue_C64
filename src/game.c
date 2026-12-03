@@ -418,6 +418,16 @@ static bool execute_zap_command(bool is_repeat)
     return index != NO_ITEM && zap_stick(index, direction_steps_x[direction_index], direction_steps_y[direction_index]);
 }
 
+// ^ + irány: a szomszéd mezőn álló csapda neve (report_trap_at); nem visz időt
+static void execute_identify_trap_command(bool is_repeat)
+{
+    uint8_t direction_index = get_command_direction(is_repeat);
+    if (direction_index == DIRECTION_COUNT) return;
+
+    // a 0. oszlop (sor) előtti mező 255 lesz, azt a report_trap_at a térképen kívülinek veszi
+    report_trap_at(game.player.x + direction_steps_x[direction_index], game.player.y + direction_steps_y[direction_index]);
+}
+
 // c: a tárgy vagy a típusa elnevezése (name_item); nem visz időt, az üres csomag és az elfogyott tárgy sem
 static void execute_name_command(bool is_repeat)
 {
@@ -511,6 +521,9 @@ static bool execute_command(uint8_t code)
             return false;
         case 'c':
             execute_name_command(is_repeat);
+            return false;
+        case '^':
+            execute_identify_trap_command(is_repeat);
             return false;
         case 'D':
             show_discoveries();

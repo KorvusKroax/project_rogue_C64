@@ -11,6 +11,7 @@ static const struct DevTest trap_tests[] = {
     { "ARROW-TRAP", test_arrow_trap, 1 },
     { "DART-TRAP", test_dart_trap, 1 },
     { "TRAP-ARMOR", test_trap_armor, 1 },
+    { "TRAP-IDENTIFY", test_trap_identify, 1 },
 };
 
 int main(void)

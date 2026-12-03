@@ -178,6 +178,7 @@ int test_trap_effects(uint16_t i);              // a csapóajtó új szintet ké
 int test_arrow_trap(uint16_t i);                // a nyílcsapda 1d6-ot sebez, vagy egy nyílvessző (+0,+0, azonosítatlan) a játékos mellé esik; betelt tárgytáblánál csak az üzenet; a halál oka a nyíl
 int test_dart_trap(uint16_t i);                 // a dartcsapda 1d4-et sebez, és a mentődobástól függően az erő eggyel csökken, sustain strength gyűrűvel soha; a halál oka a dart, ekkor az erő marad
 int test_trap_armor(uint16_t i);                // a nyíl- és a dartcsapda találati aránya páncél nélkül és plate mailben a képletből várt (J10): a páncél ritkábban engedi a találatot
+int test_trap_identify(uint16_t i);             // a ^ parancs: a látható csapda neve típusonként, a rajta álló szörny nem takarja el; rejtett csapdánál (az rejtve marad), csapda nélkül és a térképen kívül „no trap there”; hallucinálva mindig egy csapda neve, véletlenszerűen
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

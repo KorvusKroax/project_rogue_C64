@@ -6,6 +6,7 @@
 #include "items.h"
 #include "monsters.h"
 #include "player.h"
+#include "traps.h"
 
 // a hossza fordításkor kell (a sáv utolsó sorában mindig marad neki hely), ezért makró
 #define TEXT_MORE         "--More--"
@@ -215,6 +216,10 @@ extern const char text_gush_of_water[];
 // a rejtélyes csapda üzenetei, véletlenszerűen; \1: egy véletlen bájitalszín (a szín nélküliek nem használják)
 #define MYSTERY_TRAP_TEXT_COUNT  11
 extern const char *const text_mystery_trap_effects[MYSTERY_TRAP_TEXT_COUNT];
+// a ^ parancs (traps.c); a csapdák neve a típusuk (traps.h) sorrendjében
+extern const char text_you_have_found[];            // \1: a csapda neve vagy text_no_trap_there
+extern const char text_no_trap_there[];
+extern const char *const text_trap_names[TRAP_TYPE_COUNT];
 extern const char text_killed_by[];                 // ideiglenes, a játék végéig (M10-01); \1: névelő ("the " vagy üres), \2: a halál oka
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')

@@ -36,6 +36,7 @@
 #define TRAP_TEST_KEY         'x'               // az előre leütött billentyű
 #define TRAP_TEST_MONSTER     'K'
 #define TRAP_TEST_LEVITATION  10                // a lebegés időzítője a próbában
+#define TRAP_TEST_HALLUCINATION  10             // a hallucináció időzítője a próbában
 #define TRAP_TEST_TRIES_MAX   100               // ennyi elsütésen belül a találat és a hiba is előfordul (rögzített maggal)
 #define TRAP_TEST_HIT_POINTS  100               // a találatok próbáiban ennyi HP-ja van a játékosnak: egy találat sem öli meg
 
@@ -482,6 +483,80 @@ int test_trap_armor(uint16_t i)
     ok = ok && is_trap_hit_count_close(armored_arrow_hits, arrow_level, armor_class);
     ok = ok && is_trap_hit_count_close(armored_dart_hits, dart_level, armor_class);
     ok = ok && armored_arrow_hits < bare_arrow_hits && armored_dart_hits < bare_dart_hits;
+
+    clear_trap_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a ^ parancs üzenetei a csapdatípusok sorrendjében, és csapda nélkül
+static const char *const trap_found_texts[TRAP_TYPE_COUNT] = {
+    "You have found a trapdoor.",
+    "You have found an arrow trap.",
+    "You have found a sleeping gas trap.",
+    "You have found a beartrap.",
+    "You have found a teleport trap.",
+    "You have found a poison dart trap.",
+    "You have found a rust trap.",
+    "You have found a mysterious trap.",
+};
+#define NO_TRAP_FOUND_TEXT  "You have found no trap there."
+
+// a csapda nevének kiírása (report_trap_at) az x, y mezőről, üres üzenetsávból; a kiírt név csapdatípusa, TRAP_TYPE_COUNT, ha a sáv
+// egyik csapda üzenetét sem mutatja
+static uint8_t get_reported_trap_type(uint8_t x, uint8_t y)
+{
+    message_clear();
+    report_trap_at(x, y);
+    uint8_t type = 0;
+    while (type < TRAP_TYPE_COUNT && !is_message_bar_text(trap_found_texts[type])) {
+        type++;
+    }
+    return type;
+}
+
+// a csapda nevének kiírása az x, y mezőről, üres üzenetsávból; igaz, ha „no trap there”
+static bool is_no_trap_reported(uint8_t x, uint8_t y)
+{
+    message_clear();
+    report_trap_at(x, y);
+    return is_message_bar_text(NO_TRAP_FOUND_TEXT);
+}
+
+int test_trap_identify(uint16_t i)
+{
+    game.seed = TRAP_TEST_SEED;
+    save_test_program_screen();
+
+    // a látható csapda neve, típusonként; a rajta álló szörny nem takarja el
+    put_trap_scene();
+    bool ok = true;
+    for (uint8_t type = 0; type < TRAP_TYPE_COUNT; type++) {
+        put_trap(TRAP_X, TRAP_Y, type, false);
+        ok = ok && get_reported_trap_type(TRAP_X, TRAP_Y) == type;
+    }
+    put_trap(TRAP_X, TRAP_Y, TRAP_TYPE_DART, false);
+    create_monster(TRAP_TEST_MONSTER, TRAP_X, TRAP_Y);
+    ok = ok && get_reported_trap_type(TRAP_X, TRAP_Y) == TRAP_TYPE_DART;
+
+    // a rejtett csapda rejtve marad; csapda nélkül és a térképen kívül (a 0. oszlop előtti 255) sincs csapda
+    put_trap_scene();
+    put_trap(TRAP_X, TRAP_Y, TRAP_TYPE_BEAR, true);
+    ok = ok && is_no_trap_reported(TRAP_X, TRAP_Y) && is_hidden_trap_at(TRAP_X, TRAP_Y);
+    ok = ok && is_no_trap_reported(TRAP_PLAYER_X - 1, TRAP_Y) && is_no_trap_reported(UINT8_MAX, TRAP_Y);
+
+    // hallucinálva mindig egy csapda neve, de véletlenszerűen: előbb-utóbb nem a valódié
+    put_trap(TRAP_X, TRAP_Y, TRAP_TYPE_BEAR, false);
+    game.timers[TIMER_HALLUCINATION] = TRAP_TEST_HALLUCINATION;
+    bool is_other_seen = false;
+    uint8_t tries = 0;
+    while (!is_other_seen && tries < TRAP_TEST_TRIES_MAX) {
+        uint8_t type = get_reported_trap_type(TRAP_X, TRAP_Y);
+        ok = ok && type < TRAP_TYPE_COUNT;
+        is_other_seen = type != TRAP_TYPE_BEAR;
+        tries++;
+    }
+    ok = ok && is_other_seen;
 
     clear_trap_scene();
     restore_test_program_screen();
