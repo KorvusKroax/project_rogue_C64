@@ -533,7 +533,8 @@ int test_bolt_monster(uint16_t i)
     }
     ok = ok && is_hit_seen && is_miss_seen;
 
-    // monster confusion után a találat összezavarja a szörnyet (CANHUH)
+    // monster confusion után a találat összezavarja a szörnyet (CANHUH); a sávban az utolsó üzenet marad (a kezek üzenete előtte
+    // törlődik, ezt a vak játékos mutatja meg)
     tries = 0;
     game.can_confuse_monster = true;
     while (game.can_confuse_monster && tries < BOLT_TEST_TRIES_MAX) {
@@ -541,6 +542,18 @@ int test_bolt_monster(uint16_t i)
         tries++;
     }
     ok = ok && !game.can_confuse_monster && (monster->flags & MONSTER_CONFUSED);
+    ok = ok && is_message_bar_text("The kestrel appears confused.");
+
+    // vakon a kezek üzenete megjelenik, a szörnyé nem
+    tries = 0;
+    game.can_confuse_monster = true;
+    game.timers[TIMER_BLINDNESS] = 1;
+    while (game.can_confuse_monster && tries < BOLT_TEST_TRIES_MAX) {
+        zap_bolt_from(STICK_LIGHTNING, STICK_PLAYER_X);
+        tries++;
+    }
+    game.timers[TIMER_BLINDNESS] = 0;
+    ok = ok && !game.can_confuse_monster && is_message_bar_text("The bolt hits something. Your hands stop glowing red.");
 
     // a tűz a sárkányról visszapattan, sebzés nélkül
     put_stick_scene(0);
