@@ -59,9 +59,10 @@ rem a szovegek tomoritese; csak akkor keszul el ujra, ha a src\texts.c vagy a pr
 "%PYTHON%" compress_texts.py src\texts.c build\texts.c
 if errorlevel 1 goto fail
 
-rem a fejlesztoi build meretre fordul (-Os), kulonben nem ferne el; a jatek es a tesztprogramok -O2-vel
+rem a fejlesztoi build meretre fordul (-Os), az ismetlodo kodreszek alprogramba kiemelesevel (-Oo), kulonben nem ferne el; a jatek
+rem es a tesztprogramok -O2-vel, a nem idokritikus fajlok a sajat pragmajukkal meretre
 set OPT=-O2
-if /i "%~1"=="dev" set OPT=-Os
+if /i "%~1"=="dev" set OPT=-Os -Oo
 "%OSCAR64%" %OPT% %DEFS% "-o=build\%NAME%.prg" "-d64=build\%NAME%.d64" %SOURCES%
 if errorlevel 1 goto fail
 
