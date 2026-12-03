@@ -35,6 +35,7 @@ void init_player(void)
     game.player.experience = 0;
     game.turns_unable_to_act = 0;
     game.flytrap_grip = 0;
+    game.bear_trap_turns = 0;
     game.can_confuse_monster = false;
     memset(game.timers, 0, sizeof(game.timers));
     game.gold = 0;

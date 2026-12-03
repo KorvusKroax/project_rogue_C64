@@ -16,6 +16,7 @@
 #include "rooms.h"
 #include "state.h"
 #include "texts.h"
+#include "traps.h"
 #include "view.h"
 
 // méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
@@ -61,10 +62,15 @@ static bool is_random_step_allowed(int8_t step_x, int8_t step_y)
     return !is_scare_monster_scroll_at(target_x, target_y);
 }
 
-// a lépés; tárgyra lépve a tárgyat felveszi, vagy (az `m` parancsnál) csak kiírja; igaz, ha időt vitt
+// a lépés; csapdára lépve a csapda elsül; tárgyra lépve a tárgyat felveszi, vagy (az `m` parancsnál) csak kiírja; igaz, ha időt vitt
 static bool take_player_step(int8_t step_x, int8_t step_y, bool is_pickup_wanted)
 {
-    // ide jön: medvecsapda
+    // a medvecsapdából csak a számláló lejárta után léphet el; addig minden lépés (a szörny megtámadása is) csak a számlálót csökkenti
+    if (game.bear_trap_turns > 0) {
+        game.bear_trap_turns--;
+        message(text_still_stuck_in_bear_trap);
+        return true;
+    }
 
     // zavarodottan 80% eséllyel véletlen lépés, előbb az y, aztán az x; minden véletlen lépés véget vet az f-harcnak (J37);
     // ha helyben hagyná, nem visz időt, és a futás is véget ér
@@ -89,16 +95,20 @@ static bool take_player_step(int8_t step_x, int8_t step_y, bool is_pickup_wanted
     if (!is_on_map(target_x, target_y)) return false;
     if (!is_diagonal_step_allowed(player_x, player_y, target_x, target_y)) return false;
 
-    // ide jön: a rejtett csapda felfedése (lebegve nem); a felfedő lépést a fogva tartás nem tartja vissza
     uint8_t monster_index = find_monster_at(target_x, target_y);
 
     // fogva tartva (ugyanaz, mint az ISHELD vizsgálata, J4) csak a flytrapra léphet, azaz megtámadhatja; minden más lépés
-    // időbe kerül, falnál is, és a futás, az ismétlés és az f-harc is véget ér (J25)
+    // időbe kerül, falnál is, a rejtett csapda pedig rejtve marad (J46); a futás, az ismétlés és az f-harc is véget ér (J25)
     if (game.flytrap_grip > 0 && (monster_index == NO_MONSTER || get_monster(monster_index)->type != 'F')) {
         message(text_being_held);
         stop_running_and_repeating();
         stop_fight();
         return true;
+    }
+
+    // a rejtett csapda a lépésnél felfedődik, de a szörny alatt és lebegve rejtve marad
+    if (monster_index == NO_MONSTER && game.timers[TIMER_LEVITATION] == 0) {
+        reveal_hidden_trap(target_x, target_y);
     }
 
     // szörny a célmezőn: támadás, a játékos helyben marad
@@ -138,7 +148,10 @@ static bool take_player_step(int8_t step_x, int8_t step_y, bool is_pickup_wanted
         stop_running();
     }
 
-    // ide jön: csapda kioldása
+    // a csapda a játékos mezőjén sül el, így a nyílcsapda nyílvesszője a játékos köré esik
+    if (target_character == CHAR_TRAP) {
+        trigger_trap(target_x, target_y);
+    }
     // lebegve a tárgyra lépés csendben nem csinál semmit
     if (is_item_target && game.timers[TIMER_LEVITATION] == 0) {
         // a tárgy jele alatt mindig van tárgy a padlón

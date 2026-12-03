@@ -30,6 +30,7 @@
 #include "sticks.h"
 #include "texts.h"
 #include "timers.h"
+#include "traps.h"
 
 #ifdef DEVMODE
     #include "dev/dev.h"
@@ -613,6 +614,8 @@ static void play_turn(void)
         } else {
             took_time = execute_command(read_command());
         }
+        // a csapóajtón át a következő akció és a szörnyek lépése már az új szinten történik
+        finish_trapdoor_fall();
         if (took_time) {
             actions--;
         }

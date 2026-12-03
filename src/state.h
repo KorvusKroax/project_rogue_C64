@@ -211,6 +211,7 @@ struct GameState {
     uint8_t  hunger_state;                      // 0: rendben, 1: Hungry, 2: Weak, 3: Faint
     uint8_t  turns_unable_to_act;               // alvás, ájulás, fagyás: ennyi körig nem cselekedhet a játékos
     uint8_t  flytrap_grip;                      // a Venus flytrap szorítása: ennyit sebez a mellé ütése; ha nagyobb 0-nál, a játékos fogva van
+    uint8_t  bear_trap_turns;                   // ennyi lépésig nem szabadul a medvecsapdából: minden lépése csak ezt csökkenti
     bool     can_confuse_monster;               // a következő sikeres ütés összezavarja a szörnyet (CANHUH, a monster confusion tekercstől)
     uint16_t timers[TIMER_COUNT];               // a bájitalok időzítői (TIMER_): hátralévő körök; a hatás pontosan addig tart, amíg nem 0
 

@@ -8,8 +8,10 @@
 // (így ajtóra átlósan sem lehet lépni, sem róla le); egyenesen mindig
 bool is_diagonal_step_allowed(uint8_t from_x, uint8_t from_y, uint8_t to_x, uint8_t to_y);
 
-// a játékos lépése a step_x, step_y irányba (-1, 0, 1); fogva tartva csak a flytrapot támadhatja meg, más lépése helyben marad,
-// de időbe kerül; tárgyra lépve a futás megáll, és a tárgyat felveszi (lebegve nem); igaz, ha időt vitt;
+// a játékos lépése a step_x, step_y irányba (-1, 0, 1); a medvecsapdában minden lépése csak a számlálóját csökkenti („you are still
+// stuck in the bear trap”), de időbe kerül; fogva tartva csak a flytrapot támadhatja meg, más lépése helyben marad, de időbe kerül,
+// kivéve, ha a lépés rejtett csapdát fed fel; a rejtett csapda a lépésnél felfedődik (a szörny alatt és lebegve nem), és a csapda a
+// rálépéskor elsül (trigger_trap); tárgyra lépve a futás megáll, és a tárgyat felveszi (lebegve nem); igaz, ha időt vitt;
 // zavarodottan 80% eséllyel egy véletlen szomszédos mezőre lép, és az f-harc véget ér (J37): szörnyre ekkor nem lép (az álcázott
 // xerocot megtámadja); ha nem léphet oda, helyben marad, nem telik idő, és a futás is véget ér
 bool move_player(int8_t step_x, int8_t step_y);

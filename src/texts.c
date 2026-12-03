@@ -177,9 +177,33 @@ const char text_must_identify_a[] = "you must identify a \1";
 const char *const text_identify_kinds[IDENTIFY_SCROLL_COUNT] = { "potion", "scroll", "weapon", "suit of armor", "ring, wand or staff" };
 const char text_hands_stop_glowing[] = "your hands stop glowing \1";
 const char text_appears_confused[] = "\1 appears confused";
+const char text_still_stuck_in_bear_trap[] = "you are still stuck in the bear trap";
+const char text_fell_into_trap[] = "you fell into a trap!";
+const char text_arrow_shot_you[] = "oh no! An arrow shot you";
+const char text_arrow_killed_you[] = "an arrow killed you";
+const char text_arrow_shoots_past[] = "an arrow shoots past you";
+const char text_white_mist[] = "a strange white mist envelops you and you fall asleep";
+const char text_caught_in_bear_trap[] = "you are caught in a bear trap";
+const char text_dart_hit_shoulder[] = "a small dart just hit you in the shoulder";
+const char text_poisoned_dart_killed_you[] = "a poisoned dart killed you";
+const char text_dart_whizzes_by[] = "a small dart whizzes by your ear and vanishes";
+const char text_gush_of_water[] = "a gush of water hits you on the head";
+const char *const text_mystery_trap_effects[MYSTERY_TRAP_TEXT_COUNT] = {
+    "you are suddenly in a parallel dimension",
+    "the light in here suddenly seems \1",
+    "you feel a sting in the side of your neck",
+    "multi-colored lines swirl around you, then fade",
+    "a \1 light flashes in your eyes",
+    "a spike shoots past your ear!",
+    "\1 sparks dance across your armor",
+    "you suddenly feel very thirsty",
+    "you feel time speed up suddenly",
+    "time now seems to be going slower",
+    "your pack turns \1!",
+};
 const char text_killed_by[] = "killed by \1\2";
 
-const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt" };
+const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt", "an arrow", "a dart" };
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

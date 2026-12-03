@@ -172,6 +172,12 @@ int test_drain_life(uint16_t i);                // a drain life: túl gyengén �
 int test_dragon_flame(uint16_t i);              // a sárkány lángja előbb a játékost célozza, a sorában álló szörnyet a falról visszapattanva éri el; az általa megölt szörnyért nincs XP (J6), a halál üzenete véletlenszerűen „dies” vagy „is burnt to a crisp”; a játékos halálának oka a sárkány
 int test_dragon_round(uint16_t i);              // a szörnyek körében a gyorsított sárkány lángja megöl egy még nem cselekedett szörnyet: a sárkány a második lépését is megteszi, a többi szörny pontosan egyet lép (J44), a futás megáll, nincs XP; a kör végén az acting_monster NULL
 int test_stick_flytrap(uint16_t i);             // a Venus flytrap a haste és a slow monster után is fogva tartja a játékost, a többi pálca után elengedi (J4)
+int test_trap_reveal(uint16_t i);               // a rejtett csapda a lépésnél felfedődik és elsül, elhagyva a jele látszik; a szörny alatt rejtve marad, a lépés a szörnyet támadja; fogva tartva egyikre sem léphet, a rejtett rejtve marad (J46)
+int test_trap_levitation(uint16_t i);           // lebegve egyik csapda sem sül el: a játékos a csapdára lép, a futás folytatódik, nincs üzenet és hatás; a rejtett csapda rejtve marad
+int test_trap_effects(uint16_t i);              // a csapóajtó új szintet kér, a finish_trapdoor_fall egyszer teljesíti (a következő szint, az üzenet); az altatógáz, a medvecsapda (a lépések, a szörny megtámadása is, csak a számlálót csökkentik), a teleport (a csapda jele marad), a rozsda (páncél nélkül csak az üzenet) és a rejtélyes csapda; mindegyik után a futás véget ér, a billentyű elvész
+int test_arrow_trap(uint16_t i);                // a nyílcsapda 1d6-ot sebez, vagy egy nyílvessző (+0,+0, azonosítatlan) a játékos mellé esik; betelt tárgytáblánál csak az üzenet; a halál oka a nyíl
+int test_dart_trap(uint16_t i);                 // a dartcsapda 1d4-et sebez, és a mentődobástól függően az erő eggyel csökken, sustain strength gyűrűvel soha; a halál oka a dart, ekkor az erő marad
+int test_trap_armor(uint16_t i);                // a nyíl- és a dartcsapda találati aránya páncél nélkül és plate mailben a képletből várt (J10): a páncél ritkábban engedi a találatot
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

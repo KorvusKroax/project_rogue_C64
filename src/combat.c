@@ -280,10 +280,7 @@ static const char *get_vanishing_item_word(const struct Item *item)
     }
 }
 
-// a tárgy (amely egyik listában sincs) a mező köré esik (fall): ha a játékos látja a helyét, kirajzolódik, illetve ha szörny áll
-// rajta, az alatta lévő jel lesz a tárgyé, így a szörny elmozdulásakor jelenik meg; ha nincs helye, elvész, és is_reported mellett
-// „the <szó> vanishes as it hits the ground”
-static void drop_item_near(uint8_t index, uint8_t center_x, uint8_t center_y, bool is_reported)
+void drop_item_near(uint8_t index, uint8_t center_x, uint8_t center_y, bool is_reported)
 {
     uint8_t x;
     uint8_t y;
@@ -580,8 +577,7 @@ static void drain_experience_level(void)
     drain_hit_points(ROLL(1, WRAITH_DRAIN_SIDES), 'W');
 }
 
-// a mérgezés elleni mentődobás (save_poison): igaz, ha a játékos ellenáll; magasabb szinten könnyebb
-static bool roll_poison_save(void)
+bool roll_poison_save(void)
 {
     return (int16_t)rnd(SAVING_THROW_SIDES) + 1 >= POISON_SAVE_TARGET - game.player.experience_level / 2;
 }
@@ -598,10 +594,7 @@ static void grip_player(void)
     }
 }
 
-// az Aquator rozsdája a viselt páncélon: a védelme eggyel romlik („your armor appears to be weaker now. Oh my!”); páncél nélkül,
-// bőrpáncélon és RUST_ARMOR_CLASS_LIMIT védelemtől nincs hatása; a védett páncélról (ITEM_PROTECTED) és maintain armor gyűrűvel
-// f-harcon kívül „the rust vanishes instantly”
-static void rust_armor(void)
+void rust_armor(void)
 {
     if (game.worn_armor == NO_ITEM) return;
     struct Item *armor = get_item(game.worn_armor);

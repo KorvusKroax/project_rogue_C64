@@ -119,9 +119,9 @@ move(dir):
   else: target = player.pos + dir                                      // target: a mező, ahová lépni akar
   if target a pályán kívül (0. sor, 23. sor, oszlop < 0 vagy ≥ 80): mint falnál (lent)
   átlós lépés tilos, ha bármelyik ortogonális szomszéd fal/kő (sarokvágás tilalom) – ajtón átlósan sem lehet ki/be lépni; no time
-  if target rejtett csapda, nincs rajta szörny, és !ISLEVIT: felfedődik (TRAP, F_REAL be)   // szörny alatt rejtve marad
-  else if ISHELD and target-en nem a flytrap jele áll:
+  if ISHELD and target-en nem a flytrap jele áll:                    // rejtett csapdánál is: az rejtve marad (J46)
      "you are being held"; futás, ismétlés, 'f'-harc vége (J25); uses turn
+  if target rejtett csapda, nincs rajta szörny, és !ISLEVIT: felfedődik (TRAP, F_REAL be)   // szörny alatt rejtve marad
   if monster at target: attack(target)
   else if target walkable (FLOOR, DOOR, PASSAGE, STAIRS, TRAP, tárgy):
      draw_tile(player.pos, floor_at())                               // 3.1
@@ -141,6 +141,8 @@ A zavarodott véletlen lépés soha nem támad szörnyre (a szörny jele nem já
 A szobaváltás a célmezőből számol. *Eredetileg* folyosójelre lépve a játékos szobája a régi pozícióból számolódott újra; ez ugyanazt adja, mert F_PASS mezőn (a labirintusban is) mindig a folyosóhálózat jön ki ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)).
 
 > **C64-javítás (J25):** a „you are being held” véget vet a futásnak, az ismétlésnek és az `f`-harcnak. *Eredetileg* ezek tovább ismétlődtek. Rendszerint a flytrap következő támadása leállította őket, de ha a flytrap nem támadott (a Hold monster tekercs megdermesztette, vagy a játékos egy rejtett csapdára lépve eltávolodott tőle), a futás minden lépése csak „you are being held” volt, amíg más le nem állította (például egy másik szörny támadása vagy éhség-állapotváltás). Az `f`-harcot a célpont támadása sem állította le: a játékos egyetlen ütés nélkül harcolt a HP-határig, kamikazénál a haláláig.
+
+> **C64-javítás (J46):** fogva tartva a rejtett csapda mezőjére sem lehet lépni: „you are being held”, és a csapda rejtve marad. *Eredetileg* a fogva tartás vizsgálata a rejtett csapda vizsgálatának `else` ágában állt, így a rejtett csapda mezőjére a fogva tartott játékos is átlépett: lebegve a csapda rejtve maradt, különben felfedődött és elsült. A fogás ettől nem szűnt meg: ha a lépés eltávolította a flytraptől, a játékos minden további lépésére „you are being held” jött, és a flytrapet sem tudta megtámadni, amíg a flytrap halála, a teleport, egy új szint vagy egy rá ható pálca el nem engedte.
 
 **Futás:** a futás ugyanazt a lépést ismétli minden akcióban, amíg valami le nem állítja. A SHIFT vagy CTRL + irány leütése maga nem visz időt, a futás minden lépése egy akció; ha már az első lépés falba ütközik, a futás időt sem visz. Futás közben nincs billentyűolvasás: az előre leütött billentyűk a pufferben várnak, és a futás után hajtódnak végre.
 

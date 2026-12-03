@@ -23,11 +23,8 @@
 #include "timers.h"
 #include "view.h"
 
-// a fejlesztői buildben (és a tesztprogramokban) a fájl kódja a KERNAL ROM alatt van, mert a fő régióban nem fér el (10.8); lemezműveletet
-// nem hív
 #ifdef DEVMODE
     #include "platform/code_under_kernal.h"
-    #pragma code(code_under_kernal)
 #endif
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
@@ -200,6 +197,12 @@ void fire_bolt(const struct Monster *shooter, int8_t step_x, int8_t step_y, uint
         draw_animation_tile(bolt_path_x[index], bolt_path_y[index], get_seen_character(bolt_path_x[index], bolt_path_y[index]));
     }
 }
+
+// a fejlesztői buildben (és a tesztprogramokban) innen a fájl végéig a kód a KERNAL ROM alatt van, mert a fő régióban nem fér el; a
+// fenti rész (a sugárral) a fő régióban, hogy a ROM-ok alatt a szövegeknek is maradjon hely (10.8); lemezműveletet egyik sem hív
+#ifdef DEVMODE
+    #pragma code(code_under_kernal)
+#endif
 
 #define NO_DOOR_PASSAGE  0xff                   // a játékos nem ajtón áll; szobaindex nem lehet (1.4.7)
 

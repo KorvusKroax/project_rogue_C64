@@ -956,7 +956,8 @@ static uint16_t turn_counts[LEVEL_TEST_DEPTH_COUNT];
 static uint16_t turn_max_lines[LEVEL_TEST_DEPTH_COUNT];
 static uint16_t turn_max_lines_all_running[LEVEL_TEST_DEPTH_COUNT];
 
-// a játékos lépése egy véletlen irányba; (0, 0), ha pihen: ha az irány a térképen kívülre vagy szörnyre esne (a megtámadása még nincs meg)
+// a játékos lépése egy véletlen irányba; (0, 0), ha pihen: ha az irány a térképen kívülre, szörnyre (a megtámadása nem kell) vagy
+// csapdára esne (a csapóajtó új szintet hozna a mért körbe, a teleport máshová vinné)
 static void choose_test_player_step(int8_t *step_x, int8_t *step_y)
 {
     *step_x = (int8_t)rnd(3) - 1;
@@ -965,7 +966,7 @@ static void choose_test_player_step(int8_t *step_x, int8_t *step_y)
     // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
     uint8_t x = game.player.x + *step_x;
     uint8_t y = game.player.y + *step_y;
-    if (!is_on_map(x, y) || (get_map_flags(x, y) & TILE_MONSTER)) {
+    if (!is_on_map(x, y) || (get_map_flags(x, y) & TILE_MONSTER) || is_hidden_trap_tile(x, y) || get_map_character(x, y) == CHAR_TRAP) {
         *step_x = 0;
         *step_y = 0;
     }

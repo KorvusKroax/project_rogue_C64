@@ -200,6 +200,21 @@ extern const char *const text_identify_kinds[IDENTIFY_SCROLL_COUNT];   // az ide
 // a monster confusion elsülése (combat.c)
 extern const char text_hands_stop_glowing[];        // \1: a szín
 extern const char text_appears_confused[];          // \1: a szörny neve
+// a csapdák (traps.c) és a medvecsapdában tett lépés (move.c)
+extern const char text_still_stuck_in_bear_trap[];
+extern const char text_fell_into_trap[];
+extern const char text_arrow_shot_you[];
+extern const char text_arrow_killed_you[];
+extern const char text_arrow_shoots_past[];
+extern const char text_white_mist[];
+extern const char text_caught_in_bear_trap[];
+extern const char text_dart_hit_shoulder[];
+extern const char text_poisoned_dart_killed_you[];
+extern const char text_dart_whizzes_by[];
+extern const char text_gush_of_water[];
+// a rejtélyes csapda üzenetei, véletlenszerűen; \1: egy véletlen bájitalszín (a szín nélküliek nem használják)
+#define MYSTERY_TRAP_TEXT_COUNT  11
+extern const char *const text_mystery_trap_effects[MYSTERY_TRAP_TEXT_COUNT];
 extern const char text_killed_by[];                 // ideiglenes, a játék végéig (M10-01); \1: névelő ("the " vagy üres), \2: a halál oka
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')

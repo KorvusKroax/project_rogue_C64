@@ -23,6 +23,9 @@ bool roll_magic_save(void);
 // a szörny mágia elleni mentődobása (save_throw): igaz, ha ellenáll; magasabb szinten könnyebb
 bool roll_monster_magic_save(const struct Monster *monster);
 
+// a mérgezés elleni mentődobás (save_poison): igaz, ha a játékos ellenáll; magasabb szinten könnyebb
+bool roll_poison_save(void);
+
 // a nem cselekvő védőt (alvó szörnyet, cselekvésképtelen játékost) ennyivel könnyebb eltalálni
 #define INACTIVE_DEFENDER_HIT_BONUS  4          // (default: 4)
 
@@ -35,9 +38,14 @@ bool roll_monster_magic_save(const struct Monster *monster);
 #define WRAITH_DRAIN_CHANCE   15                // a Wraith ennyi százalék eséllyel szív egy szintet (default: 15)
 #define WRAITH_DRAIN_SIDES    10                // a szintszívással a HP és a max. HP egy ekkora kockányival csökken (default: 10)
 
-#define RUST_ARMOR_CLASS_LIMIT  9               // az Aquator rozsdája ennél a védelemnél már nem ront tovább (default: 9)
+#define RUST_ARMOR_CLASS_LIMIT  9               // a rozsda ennél a védelemnél már nem ront tovább (default: 9)
 #define LEPRECHAUN_EXTRA_GOLD_ROLLS  4          // a leprechaun lopása sikertelen, a halálakor hagyott arany sikeres mágia elleni mentődobásnál
                                                 // ennyi további aranydobással nagyobb (default: 4)
+
+// a rozsda (az Aquatoré, a rozsdacsapdáé) a viselt páncélon: a védelme eggyel romlik („your armor appears to be weaker now. Oh my!”);
+// páncél nélkül, bőrpáncélon és RUST_ARMOR_CLASS_LIMIT védelemtől nincs hatása; a védett páncélról (ITEM_PROTECTED) és maintain armor
+// gyűrűvel f-harcon kívül „the rust vanishes instantly”
+void rust_armor(void);
 
 // a leprechaun aranya (egy aranydobás és a további dobások) az arany mennyiségének 16 bitjén és az üzenet előjeles számán elfér
 #if (LEPRECHAUN_EXTRA_GOLD_ROLLS + 1) * (GOLD_AMOUNT_BASE + GOLD_AMOUNT_PER_LEVEL * DUNGEON_LEVEL_MAX + GOLD_AMOUNT_MIN - 1) > 0x7fff
@@ -135,6 +143,11 @@ void fly_missile(uint8_t character, int8_t step_x, int8_t step_y, uint8_t *stop_
 // a használatban lévő tárgy előbb lekerül (take_item_out_of_pack: az átkozott marad, és a kör eltelik); ha a köteg darabolásának
 // nincs helye, „there's no room for that”; igaz, ha időt vitt
 bool throw_item(uint8_t index, int8_t step_x, int8_t step_y);
+
+// a tárgy (amely egyik listában sincs) a mező köré esik (fall): a mező körüli 3×3 egy véletlen padló- vagy folyosójelű mezőjére, a
+// játékosé kivételével; ha a játékos látja a helyét, kirajzolódik, illetve ha szörny áll rajta, az alatta lévő jel lesz a tárgyé, így a
+// szörny elmozdulásakor jelenik meg; ha nincs helye, elvész, és is_reported mellett „the <szó> vanishes as it hits the ground”
+void drop_item_near(uint8_t index, uint8_t center_x, uint8_t center_y, bool is_reported);
 
 // az f-harc (f, F) a step_x, step_y irányban álló, látott (vagy szörnyérzékeléssel érzékelt) szörny ellen: az első ütés azonnal,
 // utána minden akcióban újabb, amíg a célpont el nem mozdul, más szörny nem támad, vagy (kamikaze nélkül) a játékos HP-ja a harc
