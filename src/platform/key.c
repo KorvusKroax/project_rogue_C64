@@ -7,6 +7,10 @@
 #define CIA1_PORT_A  (*(volatile uint8_t *)0xdc00)  // mátrix: oszlopkiválasztás (0 = kiválasztva)
 #define CIA1_PORT_B  (*(volatile uint8_t *)0xdc01)  // mátrix: sorolvasás (0 = lenyomva)
 
+// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
+#pragma optimize(push)
+#pragma optimize(size, outline)
+
 volatile uint8_t key_matrix[KEY_COLUMNS];
 volatile uint8_t key_modifiers;
 
@@ -201,3 +205,5 @@ uint8_t wait_for_key(void)
 
     return code;
 }
+
+#pragma optimize(pop)

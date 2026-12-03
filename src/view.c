@@ -23,6 +23,10 @@
     #error "a térkép nem fér el az üzenetsor és a státuszsor között"
 #endif
 
+// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
+#pragma optimize(push)
+#pragma optimize(size, outline)
+
 static uint8_t map_first_visible_row = MAP_TOP_ROW;    // a fölötte lévő térképsorokat az üzenetsáv takarja
 
 // a show_map_changes ezeket viszi a képernyőre: a görgetés óta a teljes térképet, különben a változott sorokat
@@ -210,3 +214,5 @@ void scroll_view_window(int8_t columns)
         is_scroll_pending = true;
     }
 }
+
+#pragma optimize(pop)

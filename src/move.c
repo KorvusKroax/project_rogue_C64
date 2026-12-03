@@ -18,6 +18,10 @@
 #include "texts.h"
 #include "view.h"
 
+// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
+#pragma optimize(push)
+#pragma optimize(size, outline)
+
 // a futás állapota: fut-e, merre, óvatos (CTRL) futás-e, és lépett-e már
 static bool is_run_active;
 static int8_t run_step_x;
@@ -286,10 +290,6 @@ bool is_something_interesting_beside(uint8_t x, uint8_t y, int8_t step_x, int8_t
 
     return orthogonal_passage_count > 1;
 }
-
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
 
 void teleport_player(void)
 {

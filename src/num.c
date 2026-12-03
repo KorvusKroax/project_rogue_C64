@@ -5,6 +5,10 @@
 #define CAPPED_BYTES 3                                  // a telített érték ennyi bájton elfér (pl. a ranglistafájlban)
 #define CAPPED_MAX   ((1UL << (CAPPED_BYTES * 8)) - 1)  // 16777215
 
+// méretre fordítva, a hely miatt: a kör és a szintgenerálás idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
+#pragma optimize(push)
+#pragma optimize(size, outline)
+
 uint16_t calculate_distance_squared(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
 {
     // két oszlop (sor) különbsége előjelesen 8 biten is elfér (state.h)
@@ -82,3 +86,5 @@ uint8_t format_int(char *out, int32_t number, int8_t width)
 
     return out_index;
 }
+
+#pragma optimize(pop)

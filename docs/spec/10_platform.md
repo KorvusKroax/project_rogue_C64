@@ -36,34 +36,35 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 | `$E000–$FFF9` | KERNAL ROM, játék közben kilapozva; alatta RAM: a KERNAL alatti kód és a `$D000–$DFFF` alá nem fért szövegek (lásd lent) |
 | `$FFFA–$FFFF` | KERNAL ROM; alatta RAM: az NMI-, RESET- és IRQ-vektor, játék közben ezek érvényesek |
 
-**A mért kiosztás** (2026-12-02, kiadási build, az M08-02 után; a `.map` fájlból):
+**A mért kiosztás** (2026-12-03, kiadási build, az M8 végén; a `.map` fájlból):
 
 | terület | méret | tartalom | szabad |
 |---|---|---|---|
 | `$0400–$07FF` | 1 024 | az RNG szorzótáblái | 0 |
 | `$0801–$087F` | 127 | BASIC-indítósor | – |
-| `$0880–$BFFF` fő régió | 46 976 | kód 35 191, állandó adatok 1 056 (és kb. 190 bájt igazítás és indítókód), játékállapot 8 204, verem 512 | 1 824 |
+| `$0880–$BFFF` fő régió | 46 976 | kód 36 202, állandó adatok 1 060, a kódszakasz táblái 181 (és 13 bájt igazítás), változók 8 216 (ebből a játékállapot-blokk 8 090), verem 512 | 792 |
 | `$C000–$C3FF` | 1 024 | képernyő | – |
 | `$C400–$C7FF` | 1 024 | pufferek 744 | 280 |
 | `$C800–$CFFF` | 2 048 | karakterkészlet | – |
 | `$D000–$DFFF` | 4 096 | szövegek (tömörítve) | 0 |
-| `$E000–$FFF9` | 8 186 | a szövegek maradéka 1 526, a KERNAL alatti kód 3 817 | 2 843 |
+| `$E000–$FFF9` | 8 186 | a szövegek maradéka 1 818, a KERNAL alatti kód 4 663 | 1 705 |
 
-A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hívott függvényeket beolvasztja a hívóba, ezért a függvények méretét a köztes kód (`.int`) forrásfájl-arányai szerint osztottuk szét; fájlonként kb. ±10%.
+A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hívott függvényeket beolvasztja a hívóba, ezért a függvények méretét a köztes kód (`.int`) forrásfájl-arányai szerint osztottuk szét; fájlonként kb. ±10%. A kiemelt kódrészek (`outline`, 2026-12-02 óta, [10.8](#108-erőforrás-keretek)) a méretre fordított fájlok közös alprogramjai, ezért külön sorban vannak. A státuszsor kódját (278 bájt) a köztes kód a `screen` fájlnak tulajdonítja; itt a megjelenítéshez számít.
 
 | csoport | fájlok | kód |
 |---|---|---|
-| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `discoveries`, `potions`, `scrolls` | 9 963 |
-| megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input` | 4 458 |
-| felderítés, mozgás | `explore`, `move`, `detection` | 4 359 |
-| platform és alap | `screen`, `platform`, `key`, `disk`, `rng`, `num`, a fordító könyvtára | 4 327 |
-| harc | `combat` (a hajítással) | 4 004 |
-| szörnyek | `monsters`, `chase` | 3 725 |
-| játékciklus, parancsok | `game`, `timers` | 2 442 |
-| szint: lépcsők, szintváltás, a szint benépesítése | `level` | 1 483 |
-| játékos | `player` | 430 |
+| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `discoveries`, `potions`, `scrolls`, `sticks` | 10 149 |
+| megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input`, `status` | 4 663 |
+| harc | `combat` (a hajítással és a sugarak találataival) | 4 486 |
+| felderítés, mozgás | `explore`, `move`, `detection` | 4 245 |
+| platform és alap | `screen`, `platform`, `key`, `disk`, `rng`, `num`, a fordító könyvtára | 4 076 |
+| szörnyek | `monsters`, `chase` | 3 832 |
+| játékciklus, parancsok | `game`, `timers` | 2 200 |
+| kiemelt kódrészek | (117 alprogram) | 1 453 |
+| szint: lépcsők, szintváltás | `level` | 690 |
+| játékos | `player` | 408 |
 
-A KERNAL alatt a szintgenerálás van (`corridors`, `rooms`, a `level` generáló része), 3 817 bájt. A hátralévő részek becslése és a hely terve: [10.8](#108-erőforrás-keretek).
+A KERNAL alatt a szintgenerálás és a szint benépesítése van: `corridors` 2 209, `rooms` 1 102, a `level` generáló és benépesítő része 1 099, a beolvasztott térképelérők 214, egyéb 39, összesen 4 663 bájt. A hátralévő részek becslése és az elhelyezési terv: [10.8](#108-erőforrás-keretek).
 
 **Verem:** a fordító szoftveres vermének 512 bájtja (a fejlesztői buildben és a tesztprogramokban 2026-12-02 óta nagyobb, 2026-12-03 óta 576) a régió végén van. A teteje a függvények rögzített helyű keretei a helyi változóiknak, alattuk a dinamikus verem. A `.map` fájl STACK sora a megmaradt dinamikus verem, a keretek a sor vége (`StackEnd`) és a régió vége között vannak. A dinamikus verem 2 bájttal a `StackEnd` alatt indul, ezért a STACK sornál 2 bájttal kevesebb használható. A dinamikus vermet csak a listák visszahívásai használják (`show_text_list` és `draw_list_entries` 3–3 bájt), legfeljebb 6 bájtot; a tesztprogramokban a tesztfuttató (`run_test_table`) még 4-et, összesen legfeljebb 10-et. A `build.bat` figyelmeztet, ha ennél kevesebb használható. 2026-11-28-án, az M07-01 végén a keretek a fejlesztői buildben 474, a játékban 360 bájtot foglalnak (a nem időkritikus fájlok méretre fordítása előtt 383, illetve 293 bájtot); a dinamikus veremből a fejlesztői buildben 36, a játékban 150, a tesztprogramokban legalább 143 bájt (`monsters`) használható. Ha a keretek tovább nőnek, a verem mérete (`#pragma stacksize`, `platform.c`) növelhető, a szabad hely rovására. 2026-12-02-én, a játékos sugara után a keretek a fejlesztői buildben 516 bájtot foglaltak, ezért ott a verem 544 bájt lett; 2026-12-03-án, a sárkánytűz után (a szörnyek köréből a láng, a találat, a halál és az üzenet lánca) 556 bájtot, ezért 576; a dinamikus veremből a játékban 70, a fejlesztői buildben 18 bájt használható.
 
@@ -158,13 +159,13 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | tétel | becslés / cél |
 |---|---|
 | fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (kb. 0,7 KB) a fő régión kívül vannak ([10.2](#102-memória)). Mérve (2026-11-27): az áthelyezésük a szabad helyet a játékban 4 264-ről 5 984, a fejlesztői buildben 0-ról 1 744 bájtra növelte. A fejlesztői buildben a térképírás ellenőrzésének kivétele és a fejlesztői fájlok méretre fordítása ([10.9](#109-fejlesztői-build-és-determinizmus)) után 2 672 bájt szabad. A nem időkritikus játékfájlok méretre fordítása után (lent, a hely tervénél) a játékban 7 416, a fejlesztői buildben 4 048 bájt szabad. Az M7 végén 280 / 208, a szintgenerálás KERNAL alá kerülése után (2026-12-01) 4 048 / 3 344 bájt szabad. |
-| kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941 (ebből 2026-12-01 óta 3 817 bájt a KERNAL alatt, [10.2](#102-memória)); a hátralévő részre kb. 9–15 KB a becslés (lásd lent, a hely tervénél), mérföldkövenként mérni kell |
+| kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941 (ebből 2026-12-01 óta 3 817 bájt a KERNAL alatt, [10.2](#102-memória)); 2026-12-03-án, az M8 végén a fő régióban 36 202, a KERNAL alatt 4 663; a hátralévő részre a becslés kód és szöveg együtt kb. 8,5–11,5 KB (lásd lent, az elhelyezési tervnél), mérföldkövenként mérni kell |
 | szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, a KERNAL alatti kóddal közösen, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. Mérve (2026-11-30, a specből): a még hiányzó, a ROM-ok alá kerülő szövegek tömörítés nélkül kb. 3,6 KB (súgó és jelleírások 0,8 KB, csapdák 0,8 KB, beállítások 0,2 KB, a többi üzenet), tömörítve a mutatókkal együtt kb. 2,4–2,6 KB; így a játék végén a ROM-ok alatt kb. 4,5 KB marad kódra; ebből 2026-12-01 óta 3 817 bájtot a szintgenerálás foglal, kb. 0,6–0,7 KB marad. |
 | képernyőmodul | kb. 3 KB kód és szöveg; a játékállapot-blokk helyére töltődik, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
 | állandó táblák (szörnyek, tárgyak, erő, xp) | kb. 1,5 KB |
 | játékállapot (perzisztens blokk) | kb. 8,5 KB |
 | képernyő + karakterkészlet | 3 KB |
-| **szintgenerálás** | legfeljebb 3 másodperc |
+| **szintgenerálás** | legfeljebb 3 másodperc (150 képkocka); ha a játék teljes `-Os`-sel fordul (lent, az elhelyezési tervnél), legfeljebb kb. 3,3 másodperc (165 képkocka) |
 | **egy kör** (szörnymozgással, rajzolással, görgetés nélkül) | átlagban legfeljebb a futás lépésideje (lásd lent), a szokásos 3–5 ébren lévő szörnnyel; egy-egy kör tovább tarthat (szobába lépés, sok gyorsított vagy repülő szörny). Az alvó szörny nem mozog, nem számít bele. A körök öntesztje (`turns`) minden futáskor méri ([10.9](#109-fejlesztői-build-és-determinizmus)); a szörnymozgás elkészültekor, gyorsítás előtt mélységtől függően átlagosan 2,6–5,3 képkocka volt, nagy részét a szörnyek lépése vitte el (a következő mező és a cél választása), a többit a körülnézés |
 | **futás** | lépésenként mindig ugyanannyi képkocka (3 vagy 4, a gyorsítás utáni mérés alapján rögzítve, [10.6](#106-időzítés)) |
 | **görgetés** | legfeljebb 2 képkocka |
@@ -226,11 +227,79 @@ A játékban ez kb. 8,8–9,8 KB a kb. 10–17 KB-os (az M7 arányával 12,3 KB-
 - **A pálcák előtt** (M08-03): a szint benépesítése (a `level` fájl `place_…` függvényei, a kezdő tárgyak és a játékos helye) a szintgenerálás mellé, a KERNAL alá került, így a pálcák a többi tárggyal együtt a fő régióba férhetnek (becslés: 2,3–3,8 KB). Mérve (2026-12-02): a fő régióban a játékban 2 664, a fejlesztői buildben 2 064 bájt szabad (+840 / +896), a KERNAL alatt 1 997 / 2 578. A `generate_level` nem olvadhat a `new_level`-be (`__noinline`), mert akkor a benépesítés helyi változói a `new_level` keretébe kerülnének, és a fejlesztői buildben a dinamikus veremből 2 bájt maradna; így 18 marad (a játékban 140).
 - **A fejlesztői buildben** (2026-12-02, a magic missile után): a fő régióban 808 bájt maradt, ezért ott (és a tesztprogramokban) a `sticks.c` a KERNAL alatt van (`#ifdef DEVMODE`); a játékban a fő régióban marad. Utána a fejlesztői buildben a fő régióban 1 536, a KERNAL alatt 1 583 bájt szabad.
 - **Kódrészek kiemelése** (2026-12-02, a játékos sugaránál, amely már nem fért el: a játékban kb. 190 bájt hiányzott): a méretre fordított fájlok az Oscar64 `outline` beállításával fordulnak (`#pragma optimize(size, outline)`): a fordító az ismétlődő utasítássorokat alprogramokba emeli ki. Mérve a sugárral együtt: a játékban a fő régióban 1 912, a KERNAL alatt 1 772 bájt szabad (a nyereség kb. 2,1 KB); a fejlesztői buildben 2 672 / 864 (a fejlesztői build `-Os`-e ezt nem tartalmazta). A kör átlaga 60 / 54 / 63 / 92% (előtte 60 / 53 / 63 / 91%), a leghosszabb kör 3–5%-kal hosszabb, a szintgenerálás nem változott; a tesztek átmennek. A `noinline` beállítás együtt vele többet ártott, mint használt (a játékban 24 bájt maradt), mert az egyszer hívott függvények beolvasztása elmaradt. A fejlesztői buildben a fordító vermének keretei a sugár hívási láncával 516 bájtot foglalnak, ezért ott a verem 544 bájt (a játékban 512).
-- **Az M8 végén:** a teljes elhelyezési terv a mért számokkal: melyik egység hová kerül a játék végére, mennyi `-Os` és egyszerűsítés kell, és mi történik, ha a becslés a felső vége felé csúszik.
+- **Az M8 végén:** a teljes elhelyezési terv a mért számokkal, lent.
+
+**Az elhelyezési terv** (2026-12-03, az M8 végén; a kiosztás a [10.2](#102-memória)-ben): a játékban a fő régióban 792, a KERNAL alatt 1 705 bájt szabad (összesen 2 497), a fejlesztői buildben 1 976, illetve 395.
+
+**Az M8 mérése:** a gyűrűk, a hajítás, a pálcák és a sugarak az eredetiben 7 105 karakter, a mi kódunkban 6 270 bájt (a fő régió és a KERNAL alatti kód együtt, az M8 eleje és vége között, mindkettő `outline` nélkül fordítva, a forrás másolatán), karakterenként 0,88 (az M7-ben 0,60); a becslés rájuk 3,6–5,9 KB volt. A szövegek tömörítve 606 bájttal nőttek. Az `outline` a mostani kódon a fő régióban 2 208 bájtot hoz, a méretre fordított kód kb. 9%-át.
+
+**A hátralévő igény:** az eredeti hátralévő része karakterben, 0,55–0,80 bájttal (az M7 és az M8 aránya, az `outline` nyereségével):
+
+| egység | eredeti, karakter | KB | hely a játék végén |
+|---|---|---|---|
+| csapdák (hatás, keresés, `^`) | 1 431 | 0,8–1,1 | fő régió; az elhelyezésük a szintgenerálással a KERNAL alatt |
+| éhség, evés | 1 214 | 0,7–1,0 | fő régió |
+| regeneráció, vándorlók | 789 | 0,4–0,6 | fő régió |
+| a hátralévő parancsok | kb. 800 | 0,4–0,6 | fő régió |
+| játék vége, lemezréteg, mentés, betöltés | 1 849 | 1,0–1,5 | fő régió |
+| C64-es többlet: lemezírás, a modul hívása | – | kb. 0,8 | fő régió |
+| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 | fő régió |
+| táblák, a játékállapot bővülése | – | 0,5–1 | fő régió |
+| a hiányzó szövegek (nyersen kb. 2,8 KB) | – | 2,1–2,3 | ROM-ok alatt (lent) |
+| **összesen** | | **kb. 8,5–11,5** | |
+
+A hátralévő parancsoknál az eredeti `command` függvény 40%-a (2 185 karakter) helyett kb. 800 karakter, mert a tárgyparancsok (köztük a `P`, az `R`, a `=`, a `t` és a `z`) már készek. A címképernyő, a sírkő, a győzelmi képernyő és a ranglista a képernyőmodulban van ([10.10](#1010-képernyőmodul)), ezért nincs benne; az M12 opcionális kiegészítői sem.
+
+**A lehetőségek** (a forrás másolatain mérve, 2026-12-03; a szabad hely változása a fő régióban, illetve a KERNAL alatt; a szintgenerálás a leglassabb szint képkockában, a kör átlaga a képkocka százalékában, az 1., 10., 26. és 40. mélységen, [10.9](#109-fejlesztői-build-és-determinizmus)):
+
+| lehetőség | szabad hely | szintgenerálás | kör |
+|---|---|---|---|
+| a kiinduló állapot | 792 / 1 705 bájt | 58 / 112 / 131 / 110 | 62 / 54 / 64 / 97% |
+| a fő régió `-O2`-s fájljai méretre (`explore`, `chase`, `move`, `view`, `rng`, `num`, `platform/screen`, `platform/key`), a `map` nélkül | +1 248 / +9 bájt | 59 / 112 / 132 / 110 | 60 / 53 / 64 / 98%, a leghosszabb kör 6–15%-kal hosszabb |
+| ugyanez a `map`-pel | +2 440 / +465 bájt | 69 / 137 / 158 / 137 | 85 / 77 / 90 / 120% |
+| a játék teljes `-Os -Oo`-val | +3 320 / +703 bájt | 70 / 141 / 162 / 139 | 87 / 79 / 92 / 123% |
+| a fejlesztői build `-Os -Oo`-val (most `-Os`) | +504 / +141 bájt | – | – |
+
+Mindegyik változatban csak a szint- és a körteszt futott, és mindkettő átment; a 158 és a 162 képkocka a 150-es kereten túl van. A sebesség zöme a `map` beépülő elérőin múlik: méretre fordítva nem olvadnak a hívóba, ezért a kód kb. 1,6 KB-tal kisebb (a fő régióban 1,2, a KERNAL alatt 0,5), de a kör kb. 20–45%-kal, a szintgenerálás kb. 20%-kal lassabb. Teljes `-Os`-sel is a kör átlaga legfeljebb 1,23 képkocka, így a futás 3–4 képkockás ütemén belül marad (a leghosszabb kör 4,5 képkocka).
+
+**Döntés** (2026-12-03), ebben a sorrendben:
+1. Az M9 előtt: a fő régió `-O2`-s fájljai a `map` kivételével méretre fordulnak, és a fejlesztői build `-Os -Oo`-val fordul ([M08-04](https://github.com/KorvusKroax/project_rogue_C64/issues/61)).
+2. A fejlesztői buildbe nem kerülnek bele a nem játékmechanikai egységek: a mentés és a betöltés, a beállítások, a súgó és a jel magyarázata, és a képernyőmodul hívása ([10.9](#109-fejlesztői-build-és-determinizmus)). Ezek a szövegeikkel együtt kb. 4–6 KB-ot adnak, ez nagyjából fedezi a fejlesztői build kb. 4–7 KB-os hiányát (a fenti `-Oo` és a 3. pont indítókódja és modulja után); ha nem elég, a fejlesztői parancsok kettéosztása jön (fent, a lehetőségeknél, 2026-11-27-i mérés).
+3. Amikor a hely elfogy (az M9 kódja és szövege kb. 2,8–3,6 KB, így valószínűleg már az M9 közben), ebben a sorrendben:
+   - a játék teljes `-Os -Oo`-val fordul, a szintgenerálás kerete ekkor kb. 165 képkocka (3,3 s);
+   - indítókód a játékállapot-blokk címén: a csak induláskor futó kód (a platform és a képernyő beállítása, a karakterkészlet másolása, a szövegek betöltése, a seed; a `.map` szerint kb. 0,7–0,9 KB) a programfájlban a játékállapot-blokk címén van, és az első játék előkészítése felülírja. Futásidőben és betöltésben nem kerül semmibe. Feltétele, mint a képernyőmodul beágyazásának ([10.10](#1010-képernyőmodul), későbbi döntés), hogy a blokk ne legyen induláskor nullázott terület, és ki kell próbálni, hogy az Oscar64 megengedi-e az átfedő régiót;
+   - az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) a képernyőmodulba ([10.10](#1010-képernyőmodul)): kb. 0,5 KB, a modul betöltése kb. 1,5 másodperccel hosszabb;
+   - a meglévő kód átnézése méretre (ismétlődések, közös segédfüggvények); a nyereség előre nem becsülhető;
+   - végső esetben egyszerűsítés a specben (pl. kevesebb beállítás, rövidebb súgósorok és üzenetek), pontonként döntve.
+4. A betöltési idő rövidítése (tömörített programfájl vagy gyorstöltő, [M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)) külön pont: a végére a program kb. 6, a szövegfájl kb. 2 KB-tal nő, így a mostani kb. 112 másodperc ([10.2](#102-memória), Betöltés) kb. 135-re nőne.
+
+Elvetve:
+- **Játék közbeni lemezes modul:** a súgóra vagy a beállításokra nem lehet másodperceket várni, a mentés és a betöltés egyedül pedig nem ad helyet, mert ahhoz több modulnak kellene egy betöltési területen osztoznia.
+- **A karakterkészlet közvetlenül a ROM-ból:** a VIC 0. bankjával kb. 2 KB-ot adna, de a ROM-ból hiányzó `\` `^` `_` `` ` `` `{` `|` `}` `~` jelek helyére nincs jó jel, és a saját karakterkészlet lehetősége elveszne.
+
+Csak akkor jön szóba, ha a fentiek nem elegendők:
+- **Az RNG-táblák elhagyása:** 1 KB a `$0400–$07FF`-en, de egy RN 2,4-szer lassabb, és a hely csak külön betöltéssel lenne kódra használható.
+- **A `map` elérőinek célzott beolvasztása:** a két méretre fordított változat között, legfeljebb kb. 1,6 KB, részleges lassulással.
+
+**Elhelyezés a játék végén:**
+
+| egység | hely |
+|---|---|
+| körönként futó játékmenet (felderítés, mozgás, szörnyek, harc, időzítők, a csapdák hatása, éhség, regeneráció, vándorlók), tárgyak, megjelenítés, bevitel, platform | fő régió |
+| lemezréteg, mentés, betöltés, beállításfájl, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
+| súgó, jel magyarázata, beállítások | fő régió, mert a KERNAL alatt a szintgenerálás és a szövegek kitöltik a helyet |
+| szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
+| szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
+| indítókód (ha kell) | a programfájlban, a játékállapot-blokk címén |
+| címképernyő, sírkő, győzelmi képernyő, ranglista, és ha kell, az új játék előkészítése | képernyőmodul, a játékállapot-blokk helyén ([10.10](#1010-képernyőmodul)) |
+
+A szövegek a végére tömörítve kb. 8,1 KB-ot foglalnak. A `$D000–$DFFF` 4 KB-ja után a maradék a KERNAL alatt a szintgenerálással (a csapdák elhelyezésével kb. 4,8 KB) együtt kb. 8,9 KB lenne a 8 186 bájtos helyen, így kb. 0,7 KB szöveg a fő régióba kerül. A teljes `-Os` után a szintgenerálás kb. 0,7 KB-tal kisebb, és a szövegek éppen elférnek.
+
+**A mérleg:** a 2 497 szabad bájthoz az 1. lépés kb. 1,3 KB-ot ad (kb. 3,8 KB), a teljes `-Os` további kb. 2,8 KB-ot (kb. 6,5 KB), az indítókód és az új játék előkészítése a modulban együtt kb. 1,2–1,4 KB-ot (kb. 7,7–7,9 KB). A kb. 8,5–11,5 KB-os igényhez így kb. 0,6–3,8 KB hiányozhat; ezt a kód átnézése és az egyszerűsítés fedezi. A becslést mérföldkövenként, a mért kódméret alapján újra kell nézni.
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
-- **Fejlesztői build:** külön fordítási beállítással készül. Benne van a játék, a fejlesztői parancsok játék közben, és azok a belső ellenőrzések (hamis feltételnél hibaüzenet a forrásbeli hellyel, majd leállás), amelyekre itt is van hely. A fejlesztői kód ritkán fut, ezért méretre fordul. Induláskor kiírja a seedet, amely itt kézzel is megadható; a RETURN indítja a játékot. A kiadott változatban egyik sincs benne.
+- **Fejlesztői build:** külön fordítási beállítással készül. Benne van a játék, a fejlesztői parancsok játék közben, és azok a belső ellenőrzések (hamis feltételnél hibaüzenet a forrásbeli hellyel, majd leállás), amelyekre itt is van hely. A fejlesztői kód ritkán fut, ezért méretre fordul. Induláskor kiírja a seedet, amely itt kézzel is megadható; a RETURN indítja a játékot. A kiadott változatban egyik sincs benne. A nem játékmechanikai egységek (a mentés és a betöltés, a beállítások, a súgó és a jel magyarázata, a képernyőmodul hívása) viszont a fejlesztői buildbe nem kerülnek bele, mert nem férnének el ([10.8](#108-erőforrás-keretek), az elhelyezési terv); ezeket a kiadási build és a tesztprogramok próbálják ki.
 - **Tesztprogramok:** az öntesztek és a tesztképernyők nem a fejlesztői buildben vannak, hanem külön programokban, a fejlesztői build beállításával fordítva. A belső ellenőrzések közül azok, amelyekre a fejlesztői buildben nincs hely (most a térképírásé), csak itt vannak. Mindegyikbe csak az kerül, amit a tesztjei hívnak, így a játék és a tesztek nem osztoznak a memórián.
   - A nem interaktív programok a tesztjeiket egymás után lefuttatják, az eredményt a képernyőre írják, és a végén az emulátornak is jelzik (VICE: a hibakereső cartridge kilépési kódja), így egy szkript lefordíthatja, lefuttathatja és kiértékelheti mindet. A hosszú tesztek gyorsított (warp) módban futnak, és ESC-re leállnak; az eredmény ilyenkor az addigi próbákból jön. Ilyen a szint-önteszt: 1000 véletlen szint rögzített magokkal, az 1., 10., 26. és 40. mélységen, majd 100 szinten körök a játékos lépésével és üldöző szörnyekkel, közben egy kör ideje (a képernyőre másolás nélkül); normál sebességen percekig tart.
   - A tesztképernyők egy interaktív programban vannak, menüből: karakterkészlet, billentyűzet, üzenetsáv és nézőablak, státuszsor; mindegyikből az ESC lép vissza a menübe.
@@ -261,7 +330,7 @@ A címképernyő, a győzelmi képernyő, a sírkő és a ranglista egy külön 
   - Utána a címképernyő és a menü következik. `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
   - A képernyőket a saját szövegeiből rajzolja ki, nem kész képernyőképként, így kicsi marad és gyorsan töltődik. Később grafika is kerülhet bele, például a címképernyőre.
   - A halálokok nevéhez, a szörnynevekhez is, saját példánya van, mert a ranglista minden bejegyzéséhez kellenek.
-- **Visszatérés a játékba:** a modul visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is. A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi.
+- **Visszatérés a játékba:** a modul visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is. A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi. Ha a hely elfogy ([10.8](#108-erőforrás-keretek), az elhelyezési terv), az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) is a modulba kerül; ehhez a modul a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül.
 - **Átadó blokk:** egy rögzített címen lévő kis terület a fő régióban, a játékállapot-blokkon kívül, rögzített mezőkkel.
   - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)).
   - A modultól a játéknak: a választás és a seed.
@@ -272,4 +341,4 @@ A címképernyő, a győzelmi képernyő, a sírkő és a ranglista egy külön 
 
   Ezekre a modul nem írhat: a játék kódja (a KERNAL alatti is, [10.2](#102-memória)), az IRQ-kezelő, a képernyő, a karakterkészlet, a szövegek, az RNG szorzótáblái (mert csak induláskor töltődnek fel) és a két blokk. A `$C400–$C7FF` puffereit használhatja, mert a játék ezekbe olvasás előtt mindig ír, az előző üzenetet (CTRL-P) pedig új játéknál és betöltés után üríti ([10.2](#102-memória)). A modulba saját képernyő-, billentyű- és lemezrutinok fordulnak; a lemezrutinjai is be- és kilapozzák a KERNAL-t, mint a játéké ([10.7](#107-lemezkezelés)). A játék a modul hívása előtt elmenti a fordító által használt zero page-területet, és visszatérés után visszaírja. Ezeket a hibákat a fordító nem jelzi, ezért a modul első elkészültekor külön ki kell próbálni őket.
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött. Ha nem sikerül, „insert the game disk and press space” ([10.7](#107-lemezkezelés)).
-- **Későbbi döntés:** az első induláskor a modul a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. Ennek feltétele, hogy a játékállapot-blokk ne legyen induláskor nullázott terület. Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.
+- **Későbbi döntés:** az első induláskor a modul a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. Ennek feltétele, hogy a játékállapot-blokk ne legyen induláskor nullázott terület; ugyanez a feltétele az indítókód elhelyezésének is ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.
