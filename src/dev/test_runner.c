@@ -12,6 +12,11 @@
 // valódi gépen egy nem használt SID-regiszter tükre, az írás hatástalan
 #define DEBUG_CART_EXIT  (*(volatile uint8_t *)0xd7ff)
 
+// a kilépési kódok; mindkettő ritka érték, hogy a VICE más kilépése (kézi bezárás, saját leállás) ne számítson sikernek; a test.bat
+// TEST_SUCCESS_CODE és TEST_FAILURE_CODE értékével egyezzenek
+#define TEST_SUCCESS_CODE  90
+#define TEST_FAILURE_CODE  91
+
 // a hibás tesztek neve a lista utáni kiíráshoz, mert a lista eleje kigörgethet; ennél többet nem jegyez meg
 #define FAILED_TEST_NAMES_MAX  8
 
@@ -37,7 +42,7 @@ void end_test_program(bool all_ok)
     // a kilépéskori képernyőképre már a végeredmény kerüljön
     wait_for_next_frame();
     wait_for_next_frame();
-    DEBUG_CART_EXIT = all_ok ? 0 : 1;
+    DEBUG_CART_EXIT = all_ok ? TEST_SUCCESS_CODE : TEST_FAILURE_CODE;
 
     // megállás: a képernyő és a memória marad, a VICE monitorában megnézhető
     while (true) {}

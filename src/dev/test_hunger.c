@@ -12,6 +12,7 @@
 #include "../message.h"
 #include "../monsters.h"
 #include "../move.h"
+#include "../pack.h"
 #include "../player.h"
 #include "../rooms.h"
 #include "../state.h"
@@ -22,6 +23,7 @@
 #define HUNGER_TEST_DETECTION      10           // a szörnyérzékelés időzítője: az f-harc célpontját így nem kell látni
 #define HUNGER_TEST_FAINT_TURNS    1000         // ennyi kör 0 étellel: az ájulások aránya 1 / FAINT_CHANCE_DIVISOR körüli
 #define HUNGER_TEST_FAINT_TRIES    100          // ennyi körön belül a hallucinált ájulás is előfordul (rögzített maggal)
+#define HUNGER_TEST_RING_TURNS     500          // ennyi kör a gyűrűk fogyásához: a teli gyomorból két +1-es gyűrűvel is 0 fölött marad
 
 // az f-harc jelenete: a játékos és jobbra mellette a szörny, ugyanannak a folyosórendszernek a mezőin
 #define HUNGER_PLAYER_X        10
@@ -105,6 +107,71 @@ int test_hunger_stomach(uint16_t i)
     bool ok =
         is_digestion(STOMACH_SIZE + 10, STOMACH_SIZE, HUNGER_STATE_OK, NULL) &&
         is_digestion(STOMACH_SIZE, STOMACH_SIZE - 1, HUNGER_STATE_OK, NULL);
+    clear_hunger_scene();
+    return ok;
+}
+
+// HUNGER_TEST_RING_TURNS kör a teli gyomorból; az elfogyott étel (a negatív fogyás a felső határ miatt nem látszik)
+static int16_t digest_food_from_full_stomach(void)
+{
+    game.food_left = STOMACH_SIZE;
+    for (uint16_t turn = 0; turn < HUNGER_TEST_RING_TURNS; turn++) {
+        digest_food();
+    }
+    return STOMACH_SIZE - game.food_left;
+}
+
+// a value a várt érték negyedével térhet el
+static bool is_close_to_expected(int16_t value, int16_t expected)
+{
+    return value >= expected - expected / 4 && value <= expected + expected / 4;
+}
+
+static void put_test_amulet(void)
+{
+    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
+}
+
+int test_hunger_rings(uint16_t i)
+{
+    put_hunger_scene();
+    // a gyűrű modja nem számít
+    put_test_ring(HAND_LEFT, RING_PROTECTION, RING_MODIFIER_MAX);
+    put_test_ring(HAND_RIGHT, RING_STEALTH, 0);
+    bool ok = digest_food_from_full_stomach() == 3 * HUNGER_TEST_RING_TURNS;
+    put_test_amulet();
+    ok = ok && digest_food_from_full_stomach() == 2 * HUNGER_TEST_RING_TURNS;
+
+    clear_item_table();
+    put_test_amulet();
+    ok = ok && digest_food_from_full_stomach() == 0;
+    put_test_ring(HAND_LEFT, RING_TELEPORTATION, 0);
+    ok = ok && digest_food_from_full_stomach() == 0;
+
+    // a see invisible gyűrű 1 / 5 eséllyel egy egységet fogyaszt
+    clear_item_table();
+    put_test_ring(HAND_LEFT, RING_SEE_INVISIBLE, 0);
+    ok = ok && is_close_to_expected(digest_food_from_full_stomach() - HUNGER_TEST_RING_TURNS, HUNGER_TEST_RING_TURNS / 5);
+
+    // a slow digestion gyűrű 1 / 2 eséllyel egy egységet visszaad
+    clear_item_table();
+    put_test_ring(HAND_LEFT, RING_SLOW_DIGESTION, 0);
+    ok = ok && is_close_to_expected(digest_food_from_full_stomach(), HUNGER_TEST_RING_TURNS / 2);
+
+    // két slow digestion gyűrűvel és az amulettel az étel nő, de legfeljebb STOMACH_SIZE (J47)
+    put_test_ring(HAND_RIGHT, RING_SLOW_DIGESTION, 0);
+    put_test_amulet();
+    game.food_left = STOMACH_SIZE - HUNGER_TEST_RING_TURNS / 5;
+    for (uint16_t turn = 0; turn < HUNGER_TEST_RING_TURNS; turn++) {
+        digest_food();
+        ok = ok && game.food_left <= STOMACH_SIZE;
+    }
+    ok = ok && game.food_left == STOMACH_SIZE;
+
+    // 0-nál a gyűrűktől és az amulettől függetlenül egy egység fogy; ájultan, hogy ájulás se jöjjön
+    game.turns_unable_to_act = 1;
+    ok = ok && is_digestion(0, -1, game.hunger_state, NULL);
+
     clear_hunger_scene();
     return ok;
 }

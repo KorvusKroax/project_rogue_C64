@@ -10,6 +10,7 @@ static const struct DevTest hunger_tests[] = {
     { "HUNGER-NEW-GAME", test_hunger_new_game, 1 },
     { "HUNGER-LIMITS", test_hunger_limits, 1 },
     { "HUNGER-STOMACH", test_hunger_stomach, 1 },
+    { "HUNGER-RINGS", test_hunger_rings, 1 },
     { "HUNGER-INTERRUPT", test_hunger_interrupt, 1 },
     { "HUNGER-FAINT", test_hunger_faint, 1 },
     { "STARVATION", test_starvation, STARVATION_TEST_SEED_COUNT },

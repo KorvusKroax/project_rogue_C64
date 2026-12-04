@@ -6,7 +6,7 @@ rem   "test.bat skip level": mind, a felsoroltak futtatasa nelkul (tobb is lehet
 rem   "test.bat help": a hasznalat es a lehetseges nevek (rossz argumentumnal is ez jelenik meg)
 rem A tesztprogramok a src\dev\main_test_*.c fajlok, igy az uj program magatol bekerul.
 rem A nem interaktiv programok VICE-ben, warp modban, a -debugcart kapcsoloval futnak: a tesztprogram vegen kiirt eredmeny
-rem a VICE kilepesi kodja (0 = minden teszt sikerult); a kilepeskori kepernyo build\test_<nev>.png, a VICE naploja build\test_<nev>.log.
+rem a VICE kilepesi kodja (TEST_SUCCESS_CODE = minden teszt sikerult); a kilepeskori kepernyo build\test_<nev>.png, a VICE naploja build\test_<nev>.log.
 rem Az interaktiv programok (INTERACTIVE_PROGRAMS) csak akkor nyilnak meg VICE-ben, ha nevvel kerjuk oket; kulonben csak lefordulnak.
 rem A vegen azoknak a listaja, amelyek nem fordultak le, vagy valamelyik tesztjuk nem sikerult, es ilyenkor hibakoddal lep ki;
 rem kulon azoke is, amelyeknel a build.bat a dinamikus veremre figyelmeztetett (ez nem hiba).
@@ -28,6 +28,11 @@ set INTERACTIVE_PROGRAMS= screens
 rem ennyi ciklus utan a VICE leall, ha a tesztprogram nem ert veget (pl. egy DEV_CHECK megallitotta); a leghosszabb, a szint-onteszt
 rem (level) 2026-11-27-en kb. 5,7 milliard ciklus volt, a hatar kb. fele
 set CYCLE_LIMIT=12000000000
+
+rem a tesztprogram kilepesi kodjai (src\dev\test_runner.c, ugyanezekkel az ertekekkel): mindketto ritka ertek, mert a kezzel bezart
+rem VICE 0-val, a ciklushatar 1-gyel lep ki; minden mas kod (a kezi bezaras, a ciklushatar, a kivulrol leallitas) azt jelenti, hogy a program nem ert veget
+set TEST_SUCCESS_CODE=90
+set TEST_FAILURE_CODE=91
 
 setlocal
 rem a "call :build_and_run" alatt a %%0 a cimke, ezert a mappa elore elmentve
@@ -158,14 +163,19 @@ if not errorlevel 1 (
 
 echo Fut VICE-ben...
 if exist "build\test_%PROGRAM%.png" del "build\test_%PROGRAM%.png"
-rem a batch megvarja, amig a VICE kilep; a kilepesi kod az errorlevel: minden nem 0 kod hiba, a negativ is (a kivulrol leallitott
-rem VICE -1-gyel lep ki, azt az "if errorlevel 1" nem venne eszre)
+rem a batch megvarja, amig a VICE kilep; a kilepesi kod az errorlevel, pontos egyezessel vizsgalva (a kivulrol leallitott VICE
+rem -1-gyel lep ki, azt az "if errorlevel" nem venne eszre)
 rem a VICE a naplojat kulonben a konzolra irna, az atiranyitast megkerulve: ezert -no-redirect-streams, +logtostdout es a naplo fajlba
 "%VICE%" -default %VICE_WINDOW% -sounddev dummy -warp -debugcart -limitcycles %CYCLE_LIMIT% -no-redirect-streams +logtostdout -logfile "build\test_%PROGRAM%.log" -exitscreenshot "build\test_%PROGRAM%.png" -autostart "build\test_%PROGRAM%.d64" >nul 2>&1
-if %errorlevel% neq 0 (
-    echo HIBA: valamelyik teszt nem sikerult, vagy a program nem ert veget; a kepernyo: build\test_%PROGRAM%.png, a VICE naploja: build\test_%PROGRAM%.log
-    set FAILED_PROGRAMS=%FAILED_PROGRAMS% test_%PROGRAM%[teszt]
+set EXIT_CODE=%errorlevel%
+if %EXIT_CODE% equ %TEST_SUCCESS_CODE% (
+    echo Minden teszt sikerult.
     goto :eof
 )
-echo Minden teszt sikerult.
+if %EXIT_CODE% equ %TEST_FAILURE_CODE% (
+    echo HIBA: valamelyik teszt nem sikerult; a kepernyo: build\test_%PROGRAM%.png, a VICE naploja: build\test_%PROGRAM%.log
+) else (
+    echo HIBA: a program nem ert veget ^(kilepesi kod: %EXIT_CODE%; lefagyott, a ciklushatar allitotta meg, vagy a VICE-t kezzel bezartak^); a kepernyo: build\test_%PROGRAM%.png, a VICE naploja: build\test_%PROGRAM%.log
+)
+set FAILED_PROGRAMS=%FAILED_PROGRAMS% test_%PROGRAM%[teszt]
 goto :eof

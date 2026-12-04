@@ -5,7 +5,9 @@
 
 #include "combat.h"
 #include "game.h"
+#include "items.h"
 #include "message.h"
+#include "pack.h"
 #include "player.h"
 #include "rng.h"
 #include "state.h"
@@ -15,6 +17,38 @@
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
 #pragma optimize(size, outline)
+
+// a gyűrűk étele körönként, az altípusuk sorrendjében (8.6); a negatív érték -n: 1 / n eséllyel egy egység
+static const int8_t ring_food_uses[RING_SUBTYPE_COUNT] = {
+     1,     // protection
+     1,     // add strength
+     1,     // sustain strength
+    -3,     // searching
+    -5,     // see invisible
+     0,     // adornment
+     0,     // aggravate monster
+    -3,     // dexterity
+    -3,     // increase damage
+     2,     // regeneration
+    -2,     // slow digestion: a kapott egység nem fogy, hanem visszajön
+     0,     // teleportation
+     1,     // stealth
+     1,     // maintain armor
+};
+
+// a hand kézen lévő gyűrű étele ebben a körben (ring_eat); üres kéznél 0
+static int8_t calculate_ring_food_use(uint8_t hand)
+{
+    uint8_t index = game.worn_rings[hand];
+    if (index == NO_ITEM) return 0;
+
+    uint8_t which = get_item(index)->which;
+    int8_t use = ring_food_uses[which];
+    if (use < 0) {
+        use = rnd(-use) == 0 ? 1 : 0;
+    }
+    return which == RING_SLOW_DIGESTION ? -use : use;
+}
 
 // az éhség okozta ájulás; csak cselekvőképes játékosnál, így a számláló 0-ról indul
 static void faint_from_hunger(void)
@@ -41,8 +75,13 @@ void digest_food(void)
         }
     } else {
         int16_t food_before = game.food_left;
-        // ide jön: a gyűrűk és az amulett hatása a fogyásra (8.6); ezektől a fogyás negatív is lehet, ezért kell a felső határ (J47)
-        game.food_left--;
+        // egy egység, a gyűrűké mellé, az amulett egyet visszaad; a slow digestion gyűrűvel és az amulettel a fogyás negatív is lehet,
+        // ezért kell a felső határ (J47)
+        int8_t food_use = calculate_ring_food_use(HAND_LEFT) + calculate_ring_food_use(HAND_RIGHT) + 1;
+        if (is_carrying_amulet()) {
+            food_use--;
+        }
+        game.food_left -= food_use;
         if (game.food_left > STOMACH_SIZE) {
             game.food_left = STOMACH_SIZE;
         }

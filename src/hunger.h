@@ -28,10 +28,11 @@
 #define HUNGER_STATE_FAINT   3                  // csak az első ájulással kapcsol be; addig 0-nál és alatta is Weak
 #define HUNGER_STATE_COUNT   4
 
-// a kör étele (stomach, 5.4): a kör AFTER fázisában, az üres körben és cselekvésképtelenül is. 0 fölött egy egységnyi fogyás, legfeljebb
-// STOMACH_SIZE marad (J47); a WEAK_FOOD_LIMIT, illetve a HUNGRY_FOOD_LIMIT alá fogyva Weak, illetve Hungry, az üzenetével. 0-nál és alatta
-// is egy egység fogy; a STARVATION_TIME-nál mélyebbről éhhalál, különben a cselekvőképes játékos elájulhat (Faint), és a szörnyek
-// +4-gyel találják (J1). Az éhség-állapot változása megszakítja a futást, a számprefixes ismétlést és az f-harcot.
+// a kör étele (stomach, 5.4): a kör AFTER fázisában, az üres körben és cselekvésképtelenül is. 0 fölött egy egység és a két kéz gyűrűjének
+// étele fogy (8.6), az amulett egyet visszaad, és legfeljebb STOMACH_SIZE marad (J47); a WEAK_FOOD_LIMIT, illetve a HUNGRY_FOOD_LIMIT alá
+// fogyva Weak, illetve Hungry, az üzenetével. 0-nál és alatta a gyűrűktől és az amulettől függetlenül egy egység fogy; a
+// STARVATION_TIME-nál mélyebbről éhhalál, különben a cselekvőképes játékos elájulhat (Faint), és a szörnyek +4-gyel találják (J1).
+// Az éhség-állapot változása megszakítja a futást, a számprefixes ismétlést és az f-harcot.
 void digest_food(void);
 
 #endif
