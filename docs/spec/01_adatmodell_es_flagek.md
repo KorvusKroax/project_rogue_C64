@@ -86,7 +86,7 @@ GameState {
   food_left              // élelemkészlet: körönként fogy, evéskor nő, legfeljebb STOMACH_SIZE (J47); 300 alatt Hungry, 150 alatt Weak, 0-nál és alatta ájulás (5.4)
   hungry_state           // 0 = rendben, 1 = Hungry, 2 = Weak, 3 = Faint (5.4)
   no_food                // hány szint óta nem generálódott étel; > 3 esetén a következő tárgy étel (8.1)
-  regen_counter          // HP-regeneráció számlálója (5.3)
+  regen_counter          // HP-regeneráció számlálója (5.3); új játéknál 0
   flytrap_grip           // a Venus flytrap szorítása (eredetileg vf_hit): a flytrap mellé ütése ennyit sebez; > 0, amíg a játékos fogva van (6.7, J4)
   has_amulet             // nem tárolt: igaz, ha az amulett a játékos csomagjában van (8.10, J29)
   str_max                // a játékos legnagyobb elért ereje gyűrűk nélkül; a státuszsoron "Str:cur(max)", ahol cur = player_str() (5.6)
@@ -102,8 +102,9 @@ GameState {
     hasted               // gyorsítás (ISHASTE)
     monster_detect       // szörnyérzékelés (SEEMONST)
   }
-  wander_timer           // időzítő a vándorló szörny démon indulásáig (6.2)
-  wander_check_tick      // a vándorló démon körszámlálója (between, 6.2)
+  wander_timer           // a vándorló szörny dobásáig hátralévő körök; új játéknál spread(70), a BEFORE fázisban fogy (6.2)
+  wander_check_tick      // a vándorló démon körszámlálója (between, 6.2); új játéknál 0
+                         // a regen_counter, a wander_timer és a wander_check_tick új szintnél nem változik
   know[type][which]      // a bájital, a tekercs, a gyűrű és a pálca altípusainak ismerete, típusonként egy tömbben (8.2, 8.3):
                          // 0 = ismeretlen; 1..MAX_NAMES = ismeretlen, a játékos nevet adott neki ('c'),
                          // index a névkészletbe (1.4.1); 0xff = azonosítva. Egy érték elég, mert azonosításkor a név törlődik,
@@ -272,7 +273,7 @@ Minden rekordfajta egy fix méretű táblában (pool) van; a rekordokra 1 bájto
 | kijáratok | MAX_EXITS = 2 × MAX_CORRIDORS = 24 | közös ajtótábla a szint összes kijáratáról ([1.4.7](#147-kijáratok-és-folyosók)); nem telhet be |
 
 **Betelt tábla:**
-- *Szörny:* ha nincs szabad hely, az új szörny nem jön létre. A vándorló szörny démon ilyenkor úgy viselkedik, mintha létrehozta volna (az időzítő újraindul); a create monster tekercs „you hear a faint cry of anguish in the distance”; a kincses szoba a további szörnyeket kihagyja. A polymorph a meglévő rekordot használja, nem foglal újat.
+- *Szörny:* ha nincs szabad hely, az új szörny nem jön létre. A vándorló szörny démon ilyenkor úgy viselkedik, mintha létrehozta volna (az időzítő újraindul), ahogy akkor is, ha a játékos szobáján kívül nincs szabad mező (J48, [6.2](06_szornyek.md#62-generálás)); a create monster tekercs „you hear a faint cry of anguish in the distance”; a kincses szoba a további szörnyeket kihagyja. A polymorph a meglévő rekordot használja, nem foglal újat.
 - *Tárgy:* új tárgyhoz egy szabad hely kell. Ha nincs, a generálás (szint tárgyai, kincses szoba, szobák aranya, szörnyek kezdő tárgya, leprechaun aranya) kihagyja a tárgyat, a kötegek darabolásával járó parancs (dobás, lerakás) pedig nem hajtódik végre: „there's no room for that” (nem visz időt).
 - *Név:* ha nincs szabad hely, és az elnevezés új helyet foglalna, a `c` és az ismeretlen tárgy használata utáni kérdés helyett „you have no room for more names. Remove a name from something first” jelenik meg ([4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)). Átnevezés nem foglal új helyet. Egy hely felszabadul:
   - ha a játékos üres nevet ad meg („you remove the name”);
@@ -292,8 +293,8 @@ Minden rekordfajta egy fix méretű táblában (pool) van; a rekordokra 1 bájto
 | `seed` | 32 bit előjel nélküli; a fejlesztői menüben is előjel nélkül jelenik meg és adható meg ([10.5](10_platform.md#105-aritmetika)) |
 | a játékos `exp`-je, `gold`, pontszám, tárgyérték | 32 bit előjel nélküli; telítődik 16 777 215-nél (így a ranglistafájlban 3 bájton elfér) és 0-nál |
 | a szörny `exp`-je | 16 bit előjel nélküli; csak a generálás írja ([6.2](06_szornyek.md#62-generálás)), a legnagyobb értéke kb. 13 650 (dragon a 254. szint kincses szobájában, amelynek szörnyei a 255. szint szerint jönnek létre) |
-| `hpt`, `maxhp`, `food_left`, időzítők, `wander_timer`, az arany mennyisége (Item `arm`), `dist2`, `scroll_title_seed` | 16 bit (a `food_left`, a `hpt` és a `maxhp` előjeles) |
-| `str`, `str_max`, `lvl`, `level`, `max_level`, `count`, `group`, a pálca töltése (Item `arm`), `turns_unable_to_act`, `flytrap_grip`, `count_prefix`, `regen_counter`, `wander_check_tick`, `no_food`, `hungry_state` | 8 bit előjel nélküli (`flytrap_grip` és `no_food` 255-nél telítődik) |
+| `hpt`, `maxhp`, `food_left`, időzítők, az arany mennyisége (Item `arm`), `dist2`, `scroll_title_seed` | 16 bit (a `food_left`, a `hpt` és a `maxhp` előjeles) |
+| `str`, `str_max`, `lvl`, `level`, `max_level`, `count`, `group`, a pálca töltése (Item `arm`), `turns_unable_to_act`, `flytrap_grip`, `count_prefix`, `regen_counter`, `wander_timer`, `wander_check_tick`, `no_food`, `hungry_state` | 8 bit előjel nélküli (`flytrap_grip` és `no_food` 255-nél telítődik) |
 | Creature `arm`, Item `hplus`, `dplus`, a páncél védelme és a gyűrű modja (Item `arm`) | 8 bit előjeles (szörnynél a mélységi módosító után −128-nál telítődik) |
 | koordináták | 8 bit (x 0..79, y 0..23) |
 

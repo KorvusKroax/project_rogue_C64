@@ -72,22 +72,36 @@ expmod(lvl, hp):  // az XP-érték HP-tól függő része
 
 **Vándorló szörny démon:**
 ```
-// induláskor: időzítő spread(70) (AFTER fázis); lejártakor elindul a rollwand démon (BEFORE fázis)
-rollwand():  // BEFORE fázis, körönként egyszer
-  if ++wander_check_tick >= 4:  // csak minden 4. körben dob
-     if ROLL(1,6) == 4:
-        wanderer()
-        rollwand démon le; új időzítő spread(70), ezúttal a BEFORE fázisban
-     wander_check_tick = 0
+// új játéknál: wander_timer = spread(70), wander_check_tick = 0; új szintnél egyik sem változik
+wander_daemon():  // BEFORE fázis, körönként egyszer (az eredeti swander időzítője és rollwand démonja)
+  if wander_timer == 0:              // lejárt: dobás
+     if ++wander_check_tick >= 4:    // csak minden 4. körben dob
+        if ROLL(1,6) == 4:
+           wanderer()
+           wander_timer = spread(70) // még ebben a körben egyet lép (lent)
+        wander_check_tick = 0
+  if wander_timer > 0: wander_timer--
 
 wanderer():
   ha a szörnytábla tele van: nem történik semmi (a démon ettől még úgy folytatódik, mintha létrejött volna)
-  hely: find_floor(null, monster), ismételve amíg nem a játékos szobája
+  hely: find_floor(bármely szoba, monster), de roomin(hely) != a játékos szobája   // roomin: lent
+  ha nincs ilyen hely: nem történik semmi, mint a betelt táblánál (J48)
   monster = new_monster(level, WANDER)
   if SEEMONST: monster kirajzolása inverzen (hallucinálva véletlen betűvel)
   runto(monster)  // ISRUN; dest = find_dest(monster) – általában a játékos
   nem kap tárgyat
 ```
+A vándorló átlagosan kb. 94 körönként érkezik: kb. 70 kör várakozás, utána 4 körönként 1/6 eséllyel (átlagosan 6 dobás, 24 kör).
+
+Az eredetiben két időzítő volt: a játék elején az AFTER fázisban ketyegő, minden vándorló után a BEFORE fázisban ketyegő. Lejártukkor a dobás a következő kör BEFORE fázisában kezdődött. Az egyetlen, a BEFORE fázisban fogyó `wander_timer` ugyanezt az ütemet adja: a vándorló ugyanabban a körben érkezik, mint az eredetiben, az üres körben (`waste_time`, [4.2.3](04_jatekciklus_es_parancsok.md#423-tárgyak)) is egyet lép.
+
+A mező szobája (`roomin`) szobában és ajtón a szoba, folyosó- és labirintusmezőn a folyosórendszer, amelyhez a mező tartozik; a labirintus mezői a hozzá csatlakozó folyosókkal egy rendszert alkotnak ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)). Így:
+- ha a játékos szobában vagy ajtón áll, az a szoba marad ki;
+- ha folyosón vagy labirintusban áll, az a labirintus marad ki, amelyik az ő folyosórendszeréhez tartozik (ha van ilyen); a többi szoba és labirintus szóba jön.
+
+A hely a szóba jövő nem fantom szobák közül egyforma eséllyel választott szobában van, ahogy az eredeti ismétlése is adta.
+
+> **C64-javítás (J48):** ha a játékos szobáján kívül nincs szabad mező, a vándorló nem jön létre, és a démon úgy folytatódik, mintha létrejött volna. *Eredetileg* a helykeresés addig ismétlődött, amíg talált, így ilyenkor a játék végtelen ciklusba került. Ez nagyon hosszú várakozás után fordulhatott elő, amikor a szörnyek kitöltötték a szobákat (az eredeti szörnylistája nem telhetett be).
 
 ## 6.3 Kezdő tárgy
 ```

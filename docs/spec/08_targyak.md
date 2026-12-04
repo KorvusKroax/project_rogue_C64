@@ -172,7 +172,7 @@ init_ring(ring):
      ring.arm = rnd(3); if ring.arm == 0: ring.arm = -1; ring.ISCURSED  // mod: +1, +2, vagy −1 és átkozott
   if ring.which in {aggravate, teleportation}: ring.ISCURSED
 ```
-Két kéz (bal/jobb). Átkozott nem vehető le.
+Két kéz (bal/jobb). Átkozott nem vehető le. A körönkénti hatások (searching, teleportation, regeneration; [4.1](04_jatekciklus_es_parancsok.md#41-fő-játékciklus), [5.3](05_jatekos.md#53-hp-regeneráció)) kezenként hatnak, két egyforma gyűrű kétszer; az üres körben (`waste_time`) a searching és a teleportation nem hat. A gyűrű ezektől nem azonosítódik, a teleport sem azonosítja.
 
 ## 8.7 Pálcák/botok (`z`)
 | # | név | esély | érték | hatás |

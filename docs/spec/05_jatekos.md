@@ -43,8 +43,10 @@ player_regen():
      if regen_counter >= 3: hpt += rnd(lvl-7)+1; regen_counter = 0
   for each hand with Regeneration ring: hpt += 1; regen_counter = 0
   hpt = min(hpt, maxhp)
-// regen_counter = 0 harcnál és minden HP-változásnál
+// regen_counter = 0 még: a játékos és a szörny minden támadásánál (7.1; dobás, varázslövedék és sugár is) és a sárkány lángjánál (6.6);
+// más HP-változás (bájital, csapda, szintlépés) nem nullázza
 ```
+Regenerációs gyűrűvel a számláló minden körben nullázódik, így az alap-regeneráció elmarad, és a gyűrű kezenként pontosan +1 HP-t ad körönként. A HP-változást az eredeti a levágás előtt nézte, ezért teli HP mellett is nullázódik a számláló, amikor a regeneráció adna.
 
 ## 5.4 Éhség
 ```

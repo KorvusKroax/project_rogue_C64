@@ -39,7 +39,7 @@ bekapcsolás / betöltés után:
      "Hello <név>, just a moment while I dig the dungeon..."
      init: valószínűségi táblák, játékos (5.1), tekercsnevek, bájitalszínek, gyűrűkövek, pálcaanyagok (8.8)
      new_level() (2)
-     démonok indítása: szörnymozgás, regeneráció, éhség (AFTER); vándorló-szörny időzítő spread(70) (AFTER)
+     démonok indítása: szörnymozgás, regeneráció, éhség (AFTER); vándorló-szörny időzítő spread(70) (BEFORE, 6.2)
      főciklus (4.1)
   R: mentett játék betöltése (4.2.5), utána főciklus
   S: ranglista (4.3), szóközre vissza a címképernyőre
@@ -156,3 +156,4 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | J45 | egy mezőre legfeljebb egy csapda kerül (eredetileg a későbbi csapda a rejtett csapda mezőjére is kerülhetett, a típusa VAGY-olódott az előzőéhez, és eggyel kevesebb csapda lett) | [2.9](02_szintgeneralas.md#29-csapdák) |
 | J46 | fogva tartva a rejtett csapda mezőjére sem lehet lépni, a csapda rejtve marad (eredetileg a fogva tartás vizsgálata ilyenkor elmaradt: a játékos átlépett rá, és ha eltávolodott a flytraptől, fogva maradt, de a flytrapet sem tudta megtámadni) | [4.2.1](04_jatekciklus_es_parancsok.md#421-mozgás) |
 | J47 | a körönkénti fogyás sem viszi az ételt `STOMACH_SIZE` (2000) fölé (eredetileg amulettel és slow digestion gyűrűvel az étel határ nélkül nőhetett, és ilyenkor az evés 2000-re csökkentette; a C64 16 bites értékében túl is csordult volna) | [5.4](05_jatekos.md#54-éhség) |
+| J48 | ha a játékos szobáján kívül nincs szabad mező, a vándorló szörny nem jön létre (eredetileg a helykeresés végtelen ciklusba került) | [6.2](06_szornyek.md#62-generálás) |

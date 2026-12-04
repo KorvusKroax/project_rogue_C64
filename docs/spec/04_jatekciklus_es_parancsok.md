@@ -11,9 +11,8 @@
 
 command():  // egy kör
   // BEFORE fázis
-  wander_daemon()                // 6.2 (rollwand)
+  wander_daemon()                // 6.2 (swander, rollwand): a vándorló időzítője és dobása
   if ISHALU: hallucination_redraw()
-  BEFORE-időzítők ketyegése
   actions = (player ISHASTE) ? 2 : 1
   repeat actions:
     look(wakeup=true)            // látótér frissítés + szomszédok ébresztése (3.1, 6.4)
@@ -37,7 +36,7 @@ command():  // egy kör
 ```
 A `waste_time()` ([4.2.3](#423-tárgyak)) a BEFORE és AFTER fázis démonjait/időzítőit futtatja le még egyszer, játékos-akció nélkül.
 
-A démonok és időzítők az eredetiben egy általános démon/fuse-listában vannak. C64-en elég egy rögzített sorrendű hívássor és időzítőnként egy számláló (`GameState.timers`). A BEFORE-időzítők a BEFORE fázisban, az AFTER-időzítők az AFTER fázisban ketyegnek; ha egy fázisban több időzítő is lejár, a 4.1.1 táblázat sorrendjében futnak le (az eredetiben a démonlista-helyek sorrendje döntött, ami csak az üzenetek sorrendjét befolyásolta).
+A démonok és időzítők az eredetiben egy általános démon/fuse-listában vannak. C64-en elég egy rögzített sorrendű hívássor és időzítőnként egy számláló (`GameState.timers`). Az időzítők az AFTER fázisban ketyegnek; ha több is lejár, a 4.1.1 táblázat sorrendjében futnak le. A vándorló szörny időzítője (`wander_timer`) a démonjának része, a BEFORE fázisban fogy; az eredeti két, különböző fázisban ketyegő időzítőjével azonos ütemben ([6.2](06_szornyek.md#62-generálás)) (az eredetiben a démonlista-helyek sorrendje döntött, ami csak az üzenetek sorrendjét befolyásolta).
 
 ### 4.1.1 Időzített hatások (fuse-ok)
 | hatás | időtartam | lejáratkor |
@@ -207,7 +206,7 @@ A szobaváltás a célmezőből számol. *Eredetileg* folyosójelre lépve a já
 **Időveszteség (`waste_time`):** a parancs saját köre előtt még egy teljes „üres” kör lefut, amelyben a játékos nem cselekszik, de minden más igen: a szörnyek lépnek és támadnak, fogy az étel, regenerál a HP, ketyegnek az időzítők (a [4.1](#41-fő-játékciklus) BEFORE és AFTER fázisa). A gyűrűhatások (searching, teleportation) ebben az üres körben **nem** futnak le. Ha a játékos az üres körben meghal, a parancs ott véget ér. A páncél felvétele és levétele így összesen 2 körbe kerül. Ugyanez történik, ha a viselt páncélt más parancs veszi le automatikusan, mert lerakod (`d`) vagy eldobod (`t`).
 ```
 waste_time():
-  BEFORE-démonok (vándorló-szörny dobás, hallucináció); BEFORE-időzítők
+  BEFORE-démonok (vándorló-szörny időzítő és dobás, hallucináció)
   AFTER-démonok (szörnymozgás, regeneráció, éhség); AFTER-időzítők
 ```
 
