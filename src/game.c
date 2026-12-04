@@ -651,7 +651,9 @@ static void play_turn(void)
     }
 
     run_after_phase();
-    // ide jön: a gyűrűhatások (searching, teleportation); az üres körben nem futnak le
+    // a gyűrűk hatásai csak a játékos saját körében, az üres körben (waste_time) nem; a halállal a kör véget ért
+    if (is_player_dead()) return;
+    apply_worn_ring_effects();
 }
 
 void run_game(void)

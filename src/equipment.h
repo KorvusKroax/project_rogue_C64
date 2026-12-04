@@ -28,6 +28,13 @@ uint8_t count_worn_rings(uint8_t which);
 // valamelyik kézen which altípusú gyűrű van (ISWEARING)
 bool is_wearing_ring(uint8_t which);
 
+#define TELEPORTATION_RING_CHANCE_DIVISOR  50   // a teleportation gyűrű körönként 1 / ennyi eséllyel teleportál (default: 50)
+
+// a gyűrűk körönkénti hatásai (8.6), a kör AFTER fázisa után, kezenként, a bal kézzel kezdve: searching gyűrűvel keresés (search_around),
+// teleportation gyűrűvel 1 / TELEPORTATION_RING_CHANCE_DIVISOR eséllyel teleport (teleport_player); a gyűrű ettől nem azonosítódik;
+// az üres körben (waste_time) és a játékos halála után nem hívódik
+void apply_worn_ring_effects(void);
+
 // a which altípusú felhúzott gyűrűk modjának összege (a modos gyűrűké, 8.6); ha nincs ilyen gyűrű, 0
 int8_t calculate_ring_bonus(uint8_t which);
 

@@ -3,11 +3,13 @@
 #include <stddef.h>
 
 #include "platform/key.h"
+#include "explore.h"
 #include "game.h"
 #include "item_names.h"
 #include "items.h"
 #include "message.h"
 #include "monsters.h"
+#include "move.h"
 #include "pack.h"
 #include "player.h"
 #include "rng.h"
@@ -72,6 +74,21 @@ uint8_t count_worn_rings(uint8_t which)
 bool is_wearing_ring(uint8_t which)
 {
     return count_worn_rings(which) != 0;
+}
+
+// kezenként, mert két gyűrűnél a sorrend számít: a bal kéz teleportja után a jobb kéz keresése már az új helyen történik
+void apply_worn_ring_effects(void)
+{
+    for (uint8_t hand = 0; hand < HAND_COUNT; hand++) {
+        uint8_t index = game.worn_rings[hand];
+        if (index == NO_ITEM) continue;
+        uint8_t which = get_item(index)->which;
+        if (which == RING_SEARCHING) {
+            search_around();
+        } else if (which == RING_TELEPORTATION && rnd(TELEPORTATION_RING_CHANCE_DIVISOR) == 0) {
+            teleport_player();
+        }
+    }
 }
 
 int8_t calculate_ring_bonus(uint8_t which)

@@ -32,6 +32,8 @@ static const struct DevTest hunger_tests[] = {
     { "WANDER-PLAYER-ROOM", test_wander_player_room, 1 },
     { "WANDER-MAZE", test_wander_maze, 1 },
     { "WANDER-NO-SPACE", test_wander_no_space, 1 },
+    { "RING-SEARCHING", test_ring_searching, 1 },
+    { "RING-TELEPORTATION", test_ring_teleportation, 1 },
 };
 
 int main(void)

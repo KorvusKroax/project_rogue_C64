@@ -7,6 +7,7 @@
 
 #include "../platform/charset.h"
 #include "../combat.h"
+#include "../equipment.h"
 #include "../game.h"
 #include "../hunger.h"
 #include "../items.h"
@@ -930,6 +931,129 @@ int test_wander_no_space(uint16_t i)
     put_wander_scene();
     put_wander_room(0, HUNGER_PASSAGE_NUMBER);
     ok = ok && is_restarted_without_wanderer() && game.monster_count == 0;
+
+    clear_wander_scene();
+    return ok;
+}
+
+// a gyűrűk körönkénti hatásainak próbái: a játékos a 0. próbaszobában, a bal fala mellett; a fal mellette lévő mezője a próbaajtó
+#define RING_TEST_PLAYER_X        (WANDER_ROOM_X + 1)
+#define RING_TEST_PLAYER_Y        (WANDER_ROOM_Y + 2)
+#define RING_TEST_DOOR_X          WANDER_ROOM_X
+#define RING_TEST_SEARCHES        500           // ennyi kör a keresés próbájában: egy gyűrűvel kb. 1/5, kettővel kb. 9/25 arányban kerül elő
+#define RING_TEST_ONE_FOUND_MIN   75            // a megtalált ajtók száma egy gyűrűvel (elvárt 100) ennyi és
+#define RING_TEST_ONE_FOUND_MAX   125           // ennyi között,
+#define RING_TEST_TWO_FOUND_MIN   150           // két gyűrűvel (elvárt 180) ennyi és
+#define RING_TEST_TWO_FOUND_MAX   210           // ennyi között
+#define RING_TEST_WASTED_TURNS    50            // ennyi üres kör alatt a keresés biztosan előhozná; kevesebb a vándorló időzítőjénél
+#define RING_TEST_TELEPORT_TURNS  2000          // ennyi kör a teleport próbájában: egy gyűrűvel kb. 40, kettővel kb. 79 teleport
+#define RING_TEST_ONE_TELEPORT_MIN  25          // a helyváltások száma egy gyűrűvel (a 40-ből kb. 1, ami ugyanoda visz, kimarad) ennyi és
+#define RING_TEST_ONE_TELEPORT_MAX  54          // ennyi között,
+#define RING_TEST_TWO_TELEPORT_MIN  58          // két gyűrűvel ennyi és
+#define RING_TEST_TWO_TELEPORT_MAX  100         // ennyi között
+
+#if RING_TEST_WASTED_TURNS >= WANDER_TIMER_MIN
+    #error "az üres körök alatt vándorló jöhetne"
+#endif
+
+// a wander jelenet, a játékos a próbaszobában, a próbaajtó helyén fal
+static void put_ring_scene(void)
+{
+    put_wander_scene();
+    game.player.x = RING_TEST_PLAYER_X;
+    game.player.y = RING_TEST_PLAYER_Y;
+    game.player.room = get_room_at(RING_TEST_PLAYER_X, RING_TEST_PLAYER_Y);
+}
+
+// a próbaajtó újra rejtett: a fal jele, TILE_REAL nélkül
+static void hide_ring_test_door(void)
+{
+    set_map_character(RING_TEST_DOOR_X, RING_TEST_PLAYER_Y, CHAR_WALL_VERTICAL);
+    remove_map_flags(RING_TEST_DOOR_X, RING_TEST_PLAYER_Y, TILE_REAL);
+}
+
+// RING_TEST_SEARCHES körben a gyűrűk hatásai, a próbaajtó minden kör előtt rejtve; a megtalálások száma
+static uint16_t count_doors_found_by_rings(void)
+{
+    uint16_t found_count = 0;
+    for (uint16_t turn = 0; turn < RING_TEST_SEARCHES; turn++) {
+        hide_ring_test_door();
+        message_clear();
+        apply_worn_ring_effects();
+        if (get_map_character(RING_TEST_DOOR_X, RING_TEST_PLAYER_Y) == CHAR_DOOR) {
+            found_count++;
+        }
+    }
+    return found_count;
+}
+
+// RING_TEST_TELEPORT_TURNS körben a gyűrűk hatásai; hányszor került a játékos máshová
+static uint8_t count_teleports_by_rings(void)
+{
+    uint8_t teleport_count = 0;
+    for (uint16_t turn = 0; turn < RING_TEST_TELEPORT_TURNS; turn++) {
+        uint8_t x = game.player.x;
+        uint8_t y = game.player.y;
+        apply_worn_ring_effects();
+        if (game.player.x != x || game.player.y != y) {
+            teleport_count++;
+        }
+    }
+    return teleport_count;
+}
+
+int test_ring_searching(uint16_t i)
+{
+    put_ring_scene();
+    uint8_t knowledge = game.ring_knowledge[RING_SEARCHING];
+
+    // gyűrű nélkül nincs keresés; egy gyűrűvel minden körben, kettővel kezenként egy
+    bool ok = count_doors_found_by_rings() == 0;
+    put_test_ring(HAND_LEFT, RING_SEARCHING, 0);
+    uint16_t found_count = count_doors_found_by_rings();
+    ok = ok && found_count >= RING_TEST_ONE_FOUND_MIN && found_count <= RING_TEST_ONE_FOUND_MAX;
+    put_test_ring(HAND_RIGHT, RING_SEARCHING, 0);
+    found_count = count_doors_found_by_rings();
+    ok = ok && found_count >= RING_TEST_TWO_FOUND_MIN && found_count <= RING_TEST_TWO_FOUND_MAX;
+
+    // az üres körben nincs keresés
+    hide_ring_test_door();
+    for (uint8_t turn = 0; turn < RING_TEST_WASTED_TURNS; turn++) {
+        waste_time();
+    }
+    ok = ok && get_map_character(RING_TEST_DOOR_X, RING_TEST_PLAYER_Y) == CHAR_WALL_VERTICAL;
+
+    // a gyűrű nem azonosítódik
+    ok = ok && game.ring_knowledge[RING_SEARCHING] == knowledge;
+
+    clear_wander_scene();
+    return ok;
+}
+
+int test_ring_teleportation(uint16_t i)
+{
+    put_ring_scene();
+    uint8_t knowledge = game.ring_knowledge[RING_TELEPORTATION];
+
+    // egy gyűrűvel 1 / TELEPORTATION_RING_CHANCE_DIVISOR eséllyel, kettővel kezenként; a játékos mindig a próbaszobában marad
+    put_test_ring(HAND_LEFT, RING_TELEPORTATION, 0);
+    uint8_t teleport_count = count_teleports_by_rings();
+    bool ok = teleport_count >= RING_TEST_ONE_TELEPORT_MIN && teleport_count <= RING_TEST_ONE_TELEPORT_MAX;
+    put_test_ring(HAND_RIGHT, RING_TELEPORTATION, 0);
+    teleport_count = count_teleports_by_rings();
+    ok = ok && teleport_count >= RING_TEST_TWO_TELEPORT_MIN && teleport_count <= RING_TEST_TWO_TELEPORT_MAX;
+    ok = ok && game.player.room == 0;
+
+    // az üres körben nincs teleport
+    uint8_t x = game.player.x;
+    uint8_t y = game.player.y;
+    for (uint8_t turn = 0; turn < RING_TEST_WASTED_TURNS; turn++) {
+        waste_time();
+    }
+    ok = ok && game.player.x == x && game.player.y == y;
+
+    // a gyűrű nem azonosítódik
+    ok = ok && game.ring_knowledge[RING_TELEPORTATION] == knowledge;
 
     clear_wander_scene();
     return ok;

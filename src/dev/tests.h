@@ -204,6 +204,8 @@ int test_wander_detection(uint16_t i);          // szörnyérzékeléssel a nem 
 int test_wander_player_room(uint16_t i);       // a játékos szobájában (az ajtaján állva is) nem jön vándorló, a többi szobában igen; folyosón állva mindegyikben
 int test_wander_maze(uint16_t i);              // folyosón vagy labirintusban állva a játékos folyosórendszeréhez tartozó labirintusban nem jön vándorló, a többi szobában és labirintusban igen
 int test_wander_no_space(uint16_t i);          // ha a játékos területén kívül nincs szoba, nem jön vándorló, és az időzítő ugyanúgy újraindul (J48)
+int test_ring_searching(uint16_t i);           // a searching gyűrű körönként keres, két gyűrűvel kezenként; az üres körben nem; a gyűrű nem azonosítódik
+int test_ring_teleportation(uint16_t i);       // a teleportation gyűrű körönként 1/50 eséllyel teleportál, két gyűrűvel kezenként; az üres körben nem; a gyűrű nem azonosítódik
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

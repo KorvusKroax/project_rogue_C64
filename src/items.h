@@ -98,6 +98,7 @@
 #define RING_PROTECTION         0
 #define RING_ADD_STRENGTH       1
 #define RING_SUSTAIN_STRENGTH   2
+#define RING_SEARCHING          3
 #define RING_SEE_INVISIBLE      4
 #define RING_AGGRAVATE_MONSTER  6
 #define RING_DEXTERITY          7
