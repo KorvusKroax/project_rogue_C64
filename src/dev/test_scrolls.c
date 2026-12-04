@@ -22,6 +22,7 @@
 #include "../scrolls.h"
 #include "../state.h"
 #include "../texts.h"
+#include "../traps.h"
 #include "../view.h"
 
 // a játékos helye: a mellette álló szörny látszik
@@ -415,6 +416,20 @@ static bool is_mapped_tile(uint8_t x, uint8_t y, uint8_t character, uint8_t map_
     return get_seen_character(x, y) == character && get_map_character(x, y) == map_character;
 }
 
+// type típusú rejtett csapda (a padló jele, TILE_REAL nélkül) az x, y mezőre
+static void put_hidden_trap(uint8_t x, uint8_t y, uint8_t type)
+{
+    set_map_character(x, y, CHAR_FLOOR);
+    remove_map_flags(x, y, TILE_REAL);
+    add_map_flags(x, y, type);
+}
+
+// az x, y mező csapdájának flagjei: is_real szerint TILE_REAL-lel vagy nélküle, a type típussal
+static bool is_trap_tile_flags(uint8_t x, uint8_t y, bool is_real, uint8_t type)
+{
+    return (get_map_flags(x, y) & (TILE_REAL | TILE_TRAP_TYPE)) == ((is_real ? TILE_REAL : 0) | type);
+}
+
 int test_magic_mapping(uint16_t i)
 {
     put_scroll_scene();
@@ -444,6 +459,14 @@ int test_magic_mapping(uint16_t i)
     set_map_character(x - 2, y + 1, CHAR_FLOOR);
     put_item_on_floor(create_item(ITEM_TYPE_POTION, POTION_HEALING), x - 3, y + 1);
 
+    // a szoba rejtett csapdái: egy szabad, egy a látható szörny alatt, egy a rá esett tárgy alatt
+    put_hidden_trap(x - 1, y + 1, TRAP_TYPE_BEAR);
+    put_hidden_trap(x + 3, y + 2, TRAP_TYPE_DART);
+    struct Monster *trapped = get_monster(create_monster(SCROLL_TEST_MONSTER, x + 3, y + 2));
+    draw_tile(x + 3, y + 2, SCROLL_TEST_MONSTER);
+    put_hidden_trap(x - 4, y + 1, TRAP_TYPE_RUST);
+    put_item_on_floor(create_item(ITEM_TYPE_POTION, POTION_HEALING), x - 4, y + 1);
+
     // a folyosó a szobán kívül: folyosó, titkos folyosó, látott tárgy a folyosón, nem látott szörny a folyosón (régi emlékkel)
     for (uint8_t offset = 2; offset <= 5; offset++) {
         set_map_character(x + reach + offset, y, CHAR_PASSAGE);
@@ -465,6 +488,12 @@ int test_magic_mapping(uint16_t i)
     ok = ok && is_mapped_tile(x + 2, y + 1, CHAR_STAIRS, CHAR_STAIRS);
     ok = ok && is_mapped_tile(x - 2, y + 1, CHAR_SOLID_ROCK, CHAR_FLOOR);
     ok = ok && is_mapped_tile(x - 3, y + 1, CHAR_SOLID_ROCK, CHAR_POTION);
+
+    // a rejtett csapda látható csapda lett, a típusa megmaradt; a szörny alattinak a szörny emléke lett a jele, a tárgy alatti rejtve maradt
+    ok = ok && is_mapped_tile(x - 1, y + 1, CHAR_TRAP, CHAR_TRAP) && is_trap_tile_flags(x - 1, y + 1, true, TRAP_TYPE_BEAR);
+    ok = ok && is_mapped_tile(x + 3, y + 2, SCROLL_TEST_MONSTER, CHAR_TRAP) && is_trap_tile_flags(x + 3, y + 2, true, TRAP_TYPE_DART);
+    ok = ok && trapped->character_below == CHAR_TRAP;
+    ok = ok && is_mapped_tile(x - 4, y + 1, CHAR_SOLID_ROCK, CHAR_POTION) && is_trap_tile_flags(x - 4, y + 1, false, TRAP_TYPE_RUST);
 
     // a folyosó: minden mezője folyosójellel, látottként; a titkos folyosó folyosó lett, a tárgy és a szörny helyén is folyosójel
     for (uint8_t offset = 2; offset <= 5; offset++) {
@@ -521,20 +550,21 @@ int test_teleport(uint16_t i)
     struct Monster *greedy = get_monster(create_monster(SCROLL_TEST_MONSTER, x + 2, y));
     greedy->flags |= MONSTER_GREEDY;
 
-    // fogva tartva, futás közben, egy előre leütött billentyűvel, a lépcsőt még nem látta
+    // fogva tartva, medvecsapdában, futás közben, egy előre leütött billentyűvel, a lépcsőt még nem látta
     game.flytrap_grip = 1;
+    game.bear_trap_turns = BEAR_TRAP_TURNS;
     start_running(1, 0, false);
     put_key_into_buffer(TELEPORT_TEST_KEY);
     game.has_seen_stairs = false;
     game.view_window_x = 0;
 
-    // más szobába került: azonosítódik; a lépcsőn áll, és látta; a nézőablak követi; a fogás és a futás véget ért, a billentyű elveszett;
-    // a folyosó szörnye alszik
+    // más szobába került: azonosítódik; a lépcsőn áll, és látta; a nézőablak követi; a fogás, a medvecsapda és a futás véget ért, a
+    // billentyű elveszett; a folyosó szörnye alszik
     bool ok = is_identified_when_read(SCROLL_TELEPORTATION);
     ok = ok && game.player.x == stairs_x && game.player.y == stairs_y && game.player.room == 0 && game.has_seen_stairs;
     ok = ok && game.player.x >= game.view_window_x && game.player.x < game.view_window_x + VIEW_WINDOW_WIDTH;
     ok = ok && get_seen_character(stairs_x, stairs_y) == CHAR_PLAYER && get_seen_character(x, y) == CHAR_PASSAGE;
-    ok = ok && game.flytrap_grip == 0 && !is_running() && read_key() == 0;
+    ok = ok && game.flytrap_grip == 0 && game.bear_trap_turns == 0 && !is_running() && read_key() == 0;
     ok = ok && !(greedy->flags & MONSTER_RUNNING);
 
     // ugyanabba a szobába (ugyanarra a mezőre) kerülve nem azonosítódik

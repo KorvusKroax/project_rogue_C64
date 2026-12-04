@@ -127,8 +127,9 @@ static void create_adjacent_monster(void)
     }
 }
 
-// a mező a térképezésben: a titkos ajtó ajtó, a titkos folyosó folyosó lesz (TILE_REAL), és a folyosó-mező TILE_SEEN-t kap; az eredmény
-// a képernyőre kerülő jel, vagy CHAR_SOLID_ROCK, ha a mező nem rajzolódik (kőzet, padló, a szobában fekvő tárgy, a látható csapda)
+// a mező a térképezésben: a titkos ajtó ajtó, a titkos folyosó folyosó, a rejtett csapda látható csapda lesz (TILE_REAL), és a
+// folyosó-mező TILE_SEEN-t kap; az eredmény a képernyőre kerülő jel, vagy CHAR_SOLID_ROCK, ha a mező nem rajzolódik (kőzet, padló,
+// a szobában fekvő tárgy, a látható csapda)
 static uint8_t reveal_mapped_tile(uint8_t x, uint8_t y)
 {
     uint8_t character = get_map_character(x, y);
@@ -141,7 +142,13 @@ static uint8_t reveal_mapped_tile(uint8_t x, uint8_t y)
         add_map_flags(x, y, TILE_REAL);
         return CHAR_DOOR;
     }
-    // ide jön: a rejtett csapda (a padló jele, TILE_REAL nélkül) látható csapda lesz, TILE_SEEN-nel
+    // a rejtett csapda a padló jelével rejtőzik, a típusa a flagjeiben marad; a rá esett tárgy alatt rejtve marad
+    if (character == CHAR_FLOOR) {
+        if (flags & TILE_REAL) return CHAR_SOLID_ROCK;
+        set_map_character(x, y, CHAR_TRAP);
+        add_map_flags(x, y, TILE_REAL);
+        return CHAR_TRAP;
+    }
     if (!(flags & TILE_PASSAGE)) return CHAR_SOLID_ROCK;
 
     // folyosó- és labirintusmező: a titkos folyosó a kőzet jelével rejtőzik; a rajta fekvő tárgy helyén is folyosójel látszik
@@ -152,8 +159,8 @@ static uint8_t reveal_mapped_tile(uint8_t x, uint8_t y)
     return CHAR_PASSAGE;
 }
 
-// magic mapping: a szint falai, ajtói, folyosói és lépcsője a látott térképre kerülnek (reveal_mapped_tile); a szörnyes mezőn a szörny
-// emléke a mező jele lesz, és a jel csak akkor kerül a képernyőre, ha a szörny nem látható, és nincs szörnyérzékelés (J39)
+// magic mapping: a szint falai, ajtói, folyosói, lépcsője és rejtett csapdái a látott térképre kerülnek (reveal_mapped_tile); a szörnyes
+// mezőn a szörny emléke a mező jele lesz, és a jel csak akkor kerül a képernyőre, ha a szörny nem látható, és nincs szörnyérzékelés (J39)
 static void map_level(void)
 {
     message(text_scroll_has_map);

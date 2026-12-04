@@ -329,7 +329,7 @@ void teleport_player(void)
         game.has_seen_stairs = true;
     }
     game.flytrap_grip = 0;
-    // ide jön: a medvecsapda számlálója is nullázódik
+    game.bear_trap_turns = 0;
     stop_running_and_repeating();
     flush_key_buffer();
 }

@@ -51,7 +51,7 @@ Nem megfelelő tárgyra a `q`, `r` és `e` is időbe kerül („yuk! Why would y
 | # | név | esély | érték | hatás |
 | --- | --- | --- | --- | --- |
 | 0 | monster confusion | 7 | 140 | CANHUH; „your hands begin to glow red” |
-| 1 | magic mapping | 4 | 150 | a térkép a SCREEN-re: falak, ajtók, folyosók, lépcső; a titkos ajtók ajtóvá, a titkos folyosók folyosóvá, a rejtett csapdák látható csapdává válnak (F_REAL), a folyosó-mezők F_SEEN-t kapnak. A szobák padlója nem rajzolódik (a képernyőn maradó jel nem változik), a folyosón (F_PASS) fekvő tárgy helyére PASSAGE kerül. Szörnyes mezőn a szörny emléke (`oldch`) a térkép jele lesz; a képernyőre csak akkor kerül, ha a szörny nem látható és nincs szörnyérzékelés (J39) |
+| 1 | magic mapping | 4 | 150 | a térkép a SCREEN-re: falak, ajtók, folyosók, lépcső; a titkos ajtók ajtóvá, a titkos folyosók folyosóvá, a rejtett csapdák látható csapdává válnak (F_REAL; a rájuk esett tárgy alatt rejtve maradnak), a folyosó-mezők F_SEEN-t kapnak. A szobák padlója nem rajzolódik (a képernyőn maradó jel nem változik), a folyosón (F_PASS) fekvő tárgy helyére PASSAGE kerül. Szörnyes mezőn a szörny emléke (`oldch`) a térkép jele lesz; a képernyőre csak akkor kerül, ha a szörny nem látható és nincs szörnyérzékelés (J39) |
 | 2 | hold monster | 2 | 180 | a játékos körüli 5×5-ben az ISRUN szörnyek: ISRUN le, ISHELD be; ha volt ilyen: „the monster(s) freeze(s)” és azonosítódik, különben „you feel a strange sense of loss” |
 | 3 | sleep | 3 | 5 | játékos alszik rnd(5)+4 kör (ISRUN le) |
 | 4 | enchant armor | 7 | 160 | viselt páncél: arm--, ISCURSED le; páncél nélkül nincs hatás és üzenet sem |
