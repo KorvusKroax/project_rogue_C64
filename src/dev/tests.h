@@ -35,10 +35,10 @@ int test_diagonal_step(uint16_t i);
 int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);
 int test_passage_turn(uint16_t i);
-int test_blind_run(uint16_t i);
-int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
-int test_search(uint16_t i);
-int test_search_penalty(uint16_t i);            // hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 400 próbából 1/5, 1/8, 1/7, 1/10 szerint, rögzített maggal
+int test_blind_run(uint16_t i);                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
+int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)
+int test_search(uint16_t i);                    // a titkos ajtó, a rejtett csapda (a típusa marad) és a titkos folyosó előkerül; a rejtett csapdára esett tárgy alatt a csapda nem, a látható és a már megtalált mező sem változik
+int test_search_penalty(uint16_t i);            // hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 400 próbából 1/5, 1/8, 1/7, 1/10, a rejtett csapdáé 1/2, hallucinálva 1/5 szerint, rögzített maggal
 int test_monster_types(uint16_t i);
 int test_monster_table(uint16_t i);
 int test_monster_order(uint16_t i);
@@ -179,6 +179,7 @@ int test_arrow_trap(uint16_t i);                // a nyílcsapda 1d6-ot sebez, v
 int test_dart_trap(uint16_t i);                 // a dartcsapda 1d4-et sebez, és a mentődobástól függően az erő eggyel csökken, sustain strength gyűrűvel soha; a halál oka a dart, ekkor az erő marad
 int test_trap_armor(uint16_t i);                // a nyíl- és a dartcsapda találati aránya páncél nélkül és plate mailben a képletből várt (J10): a páncél ritkábban engedi a találatot
 int test_trap_identify(uint16_t i);             // a ^ parancs: a látható csapda neve típusonként, a rajta álló szörny nem takarja el; rejtett csapdánál (az rejtve marad), csapda nélkül és a térképen kívül „no trap there”; hallucinálva mindig egy csapda neve, véletlenszerűen
+int test_trap_search(uint16_t i);               // a keresés: a rejtett csapda előkerül, a típusa marad, „you found <a csapda neve>”, típusonként, és a futás véget ér; addig nincs üzenet; hallucinálva mindig egy csapda neve, véletlenszerűen
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

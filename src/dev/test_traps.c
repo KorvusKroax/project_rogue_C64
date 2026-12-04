@@ -6,8 +6,10 @@
 #include <string.h>
 
 #include "../platform/key.h"
+#include "../platform/screen.h"
 #include "../combat.h"
 #include "../equipment.h"
+#include "../explore.h"
 #include "../items.h"
 #include "../map.h"
 #include "../message.h"
@@ -489,18 +491,33 @@ int test_trap_armor(uint16_t i)
     return ok;
 }
 
-// a ^ parancs üzenetei a csapdatípusok sorrendjében, és csapda nélkül
-static const char *const trap_found_texts[TRAP_TYPE_COUNT] = {
-    "You have found a trapdoor.",
-    "You have found an arrow trap.",
-    "You have found a sleeping gas trap.",
-    "You have found a beartrap.",
-    "You have found a teleport trap.",
-    "You have found a poison dart trap.",
-    "You have found a rust trap.",
-    "You have found a mysterious trap.",
+// a csapdák neve a típusuk sorrendjében
+static const char *const trap_test_names[TRAP_TYPE_COUNT] = {
+    "a trapdoor",
+    "an arrow trap",
+    "a sleeping gas trap",
+    "a beartrap",
+    "a teleport trap",
+    "a poison dart trap",
+    "a rust trap",
+    "a mysterious trap",
 };
 #define NO_TRAP_FOUND_TEXT  "You have found no trap there."
+
+// az üzenetsáv szövege: a prefix, egy csapda neve és a pont; a csapda típusa, TRAP_TYPE_COUNT, ha a sáv egyik csapdáét sem mutatja
+static uint8_t get_trap_type_in_message(const char *prefix)
+{
+    char expected[SCREEN_WIDTH + 1];
+    uint8_t type = 0;
+    while (type < TRAP_TYPE_COUNT) {
+        strcpy(expected, prefix);
+        strcat(expected, trap_test_names[type]);
+        strcat(expected, ".");
+        if (is_message_bar_text(expected)) break;
+        type++;
+    }
+    return type;
+}
 
 // a csapda nevének kiírása (report_trap_at) az x, y mezőről, üres üzenetsávból; a kiírt név csapdatípusa, TRAP_TYPE_COUNT, ha a sáv
 // egyik csapda üzenetét sem mutatja
@@ -508,11 +525,7 @@ static uint8_t get_reported_trap_type(uint8_t x, uint8_t y)
 {
     message_clear();
     report_trap_at(x, y);
-    uint8_t type = 0;
-    while (type < TRAP_TYPE_COUNT && !is_message_bar_text(trap_found_texts[type])) {
-        type++;
-    }
-    return type;
+    return get_trap_type_in_message("You have found ");
 }
 
 // a csapda nevének kiírása az x, y mezőről, üres üzenetsávból; igaz, ha „no trap there”
@@ -552,6 +565,56 @@ int test_trap_identify(uint16_t i)
     uint8_t tries = 0;
     while (!is_other_seen && tries < TRAP_TEST_TRIES_MAX) {
         uint8_t type = get_reported_trap_type(TRAP_X, TRAP_Y);
+        ok = ok && type < TRAP_TYPE_COUNT;
+        is_other_seen = type != TRAP_TYPE_BEAR;
+        tries++;
+    }
+    ok = ok && is_other_seen;
+
+    clear_trap_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a játékos melletti rejtett type csapda keresése futás közben, amíg elő nem kerül; a megtalálás üzenetében álló csapdanév típusa,
+// TRAP_TYPE_COUNT, ha a csapda nem került elő, ha addig üzenet jött, vagy ha utána a futás nem ért véget
+static uint8_t search_for_test_trap(uint8_t type)
+{
+    put_trap(TRAP_X, TRAP_Y, type, true);
+    uint8_t tries = 0;
+    while (tries < TRAP_TEST_TRIES_MAX) {
+        message_clear();
+        start_running(1, 0, false);
+        search_around();
+        if (is_visible_trap_at(TRAP_X, TRAP_Y)) break;
+        if (!is_message_bar_empty()) return TRAP_TYPE_COUNT;
+        tries++;
+    }
+    bool is_running_stopped = !is_running();
+    stop_running();
+    if (!is_visible_trap_at(TRAP_X, TRAP_Y) || !is_running_stopped) return TRAP_TYPE_COUNT;
+    if ((get_map_flags(TRAP_X, TRAP_Y) & TILE_TRAP_TYPE) != type) return TRAP_TYPE_COUNT;
+    return get_trap_type_in_message("You found ");
+}
+
+int test_trap_search(uint16_t i)
+{
+    game.seed = TRAP_TEST_SEED;
+    save_test_program_screen();
+
+    // a megtalált csapda neve, típusonként
+    put_trap_scene();
+    bool ok = true;
+    for (uint8_t type = 0; type < TRAP_TYPE_COUNT; type++) {
+        ok = ok && search_for_test_trap(type) == type;
+    }
+
+    // hallucinálva mindig egy csapda neve, de véletlenszerűen: előbb-utóbb nem a valódié
+    game.timers[TIMER_HALLUCINATION] = TRAP_TEST_HALLUCINATION;
+    bool is_other_seen = false;
+    uint8_t tries = 0;
+    while (!is_other_seen && tries < TRAP_TEST_TRIES_MAX) {
+        uint8_t type = search_for_test_trap(TRAP_TYPE_BEAR);
         ok = ok && type < TRAP_TYPE_COUNT;
         is_other_seen = type != TRAP_TYPE_BEAR;
         tries++;

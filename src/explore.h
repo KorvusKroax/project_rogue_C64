@@ -34,19 +34,21 @@ void forget_previous_position(void);            // új szinten, az enter_room ut
 // függetlenül
 void reroll_hallucinated_characters(void);
 
-uint8_t calculate_character_left_behind(void);
+uint8_t calculate_character_left_behind(void);  // a jel, amely a játékos mezőjére kerül, amikor elhagyja
 
-// a keresés esélyei: a rejtett mező 1/(SECRET_..._ODDS + nehezítés) eséllyel kerül elő; hallucinálva és vakon a nehezítés nő
+// a keresés esélyei: a rejtett mező 1/(..._ODDS + nehezítés) eséllyel kerül elő; hallucinálva és vakon a nehezítés nő
 #define SECRET_DOOR_ODDS              5         // default: 5
+#define HIDDEN_TRAP_ODDS              2         // default: 2
 #define SECRET_PASSAGE_ODDS           3         // default: 3
 #define SEARCH_HALLUCINATION_PENALTY  3         // default: 3
 #define SEARCH_BLINDNESS_PENALTY      2         // default: 2
 
-// keresés: a játékos körüli 8 mező közül a rejtettek esélyre előkerülnek; titkos ajtónál üzenet
+// keresés: a játékos körüli 8 mező közül a rejtettek esélyre előkerülnek; titkos ajtónál „a secret door”, csapdánál „you found <a csapda
+// neve>” (hallucinálva egy véletlen csapdáé); bármelyik előkerülése véget vet a futásnak és az ismétlésnek
 void search_around(void);
 
-// a rejtett x, y mező esélyre előkerül (a jele ajtó, illetve folyosó lesz, és látható); igaz, ha előkerült
-bool try_to_find_hidden_tile(uint8_t x, uint8_t y);  // a jel, amely a játékos mezőjére kerül, amikor elhagyja
+// a rejtett x, y mező esélyre előkerül (a jele ajtó, csapda, illetve folyosó lesz, és látható); igaz, ha előkerült
+bool try_to_find_hidden_tile(uint8_t x, uint8_t y);
 
 // a from_x, from_y mezőről a szomszédos x, y mező látszik-e (a térképen belül): folyosó és szoba között csak ajtón át, sarkon át átlósan nem
 bool is_neighbor_visible(uint8_t from_x, uint8_t from_y, uint8_t x, uint8_t y);

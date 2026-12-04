@@ -1,5 +1,7 @@
 #include "explore.h"
 
+#include <stddef.h>
+
 #include "platform/charset.h"
 #include "game.h"
 #include "items.h"
@@ -11,6 +13,7 @@
 #include "rooms.h"
 #include "state.h"
 #include "texts.h"
+#include "traps.h"
 #include "view.h"
 
 // méretre fordítva, a hely miatt: a kör és a szintgenerálás idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
@@ -325,11 +328,15 @@ bool try_to_find_hidden_tile(uint8_t x, uint8_t y)
     if (character == CHAR_WALL_HORIZONTAL || character == CHAR_WALL_VERTICAL) {
         if (rnd(SECRET_DOOR_ODDS + penalty) != 0) return false;
         set_map_character(x, y, CHAR_DOOR);
+    } else if (character == CHAR_FLOOR) {
+        // rejtett csapda: a típusa a flagjeiben marad
+        if (rnd(HIDDEN_TRAP_ODDS + penalty) != 0) return false;
+        set_map_character(x, y, CHAR_TRAP);
     } else if (character == CHAR_SOLID_ROCK) {
         if (rnd(SECRET_PASSAGE_ODDS + penalty) != 0) return false;
         set_map_character(x, y, CHAR_PASSAGE);
     } else {
-        // ide jön: rejtett csapda (a padló jele)
+        // a rejtett csapdára esett tárgy jele: a csapda a tárgy alatt nem kerül elő
         return false;
     }
 
@@ -351,8 +358,11 @@ void search_around(void)
             if (x == player_x && y == player_y) continue;
             if (!try_to_find_hidden_tile(x, y)) continue;
 
-            if (get_map_character(x, y) == CHAR_DOOR) {
+            uint8_t character = get_map_character(x, y);
+            if (character == CHAR_DOOR) {
                 message(text_secret_door);
+            } else if (character == CHAR_TRAP) {
+                message_format(text_you_found, get_trap_name(x, y), NULL, 0);
             }
             // a felfedett mezőt a következő look_around rajzolja ki
             stop_running_and_repeating();

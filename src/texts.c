@@ -203,6 +203,7 @@ const char *const text_mystery_trap_effects[MYSTERY_TRAP_TEXT_COUNT] = {
 };
 const char text_you_have_found[] = "you have found \1";
 const char text_no_trap_there[] = "no trap there";
+const char text_you_found[] = "you found \1";
 const char *const text_trap_names[TRAP_TYPE_COUNT] = {
     "a trapdoor",
     "an arrow trap",

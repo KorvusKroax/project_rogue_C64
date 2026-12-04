@@ -41,6 +41,7 @@ search():
     rejtett csapda (padló jele):  if rnd(2 + penalty) == 0: MAP[cell] = TRAP; reveal(cell)
                                     "you found <csapdanév>"   // hallucinálva véletlen csapdanév, különben a valódi
     titkos folyosó (kőzet jele):  if rnd(3 + penalty) == 0: MAP[cell] = PASSAGE; reveal(cell)
+    más jel (a rejtett csapdára esett tárgyé): nem kerül elő
   reveal(cell): F_REAL be, futás/ismétlés megszakad
   // a felfedett mezőt a következő look rajzolja ki (3.1)
 ```

@@ -139,12 +139,17 @@ void finish_trapdoor_fall(void)
     message(text_fell_into_trap);
 }
 
+const char *get_trap_name(uint8_t x, uint8_t y)
+{
+    uint8_t type = game.timers[TIMER_HALLUCINATION] > 0 ? rnd(TRAP_TYPE_COUNT) : get_map_flags(x, y) & TILE_TRAP_TYPE;
+    return get_text_from_table(text_trap_names, type);
+}
+
 void report_trap_at(uint8_t x, uint8_t y)
 {
     const char *name = text_no_trap_there;
     if (is_on_map(x, y) && get_map_character(x, y) == CHAR_TRAP) {
-        uint8_t type = game.timers[TIMER_HALLUCINATION] > 0 ? rnd(TRAP_TYPE_COUNT) : get_map_flags(x, y) & TILE_TRAP_TYPE;
-        name = get_text_from_table(text_trap_names, type);
+        name = get_trap_name(x, y);
     }
     message_format(text_you_have_found, name, NULL, 0);
 }

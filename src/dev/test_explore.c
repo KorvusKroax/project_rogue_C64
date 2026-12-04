@@ -12,6 +12,7 @@
 #include "../move.h"
 #include "../state.h"
 #include "../timers.h"
+#include "../traps.h"
 #include "../view.h"
 
 // az esetek a térkép közepén, a BASE_X, BASE_Y mezőtől jobbra lefelé épülnek
@@ -1212,6 +1213,19 @@ int test_search(uint16_t i)
     if (!is_test_tile_found(1, 0)) return false;
     if (get_map_character(BASE_X + 1, BASE_Y) != CHAR_PASSAGE) return false;
 
+    // rejtett csapda: a padló jeléből csapda lesz, a típusa marad
+    put_test_tile(3, 0, CHAR_FLOOR);
+    remove_map_flags(BASE_X + 3, BASE_Y, TILE_REAL);
+    add_map_flags(BASE_X + 3, BASE_Y, TRAP_TYPE_BEAR);
+    if (!is_test_tile_found(3, 0)) return false;
+    if (get_map_character(BASE_X + 3, BASE_Y) != CHAR_TRAP) return false;
+    if ((get_map_flags(BASE_X + 3, BASE_Y) & TILE_TRAP_TYPE) != TRAP_TYPE_BEAR) return false;
+
+    // a rejtett csapdára esett tárgy alatt a csapda nem kerül elő
+    put_test_tile(4, 0, CHAR_POTION);
+    remove_map_flags(BASE_X + 4, BASE_Y, TILE_REAL);
+    if (is_test_tile_found(4, 0)) return false;
+
     // a látható mező nem változik, és a már megtalált sem
     put_test_tile(2, 0, CHAR_WALL_VERTICAL);
     if (is_test_tile_found(2, 0)) return false;
@@ -1223,15 +1237,15 @@ int test_search(uint16_t i)
 
 #define SEARCH_PENALTY_TEST_SEED       1
 #define SEARCH_PENALTY_TEST_TRIES      400      // ennyi próba esélyenként
-#define SEARCH_PENALTY_TEST_TOLERANCE  15       // az elvárt találatszámtól ennyi eltérés megengedett (kb. két szórásnyi)
+#define SEARCH_PENALTY_TEST_TOLERANCE  20       // az elvárt találatszámtól ennyi eltérés megengedett (az 1/2 esélynél két szórásnyi)
 
-// a titkos ajtó SEARCH_PENALTY_TEST_TRIES próbából kb. annyiszor kerül elő, amennyit az 1/odds esély ad; minden találat után újra
-// elrejtve
-static bool is_secret_door_found_with_odds(uint8_t odds)
+// a character jelű rejtett mező SEARCH_PENALTY_TEST_TRIES próbából kb. annyiszor kerül elő, amennyit az 1/odds esély ad; minden
+// találat után újra elrejtve
+static bool is_hidden_tile_found_with_odds(uint8_t character, uint8_t odds)
 {
     uint16_t found_count = 0;
     for (uint16_t attempt = 0; attempt < SEARCH_PENALTY_TEST_TRIES; attempt++) {
-        put_test_tile(0, 0, CHAR_WALL_VERTICAL);
+        put_test_tile(0, 0, character);
         remove_map_flags(BASE_X, BASE_Y, TILE_REAL);
         if (try_to_find_hidden_tile(BASE_X, BASE_Y)) {
             found_count++;
@@ -1241,21 +1255,26 @@ static bool is_secret_door_found_with_odds(uint8_t odds)
     return found_count + SEARCH_PENALTY_TEST_TOLERANCE >= expected_count && found_count <= expected_count + SEARCH_PENALTY_TEST_TOLERANCE;
 }
 
-// hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 1/5 helyett 1/8, 1/7, mindkettővel 1/10; az időzítők itt nem
-// ketyegnek
+// hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 1/5 helyett 1/8, 1/7, mindkettővel 1/10, a rejtett csapdáé 1/2
+// helyett hallucinálva 1/5; az időzítők itt nem ketyegnek
 int test_search_penalty(uint16_t i)
 {
     clear_map();
     game.seed = SEARCH_PENALTY_TEST_SEED;
 
-    bool ok = is_secret_door_found_with_odds(SECRET_DOOR_ODDS);
+    bool ok = is_hidden_tile_found_with_odds(CHAR_WALL_VERTICAL, SECRET_DOOR_ODDS);
     game.timers[TIMER_HALLUCINATION] = 1;
-    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY);
+    ok = ok && is_hidden_tile_found_with_odds(CHAR_WALL_VERTICAL, SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY);
     game.timers[TIMER_BLINDNESS] = 1;
-    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY + SEARCH_BLINDNESS_PENALTY);
+    ok = ok && is_hidden_tile_found_with_odds(CHAR_WALL_VERTICAL, SECRET_DOOR_ODDS + SEARCH_HALLUCINATION_PENALTY + SEARCH_BLINDNESS_PENALTY);
     game.timers[TIMER_HALLUCINATION] = 0;
-    ok = ok && is_secret_door_found_with_odds(SECRET_DOOR_ODDS + SEARCH_BLINDNESS_PENALTY);
+    ok = ok && is_hidden_tile_found_with_odds(CHAR_WALL_VERTICAL, SECRET_DOOR_ODDS + SEARCH_BLINDNESS_PENALTY);
     game.timers[TIMER_BLINDNESS] = 0;
+
+    ok = ok && is_hidden_tile_found_with_odds(CHAR_FLOOR, HIDDEN_TRAP_ODDS);
+    game.timers[TIMER_HALLUCINATION] = 1;
+    ok = ok && is_hidden_tile_found_with_odds(CHAR_FLOOR, HIDDEN_TRAP_ODDS + SEARCH_HALLUCINATION_PENALTY);
+    game.timers[TIMER_HALLUCINATION] = 0;
 
     clear_map();
     return ok;

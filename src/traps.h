@@ -38,6 +38,9 @@ void trigger_trap(uint8_t x, uint8_t y);
 // a játékciklus minden akció után hívja, a következő akció és a szörnyek lépése előtt: így a lépés kódja nem hívja a szintgenerálást
 void finish_trapdoor_fall(void);
 
+// az x, y mező csapdájának neve („a beartrap”), hallucinálva egy véletlen csapdáé
+const char *get_trap_name(uint8_t x, uint8_t y);
+
 // a ^ parancs: a mező látható csapdájának neve („you have found a beartrap”), hallucinálva egy véletlen csapdáé; rejtett csapdánál,
 // csapda nélkül és a térképen kívül „you have found no trap there”; a szörny a csapdát nem takarja el
 void report_trap_at(uint8_t x, uint8_t y);
