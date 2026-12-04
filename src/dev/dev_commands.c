@@ -19,7 +19,87 @@
 #include "../view.h"
 #include "checks.h"
 
+// --- a közös parancsok: mindkét fejlesztői buildben ---
+
 #define DEPTH_DIGITS_MAX  3         // 1..DUNGEON_LEVEL_MAX (254)
+
+static const char *get_option_state_text(uint8_t option)
+{
+    return (options.flags & option) ? "on" : "off";
+}
+
+// a futás két beállítása együtt, mint egy két bites számláló (a follow_passages az alsó bit), körbe:
+// egyik sem → follow_passages → jump_to_run_end → mindkettő → egyik sem; az új állapot az üzenetsorba
+static void switch_run_options(void)
+{
+    if (!(options.flags & OPTION_FOLLOW_PASSAGES)) {
+        options.flags |= OPTION_FOLLOW_PASSAGES;
+    } else {
+        options.flags &= ~OPTION_FOLLOW_PASSAGES;
+        options.flags ^= OPTION_JUMP_TO_RUN_END;
+    }
+    message_format_without_recall("follow passages: \1, jump to run end: \2",
+        get_option_state_text(OPTION_FOLLOW_PASSAGES), get_option_state_text(OPTION_JUMP_TO_RUN_END), 0);
+}
+
+// új szint a bekért mélységen; üres mezőn RETURN-re ugyanazon a mélységen; ESC-re vagy hibás számra nem történik semmi
+static void create_level_at_asked_depth(void)
+{
+    char answer[DEPTH_DIGITS_MAX + 1];
+    uint32_t depth;
+
+    bool answered = ask_text("depth (1-254): ", answer, DEPTH_DIGITS_MAX);
+    if (!answered) return;
+
+    if (answer[0] == 0) {
+        new_level();
+    } else if (convert_text_to_number(answer, DUNGEON_LEVEL_MAX, &depth) && depth >= 1) {
+        game.dungeon_level = depth;
+        new_level();
+    }
+}
+
+static const char *const inventory_style_names[INVENTORY_STYLE_COUNT] = { "clear", "overwrite", "slow" };
+
+// az inven opció a következő módra (clear → overwrite → slow → clear), és az új mód az üzenetsorba
+static void switch_inventory_style(void)
+{
+    options.inventory_style = (options.inventory_style + 1) % INVENTORY_STYLE_COUNT;
+    message_format_without_recall("inventory style: \1", inventory_style_names[options.inventory_style], NULL, 0);
+}
+
+// a játékos körüli első szabad mező (soronként, balról jobbra): járható, látszik a játékos mezőjéről, és nem áll rajta szörny;
+// tárgynak ezen felül üres padló vagy folyosó-mező; a szörny (F2) és a tárgy (F7) létrehozása használja
+static bool find_free_neighbor(bool is_for_item, uint8_t *x, uint8_t *y)
+{
+    uint8_t player_x = game.player.x;
+    uint8_t player_y = game.player.y;
+
+    for (int8_t offset_y = -1; offset_y <= 1; offset_y++) {
+        for (int8_t offset_x = -1; offset_x <= 1; offset_x++) {
+            // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
+            uint8_t tile_x = player_x + offset_x;
+            uint8_t tile_y = player_y + offset_y;
+            if (!is_on_map(tile_x, tile_y)) continue;
+            if (tile_x == player_x && tile_y == player_y) continue;
+
+            uint8_t character = get_map_character(tile_x, tile_y);
+            if (!is_walkable_character(character)) continue;
+            if (is_for_item && character != CHAR_FLOOR && character != CHAR_PASSAGE) continue;
+            if (!is_neighbor_visible(player_x, player_y, tile_x, tile_y)) continue;
+            if (get_map_flags(tile_x, tile_y) & TILE_MONSTER) continue;
+
+            *x = tile_x;
+            *y = tile_y;
+            return true;
+        }
+    }
+    return false;
+}
+
+// --- a szörnyek és a térkép parancsai: a szörnyes fejlesztői buildben (build.bat dev monsters) ---
+
+#ifdef DEV_MONSTER_TOOLS
 
 #define FULL_MAP_BORDER_COLOR  2   // piros: a teljes térkép be van kapcsolva
 
@@ -84,80 +164,6 @@ static void toggle_full_map(void)
     redraw_map();
 }
 
-static const char *get_option_state_text(uint8_t option)
-{
-    return (options.flags & option) ? "on" : "off";
-}
-
-// a futás két beállítása együtt, mint egy két bites számláló (a follow_passages az alsó bit), körbe:
-// egyik sem → follow_passages → jump_to_run_end → mindkettő → egyik sem; az új állapot az üzenetsorba
-static void switch_run_options(void)
-{
-    if (!(options.flags & OPTION_FOLLOW_PASSAGES)) {
-        options.flags |= OPTION_FOLLOW_PASSAGES;
-    } else {
-        options.flags &= ~OPTION_FOLLOW_PASSAGES;
-        options.flags ^= OPTION_JUMP_TO_RUN_END;
-    }
-    message_format_without_recall("follow passages: \1, jump to run end: \2",
-        get_option_state_text(OPTION_FOLLOW_PASSAGES), get_option_state_text(OPTION_JUMP_TO_RUN_END), 0);
-}
-
-// új szint a bekért mélységen; üres mezőn RETURN-re ugyanazon a mélységen; ESC-re vagy hibás számra nem történik semmi
-static void create_level_at_asked_depth(void)
-{
-    char answer[DEPTH_DIGITS_MAX + 1];
-    uint32_t depth;
-
-    bool answered = ask_text("depth (1-254): ", answer, DEPTH_DIGITS_MAX);
-    if (!answered) return;
-
-    if (answer[0] == 0) {
-        new_level();
-    } else if (convert_text_to_number(answer, DUNGEON_LEVEL_MAX, &depth) && depth >= 1) {
-        game.dungeon_level = depth;
-        new_level();
-    }
-}
-
-static const char *const inventory_style_names[INVENTORY_STYLE_COUNT] = { "clear", "overwrite", "slow" };
-
-// az inven opció a következő módra (clear → overwrite → slow → clear), és az új mód az üzenetsorba
-static void switch_inventory_style(void)
-{
-    options.inventory_style = (options.inventory_style + 1) % INVENTORY_STYLE_COUNT;
-    message_format_without_recall("inventory style: \1", inventory_style_names[options.inventory_style], NULL, 0);
-}
-
-// a játékos körüli első szabad mező (soronként, balról jobbra): járható, látszik a játékos mezőjéről, és nem áll rajta szörny;
-// tárgynak ezen felül üres padló vagy folyosó-mező
-static bool find_free_neighbor(bool is_for_item, uint8_t *x, uint8_t *y)
-{
-    uint8_t player_x = game.player.x;
-    uint8_t player_y = game.player.y;
-
-    for (int8_t offset_y = -1; offset_y <= 1; offset_y++) {
-        for (int8_t offset_x = -1; offset_x <= 1; offset_x++) {
-            // a 0. oszlop (sor) előtti mező 255 lesz: azt az is_on_map kívülinek veszi
-            uint8_t tile_x = player_x + offset_x;
-            uint8_t tile_y = player_y + offset_y;
-            if (!is_on_map(tile_x, tile_y)) continue;
-            if (tile_x == player_x && tile_y == player_y) continue;
-
-            uint8_t character = get_map_character(tile_x, tile_y);
-            if (!is_walkable_character(character)) continue;
-            if (is_for_item && character != CHAR_FLOOR && character != CHAR_PASSAGE) continue;
-            if (!is_neighbor_visible(player_x, player_y, tile_x, tile_y)) continue;
-            if (get_map_flags(tile_x, tile_y) & TILE_MONSTER) continue;
-
-            *x = tile_x;
-            *y = tile_y;
-            return true;
-        }
-    }
-    return false;
-}
-
 // a szörny betűjének bekérése, és létrehozása a játékos mellett; ESC-re vagy nem betűre nem történik semmi
 // utána a szörnytábla foglaltsága, előtte a hiba, ha nem jött létre; a kirajzolást a következő look_around végzi
 static void create_monster_by_letter(void)
@@ -191,6 +197,42 @@ static void create_monster_by_letter(void)
     format_int(max_monsters_text, MAX_MONSTERS, 0);
     message_format_without_recall("\1monsters: \3/\2", failure, max_monsters_text, game.monster_count);
 }
+
+// a szint összes szörnye felébred és üldöz; utána a számuk az üzenetsorba
+static void start_all_monsters_running(void)
+{
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        start_monster_running(get_monster(index));
+    }
+    message_format_without_recall("running monsters: \3", NULL, NULL, game.monster_count);
+}
+
+// ha van nem lassított szörny, mindegyik lassított lesz, különben egyik sem; az új állapot az üzenetsorba
+static void toggle_all_monsters_slow(void)
+{
+    bool has_unslowed_monster = false;
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        if (!(get_monster(index)->flags & MONSTER_SLOW)) {
+            has_unslowed_monster = true;
+        }
+    }
+
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        struct Monster *monster = get_monster(index);
+        if (has_unslowed_monster) {
+            monster->flags |= MONSTER_SLOW;
+        } else {
+            monster->flags &= ~MONSTER_SLOW;
+        }
+    }
+    message_format_without_recall("slow monsters: \1", has_unslowed_monster ? "on" : "off", NULL, 0);
+}
+
+#endif
+
+// --- a tárgyak parancsai és kimutatásai: a tárgyas fejlesztői buildben (build.bat dev items) ---
+
+#ifdef DEV_ITEM_TOOLS
 
 static uint8_t item_count_peak = 0;
 
@@ -298,63 +340,40 @@ static void create_item_by_character(void)
     }
 }
 
-// a szint összes szörnye felébred és üldöz; utána a számuk az üzenetsorba
-static void start_all_monsters_running(void)
-{
-    for (uint8_t index = 1; index <= game.monster_count; index++) {
-        start_monster_running(get_monster(index));
-    }
-    message_format_without_recall("running monsters: \3", NULL, NULL, game.monster_count);
-}
+#endif
 
-// ha van nem lassított szörny, mindegyik lassított lesz, különben egyik sem; az új állapot az üzenetsorba
-static void toggle_all_monsters_slow(void)
-{
-    bool has_unslowed_monster = false;
-    for (uint8_t index = 1; index <= game.monster_count; index++) {
-        if (!(get_monster(index)->flags & MONSTER_SLOW)) {
-            has_unslowed_monster = true;
-        }
-    }
-
-    for (uint8_t index = 1; index <= game.monster_count; index++) {
-        struct Monster *monster = get_monster(index);
-        if (has_unslowed_monster) {
-            monster->flags |= MONSTER_SLOW;
-        } else {
-            monster->flags &= ~MONSTER_SLOW;
-        }
-    }
-    message_format_without_recall("slow monsters: \1", has_unslowed_monster ? "on" : "off", NULL, 0);
-}
-
+// a másik fejlesztői build parancsának F-billentyűje nem csinál semmit
 bool dev_execute_command(uint8_t code)
 {
     switch (code) {
         case KEY_F1:
             create_level_at_asked_depth();
             break;
-        case KEY_F2:
-            create_monster_by_letter();
-            break;
         case KEY_F3:
             switch_inventory_style();
-            break;
-        case KEY_F4:
-            start_all_monsters_running();
-            break;
-        case KEY_F5:
-            toggle_full_map();
-            break;
-        case KEY_F6:
-            toggle_all_monsters_slow();
-            break;
-        case KEY_F7:
-            create_item_by_character();
             break;
         case KEY_F8:
             switch_run_options();
             break;
+        #ifdef DEV_MONSTER_TOOLS
+            case KEY_F2:
+                create_monster_by_letter();
+                break;
+            case KEY_F4:
+                start_all_monsters_running();
+                break;
+            case KEY_F5:
+                toggle_full_map();
+                break;
+            case KEY_F6:
+                toggle_all_monsters_slow();
+                break;
+        #endif
+        #ifdef DEV_ITEM_TOOLS
+            case KEY_F7:
+                create_item_by_character();
+                break;
+        #endif
     }
 
     return false;

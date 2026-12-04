@@ -367,7 +367,7 @@ static bool execute_quaff_command(bool is_repeat)
     if (index == NO_ITEM) return false;
     // a nem bájital is időbe kerül, és a gyorsítás ivása is (J14)
     quaff_potion(index);
-    #ifdef DEVMODE
+    #ifdef DEV_ITEM_TOOLS
         report_name_pool_usage();
     #endif
     return true;
@@ -383,7 +383,7 @@ static bool execute_read_command(bool is_repeat)
     if (index == NO_ITEM) return false;
     // a nem tekercs is időbe kerül
     read_scroll(index);
-    #ifdef DEVMODE
+    #ifdef DEV_ITEM_TOOLS
         report_name_pool_usage();
     #endif
     return true;
@@ -446,7 +446,7 @@ static void execute_name_command(bool is_repeat)
     uint8_t index = get_command_item(is_repeat, text_item_purpose_call, PACK_FILTER_NAMEABLE);
     if (index != NO_ITEM) {
         name_item(index);
-        #ifdef DEVMODE
+        #ifdef DEV_ITEM_TOOLS
             report_name_pool_usage();
         #endif
     }
@@ -584,12 +584,11 @@ static void rest_while_unable_to_act(void)
 // a kör eleje, a játékos akciói előtt
 static void run_before_phase(void)
 {
-    // ide jön: a vándorló szörny dobása
+    run_wandering_monster_daemon();
     // hallucinálva a jelek újrasorsolása; futás közben jump_to_run_end mellett nem, mert a képernyő úgysem frissül
     if (game.timers[TIMER_HALLUCINATION] > 0 && !(is_running() && (options.flags & OPTION_JUMP_TO_RUN_END))) {
         reroll_hallucinated_characters();
     }
-    // ide jön: a BEFORE-időzítők
 }
 
 // a kör vége, a játékos akciói után
@@ -671,6 +670,7 @@ void run_game(void)
     clear_item_table();
     create_starting_equipment();
     new_level();
+    start_wandering_monster_timer();
 
     while (!is_player_dead()) {
         play_turn();

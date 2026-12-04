@@ -1,8 +1,13 @@
 @echo off
 rem A jatek forditasa: build\rogue.prg es build\rogue.d64
-rem "build.bat dev": fejlesztoi build (DEVMODE), build\rogue_dev.prg es build\rogue_dev.d64
-rem "build.bat dev 12345": ugyanez rogzitett seeddel (DEV_SEED)
-rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM), build\test_core.prg es build\test_core.d64
+rem A fejlesztoi build ketfele, mert egyben nem fer el; a kozos parancsokon (F1, F3, F8) kivul:
+rem "build.bat dev monsters": a szornyek es a terkep parancsai (DEVMODE, DEV_MONSTER_TOOLS: F2, F4, F5, F6),
+rem   build\rogue_dev_monsters.prg es build\rogue_dev_monsters.d64
+rem "build.bat dev items": a targyak parancsa es kimutatasai (DEVMODE, DEV_ITEM_TOOLS: F7, a nevkeszlet es a targytabla csucsa),
+rem   build\rogue_dev_items.prg es build\rogue_dev_items.d64
+rem "build.bat dev monsters 12345": ugyanez rogzitett seeddel (DEV_SEED)
+rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM, a fejlesztoi parancsok mindket
+rem csoportjaval), build\test_core.prg es build\test_core.d64
 rem A vegen kiirja a szabad helyet a fo regioban es a ROM-ok alatt, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
 rem Barhonnan indithato, mert a sajat mappajaba (a projekt gyokerebe) lep.
 rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreolvassa)
@@ -33,21 +38,28 @@ rem --- kiadasi, fejlesztoi vagy teszt build ---
 set NAME=rogue
 set DEFS=
 set SOURCES=src\main.c %GAME_SOURCES%
+set DEV_TOOLS=
+if /i "%~2"=="monsters" set DEV_TOOLS=-dDEV_MONSTER_TOOLS
+if /i "%~2"=="items" set DEV_TOOLS=-dDEV_ITEM_TOOLS
 if /i "%~1"=="dev" (
-    set NAME=rogue_dev
-    set DEFS=-dDEVMODE
+    set NAME=rogue_dev_%~2
+    set DEFS=-dDEVMODE %DEV_TOOLS%
     set SOURCES=src\main.c %GAME_SOURCES% %DEV_SOURCES%
 )
-rem "build.bat dev 12345": fejlesztoi build rogzitett seeddel
-if /i "%~1"=="dev" if not "%~2"=="" set DEFS=%DEFS% -dDEV_SEED=%~2UL
+rem "build.bat dev monsters 12345": fejlesztoi build rogzitett seeddel
+if /i "%~1"=="dev" if not "%~3"=="" set DEFS=%DEFS% -dDEV_SEED=%~3UL
 if /i "%~1"=="test" (
     set NAME=test_%~2
-    set DEFS=-dDEVMODE -dTEST_PROGRAM
+    set DEFS=-dDEVMODE -dTEST_PROGRAM -dDEV_MONSTER_TOOLS -dDEV_ITEM_TOOLS
     set SOURCES=src\dev\main_test_%~2.c %GAME_SOURCES% %DEV_SOURCES% %TEST_SOURCES%
 )
 
 pushd "%~dp0"
 
+if /i "%~1"=="dev" if not defined DEV_TOOLS (
+    echo HIBA: a fejlesztoi build fajtaja "monsters" vagy "items" lehet ^(pl. "build.bat dev monsters"^), nem "%~2"
+    goto fail_no_message
+)
 if /i "%~1"=="test" if not exist "src\dev\main_test_%~2.c" (
     echo HIBA: nincs ilyen tesztprogram: "%~2" ^(src\dev\main_test_%~2.c^)
     goto fail_no_message

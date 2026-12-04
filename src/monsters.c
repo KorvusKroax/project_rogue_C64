@@ -123,17 +123,25 @@ void hide_invisible_monsters(void)
     }
 }
 
+// szörnyérzékeléssel a szörny jele: a típusa betűje (hallucinálva véletlen betű), a nem látotté inverzen; igaz, ha nem látott
+static bool draw_detected_monster(const struct Monster *monster)
+{
+    uint8_t character = game.timers[TIMER_HALLUCINATION] > 0 ? choose_random_monster_letter() : monster->type;
+    bool is_unseen = !is_monster_visible(monster);
+    if (is_unseen) {
+        character += INVERSE_OFFSET;
+    }
+    draw_tile(monster->x, monster->y, character);
+    return is_unseen;
+}
+
 bool show_detected_monsters(void)
 {
     bool has_unseen_monster = false;
     for (uint8_t index = 1; index <= game.monster_count; index++) {
-        const struct Monster *monster = get_monster(index);
-        uint8_t character = game.timers[TIMER_HALLUCINATION] > 0 ? choose_random_monster_letter() : monster->type;
-        if (!is_monster_visible(monster)) {
-            character += INVERSE_OFFSET;
+        if (draw_detected_monster(get_monster(index))) {
             has_unseen_monster = true;
         }
-        draw_tile(monster->x, monster->y, character);
     }
     return has_unseen_monster;
 }
@@ -371,4 +379,48 @@ uint8_t choose_monster_destination(const struct Monster *monster)
         if (!is_destination_of_other_monster(monster, index)) return index;
     }
     return DESTINATION_PLAYER;
+}
+
+void start_wandering_monster_timer(void)
+{
+    game.wander_timer = spread(WANDER_TIME);
+    game.wander_check_tick = 0;
+}
+
+// a vándorló szörny (wanderer, 6.2): a vándorló sorrendből választott típus egy véletlen szobában, ébren, a játékos felé; betelt
+// táblánál vagy hely nélkül nem jön létre; szörnyérzékeléssel kirajzolódik
+static void create_wandering_monster(void)
+{
+    if (game.monster_count == MAX_MONSTERS) return;
+
+    uint8_t x;
+    uint8_t y;
+    // ide jön: a játékos szobájának kihagyása (J48)
+    if (!find_monster_tile(ANY_ROOM, &x, &y)) return;
+
+    // a rekord címe a táblából jön, nem egy hívás eredményéből (README, Oscar64-hibák, 8.)
+    uint8_t index = create_monster(choose_monster_type(true), x, y);
+    struct Monster *monster = &game.monsters[index - 1];
+    if (game.timers[TIMER_MONSTER_DETECTION] > 0) {
+        draw_detected_monster(monster);
+    }
+    start_monster_running(monster);
+}
+
+void run_wandering_monster_daemon(void)
+{
+    if (game.wander_timer == 0) {
+        game.wander_check_tick++;
+        if (game.wander_check_tick >= WANDER_CHECK_INTERVAL) {
+            if (rnd(WANDER_CHANCE_DIVISOR) == 0) {
+                create_wandering_monster();
+                game.wander_timer = spread(WANDER_TIME);
+            }
+            game.wander_check_tick = 0;
+        }
+    }
+    // az újraindított időzítő is lép még ebben a körben, mint az eredeti BEFORE-időzítője
+    if (game.wander_timer > 0) {
+        game.wander_timer--;
+    }
 }

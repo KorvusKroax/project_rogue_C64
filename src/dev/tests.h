@@ -195,6 +195,12 @@ int test_regeneration_slow(uint16_t i);         // FAST_REGENERATION_LEVEL alatt
 int test_regeneration_fast(uint16_t i);         // FAST_REGENERATION_LEVEL-től 3 körönként 1..szint − 7 HP (10. szinten 1 és 3 is előfordul), a legalacsonyabb gyors szinten mindig 1
 int test_regeneration_rings(uint16_t i);        // a regeneration gyűrű kezenként minden körben 1 HP, az alap-regeneráció mellette elmarad; legfeljebb a max. HP-ig
 int test_regeneration_reset(uint16_t i);        // a csendes körök száma új játéknál, a szörny és a játékos támadásánál 0; az üres kör is regenerál
+int test_wander_start(uint16_t i);              // az indított vándorló-időzítő spread(WANDER_TIME) tartományában (a két széle is előfordul), a dobások számlálója 0
+int test_wander_countdown(uint16_t i);          // a futó időzítő körönként egyet lép, az üres körben is; lejárta után WANDER_CHECK_INTERVAL körönként egy dobás: vándorló nélkül az időzítő 0 marad, vándorlóval újraindul és egyet lép
+int test_wander_frequency(uint16_t i);          // WANDER_TEST_TURNS kör alatt kb. 94 körönként jön vándorló
+int test_wander_full(uint16_t i);               // betelt szörnytáblánál nem jön vándorló, az időzítő a dobás után ugyanúgy újraindul
+int test_wander_monster(uint16_t i);            // a vándorló egy szoba belsejében, ébren, tárgy nélkül, a vándorló sorrend típusával (két mélységen); szörnyérzékelés nélkül nem rajzolódik ki
+int test_wander_detection(uint16_t i);          // szörnyérzékeléssel a nem látott vándorló inverzen kirajzolódik, hallucinálva véletlen betűvel
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

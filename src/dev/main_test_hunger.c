@@ -23,6 +23,12 @@ static const struct DevTest hunger_tests[] = {
     { "REGEN-FAST", test_regeneration_fast, 1 },
     { "REGEN-RINGS", test_regeneration_rings, 1 },
     { "REGEN-RESET", test_regeneration_reset, 1 },
+    { "WANDER-START", test_wander_start, 1 },
+    { "WANDER-COUNTDOWN", test_wander_countdown, 1 },
+    { "WANDER-FREQUENCY", test_wander_frequency, 1 },
+    { "WANDER-FULL", test_wander_full, 1 },
+    { "WANDER-MONSTER", test_wander_monster, 1 },
+    { "WANDER-DETECTION", test_wander_detection, 1 },
 };
 
 int main(void)

@@ -58,7 +58,7 @@ void redraw_map_row(uint8_t y)
 {
     const uint8_t *row = game.seen_map[y - MAP_TOP_ROW] + game.view_window_x;
 
-    #ifdef DEVMODE
+    #ifdef DEV_MONSTER_TOOLS
         if (is_full_map_shown()) {
             row = build_full_map_row(y);
         }
@@ -87,7 +87,7 @@ void show_map_changes(void)
         return;
     }
 
-    #ifdef DEVMODE
+    #ifdef DEV_MONSTER_TOOLS
         // a teljes térképen a szörnyek a látott térkép változása nélkül is lépnek és ébrednek
         if (is_full_map_shown()) {
             redraw_map();

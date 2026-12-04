@@ -1,8 +1,8 @@
 @echo off
 rem Forditas, majd a jatek inditasa VICE-ban a lemezkeprol (autostart).
-rem "run.bat dev": ugyanez a fejlesztoi builddel
-rem "run.bat dev 12345": a fejlesztoi builddel, rogzitett seeddel
-rem "full" barhol az argumentumok kozott: teljes kepernyon (pl. "run.bat full", "run.bat dev full 12345")
+rem "run.bat dev monsters", "run.bat dev items": ugyanez a fejlesztoi build valamelyik fajtajaval (build.bat)
+rem "run.bat dev monsters 12345": a fejlesztoi builddel, rogzitett seeddel
+rem "full" barhol az argumentumok kozott: teljes kepernyon (pl. "run.bat full", "run.bat dev monsters full 12345")
 rem (a tesztprogramokat a test.bat forditja es futtatja)
 rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreolvassa)
 
@@ -21,7 +21,8 @@ if "%~1"=="" goto arguments_done
 if /i "%~1"=="full" (
     set FULLSCREEN=-VICIIfull
 ) else (
-    if /i "%~1"=="dev" set NAME=rogue_dev
+    if /i "%~1"=="monsters" set NAME=rogue_dev_monsters
+    if /i "%~1"=="items" set NAME=rogue_dev_items
     set BUILD_ARGS=%BUILD_ARGS% %1
 )
 shift

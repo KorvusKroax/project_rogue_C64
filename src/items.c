@@ -203,7 +203,7 @@ uint8_t allocate_item(void)
         if (game.items[slot].type == ITEM_TYPE_FREE) {
             game.items[slot].label = NO_NAME;
             game.item_count++;
-            #ifdef DEVMODE
+            #ifdef DEV_ITEM_TOOLS
                 update_item_count_peak();
             #endif
             return slot + 1;

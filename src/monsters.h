@@ -105,6 +105,25 @@ void polymorph_monster(struct Monster *monster);
 // új szörny a mélységhez illő véletlen típussal; betelt táblánál nincs dobás, NO_MONSTER
 uint8_t generate_monster(bool wandering, uint8_t x, uint8_t y);
 
+// a vándorló szörnyek üteme (6.2)
+#define WANDER_TIME            70               // a dobások előtt spread(WANDER_TIME) kör várakozás (WANDERTIME; default: 70)
+#define WANDER_CHECK_INTERVAL  4                // utána ennyi körönként egy dobás (default: 4)
+#define WANDER_CHANCE_DIVISOR  6                // a dobás 1 / WANDER_CHANCE_DIVISOR eséllyel hoz vándorlót (default: 6)
+
+#if WANDER_TIME - WANDER_TIME / 20 + WANDER_TIME / 10 - 1 > UINT8_MAX
+    #error "a vándorló időzítője nem fér el a wander_timer-ben"
+#endif
+
+// új játéknál: a vándorló időzítője spread(WANDER_TIME), a dobások számlálója 0; új szintnél egyik sem változik
+void start_wandering_monster_timer(void);
+
+// a vándorló szörny démonja (swander, rollwand), a kör BEFORE fázisában, az üres körben is: amíg az időzítő fut, körönként egyet lép;
+// lejárta után WANDER_CHECK_INTERVAL körönként 1 / WANDER_CHANCE_DIVISOR eséllyel jön egy vándorló, és az időzítő
+// spread(WANDER_TIME)-ról újraindul (még ebben a körben egyet lép), akkor is, ha a vándorló betelt tábla vagy hely híján nem jött létre.
+// A vándorló a vándorló sorrendből választott típus egy véletlen szoba szabad mezőjén, ébren, a játékos felé (start_monster_running),
+// tárgy nélkül; szörnyérzékeléssel kirajzolódik, a nem látott inverzen (hallucinálva véletlen betűvel)
+void run_wandering_monster_daemon(void);
+
 // a játékos meglátja (look_around), vagy belép a szobájába, illetve kilép onnan (enter_room, leave_room):
 // az alvó aljas szörny 2/3 eséllyel felébred (a lebegő és a stealth gyűrűt viselő játékosra nem), a kapzsi mindig, és a játékos
 // szobájának aranyára megy; a többit csak a start_monster_running indítja el; az ébren lévő Medusa pillantása egyszer, mentődobás

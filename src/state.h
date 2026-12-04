@@ -216,6 +216,8 @@ struct GameState {
     uint8_t  bear_trap_turns;                   // ennyi lépésig nem szabadul a medvecsapdából: minden lépése csak ezt csökkenti
     bool     can_confuse_monster;               // a következő sikeres ütés összezavarja a szörnyet (CANHUH, a monster confusion tekercstől)
     uint16_t timers[TIMER_COUNT];               // a bájitalok időzítői (TIMER_): hátralévő körök; a hatás pontosan addig tart, amíg nem 0
+    uint8_t  wander_timer;                      // a vándorló szörny dobásaiig hátralévő körök; 0: dobás WANDER_CHECK_INTERVAL körönként (monsters.h)
+    uint8_t  wander_check_tick;                 // a vándorló dobásai közötti körök számlálója (between)
 
     // a tárgytípusok ismerete és álneve (item_names.h); az álnév egy lista indexe (texts.h)
     uint8_t  potion_knowledge[POTION_SUBTYPE_COUNT];    // altípusonként SUBTYPE_UNKNOWN, a játékos adta név indexe vagy SUBTYPE_IDENTIFIED (know)
