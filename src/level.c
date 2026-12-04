@@ -21,6 +21,7 @@
 #define FIND_FOR_PLAYER   1                     // járható jel, szörny nélkül
 #define FIND_FOR_MONSTER  2                     // járható jel, szörny nélkül, és nem a játékos helye
 #define FIND_FOR_TRAP     3                     // padló, rejtett csapda nélkül
+#define FIND_FOR_WANDERER 4                     // mint a FIND_FOR_MONSTER, de a játékos területén kívül (is_player_area)
 
 // a legnagyobb szoba a szektor utolsó oszlopa és sora nélkül, a falai nélkül ennyi mezője van (default: 23 × 5 = 115)
 #define MAX_ROOM_INNER_TILES  ((SECTOR_WIDTH - 3) * (SECTOR_HEIGHT - 3))
@@ -45,7 +46,7 @@ static bool is_tile_suitable(const struct Room *room, uint8_t x, uint8_t y, uint
     }
 
     if (get_map_flags(x, y) & TILE_MONSTER) return false;
-    if (purpose == FIND_FOR_MONSTER && x == game.player.x && y == game.player.y) return false;
+    if (purpose != FIND_FOR_PLAYER && x == game.player.x && y == game.player.y) return false;
     return is_walkable_character(character);
 }
 
@@ -102,7 +103,19 @@ static bool find_tile_in_room(uint8_t room_index, uint8_t purpose, uint8_t *x, u
     return true;
 }
 
-// ANY_ROOM-nál a még nem próbált nem fantom szobák közül egy dobással választ, amíg talál, vagy el nem fogynak
+// a szoba mezőinek szobája (roomin) a játékosé: normál szobánál ha ő ott áll (vagy az ajtaján), labirintusnál ha az ő folyosórendszeréhez
+// tartozik; a labirintus bal felső cellája mindig járat (a visszalépéses ásás minden cellát bejár), így a folyosórendszere onnan olvasható
+static bool is_player_area(uint8_t room_index)
+{
+    const struct Room *room = &game.rooms[room_index];
+    if (room->flags & ROOM_MAZE) {
+        return PASSAGE_ROOM_INDEX(get_map_flags(room->x, room->y) & TILE_PASSAGE_NUMBER) == game.player.room;
+    }
+    return room_index == game.player.room;
+}
+
+// ANY_ROOM-nál a még nem próbált nem fantom szobák közül egy dobással választ, amíg talál, vagy el nem fogynak; a vándorlónak a játékos
+// területe eleve próbáltnak számít
 static bool find_tile(uint8_t room_index, uint8_t purpose, uint8_t *x, uint8_t *y)
 {
     if (room_index != ANY_ROOM) {
@@ -112,7 +125,7 @@ static bool find_tile(uint8_t room_index, uint8_t purpose, uint8_t *x, uint8_t *
     bool tried[ROOM_COUNT];
     uint8_t untried_count = 0;
     for (uint8_t i = 0; i < ROOM_COUNT; i++) {
-        tried[i] = (game.rooms[i].flags & ROOM_PHANTOM) != 0;
+        tried[i] = (game.rooms[i].flags & ROOM_PHANTOM) || (purpose == FIND_FOR_WANDERER && is_player_area(i));
         if (!tried[i]) {
             untried_count++;
         }
@@ -159,6 +172,11 @@ bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 bool find_trap_tile(uint8_t room_index, uint8_t *x, uint8_t *y)
 {
     return find_tile(room_index, FIND_FOR_TRAP, x, y);
+}
+
+bool find_wandering_monster_tile(uint8_t *x, uint8_t *y)
+{
+    return find_tile(ANY_ROOM, FIND_FOR_WANDERER, x, y);
 }
 
 // innen a fájl végéig a szint létrehozása és benépesítése (a beolvasztott segédfüggvényekkel együtt) a KERNAL ROM alatt van, a

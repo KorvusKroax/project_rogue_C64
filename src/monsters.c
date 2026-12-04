@@ -387,16 +387,15 @@ void start_wandering_monster_timer(void)
     game.wander_check_tick = 0;
 }
 
-// a vándorló szörny (wanderer, 6.2): a vándorló sorrendből választott típus egy véletlen szobában, ébren, a játékos felé; betelt
-// táblánál vagy hely nélkül nem jön létre; szörnyérzékeléssel kirajzolódik
+// a vándorló szörny (wanderer, 6.2): a vándorló sorrendből választott típus egy véletlen szobában, a játékos területén kívül, ébren,
+// a játékos felé; betelt táblánál vagy hely nélkül nem jön létre (J48); szörnyérzékeléssel kirajzolódik
 static void create_wandering_monster(void)
 {
     if (game.monster_count == MAX_MONSTERS) return;
 
     uint8_t x;
     uint8_t y;
-    // ide jön: a játékos szobájának kihagyása (J48)
-    if (!find_monster_tile(ANY_ROOM, &x, &y)) return;
+    if (!find_wandering_monster_tile(&x, &y)) return;
 
     // a rekord címe a táblából jön, nem egy hívás eredményéből (README, Oscar64-hibák, 8.)
     uint8_t index = create_monster(choose_monster_type(true), x, y);

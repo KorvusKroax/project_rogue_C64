@@ -17,6 +17,9 @@ bool find_empty_floor(uint8_t room_index, uint8_t *x, uint8_t *y);         // ü
 bool find_walkable_tile(uint8_t room_index, uint8_t *x, uint8_t *y);       // járható mező szörny nélkül: a játékosnak
 bool find_monster_tile(uint8_t room_index, uint8_t *x, uint8_t *y);        // járható mező szörny nélkül, nem a játékos helye: szörnynek
 bool find_trap_tile(uint8_t room_index, uint8_t *x, uint8_t *y);           // padló rejtett csapda nélkül (labirintusban nincs ilyen): csapdának
+// mint a find_monster_tile(ANY_ROOM, …), de a játékos szobája, folyosón és labirintusban az ő folyosórendszeréhez tartozó labirintus eleve
+// kimarad (roomin, 6.2): a vándorlónak; hamis, ha így nincs hely (J48)
+bool find_wandering_monster_tile(uint8_t *x, uint8_t *y);
 // a szint a MAP-ba a game.dungeon_level mélységen: szobák, folyosók, lépcső, a játékos helye (game.player.x, y), titkos folyosó-mezők, arany,
 // kezdő szörnyek, tárgyak, amulett, rejtett csapdák; ha a mélység nagyobb a game.max_level-nél, az lesz az új; az előző szint padlón lévő tárgyai
 // felszabadulnak; a képernyőhöz nem nyúl, ezért a fejlesztői tesztek is ezt hívják

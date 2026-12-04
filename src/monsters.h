@@ -120,8 +120,9 @@ void start_wandering_monster_timer(void);
 // a vándorló szörny démonja (swander, rollwand), a kör BEFORE fázisában, az üres körben is: amíg az időzítő fut, körönként egyet lép;
 // lejárta után WANDER_CHECK_INTERVAL körönként 1 / WANDER_CHANCE_DIVISOR eséllyel jön egy vándorló, és az időzítő
 // spread(WANDER_TIME)-ról újraindul (még ebben a körben egyet lép), akkor is, ha a vándorló betelt tábla vagy hely híján nem jött létre.
-// A vándorló a vándorló sorrendből választott típus egy véletlen szoba szabad mezőjén, ébren, a játékos felé (start_monster_running),
-// tárgy nélkül; szörnyérzékeléssel kirajzolódik, a nem látott inverzen (hallucinálva véletlen betűvel)
+// A vándorló a vándorló sorrendből választott típus egy véletlen szoba szabad mezőjén, a játékos területén kívül
+// (find_wandering_monster_tile), ébren, a játékos felé (start_monster_running), tárgy nélkül; szörnyérzékeléssel kirajzolódik, a nem
+// látott inverzen (hallucinálva véletlen betűvel)
 void run_wandering_monster_daemon(void);
 
 // a játékos meglátja (look_around), vagy belép a szobájába, illetve kilép onnan (enter_room, leave_room):

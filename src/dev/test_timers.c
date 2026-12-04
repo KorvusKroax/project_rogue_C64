@@ -62,6 +62,8 @@ int test_timer_expiry(uint16_t i)
 {
     bool ok = true;
     clear_monsters();
+    // az üres körökben nem jöhet vándorló: a jelenetnek nincs szobatáblája
+    start_wandering_monster_timer();
 
     for (uint8_t index = 0; index < sizeof(timer_test_cases) / sizeof(timer_test_cases[0]); index++) {
         const struct TimerTestCase *test_case = &timer_test_cases[index];

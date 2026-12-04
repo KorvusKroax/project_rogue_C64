@@ -30,7 +30,8 @@
 #define POTION_TEST_MONSTER  'Z'
 
 // a próbák előtt: a kezdőértékű játékos az 1. mélységen, üres térképen, üres csomaggal, szörny nélkül; az üzenetsáv üres;
-// minden bájitaltípus azonosítva, így az ivás után nincs kérdés, amelyre a tesztnek leütést kellene adnia
+// minden bájitaltípus azonosítva, így az ivás után nincs kérdés, amelyre a tesztnek leütést kellene adnia; a vándorló időzítője
+// újraindul, így az üres körökben nem jön vándorló (a jelenetnek nincs szobatáblája)
 static void put_potion_scene(void)
 {
     clear_map();
@@ -38,6 +39,7 @@ static void put_potion_scene(void)
     clear_item_table();
     game.dungeon_level = 1;
     init_player();
+    start_wandering_monster_timer();
     game.player.x = POTION_PLAYER_X;
     game.player.y = POTION_PLAYER_Y;
     game.player.room = get_room_at(POTION_PLAYER_X, POTION_PLAYER_Y);

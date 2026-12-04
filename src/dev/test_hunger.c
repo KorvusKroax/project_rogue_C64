@@ -10,6 +10,7 @@
 #include "../game.h"
 #include "../hunger.h"
 #include "../items.h"
+#include "../level.h"
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
@@ -563,11 +564,21 @@ int test_regeneration_reset(uint16_t i)
     return ok;
 }
 
-// a vándorló próbái: egy világos szoba, a játékos tőle balra egy folyosó-mezőn, így a vándorló mindig a szobában, a játékostól távol jön
-#define WANDER_ROOM_X       20
-#define WANDER_ROOM_Y       (MAP_TOP_ROW + 2)
-#define WANDER_ROOM_WIDTH   10
-#define WANDER_ROOM_HEIGHT  7
+// a vándorló próbái: egy világos szoba, a játékos tőle balra egy folyosó-mezőn, így a vándorló mindig a szobában, a játékostól távol jön;
+// a helykeresés próbáiban mellette jobbra még két szoba vagy labirintus, egyforma mérettel
+#define WANDER_ROOM_X        20
+#define WANDER_ROOM_Y        (MAP_TOP_ROW + 2)
+#define WANDER_ROOM_WIDTH    10
+#define WANDER_ROOM_HEIGHT   7
+#define WANDER_ROOM_SPACING  12                 // a szomszédos próbaszobák bal szélének távolsága
+#define WANDER_ROOM_COUNT    3                  // a próbaszobák száma: a 0., 1. és 2. szoba
+
+#if WANDER_ROOM_X + (WANDER_ROOM_COUNT - 1) * WANDER_ROOM_SPACING + WANDER_ROOM_WIDTH > MAP_COLUMNS
+    #error "a próbaszobák nem férnek el a térképen"
+#endif
+#if WANDER_ROOM_COUNT > 8 || WANDER_ROOM_COUNT > ROOM_COUNT
+    #error "a próbaszobák bitmaszkja egy bájtos, és a szobatáblában is el kell férniük"
+#endif
 
 #if (WANDER_ROOM_WIDTH - 2) * (WANDER_ROOM_HEIGHT - 2) < MAX_MONSTERS
     #error "a próbaszobában nem fér el a teli szörnytábla"
@@ -593,7 +604,38 @@ int test_regeneration_reset(uint16_t i)
 // a vándorló sorrendből kimaradó típusok (6.2)
 static const char wander_excluded_types[] = "DFILNX";
 
-// a hunger jelenet, és benne a próbaszoba (0. szoba, világos; a többi szoba és a folyosórendszerek fantomok), a játékos a
+// a room_index. próbaszoba a helyén (WANDER_ROOM_SPACING-enként jobbra): passage_number 0-nál világos szoba falakkal és padlóval, különben
+// labirintus, minden mezője járat a passage_number folyosórendszerrel (a folyosórendszer rekordja fantom és sötét)
+static void put_wander_room(uint8_t room_index, uint8_t passage_number)
+{
+    uint8_t left_x = WANDER_ROOM_X + room_index * WANDER_ROOM_SPACING;
+    struct Room *room = &game.rooms[room_index];
+    room->x = left_x;
+    room->y = WANDER_ROOM_Y;
+    room->width = WANDER_ROOM_WIDTH;
+    room->height = WANDER_ROOM_HEIGHT;
+    room->flags = passage_number == 0 ? 0 : ROOM_MAZE;
+    if (passage_number != 0) {
+        game.rooms[PASSAGE_ROOM_INDEX(passage_number)].flags = ROOM_PHANTOM | ROOM_DARK;
+    }
+
+    for (uint8_t y = WANDER_ROOM_Y; y < WANDER_ROOM_Y + WANDER_ROOM_HEIGHT; y++) {
+        for (uint8_t x = left_x; x < left_x + WANDER_ROOM_WIDTH; x++) {
+            uint8_t character = CHAR_FLOOR;
+            if (passage_number != 0) {
+                character = CHAR_PASSAGE;
+                add_map_flags(x, y, TILE_PASSAGE | passage_number);
+            } else if (y == WANDER_ROOM_Y || y == WANDER_ROOM_Y + WANDER_ROOM_HEIGHT - 1) {
+                character = CHAR_WALL_HORIZONTAL;
+            } else if (x == left_x || x == left_x + WANDER_ROOM_WIDTH - 1) {
+                character = CHAR_WALL_VERTICAL;
+            }
+            set_map_character(x, y, character);
+        }
+    }
+}
+
+// a hunger jelenet, és benne a 0. próbaszoba (világos; a többi szoba és a folyosórendszerek fantomok), a játékos a
 // HUNGER_PASSAGE_NUMBER folyosórendszer egy mezőjén; a látott térkép üres
 static void put_wander_scene(void)
 {
@@ -604,23 +646,7 @@ static void put_wander_scene(void)
         game.rooms[room_index].flags = ROOM_PHANTOM;
     }
     game.rooms[PASSAGE_ROOM_INDEX(HUNGER_PASSAGE_NUMBER)].flags = ROOM_PHANTOM | ROOM_DARK;
-    struct Room *room = &game.rooms[0];
-    room->x = WANDER_ROOM_X;
-    room->y = WANDER_ROOM_Y;
-    room->width = WANDER_ROOM_WIDTH;
-    room->height = WANDER_ROOM_HEIGHT;
-
-    for (uint8_t y = WANDER_ROOM_Y; y < WANDER_ROOM_Y + WANDER_ROOM_HEIGHT; y++) {
-        for (uint8_t x = WANDER_ROOM_X; x < WANDER_ROOM_X + WANDER_ROOM_WIDTH; x++) {
-            uint8_t character = CHAR_FLOOR;
-            if (y == WANDER_ROOM_Y || y == WANDER_ROOM_Y + WANDER_ROOM_HEIGHT - 1) {
-                character = CHAR_WALL_HORIZONTAL;
-            } else if (x == WANDER_ROOM_X || x == WANDER_ROOM_X + WANDER_ROOM_WIDTH - 1) {
-                character = CHAR_WALL_VERTICAL;
-            }
-            set_map_character(x, y, character);
-        }
-    }
+    put_wander_room(0, 0);
 
     set_map_character(HUNGER_PLAYER_X, HUNGER_PLAYER_Y, CHAR_PASSAGE);
     add_map_flags(HUNGER_PLAYER_X, HUNGER_PLAYER_Y, TILE_PASSAGE | HUNGER_PASSAGE_NUMBER);
@@ -650,15 +676,53 @@ static struct Monster *create_test_wanderer(void)
     return NULL;
 }
 
-// a vándorló a próbaszoba belsejében, a mezőjén a TILE_MONSTER bittel, ébren, tárgy nélkül, a vándorló sorrend egy típusával
-static bool is_wanderer_valid(const struct Monster *monster)
+// a vándorló próbaszobája: annak a nem fantom próbaszobának az indexe, amelynek a falain belül áll, ha a mezőjén ott a TILE_MONSTER bit,
+// ébren van, tárgy nélkül, és a vándorló sorrend egy típusa; különben (NULL-nál is) ANY_ROOM
+static uint8_t get_wanderer_room(const struct Monster *monster)
 {
-    if (monster == NULL) return false;
-    bool is_inside = monster->x > WANDER_ROOM_X && monster->x < WANDER_ROOM_X + WANDER_ROOM_WIDTH - 1
-        && monster->y > WANDER_ROOM_Y && monster->y < WANDER_ROOM_Y + WANDER_ROOM_HEIGHT - 1;
+    if (monster == NULL) return ANY_ROOM;
     bool is_type_ok = monster->type >= 'A' && monster->type <= 'Z' && strchr(wander_excluded_types, monster->type) == NULL;
-    return is_inside && (get_map_flags(monster->x, monster->y) & TILE_MONSTER) && (monster->flags & MONSTER_RUNNING)
+    bool is_valid = (get_map_flags(monster->x, monster->y) & TILE_MONSTER) && (monster->flags & MONSTER_RUNNING)
         && monster->first_pack_item == NO_ITEM && is_type_ok;
+    if (!is_valid) return ANY_ROOM;
+
+    for (uint8_t room_index = 0; room_index < WANDER_ROOM_COUNT; room_index++) {
+        const struct Room *room = &game.rooms[room_index];
+        if (room->flags & ROOM_PHANTOM) continue;
+        if (monster->x > room->x && monster->x < room->x + room->width - 1
+            && monster->y > room->y && monster->y < room->y + room->height - 1) return room_index;
+    }
+    return ANY_ROOM;
+}
+
+// WANDER_TEST_MONSTERS vándorló egymás után, mindegyik kikerül a következő előtt; a próbaszobáik bitmaszkja (a 0. szoba az 1-es bit),
+// vagy 0, ha valamelyik nem jött létre, vagy hibás
+static uint8_t get_wanderer_rooms(void)
+{
+    uint8_t rooms = 0;
+    for (uint8_t wanderer = 0; wanderer < WANDER_TEST_MONSTERS; wanderer++) {
+        struct Monster *monster = create_test_wanderer();
+        uint8_t room_index = get_wanderer_room(monster);
+        if (room_index == ANY_ROOM) return 0;
+        rooms |= 1 << room_index;
+        remove_monster(monster);
+    }
+    return rooms;
+}
+
+// lejárt időzítővel a démon körei a sikeres dobásig (legfeljebb WANDER_TEST_TURNS_MAX kör): igaz, ha közben nem jött vándorló, és az
+// időzítő a dobás után újraindult
+static bool is_restarted_without_wanderer(void)
+{
+    uint8_t count = game.monster_count;
+    game.wander_timer = 0;
+    game.wander_check_tick = 0;
+    for (uint16_t turn = 0; turn < WANDER_TEST_TURNS_MAX; turn++) {
+        run_wandering_monster_daemon();
+        if (game.monster_count != count) return false;
+        if (game.wander_timer > 0) return true;
+    }
+    return false;
 }
 
 int test_wander_start(uint16_t i)
@@ -755,18 +819,10 @@ int test_wander_full(uint16_t i)
     }
 
     // betelt táblánál nem jön vándorló, de az időzítő a sikeres dobás után ugyanúgy újraindul
-    game.wander_timer = 0;
-    game.wander_check_tick = 0;
-    bool is_restarted = false;
-    bool ok = true;
-    for (uint16_t turn = 0; turn < WANDER_TEST_TURNS_MAX && !is_restarted; turn++) {
-        run_wandering_monster_daemon();
-        is_restarted = game.wander_timer > 0;
-        ok = ok && game.monster_count == MAX_MONSTERS;
-    }
+    bool ok = is_restarted_without_wanderer();
 
     clear_wander_scene();
-    return ok && is_restarted;
+    return ok;
 }
 
 int test_wander_monster(uint16_t i)
@@ -778,7 +834,7 @@ int test_wander_monster(uint16_t i)
             game.dungeon_level = WANDER_TEST_DEPTH;
         }
         struct Monster *monster = create_test_wanderer();
-        ok = ok && is_wanderer_valid(monster);
+        ok = ok && get_wanderer_room(monster) == 0;
         // szörnyérzékelés nélkül nem rajzolódik ki
         ok = ok && monster != NULL && get_seen_character(monster->x, monster->y) == ' ';
         // a kivétel kirajzolja az alatta lévő jelet: a következő vándorló előtt a látott térkép újra üres
@@ -798,7 +854,7 @@ int test_wander_detection(uint16_t i)
     put_wander_scene();
     game.timers[TIMER_MONSTER_DETECTION] = WANDER_TEST_DETECTION;
     struct Monster *monster = create_test_wanderer();
-    bool ok = is_wanderer_valid(monster) && get_seen_character(monster->x, monster->y) == monster->type + INVERSE_OFFSET;
+    bool ok = get_wanderer_room(monster) == 0 && get_seen_character(monster->x, monster->y) == monster->type + INVERSE_OFFSET;
     if (monster != NULL) {
         remove_monster(monster);
     }
@@ -806,11 +862,74 @@ int test_wander_detection(uint16_t i)
 
     game.timers[TIMER_HALLUCINATION] = WANDER_TEST_HALLUCINATION;
     monster = create_test_wanderer();
-    ok = ok && is_wanderer_valid(monster);
+    ok = ok && get_wanderer_room(monster) == 0;
     if (ok) {
         uint8_t character = get_seen_character(monster->x, monster->y);
         ok = character >= 'A' + INVERSE_OFFSET && character <= 'Z' + INVERSE_OFFSET;
     }
+
+    clear_wander_scene();
+    return ok;
+}
+
+int test_wander_player_room(uint16_t i)
+{
+    // a játékos szobájában nem jön vándorló, a másik szobában igen
+    put_wander_scene();
+    put_wander_room(1, 0);
+    game.player.x = WANDER_ROOM_X + 1;
+    game.player.y = WANDER_ROOM_Y + 1;
+    game.player.room = get_room_at(game.player.x, game.player.y);
+    bool ok = get_wanderer_rooms() == 1 << 1;
+
+    // az ajtaján állva is az ő szobája
+    set_map_character(WANDER_ROOM_X, WANDER_ROOM_Y + 2, CHAR_DOOR);
+    game.player.x = WANDER_ROOM_X;
+    game.player.y = WANDER_ROOM_Y + 2;
+    game.player.room = get_room_at(game.player.x, game.player.y);
+    ok = ok && game.player.room == 0 && get_wanderer_rooms() == 1 << 1;
+
+    // folyosón állva mindkét szobában jöhet
+    game.player.x = HUNGER_PLAYER_X;
+    game.player.y = HUNGER_PLAYER_Y;
+    game.player.room = get_room_at(game.player.x, game.player.y);
+    ok = ok && get_wanderer_rooms() == ((1 << 0) | (1 << 1));
+
+    clear_wander_scene();
+    return ok;
+}
+
+int test_wander_maze(uint16_t i)
+{
+    // folyosón állva a játékos folyosórendszeréhez tartozó labirintusban (1.) nem jön vándorló, a szobában és a másik labirintusban igen
+    put_wander_scene();
+    put_wander_room(1, HUNGER_PASSAGE_NUMBER);
+    put_wander_room(2, HUNGER_PASSAGE_NUMBER + 1);
+    bool ok = get_wanderer_rooms() == ((1 << 0) | (1 << 2));
+
+    // a 2. labirintusban állva az marad ki
+    game.player.x = WANDER_ROOM_X + 2 * WANDER_ROOM_SPACING + 1;
+    game.player.y = WANDER_ROOM_Y + 1;
+    game.player.room = get_room_at(game.player.x, game.player.y);
+    ok = ok && get_wanderer_rooms() == ((1 << 0) | (1 << 1));
+
+    clear_wander_scene();
+    return ok;
+}
+
+int test_wander_no_space(uint16_t i)
+{
+    // ha a játékos szobáján kívül nincs szoba, nem jön vándorló, és az időzítő ugyanúgy újraindul (J48)
+    put_wander_scene();
+    game.player.x = WANDER_ROOM_X + 1;
+    game.player.y = WANDER_ROOM_Y + 1;
+    game.player.room = get_room_at(game.player.x, game.player.y);
+    bool ok = is_restarted_without_wanderer() && game.monster_count == 0;
+
+    // folyosón állva ugyanígy, ha az egyetlen szoba az ő folyosórendszerének labirintusa
+    put_wander_scene();
+    put_wander_room(0, HUNGER_PASSAGE_NUMBER);
+    ok = ok && is_restarted_without_wanderer() && game.monster_count == 0;
 
     clear_wander_scene();
     return ok;

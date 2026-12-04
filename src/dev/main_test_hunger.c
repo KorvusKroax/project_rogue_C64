@@ -29,6 +29,9 @@ static const struct DevTest hunger_tests[] = {
     { "WANDER-FULL", test_wander_full, 1 },
     { "WANDER-MONSTER", test_wander_monster, 1 },
     { "WANDER-DETECTION", test_wander_detection, 1 },
+    { "WANDER-PLAYER-ROOM", test_wander_player_room, 1 },
+    { "WANDER-MAZE", test_wander_maze, 1 },
+    { "WANDER-NO-SPACE", test_wander_no_space, 1 },
 };
 
 int main(void)
