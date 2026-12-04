@@ -19,10 +19,6 @@
 #include "timers.h"
 #include "view.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a spread(n) legnagyobb értéke; az időzítők 16 bitesek
 #define SPREAD_MAX(n)  ((n) - (n) / 20 + (n) / 10 - 1)
 
@@ -270,5 +266,3 @@ void quaff_potion(uint8_t index)
     identify_drunk_potion(which);
     ask_type_name(ITEM_TYPE_POTION, which);
 }
-
-#pragma optimize(pop)

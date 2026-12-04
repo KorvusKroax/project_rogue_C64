@@ -16,10 +16,6 @@
 #include "traps.h"
 #include "view.h"
 
-// méretre fordítva, a hely miatt: a kör és a szintgenerálás idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a look_around előző hívásakor a játékos helye és szobája: ha azóta elmozdult, ott törlődik a lámpafény
 static uint8_t previous_x;
 static uint8_t previous_y;
@@ -387,5 +383,3 @@ uint8_t calculate_character_left_behind(void)
     }
     return character;
 }
-
-#pragma optimize(pop)

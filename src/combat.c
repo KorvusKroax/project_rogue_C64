@@ -23,10 +23,6 @@
 #include "timers.h"
 #include "view.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 #if MONSTER_STRENGTH > STRENGTH_MAX
     #error "a szörnyek ereje nagyobb a legnagyobb erőnél"
 #endif
@@ -878,5 +874,3 @@ bool throw_item(uint8_t index, int8_t step_x, int8_t step_y)
     drop_item_near(missile_index, x, y, true);
     return true;
 }
-
-#pragma optimize(pop)

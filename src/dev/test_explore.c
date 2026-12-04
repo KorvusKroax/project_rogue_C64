@@ -49,16 +49,21 @@ static bool is_test_interesting(int8_t step_x, int8_t step_y)
     return is_something_interesting_beside(BASE_X + 2, BASE_Y + 2, step_x, step_y);
 }
 
-// a (2, 2) mezőről step_x, step_y irányba futva befordul-e, és ha igen, az új irány expected_x, expected_y-e
+// a (2, 2) mezőről step_x, step_y irányba futva befordul-e, és ha igen, az új irány expected_x, expected_y-e;
+// a paraméter címe nem adható át, ezért a helyi másolatoké megy (README, Oscar64-hibák, 15.)
 static bool is_test_turn(int8_t step_x, int8_t step_y, int8_t expected_x, int8_t expected_y)
 {
-    if (!find_passage_turn(BASE_X + 2, BASE_Y + 2, &step_x, &step_y)) return false;
-    return step_x == expected_x && step_y == expected_y;
+    int8_t turn_x = step_x;
+    int8_t turn_y = step_y;
+    if (!find_passage_turn(BASE_X + 2, BASE_Y + 2, &turn_x, &turn_y)) return false;
+    return turn_x == expected_x && turn_y == expected_y;
 }
 
 static bool is_test_turn_found(int8_t step_x, int8_t step_y)
 {
-    return find_passage_turn(BASE_X + 2, BASE_Y + 2, &step_x, &step_y);
+    int8_t turn_x = step_x;
+    int8_t turn_y = step_y;
+    return find_passage_turn(BASE_X + 2, BASE_Y + 2, &turn_x, &turn_y);
 }
 
 // a (0, 0)..(4, 4) terület padló, a játékos (2, 2) mezője körül

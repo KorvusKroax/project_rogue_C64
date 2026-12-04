@@ -17,10 +17,6 @@
 #include "state.h"
 #include "texts.h"
 
-// ritkán futó kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a csapóajtó kérése: a finish_trapdoor_fall teljesíti, még ugyanabban az akcióban
 static bool is_trapdoor_fall_requested;
 
@@ -153,5 +149,3 @@ void report_trap_at(uint8_t x, uint8_t y)
     }
     message_format(text_you_have_found, name, NULL, 0);
 }
-
-#pragma optimize(pop)

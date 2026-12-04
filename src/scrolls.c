@@ -22,10 +22,6 @@
 #include "timers.h"
 #include "view.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a cselekvésképtelenség számlálója 8 bites
 #if SLEEP_TURNS_MIN + SLEEP_TURNS_RANGE - 1 > 0xff
     #error "az alvás ideje nem fér a 8 bites számlálóba"
@@ -364,5 +360,3 @@ void read_scroll(uint8_t index)
     look_around(true);
     ask_type_name(ITEM_TYPE_SCROLL, which);
 }
-
-#pragma optimize(pop)

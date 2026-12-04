@@ -8,10 +8,6 @@
 #include "state.h"
 #include "view.h"
 
-// ritkán futó kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a most mutatott fél első oszlopa, és hány jel esett bele
 static uint8_t half_first_x;
 static uint8_t half_mark_count;
@@ -52,5 +48,3 @@ void show_detection_screen(void (*draw_marks)(void), const char *text)
 
     close_temporary_window();
 }
-
-#pragma optimize(pop)

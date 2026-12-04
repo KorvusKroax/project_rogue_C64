@@ -15,10 +15,6 @@
 #include "texts.h"
 #include "view.h"
 
-// méretre fordítva: a körönkénti ketyegés csak hét számláló, a lejárat és a hosszabbítás ritka; itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 const char *choose_hallucinated_text(const char *normal_text, const char *hallucinated_text)
 {
     return game.timers[TIMER_HALLUCINATION] > 0 ? hallucinated_text : normal_text;
@@ -119,5 +115,3 @@ void end_timer_early(uint8_t timer)
     game.timers[timer] = 0;
     end_timed_effect(timer);
 }
-
-#pragma optimize(pop)

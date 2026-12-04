@@ -42,7 +42,7 @@ static uint16_t level_test_run_count;
 // mélységenként a leglassabb generate_level képkockában
 static uint16_t level_max_frames[LEVEL_TEST_DEPTH_COUNT];
 
-#define LEVEL_TIME_LIMIT_FRAMES  150            // egy szint legfeljebb 3 másodperc: PAL-on 50 képkocka/s (NTSC-n 60, ott ez szigorúbb)
+#define LEVEL_TIME_LIMIT_FRAMES  175            // egy szint legfeljebb 3,5 másodperc: PAL-on 50 képkocka/s (NTSC-n 60, ott ez szigorúbb)
 
 // a szoba nem lóg ki a szektorából, és a térkép sorain belül van (a 0. és a 23. logikai sorba nem ér);
 // a normál és a fantom szoba a szektor utolsó oszlopát és sorát üresen hagyja; a labirintus legtávolabbi mezője

@@ -19,10 +19,6 @@
 #include "traps.h"
 #include "view.h"
 
-// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a futás állapota: fut-e, merre, óvatos (CTRL) futás-e, és lépett-e már
 static bool is_run_active;
 static int8_t run_step_x;
@@ -333,5 +329,3 @@ void teleport_player(void)
     stop_running_and_repeating();
     flush_key_buffer();
 }
-
-#pragma optimize(pop)

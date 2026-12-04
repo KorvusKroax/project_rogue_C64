@@ -19,10 +19,6 @@
 #include "timers.h"
 #include "view.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 #define MEDUSA_GAZE_DISTANCE_SQUARED  3         // sötétben ennél közelebbről, azaz a szomszédos mezőről néz (LAMPDIST, default: 3)
 
 const struct MonsterType monster_types[MONSTER_TYPE_COUNT] = {
@@ -376,5 +372,3 @@ uint8_t choose_monster_destination(const struct Monster *monster)
     }
     return DESTINATION_PLAYER;
 }
-
-#pragma optimize(pop)

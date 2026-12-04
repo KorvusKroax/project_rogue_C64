@@ -18,10 +18,6 @@
     #error "a képernyő nem tölthető negyedenként 8 bites indexszel"
 #endif
 
-// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 static uint8_t cursor_x, cursor_y;
 
 void screen_init(void)
@@ -158,5 +154,3 @@ void clear_to_row_end(void)
         put_screen_character(x, cursor_y, ' ');
     }
 }
-
-#pragma optimize(pop)

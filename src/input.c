@@ -9,10 +9,6 @@
 #include "pack.h"
 #include "texts.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 #define INPUT_CURSOR (' ' + INVERSE_OFFSET)    // inverz szóköz
 
 static uint8_t field_x;
@@ -142,5 +138,3 @@ uint8_t ask_pack_item(const char *purpose, uint8_t filter)
         message_format(text_not_valid_item, name, NULL, 0);
     }
 }
-
-#pragma optimize(pop)

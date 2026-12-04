@@ -5,10 +5,6 @@
 #include "player.h"
 #include "state.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a hunger_state szerint (HUNGER_STATE_): rendben (üres), Hungry, Weak, Faint
 static const char *const hunger_state_words[HUNGER_STATE_COUNT] = { "", "Hungry", "Weak", "Faint" };
 
@@ -40,5 +36,3 @@ void draw_status(void)
     put_int(game.player.experience, 0);
     clear_to_row_end();
 }
-
-#pragma optimize(pop)

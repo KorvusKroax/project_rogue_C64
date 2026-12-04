@@ -27,10 +27,6 @@
     #include "platform/code_under_kernal.h"
 #endif
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // light: mindig azonosítódik; szobában (ajtón állva is, a világos szobában is) a szoba világos lesz, és kirajzolódik (enter_room, a
 // szoba szörnyei felébredhetnek); folyosón és labirintusban, ahol a játékos szobája a folyosórendszer, csak üzenet
 static void light_room(void)
@@ -402,8 +398,6 @@ bool zap_stick(uint8_t index, int8_t step_x, int8_t step_y)
     stick->properties.charges--;
     return true;
 }
-
-#pragma optimize(pop)
 
 #ifdef DEVMODE
     #pragma code(code)

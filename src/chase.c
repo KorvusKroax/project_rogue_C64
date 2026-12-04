@@ -21,10 +21,6 @@
 #include "texts.h"
 #include "view.h"
 
-// méretre fordítva, a hely miatt: a kör idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a mező a játékos körüli 3×3-ban van (a játékos mezője is)
 static bool is_beside_player(uint8_t x, uint8_t y)
 {
@@ -360,5 +356,3 @@ void move_monsters(void)
     }
     acting_monster = NULL;
 }
-
-#pragma optimize(pop)

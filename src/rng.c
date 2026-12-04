@@ -25,10 +25,6 @@ static uint8_t high_byte_product_low[256];
 static uint8_t high_byte_product_high[256];
 #pragma bss(bss)
 
-// méretre fordítva, a hely miatt: a kör és a szintgenerálás idejét főleg a térkép elérői (map.c) adják, azok -O2-vel fordulnak
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 void rng_init(void)
 {
     for (uint16_t i = 0; i < 256; i++) {
@@ -101,5 +97,3 @@ uint16_t roll_xorshift(uint16_t *state, uint16_t n)
     *state = value;
     return value % n;
 }
-
-#pragma optimize(pop)

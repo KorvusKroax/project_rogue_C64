@@ -14,10 +14,6 @@
 #include "state.h"
 #include "texts.h"
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a kezdőfelszerelés fegyvere: a bónuszai, és azonosítva
 static void set_starting_weapon(uint8_t index, int8_t hit_bonus, int8_t damage_bonus)
 {
@@ -292,5 +288,3 @@ void report_worn_rings(void)
     report_item_in_use(game.worn_rings[HAND_LEFT], text_wearing_on_left_hand, text_nothing_on_left_hand);
     report_item_in_use(game.worn_rings[HAND_RIGHT], text_wearing_on_right_hand, text_nothing_on_right_hand);
 }
-
-#pragma optimize(pop)

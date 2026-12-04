@@ -20,10 +20,6 @@
     #include "platform/code_under_kernal.h"
 #endif
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 // a gyűrűk étele körönként, az altípusuk sorrendjében (8.6); a negatív érték -n: 1 / n eséllyel egy egység
 static const int8_t ring_food_uses[RING_SUBTYPE_COUNT] = {
      1,     // protection
@@ -156,8 +152,6 @@ void eat_food(uint8_t index)
         update_experience_level();
     }
 }
-
-#pragma optimize(pop)
 
 #ifdef DEVMODE
     #pragma code(code)

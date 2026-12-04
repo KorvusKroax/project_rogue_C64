@@ -83,10 +83,6 @@ extern void texts_section_start, texts_section_end;
 // a memóriatérképet változtatja (mint az Oscar64 mmap_set-jében)
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 volatile uint8_t frame_count;
 
 // ide mutat a $0314, amelyen át a KERNAL hívja, miután elmentette az A, X és Y regisztert (belapozott KERNAL, lemezművelet közben);
@@ -343,5 +339,3 @@ const char *get_text_from_table(const char *const *table, uint8_t index)
     }
     return text;
 }
-
-#pragma optimize(pop)

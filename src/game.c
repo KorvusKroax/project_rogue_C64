@@ -37,10 +37,6 @@
     #include "dev/dev.h"
 #endif
 
-// nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
-#pragma optimize(push)
-#pragma optimize(size, outline)
-
 #define REPEAT_COUNT_MAX  255
 
 // a számprefixes ismétlés: hányszor jön még a parancs (futás közben nem fogy)
@@ -691,5 +687,3 @@ void run_game(void)
     }
     wait_for_key_and_clear_message();
 }
-
-#pragma optimize(pop)
