@@ -59,6 +59,7 @@ hunger():  // minden körben, alvás/ájulás alatt is
   else:
      food_before = food_left
      food_left -= ring_eat(LEFT) + ring_eat(RIGHT) + 1 - (has_amulet ? 1 : 0)
+     if food_left > STOMACH_SIZE: food_left = STOMACH_SIZE   // a fogyás negatív is lehet (J47)
      if food_left < 150 and food_before >= 150: hungry_state = 2 (WEAK);   "you are starting to feel weak"
      else if food_left < 300 and food_before >= 300: hungry_state = 1 (HUNGRY); "you are starting to get hungry"
   if hungry_state != old_state:
@@ -87,6 +88,8 @@ eat():
   else: "yum, that tasted good"
 ```
 A gyümölcs nem evéskor dől el: az étel tárgy generálásakor 10% eséllyel gyümölcs (`which = 1`), 90% food ration ([8.1](08_targyak.md#81-generálás)). A gyümölcs alapneve „slime-mold” (a `fruit` opcióval átnevezhető).
+
+> **C64-javítás (J47):** a körönkénti fogyás sem viheti az ételt `STOMACH_SIZE` fölé, így a `food_left` legfeljebb 2000. A fogyás negatív is lehet: amulettel és egy slow digestion gyűrűvel (50% eséllyel −1) az étel körönként átlagosan 0,5-tel, két ilyen gyűrűvel 1-gyel nő. *Eredetileg* a határt csak az evés figyelte: az étel így 2000 fölé nőhetett, és ilyenkor az evés 2000-re csökkentette. A C64 16 bites `food_left`-je ráadásul két gyűrűvel kb. 31 000 kör után túlcsordult volna, és a jóllakott játékos a következő körben éhen halt volna.
 
 ## 5.5 Effektív páncél (védekezéskor)
 ```

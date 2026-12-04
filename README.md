@@ -458,7 +458,7 @@ Az issue-k GitHubon vannak, mindegyikben: „Függ” (előfeltételek), „Spec
 | **M11 – Véglegesítés** | [M11-01](https://github.com/KorvusKroax/project_rogue_C64/issues/45) szövegek, képernyők · [M11-02](https://github.com/KorvusKroax/project_rogue_C64/issues/46) robot, invariánsok · [M11-03](https://github.com/KorvusKroax/project_rogue_C64/issues/47) végigjátszás · [M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48) erőforrások, kiadás |
 | **M12 – Opcionális kiegészítések** | [M12-01](https://github.com/KorvusKroax/project_rogue_C64/issues/49) színek · [M12-02](https://github.com/KorvusKroax/project_rogue_C64/issues/50) hangok · [M12-03](https://github.com/KorvusKroax/project_rogue_C64/issues/51) botkormány · [M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52) gyorsabb lemez |
 
-## A javítások (J1–J46) helye
+## A javítások (J1–J47) helye
 | javítás | issue |
 |---|---|
 | J1 a játékos ISRUN-ja | [M05-04](https://github.com/KorvusKroax/project_rogue_C64/issues/25), [M09-02](https://github.com/KorvusKroax/project_rogue_C64/issues/38) |
@@ -506,3 +506,4 @@ Az issue-k GitHubon vannak, mindegyikben: „Függ” (előfeltételek), „Spec
 | J44 a szörnyek köre közben megölt szörny nem cselekszik | [M08-03](https://github.com/KorvusKroax/project_rogue_C64/issues/36) |
 | J45 két csapda egy mezőn | [M09-01](https://github.com/KorvusKroax/project_rogue_C64/issues/37) |
 | J46 fogva tartás és rejtett csapda | [M09-01](https://github.com/KorvusKroax/project_rogue_C64/issues/37) |
+| J47 az étel felső határa a körönkénti fogyásnál is | [M09-02](https://github.com/KorvusKroax/project_rogue_C64/issues/38) |

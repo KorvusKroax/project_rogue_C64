@@ -83,7 +83,7 @@ GameState {
   cur_armor              // a viselt páncél (vagy üres)
   cur_ring[LEFT]         // gyűrű a bal kézen (vagy üres) (8.6)
   cur_ring[RIGHT]        // gyűrű a jobb kézen (vagy üres)
-  food_left              // élelemkészlet: körönként fogy, evéskor nő; 300 alatt Hungry, 150 alatt Weak, 0 alatt ájulás (5.4)
+  food_left              // élelemkészlet: körönként fogy, evéskor nő, legfeljebb STOMACH_SIZE (J47); 300 alatt Hungry, 150 alatt Weak, 0-nál és alatta ájulás (5.4)
   hungry_state           // 0 = rendben, 1 = Hungry, 2 = Weak, 3 = Faint (5.4)
   no_food                // hány szint óta nem generálódott étel; > 3 esetén a következő tárgy étel (8.1)
   regen_counter          // HP-regeneráció számlálója (5.3)
