@@ -427,3 +427,134 @@ int test_eat_taste(uint16_t i)
     clear_hunger_scene();
     return ok;
 }
+
+#define REGENERATION_TEST_HIT_POINTS   200      // a max. HP a regeneráció próbáiban: a gyógyulás nem éri el
+#define REGENERATION_TEST_CYCLES       30       // ennyi gyógyulás a gyors és a gyűrűs regeneráció próbáiban
+#define REGENERATION_TEST_LEVEL        10       // a gyors regeneráció szintje: egy gyógyulás 1..3 HP
+#define REGENERATION_TEST_QUIET_TURNS  10       // a csendes körök száma a nullázás próbái előtt
+
+// a regeneráció próbái előtt: a játékos level szinten, 1 HP-val, csendes körök nélkül
+static void put_regeneration_scene(uint8_t level)
+{
+    put_hunger_scene();
+    game.player.experience_level = level;
+    game.player.max_hit_points = REGENERATION_TEST_HIT_POINTS;
+    game.player.hit_points = 1;
+}
+
+// turns − 1 regeneráció HP nélkül, közben a csendes körök száma körönként nő; a turns-adikban gyógyul (a gyógyulást nem nézi)
+static bool is_quiet_until_healing(uint8_t turns)
+{
+    int16_t hit_points = game.player.hit_points;
+    bool ok = true;
+    for (uint8_t turn = 1; turn < turns; turn++) {
+        regenerate_hit_points();
+        ok = ok && game.player.hit_points == hit_points && game.quiet_turns == turn;
+    }
+    regenerate_hit_points();
+    return ok && game.quiet_turns == 0;
+}
+
+// a lassú regeneráció a level szinten: 21 − 2 · level körönként 1 HP, kétszer egymás után
+static bool is_slow_regeneration(uint8_t level)
+{
+    put_regeneration_scene(level);
+    uint8_t turns = SLOW_REGENERATION_TURNS + 1 - 2 * level;
+    bool ok = is_quiet_until_healing(turns) && game.player.hit_points == 2;
+    return ok && is_quiet_until_healing(turns) && game.player.hit_points == 3;
+}
+
+int test_regeneration_slow(uint16_t i)
+{
+    bool ok = is_slow_regeneration(1) && is_slow_regeneration(FAST_REGENERATION_LEVEL - 1);
+
+    // teli HP-nál a HP nem nő, de a gyógyulás körében a csendes körök száma ugyanúgy 0 lesz
+    put_regeneration_scene(1);
+    game.player.hit_points = REGENERATION_TEST_HIT_POINTS;
+    ok = ok && is_quiet_until_healing(SLOW_REGENERATION_TURNS - 1) && game.player.hit_points == REGENERATION_TEST_HIT_POINTS;
+
+    clear_hunger_scene();
+    return ok;
+}
+
+int test_regeneration_fast(uint16_t i)
+{
+    put_regeneration_scene(REGENERATION_TEST_LEVEL);
+    uint8_t max_gain = REGENERATION_TEST_LEVEL - FAST_REGENERATION_LEVEL + 1;
+    bool is_min_seen = false;
+    bool is_max_seen = false;
+    bool ok = true;
+    for (uint8_t cycle = 0; cycle < REGENERATION_TEST_CYCLES; cycle++) {
+        int16_t hit_points = game.player.hit_points;
+        ok = ok && is_quiet_until_healing(FAST_REGENERATION_TURNS);
+        int16_t gain = game.player.hit_points - hit_points;
+        ok = ok && gain >= 1 && gain <= max_gain;
+        is_min_seen = is_min_seen || gain == 1;
+        is_max_seen = is_max_seen || gain == max_gain;
+    }
+    ok = ok && is_min_seen && is_max_seen;
+
+    // a legalacsonyabb gyors szinten egy gyógyulás mindig 1 HP
+    put_regeneration_scene(FAST_REGENERATION_LEVEL);
+    ok = ok && is_quiet_until_healing(FAST_REGENERATION_TURNS) && game.player.hit_points == 2;
+    ok = ok && is_quiet_until_healing(FAST_REGENERATION_TURNS) && game.player.hit_points == 3;
+
+    clear_hunger_scene();
+    return ok;
+}
+
+int test_regeneration_rings(uint16_t i)
+{
+    // egy gyűrűvel minden körben pontosan 1 HP: a csendes körök száma mindig 0, így az alap-regeneráció elmarad
+    put_regeneration_scene(1);
+    put_test_ring(HAND_LEFT, RING_REGENERATION, 0);
+    bool ok = true;
+    for (uint8_t turn = 1; turn <= REGENERATION_TEST_CYCLES; turn++) {
+        regenerate_hit_points();
+        ok = ok && game.player.hit_points == 1 + turn && game.quiet_turns == 0;
+    }
+
+    // két gyűrűvel 2 HP, legfeljebb a max. HP-ig
+    put_test_ring(HAND_RIGHT, RING_REGENERATION, 0);
+    int16_t hit_points = game.player.hit_points;
+    regenerate_hit_points();
+    ok = ok && game.player.hit_points == hit_points + 2;
+    game.player.hit_points = REGENERATION_TEST_HIT_POINTS - 1;
+    regenerate_hit_points();
+    ok = ok && game.player.hit_points == REGENERATION_TEST_HIT_POINTS && game.quiet_turns == 0;
+    regenerate_hit_points();
+    ok = ok && game.player.hit_points == REGENERATION_TEST_HIT_POINTS;
+
+    clear_hunger_scene();
+    return ok;
+}
+
+int test_regeneration_reset(uint16_t i)
+{
+    // új játéknál 0
+    put_regeneration_scene(1);
+    game.quiet_turns = REGENERATION_TEST_QUIET_TURNS;
+    init_player();
+    bool ok = game.quiet_turns == 0;
+
+    // a szörny és a játékos támadása nullázza; a teli HP-t a troll egy támadása nem viszi el
+    put_regeneration_scene(1);
+    game.player.hit_points = REGENERATION_TEST_HIT_POINTS;
+    struct Monster *monster = get_monster(create_monster(HUNGER_TEST_MONSTER, HUNGER_MONSTER_X, HUNGER_PLAYER_Y));
+    game.quiet_turns = REGENERATION_TEST_QUIET_TURNS;
+    attack_player(monster);
+    ok = ok && game.quiet_turns == 0;
+    game.quiet_turns = REGENERATION_TEST_QUIET_TURNS;
+    attack_monster(monster, NULL);
+    ok = ok && game.quiet_turns == 0;
+
+    // az üres kör (waste_time) is regenerál: 1. szinten a következő kör gyógyít
+    clear_monsters();
+    game.player.hit_points = 1;
+    game.quiet_turns = SLOW_REGENERATION_TURNS - 2;
+    waste_time();
+    ok = ok && game.player.hit_points == 2 && game.quiet_turns == 0;
+
+    clear_hunger_scene();
+    return ok;
+}

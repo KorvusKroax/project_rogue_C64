@@ -57,13 +57,21 @@ bool is_item_in_use(uint8_t index)
            index == game.worn_rings[HAND_LEFT] || index == game.worn_rings[HAND_RIGHT];
 }
 
-bool is_wearing_ring(uint8_t which)
+uint8_t count_worn_rings(uint8_t which)
 {
+    uint8_t count = 0;
     for (uint8_t hand = 0; hand < HAND_COUNT; hand++) {
         uint8_t index = game.worn_rings[hand];
-        if (index != NO_ITEM && get_item(index)->which == which) return true;
+        if (index != NO_ITEM && get_item(index)->which == which) {
+            count++;
+        }
     }
-    return false;
+    return count;
+}
+
+bool is_wearing_ring(uint8_t which)
+{
+    return count_worn_rings(which) != 0;
 }
 
 int8_t calculate_ring_bonus(uint8_t which)

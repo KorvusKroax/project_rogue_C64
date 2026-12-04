@@ -78,9 +78,9 @@ extern const struct DamageSegment weapon_thrown_damage[WEAPON_SUBTYPE_COUNT];
 #define MONSTER_NAME_TEXT_SIZE  18              // "the " + a leghosszabb név (13) + a lezáró nulla
 const char *prepare_monster_name(const struct Monster *monster);
 
-// a játékos megtámadja a szörnyet (fight) közelharcban (missile: NULL) vagy a dobott tárggyal: a futás és az ismétlés megáll,
-// a szörny felébred és üldöz, a támadás dob, és f-harcon kívül kiíródik a hit/miss üzenet (dobásnál „the <fegyver> hits <szörny>”,
-// a nem fegyverénél „you hit <szörny>”, illetve „misses”, „you missed”); találatnál a CANHUH elsül (a szörny összezavarodik,
+// a játékos megtámadja a szörnyet (fight) közelharcban (missile: NULL) vagy a dobott tárggyal: a futás és az ismétlés megáll, a
+// regeneráció számlálója nullázódik, a szörny felébred és üldöz, a támadás dob, és f-harcon kívül kiíródik a hit/miss üzenet
+// (dobásnál „the <fegyver> hits <szörny>”, a nem fegyverénél „you hit <szörny>”, illetve „misses”, „you missed”); találatnál a CANHUH elsül (a szörny összezavarodik,
 // „your hands stop glowing <red>”, és ha nem hal meg, és a játékos nem vak, „<szörny> appears confused”); ha a szörny meghal,
 // kikerül a táblából (a mutató utána a következőre mutat); igaz, ha talált; az álcázott xeroc megtámadása leleplezi („wait! That's
 // a xeroc!”): közelharcban dobás nélkül, a dobott tárgy viszont ettől még eltalálhatja
@@ -114,7 +114,7 @@ void hit_monster_with_monster_bolt(struct Monster *monster, const char *bolt_nam
 // „you have defeated”; ha túléli, felébred és üldöz (runto); ha meghal, kikerül a táblából (a mögötte állók előrecsúsznak)
 void drain_monster(struct Monster *monster, int16_t amount);
 
-// a szörny megtámadja a játékost (attack): az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
+// a szörny megtámadja a játékost (attack): a futás és az ismétlés megáll, a regeneráció számlálója nullázódik; az álcázott xeroc előbb üzenet nélkül leleplezi magát; a támadás dob, és f-harcon
 // kívül kiíródik a hit/miss üzenet (az Ice monsternél nem);
 // találat után jön a különleges hatás, ha a szörnynek van és nincs kikapcsolva (MONSTER_CANCELLED); a Venus flytrap mellé ütése
 // is sebez; a nimfa és a leprechaun a lopással eltűnik: ekkor a szörnytábla eggyel rövidebb, és a mutató a következő szörnyre

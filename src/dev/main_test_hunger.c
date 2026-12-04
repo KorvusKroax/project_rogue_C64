@@ -19,13 +19,17 @@ static const struct DevTest hunger_tests[] = {
     { "EAT-ITEM", test_eat_item, 1 },
     { "EAT-FOOD", test_eat_food, EAT_FOOD_TEST_SEED_COUNT },
     { "EAT-TASTE", test_eat_taste, 1 },
+    { "REGEN-SLOW", test_regeneration_slow, 1 },
+    { "REGEN-FAST", test_regeneration_fast, 1 },
+    { "REGEN-RINGS", test_regeneration_rings, 1 },
+    { "REGEN-RESET", test_regeneration_reset, 1 },
 };
 
 int main(void)
 {
     init_test_program();
 
-    // az üzenetsáv sorait az éhség és az evés üzenetei használják; a teli sáv nem vár szóközre
+    // az üzenetsáv sorait az éhség, az evés és a támadások üzenetei használják; a teli sáv nem vár szóközre
     set_message_more_wait(false);
     set_screen_cursor(0, MESSAGE_ROW + MESSAGE_ROW_COUNT);
     put_text("Hunger tests:");

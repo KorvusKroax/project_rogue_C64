@@ -32,6 +32,7 @@ void init_player(void)
     game.player.experience = 0;
     game.food_left = HUNGERTIME;
     game.hunger_state = HUNGER_STATE_OK;
+    game.quiet_turns = 0;
     game.turns_unable_to_act = 0;
     game.flytrap_grip = 0;
     game.bear_trap_turns = 0;
@@ -94,6 +95,30 @@ void change_strength(int8_t amount)
     if (game.player.strength > game.max_strength) {
         game.max_strength = game.player.strength;
     }
+}
+
+void regenerate_hit_points(void)
+{
+    uint8_t level = game.player.experience_level;
+    int16_t hit_points = game.player.hit_points;
+
+    game.quiet_turns++;
+    if (level < FAST_REGENERATION_LEVEL) {
+        if (game.quiet_turns + 2 * level > SLOW_REGENERATION_TURNS) {
+            hit_points++;
+        }
+    } else if (game.quiet_turns >= FAST_REGENERATION_TURNS) {
+        hit_points += rnd(level - FAST_REGENERATION_LEVEL + 1) + 1;
+    }
+    hit_points += count_worn_rings(RING_REGENERATION);
+
+    if (hit_points == game.player.hit_points) return;
+
+    if (hit_points > game.player.max_hit_points) {
+        hit_points = game.player.max_hit_points;
+    }
+    game.player.hit_points = hit_points;
+    game.quiet_turns = 0;
 }
 
 void update_experience_level(void)

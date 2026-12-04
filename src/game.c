@@ -598,7 +598,7 @@ static void run_after_phase(void)
     move_monsters();
     // a halállal a kör véget ér: utána már semmi nem történik, üzenet sem jön
     if (is_player_dead()) return;
-    // ide jön: a regeneráció
+    regenerate_hit_points();
     digest_food();
     if (is_player_dead()) return;
     tick_timers();

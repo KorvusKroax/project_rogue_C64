@@ -22,6 +22,9 @@ void create_starting_equipment(void);
 // a tárgy használatban van: a kézben tartott tárgy, a viselt páncél vagy egy felhúzott gyűrű
 bool is_item_in_use(uint8_t index);
 
+// hány kézen van which altípusú gyűrű (0, 1 vagy 2): a kezenként ható gyűrűkhöz
+uint8_t count_worn_rings(uint8_t which);
+
 // valamelyik kézen which altípusú gyűrű van (ISWEARING)
 bool is_wearing_ring(uint8_t which);
 

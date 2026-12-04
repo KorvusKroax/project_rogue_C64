@@ -27,6 +27,15 @@
 
 extern const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT];
 
+// a HP-regeneráció üteme (5.3)
+#define FAST_REGENERATION_LEVEL  8      // ettől a szinttől gyorsabb a regeneráció (default: 8)
+#define SLOW_REGENERATION_TURNS  20     // alatta 1 HP, ha a csendes körök + 2 · szint ennél több (default: 20)
+#define FAST_REGENERATION_TURNS  3      // tőle ennyi csendes körönként rnd(szint − FAST_REGENERATION_LEVEL + 1) + 1 HP (default: 3)
+
+#if 2 * (FAST_REGENERATION_LEVEL - 1) >= SLOW_REGENERATION_TURNS
+    #error "a lassú regeneráció a legmagasabb lassú szinten minden körben gyógyítana"
+#endif
+
 void init_player(void);                 // új játékhoz: kezdőértékek, szint 1, tapasztalat és arany 0, kezdő étel, él, nincs időzített hatás, CANHUH és medvecsapda
 
 // a halál oka: a szörny típusa ('A'..'Z'), vagy ha nem szörny okozta, egy DEATH_CAUSE_ kód (a text_death_causes indexe)
@@ -62,6 +71,13 @@ uint8_t calculate_player_strength(void);
 
 // a gyűrűk nélküli erő változása (chg_str): STRENGTH_MIN és STRENGTH_MAX között marad, és ha a legnagyobb eddigi fölé nő, az is nő
 void change_strength(int8_t amount);
+
+// a kör regenerációja (doctor, 5.3): a kör AFTER fázisában, a szörnyek lépése után, az üres körben és cselekvésképtelenül is.
+// A csendes körök száma egyet nő; FAST_REGENERATION_LEVEL alatt 1 HP jár, ha a csendes körök + 2 · szint több SLOW_REGENERATION_TURNS-nél,
+// attól FAST_REGENERATION_TURNS csendes kör után rnd(szint − FAST_REGENERATION_LEVEL + 1) + 1 HP; a regeneration gyűrű kezenként
+// +1 HP minden körben. Ha a HP változott, legfeljebb a max. HP marad, és a csendes körök száma 0, teli HP-nál is (az eredeti a levágás
+// előtt hasonlít); gyűrűvel így az alap-regeneráció elmarad. A számláló a támadásoknál is nullázódik (game.quiet_turns).
+void regenerate_hit_points(void);
 
 // a szint az XP-hez igazodik: ha magasabb jár, a szintkülönbségnyi kocka a max. HP-hoz és a HP-hoz adódik,
 // és „welcome to level <n>”; lejjebb nem visz (check_level)

@@ -121,7 +121,7 @@ static int8_t get_step_sign(int8_t offset)
 
 // a sárkány tüzet okád (6.6): a ki nem kapcsolt sárkány, ha a játékos vele egy vonalban (vízszintesen, függőlegesen vagy átlósan) és
 // BOLT_LENGTH távolságon belül van, 1 / DRAGON_FLAME_CHANCE_DIVISOR eséllyel; a futás, az ismétlés és (ha nem ő a célpont) az f-harc
-// véget ér, utána a láng (fire_bolt, a lángban szörnyek halhatnak meg); igaz, ha okádott: ekkor nem lép
+// véget ér, a regeneráció számlálója nullázódik, utána a láng (fire_bolt, a lángban szörnyek halhatnak meg); igaz, ha okádott: ekkor nem lép
 static bool try_breathing_fire(struct Monster *monster)
 {
     if (monster->type != 'D' || (monster->flags & MONSTER_CANCELLED)) return false;
@@ -133,7 +133,7 @@ static bool try_breathing_fire(struct Monster *monster)
     if (rnd(DRAGON_FLAME_CHANCE_DIVISOR) != 0) return false;
 
     stop_running_and_repeating();
-    // ide jön: a regen-számláló nullázása
+    game.quiet_turns = 0;
     if (is_fighting() && !(monster->flags & MONSTER_TARGET)) {
         stop_fight();
     }

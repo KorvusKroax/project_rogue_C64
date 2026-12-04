@@ -416,12 +416,12 @@ static void report_missile_attack(const char *missile_name, bool did_hit, const 
     }
 }
 
-// a játékos támadásának eleje (fight): a futás és az ismétlés megáll, a szörny felébred és üldöz, az álcázott xeroc lelepleződik
+// a játékos támadásának eleje (fight): a futás és az ismétlés megáll, a regeneráció számlálója nullázódik, a szörny felébred és üldöz, az álcázott xeroc lelepleződik
 // („wait! That's a xeroc!”); igaz, ha lelepleződött
 static bool start_player_attack(struct Monster *monster)
 {
     stop_running_and_repeating();
-    // ide jön: a regen-számláló nullázása
+    game.quiet_turns = 0;
     start_monster_running(monster);
     if (!reveal_xeroc(monster)) return false;
 
@@ -713,7 +713,7 @@ static void apply_special_attack(struct Monster *monster, const char *monster_na
 bool attack_player(struct Monster *monster)
 {
     stop_running_and_repeating();
-    // ide jön: a regen-számláló nullázása
+    game.quiet_turns = 0;
     if (is_fight_active && !(monster->flags & MONSTER_TARGET)) {
         stop_fight();
     }

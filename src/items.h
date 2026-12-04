@@ -102,6 +102,7 @@
 #define RING_AGGRAVATE_MONSTER  6
 #define RING_DEXTERITY          7
 #define RING_INCREASE_DAMAGE    8
+#define RING_REGENERATION       9
 #define RING_SLOW_DIGESTION     10
 #define RING_TELEPORTATION      11
 #define RING_STEALTH            12
