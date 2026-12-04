@@ -1,0 +1,34 @@
+#include "tests.h"
+#include "test_runner.h"
+
+#include "../platform/screen.h"
+#include "../message.h"
+
+#define STARVATION_TEST_SEED_COUNT  20          // ennyi maggal: ha a halál után ájulás jönne, valamelyiknél előjönne
+
+static const struct DevTest hunger_tests[] = {
+    { "HUNGER-NEW-GAME", test_hunger_new_game, 1 },
+    { "HUNGER-LIMITS", test_hunger_limits, 1 },
+    { "HUNGER-STOMACH", test_hunger_stomach, 1 },
+    { "HUNGER-INTERRUPT", test_hunger_interrupt, 1 },
+    { "HUNGER-FAINT", test_hunger_faint, 1 },
+    { "STARVATION", test_starvation, STARVATION_TEST_SEED_COUNT },
+    { "HUNGER-TURN", test_hunger_turn, 1 },
+};
+
+int main(void)
+{
+    init_test_program();
+
+    // az üzenetsáv sorait az éhség üzenetei használják; a teli sáv nem vár szóközre
+    set_message_more_wait(false);
+    set_screen_cursor(0, MESSAGE_ROW + MESSAGE_ROW_COUNT);
+    put_text("Hunger tests:");
+    move_screen_cursor_to_next_row();
+    bool all_ok = run_test_table(hunger_tests, TEST_COUNT(hunger_tests));
+    if (!all_ok) {
+        put_failed_test_names("Test failed: ");
+    }
+
+    end_test_program(all_ok);
+}

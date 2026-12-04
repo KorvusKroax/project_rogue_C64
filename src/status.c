@@ -1,6 +1,7 @@
 #include "status.h"
 
 #include "platform/screen.h"
+#include "hunger.h"
 #include "player.h"
 #include "state.h"
 
@@ -8,8 +9,8 @@
 #pragma optimize(push)
 #pragma optimize(size, outline)
 
-// a hunger_state szerint: 0 rendben (üres), 1 Hungry, 2 Weak, 3 Faint
-static const char *const hunger_state_words[] = { "", "Hungry", "Weak", "Faint" };
+// a hunger_state szerint (HUNGER_STATE_): rendben (üres), Hungry, Weak, Faint
+static const char *const hunger_state_words[HUNGER_STATE_COUNT] = { "", "Hungry", "Weak", "Faint" };
 
 void draw_status(void)
 {

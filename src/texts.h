@@ -152,6 +152,13 @@ extern const char text_slowing_down[];
 extern const char text_less_trippy[];
 extern const char text_cosmic_again[];
 extern const char text_hit_the_ground[];
+// az éhség (hunger.c); utánuk a hallucinált változatuk
+extern const char text_getting_hungry[];
+extern const char text_feeling_weak[];
+extern const char text_faint_from_hunger[];
+extern const char text_getting_munchies[];
+extern const char text_munchies_interfering[];
+extern const char text_munchies_overpower[];
 // a bájitalok hatásai (potions.c); a hallucinált változat a normál után
 extern const char text_huh_what_who[];
 extern const char text_trippy_feeling[];

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "equipment.h"
+#include "hunger.h"
 #include "items.h"
 #include "message.h"
 #include "rng.h"
@@ -33,6 +34,8 @@ void init_player(void)
     game.player.max_hit_points = INITIAL_HIT_POINTS;
     game.player.experience_level = 1;
     game.player.experience = 0;
+    game.food_left = HUNGERTIME;
+    game.hunger_state = HUNGER_STATE_OK;
     game.turns_unable_to_act = 0;
     game.flytrap_grip = 0;
     game.bear_trap_turns = 0;

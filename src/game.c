@@ -11,6 +11,7 @@
 #include "discoveries.h"
 #include "equipment.h"
 #include "explore.h"
+#include "hunger.h"
 #include "input.h"
 #include "item_names.h"
 #include "items.h"
@@ -584,7 +585,11 @@ static void run_before_phase(void)
 static void run_after_phase(void)
 {
     move_monsters();
-    // ide jön: az éhség; az állapotváltása (Hungry, Weak, Faint) a futást, az ismétlést és az f-harcot is megszakítja
+    // a halállal a kör véget ér: utána már semmi nem történik, üzenet sem jön
+    if (is_player_dead()) return;
+    // ide jön: a regeneráció
+    digest_food();
+    if (is_player_dead()) return;
     tick_timers();
 }
 

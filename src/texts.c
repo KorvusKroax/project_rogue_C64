@@ -131,6 +131,12 @@ const char text_slowing_down[] = "you feel yourself slowing down";
 const char text_less_trippy[] = "you feel less trippy now";
 const char text_cosmic_again[] = "far out! Everything is all cosmic again";
 const char text_hit_the_ground[] = "bummer! You've hit the ground";
+const char text_getting_hungry[] = "you are starting to get hungry";
+const char text_feeling_weak[] = "you are starting to feel weak";
+const char text_faint_from_hunger[] = "you feel too weak from lack of food. You faint";
+const char text_getting_munchies[] = "you are getting the munchies";
+const char text_munchies_interfering[] = "the munchies are interfering with your motor capabilities";
+const char text_munchies_overpower[] = "the munchies overpower your motor capabilities. You freak out";
 const char text_huh_what_who[] = "wait, what's going on here. Huh? What? Who?";
 const char text_trippy_feeling[] = "what a trippy feeling!";
 const char text_seems_cosmic[] = "Oh, wow! Everything seems so cosmic!";
@@ -216,7 +222,7 @@ const char *const text_trap_names[TRAP_TYPE_COUNT] = {
 };
 const char text_killed_by[] = "killed by \1\2";
 
-const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt", "an arrow", "a dart" };
+const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt", "an arrow", "a dart", "starvation" };
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

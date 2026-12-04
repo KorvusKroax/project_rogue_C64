@@ -208,7 +208,8 @@ struct GameState {
     uint32_t gold;
     struct Player player;
     uint8_t  max_strength;                      // a legnagyobb elért erő, gyűrűk nélkül
-    uint8_t  hunger_state;                      // 0: rendben, 1: Hungry, 2: Weak, 3: Faint
+    int16_t  food_left;                         // az étel: körönként fogy, legfeljebb STOMACH_SIZE (hunger.h); 0 alatt is fogy, az éhhalálig
+    uint8_t  hunger_state;                      // HUNGER_STATE_ (hunger.h): rendben, Hungry, Weak, Faint
     uint8_t  turns_unable_to_act;               // alvás, ájulás, fagyás: ennyi körig nem cselekedhet a játékos
     uint8_t  flytrap_grip;                      // a Venus flytrap szorítása: ennyit sebez a mellé ütése; ha nagyobb 0-nál, a játékos fogva van
     uint8_t  bear_trap_turns;                   // ennyi lépésig nem szabadul a medvecsapdából: minden lépése csak ezt csökkenti

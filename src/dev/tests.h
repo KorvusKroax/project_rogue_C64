@@ -180,6 +180,13 @@ int test_dart_trap(uint16_t i);                 // a dartcsapda 1d4-et sebez, é
 int test_trap_armor(uint16_t i);                // a nyíl- és a dartcsapda találati aránya páncél nélkül és plate mailben a képletből várt (J10): a páncél ritkábban engedi a találatot
 int test_trap_identify(uint16_t i);             // a ^ parancs: a látható csapda neve típusonként, a rajta álló szörny nem takarja el; rejtett csapdánál (az rejtve marad), csapda nélkül és a térképen kívül „no trap there”; hallucinálva mindig egy csapda neve, véletlenszerűen
 int test_trap_search(uint16_t i);               // a keresés: a rejtett csapda előkerül, a típusa marad, „you found <a csapda neve>”, típusonként, és a futás véget ér; addig nincs üzenet; hallucinálva mindig egy csapda neve, véletlenszerűen
+int test_hunger_new_game(uint16_t i);           // új játéknál az étel HUNGERTIME, az éhség-állapot rendben
+int test_hunger_limits(uint16_t i);             // körönként egy egység fogy; a 300 alá fogyva Hungry, a 150 alá Weak, az üzenetükkel, hallucinálva a hallucinált változattal; köztük nincs üzenet, 0-nál is Weak; az éhség nem teszi cselekvésképtelenné a játékost (J1)
+int test_hunger_stomach(uint16_t i);            // a fogyás után legfeljebb STOMACH_SIZE marad (J47)
+int test_hunger_interrupt(uint16_t i);          // az éhség-állapot változása megszakítja a futást és az f-harcot (a célpont jelölése is törlődik), a változatlan állapot nem
+int test_hunger_faint(uint16_t i);              // 0-nál a cselekvőképes játékos 1 / FAINT_CHANCE_DIVISOR körüli eséllyel elájul FAINT_TURNS_MIN.. körre, Faint, az üzenetével, hallucinálva a hallucinált változattal; az étel akkor is egy egységgel fogy; ájultan nem ájul el újra; csak az első ájulás szakítja meg a futást
+int test_starvation(uint16_t i);                // a -STARVATION_TIME-ról még egy egység fogy, mélyebbről éhhalál (a halál oka starvation), utána nincs ájulás
+int test_hunger_turn(uint16_t i);               // az üres kör (waste_time) is fogyaszt; az éhhalállal a kör véget ér, az időzítők már nem lépnek
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)
