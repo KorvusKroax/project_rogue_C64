@@ -1,18 +1,24 @@
 #include "hunger.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "combat.h"
 #include "game.h"
 #include "items.h"
 #include "message.h"
+#include "num.h"
 #include "pack.h"
 #include "player.h"
 #include "rng.h"
 #include "state.h"
 #include "texts.h"
 #include "timers.h"
+
+#ifdef DEVMODE
+    #include "platform/code_under_kernal.h"
+#endif
 
 // nem időkritikus kód: méretre fordítva, itt a hely fontosabb a sebességnél
 #pragma optimize(push)
@@ -102,4 +108,57 @@ void digest_food(void)
     }
 }
 
+// a fejlesztői buildben (és a tesztprogramokban) innen a fájl végéig a kód a KERNAL ROM alatt van, mert a fő régióban nem fér el;
+// lemezműveletet nem hív
+#ifdef DEVMODE
+    #pragma code(code_under_kernal)
+#endif
+
+void eat_food(uint8_t index)
+{
+    const struct Item *item = get_item(index);
+    if (item->type != ITEM_TYPE_FOOD) {
+        message(text_inedible);
+        return;
+    }
+
+    // az altípus a darab elfogyása előtt: az utolsó darab rekordja felszabadul
+    uint8_t which = item->which;
+    use_up_pack_item(index);
+
+    if (game.food_left < 0) {
+        game.food_left = 0;
+    }
+    game.food_left += EAT_FOOD_MIN + rnd(EAT_FOOD_RANGE);
+    if (game.food_left > STOMACH_SIZE) {
+        game.food_left = STOMACH_SIZE;
+    }
+    game.hunger_state = HUNGER_STATE_OK;
+
+    // a gyümölcs dicsérete, vagy az ételadag íze, a szavával
+    const char *text = text_yummy_fruit;
+    const char *word = text_fruit_name;
+    bool is_awful = false;
+    if (which != FOOD_FRUIT) {
+        is_awful = rnd(100) > AWFUL_TASTE_LIMIT;
+        if (is_awful) {
+            text = text_food_tastes_awful;
+            word = choose_hallucinated_text(text_yuk, text_bummer);
+        } else {
+            text = text_food_tasted_good;
+            word = choose_hallucinated_text(text_yum, text_oh_wow);
+        }
+    }
+    message_format(text, word, NULL, 0);
+    // a rossz íz +1 XP-je; a szintlépés üzenete az íz után
+    if (is_awful) {
+        game.player.experience = capped_add(game.player.experience, 1);
+        update_experience_level();
+    }
+}
+
 #pragma optimize(pop)
+
+#ifdef DEVMODE
+    #pragma code(code)
+#endif

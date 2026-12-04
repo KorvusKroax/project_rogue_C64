@@ -5,6 +5,7 @@
 #include "../message.h"
 
 #define STARVATION_TEST_SEED_COUNT  20          // ennyi maggal: ha a halál után ájulás jönne, valamelyiknél előjönne
+#define EAT_FOOD_TEST_SEED_COUNT    20          // ennyi maggal: az evés étele a tartományán belül változik
 
 static const struct DevTest hunger_tests[] = {
     { "HUNGER-NEW-GAME", test_hunger_new_game, 1 },
@@ -15,13 +16,16 @@ static const struct DevTest hunger_tests[] = {
     { "HUNGER-FAINT", test_hunger_faint, 1 },
     { "STARVATION", test_starvation, STARVATION_TEST_SEED_COUNT },
     { "HUNGER-TURN", test_hunger_turn, 1 },
+    { "EAT-ITEM", test_eat_item, 1 },
+    { "EAT-FOOD", test_eat_food, EAT_FOOD_TEST_SEED_COUNT },
+    { "EAT-TASTE", test_eat_taste, 1 },
 };
 
 int main(void)
 {
     init_test_program();
 
-    // az üzenetsáv sorait az éhség üzenetei használják; a teli sáv nem vár szóközre
+    // az üzenetsáv sorait az éhség és az evés üzenetei használják; a teli sáv nem vár szóközre
     set_message_more_wait(false);
     set_screen_cursor(0, MESSAGE_ROW + MESSAGE_ROW_COUNT);
     put_text("Hunger tests:");

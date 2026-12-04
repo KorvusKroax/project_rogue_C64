@@ -280,6 +280,8 @@ bool is_item_in_filter(const struct Item *item, uint8_t filter)
             return item->type == ITEM_TYPE_RING;
         case PACK_FILTER_STICK:
             return item->type == ITEM_TYPE_STICK;
+        case PACK_FILTER_FOOD:
+            return item->type == ITEM_TYPE_FOOD;
         default:
             return true;
     }

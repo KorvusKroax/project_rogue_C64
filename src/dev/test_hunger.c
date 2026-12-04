@@ -295,3 +295,135 @@ int test_hunger_turn(uint16_t i)
     clear_hunger_scene();
     return ok;
 }
+
+#define EAT_TEST_STACK_COUNT  3                 // a kézben tartott ételköteg darabszáma
+#define EAT_TEST_TRIES        100               // ennyi ételadagon belül a rossz és a jó íz is előfordul (rögzített maggal)
+
+static uint8_t add_food_to_pack(uint8_t which)
+{
+    return add_item_to_pack(create_item(ITEM_TYPE_FOOD, which));
+}
+
+int test_eat_item(uint16_t i)
+{
+    put_hunger_scene();
+    uint8_t potion = add_item_to_pack(create_item(ITEM_TYPE_POTION, POTION_RESTORE_STRENGTH));
+
+    // a `*` lista csak az ételeket mutatja
+    bool ok = !show_pack_list(PACK_FILTER_FOOD) && does_message_bar_start_with("You don't have anything appropriate.");
+
+    // a nem étel a csomagban marad, és az étel sem változik
+    game.food_left = HUNGRY_FOOD_LIMIT;
+    game.hunger_state = HUNGER_STATE_HUNGRY;
+    message_clear();
+    eat_food(potion);
+    ok = ok && is_message_bar_text("Ugh, you would get ill if you ate that.") && is_item_in_pack(potion) && get_item(potion)->count == 1;
+    ok = ok && game.food_left == HUNGRY_FOOD_LIMIT && game.hunger_state == HUNGER_STATE_HUNGRY;
+
+    uint8_t food = NO_ITEM;
+    for (uint8_t count = 0; count < EAT_TEST_STACK_COUNT; count++) {
+        food = add_food_to_pack(FOOD_RATION);
+    }
+    message_clear();
+    ok = ok && show_pack_list(PACK_FILTER_FOOD) && does_message_bar_start_with("b) ");
+
+    // a kötegből egy darab fogy, és a kéz akkor is kiürül, ha a kötegből marad
+    game.wielded_item = food;
+    uint8_t item_count = game.item_count;
+    eat_food(food);
+    ok = ok && is_item_in_pack(food) && get_item(food)->count == EAT_TEST_STACK_COUNT - 1 && game.wielded_item == NO_ITEM;
+    ok = ok && game.item_count == item_count;
+
+    // az utolsó darab után a tárgy kikerül a csomagból, és a rekordja felszabadul; a kézben tartott utolsó darab után is üres a kéz
+    game.wielded_item = food;
+    for (uint8_t count = 1; count < EAT_TEST_STACK_COUNT; count++) {
+        eat_food(food);
+    }
+    ok = ok && !is_item_in_pack(food) && game.item_count == item_count - 1 && game.wielded_item == NO_ITEM;
+
+    clear_hunger_scene();
+    return ok;
+}
+
+int test_eat_food(uint16_t i)
+{
+    put_hunger_scene();
+    game.seed = HUNGER_TEST_SEED + i;
+
+    // 0 alól 0-ról indul
+    game.food_left = -STARVATION_TIME;
+    game.hunger_state = HUNGER_STATE_FAINT;
+    eat_food(add_food_to_pack(FOOD_RATION));
+    bool ok = game.food_left >= EAT_FOOD_MIN && game.food_left < EAT_FOOD_MIN + EAT_FOOD_RANGE && game.hunger_state == HUNGER_STATE_OK;
+
+    // 0 fölül hozzáadódik
+    game.food_left = WEAK_FOOD_LIMIT;
+    game.hunger_state = HUNGER_STATE_WEAK;
+    eat_food(add_food_to_pack(FOOD_FRUIT));
+    ok = ok && game.food_left >= WEAK_FOOD_LIMIT + EAT_FOOD_MIN && game.food_left < WEAK_FOOD_LIMIT + EAT_FOOD_MIN + EAT_FOOD_RANGE;
+    ok = ok && game.hunger_state == HUNGER_STATE_OK;
+
+    // legfeljebb STOMACH_SIZE
+    game.food_left = STOMACH_SIZE - EAT_FOOD_MIN + 1;
+    game.hunger_state = HUNGER_STATE_HUNGRY;
+    eat_food(add_food_to_pack(FOOD_RATION));
+    ok = ok && game.food_left == STOMACH_SIZE && game.hunger_state == HUNGER_STATE_OK;
+
+    clear_hunger_scene();
+    return ok;
+}
+
+// ételadagok 0 XP-vel, amíg a rossz és a jó íz is előfordul; igaz, ha mindkettő előfordult, és mindig az awful vagy a good szöveg jött,
+// a rossz íz +1 XP-vel, a jó XP nélkül
+static bool are_food_tastes(const char *awful, const char *good)
+{
+    bool is_awful_seen = false;
+    bool is_good_seen = false;
+    bool ok = true;
+    uint8_t tries = 0;
+    while (!(is_awful_seen && is_good_seen) && tries < EAT_TEST_TRIES) {
+        game.player.experience = 0;
+        message_clear();
+        eat_food(add_food_to_pack(FOOD_RATION));
+        if (is_message_bar_text(awful)) {
+            is_awful_seen = true;
+            ok = ok && game.player.experience == 1;
+        } else {
+            is_good_seen = true;
+            ok = ok && is_message_bar_text(good) && game.player.experience == 0;
+        }
+        tries++;
+    }
+    return ok && is_awful_seen && is_good_seen;
+}
+
+int test_eat_taste(uint16_t i)
+{
+    put_hunger_scene();
+
+    // a gyümölcs dicsérete XP nélkül, hallucinálva is ugyanaz
+    message_clear();
+    eat_food(add_food_to_pack(FOOD_FRUIT));
+    bool ok = is_message_bar_text("My, that was a yummy slime-mold.") && game.player.experience == 0;
+    ok = ok && are_food_tastes("Yuk, this food tastes awful.", "Yum, that tasted good.");
+
+    game.timers[TIMER_HALLUCINATION] = HUNGER_TEST_HALLUCINATION;
+    message_clear();
+    eat_food(add_food_to_pack(FOOD_FRUIT));
+    ok = ok && is_message_bar_text("My, that was a yummy slime-mold.") && game.player.experience == 0;
+    ok = ok && are_food_tastes("Bummer, this food tastes awful.", "Oh, wow, that tasted good.");
+    game.timers[TIMER_HALLUCINATION] = 0;
+
+    // a rossz íz XP-je szintet léptethet, az üzenete az íz után
+    uint8_t tries = 0;
+    do {
+        game.player.experience = experience_thresholds[0] - 1;
+        message_clear();
+        eat_food(add_food_to_pack(FOOD_RATION));
+        tries++;
+    } while (game.player.experience_level == 1 && tries < EAT_TEST_TRIES);
+    ok = ok && game.player.experience_level == 2 && is_message_bar_text("Yuk, this food tastes awful. Welcome to level 2.");
+
+    clear_hunger_scene();
+    return ok;
+}

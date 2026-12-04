@@ -188,6 +188,9 @@ int test_hunger_interrupt(uint16_t i);          // az éhség-állapot változá
 int test_hunger_faint(uint16_t i);              // 0-nál a cselekvőképes játékos 1 / FAINT_CHANCE_DIVISOR körüli eséllyel elájul FAINT_TURNS_MIN.. körre, Faint, az üzenetével, hallucinálva a hallucinált változattal; az étel akkor is egy egységgel fogy; ájultan nem ájul el újra; csak az első ájulás szakítja meg a futást
 int test_starvation(uint16_t i);                // a -STARVATION_TIME-ról még egy egység fogy, mélyebbről éhhalál (a halál oka starvation), utána nincs ájulás
 int test_hunger_turn(uint16_t i);               // az üres kör (waste_time) is fogyaszt; az éhhalállal a kör véget ér, az időzítők már nem lépnek
+int test_eat_item(uint16_t i);                  // a `*` lista csak az ételeket mutatja; a nem étel nem fogy el, az étel sem változik; a kötegből egy darab fogy, a kéz akkor is kiürül, ha a kötegből marad; az utolsó darab után a tárgy kikerül
+int test_eat_food(uint16_t i);                  // az evés után az étel EAT_FOOD_MIN.. EAT_FOOD_RANGE-dzsel több, 0 alól 0-ról indulva, legfeljebb STOMACH_SIZE; az éhség-állapot rendben
+int test_eat_taste(uint16_t i);                 // a gyümölcs dicsérete, az ételadag rossz íze +1 XP-vel és jó íze XP nélkül, hallucinálva a hallucinált változattal (a gyümölcsé ugyanaz); a rossz íz után jöhet a szintlépés
 
 #define SCROLL_TITLE_TEST_SEED_COUNT  200       // ennyi seeddel indul új játék a tekercsfeliratok tesztjében
 #define STARTING_EQUIPMENT_TEST_SEED_COUNT  100 // ennyi seeddel készül a kezdőfelszerelés a tesztjében (a nyilak száma véletlen)

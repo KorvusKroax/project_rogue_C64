@@ -92,6 +92,15 @@ extern const char text_item_purpose_quaff[];
 extern const char text_undrinkable[];
 extern const char text_item_purpose_read[];
 extern const char text_unreadable[];
+extern const char text_item_purpose_eat[];
+extern const char text_inedible[];
+extern const char text_yummy_fruit[];               // \1: a gyümölcs neve (text_fruit_name)
+extern const char text_food_tastes_awful[];         // \1: text_yuk, hallucinálva text_bummer
+extern const char text_food_tasted_good[];          // \1: text_yum, hallucinálva text_oh_wow
+extern const char text_yuk[];
+extern const char text_bummer[];
+extern const char text_yum[];
+extern const char text_oh_wow[];
 extern const char text_item_purpose_throw[];
 // a dobott tárgy találata és hibája: \1 a fegyver típusneve, \2 a szörny neve; a nem fegyveré „you hit”, „you missed”, a \1 nélkül
 extern const char text_missile_hits[];

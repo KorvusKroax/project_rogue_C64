@@ -393,6 +393,19 @@ static bool execute_read_command(bool is_repeat)
     return true;
 }
 
+// e: étel megevése (eat_food); igaz, ha időt vitt
+static bool execute_eat_command(bool is_repeat)
+{
+    // az üres csomag és az elfogyott tárgy időbe kerül
+    if (report_missing_command_item(is_repeat)) return true;
+
+    uint8_t index = get_command_item(is_repeat, text_item_purpose_eat, PACK_FILTER_FOOD);
+    if (index == NO_ITEM) return false;
+    // a nem étel is időbe kerül
+    eat_food(index);
+    return true;
+}
+
 // t + irány: a tárgy eldobása (throw_item); az irány előbb, mint az eredetiben, így üres csomagnál is kérdezi; igaz, ha időt vitt
 static bool execute_throw_command(bool is_repeat)
 {
@@ -507,6 +520,8 @@ static bool execute_command(uint8_t code)
             return execute_quaff_command(is_repeat);
         case 'r':
             return execute_read_command(is_repeat);
+        case 'e':
+            return execute_eat_command(is_repeat);
         case 't':
             return execute_throw_command(is_repeat);
         case 'z':
