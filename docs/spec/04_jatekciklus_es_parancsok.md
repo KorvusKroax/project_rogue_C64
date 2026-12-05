@@ -465,7 +465,7 @@ A negatív érték 0-nak számít.
 
 > **C64-eltérés (E8):** a ranglista a `rogue.scr` fájlban van a `device` egységen. Felhasználóazonosító nincs, a „felhasználónként egy bejegyzés” szabály a **név** (pontos egyezés) szerint működik. Fájlzárolás nincs („The score file is very busy…” üzenet sincs).
 
-Halál, kilépés és győzelem után a képernyőmodul `rogue.title` fájljában „[Press return to continue]”, majd a ranglista beolvasása, frissítése, kiírása, és ha az új pontszám bekerült, visszaírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre.
+Halál, kilépés és győzelem után a képernyőmodul `title` fájljában „[Press return to continue]”, majd a ranglista beolvasása, frissítése, kiírása, és ha az új pontszám bekerült, visszaírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre.
 ```
 Top Ten Rogueists:
    Score Name

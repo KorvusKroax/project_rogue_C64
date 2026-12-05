@@ -15,7 +15,7 @@ int main(void)
     platform_init();
     rng_init();
 
-    game.seed = calculate_seed();
+    reset_game_state(calculate_seed());
 
     #ifdef DEVMODE
         #ifdef DEV_SEED
@@ -28,8 +28,10 @@ int main(void)
     screen_clear();
     set_screen_colors(0, 0, 15);
 
-    // ideiglenes: a címképernyő és a játék vége (M10-01, M10-05) elkészültéig a játék közvetlenül indul, és halál után újra
+    // ideiglenes: a címképernyő (M10-05) elkészültéig a játék közvetlenül indul, és halál után újra; a halál képernyője a
+    // játékállapot helyére töltődött, ezért a következő játék nullázott állapottal és új seeddel indul
     while (true) {
         run_game();
+        reset_game_state(calculate_seed());
     }
 }

@@ -196,6 +196,8 @@ struct Exit {
 
 // a játékállapot-blokk: a mentés és a betöltés egyben írja és olvassa (kezdőcím: &game, méret: sizeof(game))
 // csak ide kerülhet perzisztens adat; mutató nem, csak index
+// a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére töltődnek, és induláskor sem
+// nullázódik: új játék előtt a reset_game_state nullázza
 // a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
 #define DUNGEON_LEVEL_MAX  (UINT8_MAX - 1)      // 254
 
@@ -253,7 +255,12 @@ struct GameState {
     uint8_t  seen_map[MAP_ROWS][MAP_COLUMNS];   // a SCREEN réteg, a logikai y sora a [y - MAP_TOP_ROW]; 7. bit = inverz
 };
 
+// kezdőérték nélküli (bss) szakasz a game_state régióban (platform.c): a lemezre nem kerül, és induláskor nem nullázódik
+#pragma section(game_state, 0, , , bss)
+
 extern struct GameState game;
+
+void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot-blokk nullázása, a seed a megadott
 
 // a beállítások bitjei (4.2.5)
 #define OPTION_FOLLOW_PASSAGES  0x01            // futásnál a folyosó kanyarjainak követése

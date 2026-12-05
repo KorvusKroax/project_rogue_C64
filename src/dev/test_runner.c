@@ -27,7 +27,7 @@ void init_test_program(void)
 {
     platform_init();
     rng_init();
-    game.seed = calculate_seed();
+    reset_game_state(calculate_seed());
 
     screen_clear();
     set_screen_cursor(0, 0);

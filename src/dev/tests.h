@@ -4,6 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+// a struct Item miatt: nélküle a prototípusokban egy új, másik struktúratípus jönne létre, és mivel az Oscar64 túlterheli a
+// függvényeket, a hívás rossz változatra mutatna („Cannot assign incompatible types”)
+#include "../state.h"
+
 void run_test_screens(void);        // a tesztképernyők menüje: mindegyik billentyűre indul, ESC-re vissza a menübe; nem tér vissza
 
 // egy önteszt: az i. próbát futtatja, igaz = sikerült
@@ -228,6 +232,11 @@ bool is_message_bar_text(const char *text);
 // (test_text_list.c)
 void save_test_program_screen(void);
 void restore_test_program_screen(void);
+
+// a játék vége (test_endings.c)
+// a death fájl a lemezről a játékállapot-blokk helyére töltődik, a képernyője kirajzolódik, és a hívás után a $01, a raszter-IRQ és a
+// fő régió változói a játékbeliek; utána a játékállapot érvénytelen, a következő tesztnek nulláznia kell (reset_game_state)
+int test_death_module(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

@@ -8,13 +8,17 @@
 #include "disk.h"
 #include "key.h"
 #include "screen.h"
+#include "screen_module.h"
+#include "../state.h"
 #include "../texts.h"
 
 // memóriatérkép
 // $0400-$07FF  az RNG szorzótáblái (rng.c)
 //              – a rng_tables régió, lásd a #pragma region sort
-// $0880-$BFFF  kód, állandó adatok, változók (benne a GameState), verem
+// $0880-       kód, állandó adatok, változók, verem
 //              – a main régió, lásd a #pragma region sort
+// -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai
+//              – a game_state régió és a modul régiói (death), lásd a #pragma region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
 // $C400-$C7FF  pufferek; induláskor előbb a szövegek betöltésének puffere
 //              – a buffers régió, lásd a #pragma region sort
@@ -25,8 +29,21 @@
 //              – az under_kernal régió, lásd a #pragma region sort
 // $FFFA-$FFFF  KERNAL ROM, alatta NMI-, RESET- és IRQ vektorok
 
-#pragma region(main, 0x0880, 0xc000, , , {code, data, bss, heap, stack})
+// a játékállapot-blokk a fő régió fölött, a $C000 alatt; a címe a méretéből adódik, így a fő régió annyival rövidebb, amennyivel
+// a blokk nő
+#define GAME_STATE_REGION_END  0xc000
+#define GAME_STATE_ADDRESS     (GAME_STATE_REGION_END - sizeof(struct GameState))
+
+#pragma region(main, 0x0880, GAME_STATE_ADDRESS, , , {code, data, bss, heap, stack})
 #pragma heapsize(0)
+
+// kezdőérték nélküli (bss) szakasz (state.h): a lemezre nem kerül, és induláskor nem nullázódik (reset_game_state)
+#pragma region(game_state, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , , {game_state})
+
+// a képernyőmodul fájljai (screen_module.h) a játékállapot-blokk helyén, a lemezen külön fájlként (a 2-es overlay); a nevük a
+// régió neve; a load_screen_module tölti be őket; a fordító hibát ad, ha egy fájl nem fér el a blokk helyén
+#pragma region(death, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , 2, {death_code, death_data})
+#pragma overlay(death, 2)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
 #pragma section(rng_tables, 0, , , bss)
@@ -199,6 +216,45 @@ static void show_loading_status(const char *text)
     clear_to_row_end();
 }
 
+// a hiányzó lemez jelzése a LOADING_ROW sorában; szóközre tér vissza
+static void ask_for_game_disk(void)
+{
+    show_loading_status("insert the game disk and press space");
+    while (wait_for_key() != ' ') {}
+}
+
+// a fájl a betöltési címmel kezdődik, ez a játékállapot-blokk eleje; a fájl a régió végéig tarthat; a régió a fő régióban van, ezért
+// a KERNAL közvetlenül a helyére olvassa; igaz, ha a fájl jó címen kezdődött, belefért, és hiba nélkül véget ért
+static bool load_screen_module_file(const char *file_name)
+{
+    bool is_loaded = false;
+
+    if (open_file_for_reading(file_name, get_game_device())) {
+        uint16_t load_address = 0;
+        if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address) && load_address == GAME_STATE_ADDRESS) {
+            read_file((char *)GAME_STATE_ADDRESS, GAME_STATE_REGION_END - GAME_STATE_ADDRESS);
+            is_loaded = is_file_end_reached();
+        }
+        close_file();
+    }
+    return is_loaded;
+}
+
+// betöltés közben nincs állapotjelzés, a képernyő marad (a halálnál a térkép és a halál oka, 10.10); a hiányzó lemez kérdése
+// után a sor üresen marad
+void load_screen_module(const char *file_name)
+{
+    bool has_asked_for_disk = false;
+
+    while (!load_screen_module_file(file_name)) {
+        ask_for_game_disk();
+        has_asked_for_disk = true;
+    }
+    if (has_asked_for_disk) {
+        show_loading_status("");
+    }
+}
+
 void platform_init(void)
 {
     __asm { sei }
@@ -228,8 +284,7 @@ void platform_init(void)
     // ha a fájl nem olvasható be, vagy csak hiányosan (nincs a lemezen, az egység nem válaszol), szóközre újra
     show_loading_status("loading...");
     while (!load_texts()) {
-        show_loading_status("insert the game disk and press space");
-        while (wait_for_key() != ' ') {}
+        ask_for_game_disk();
         show_loading_status("loading...");
     }
     show_loading_status("");

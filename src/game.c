@@ -6,8 +6,10 @@
 
 #include "platform/key.h"
 #include "platform/platform.h"
+#include "platform/screen_module.h"
 #include "chase.h"
 #include "combat.h"
+#include "death_screen.h"
 #include "discoveries.h"
 #include "equipment.h"
 #include "explore.h"
@@ -672,13 +674,16 @@ void run_game(void)
     clear_item_table();
     create_starting_equipment();
     new_level();
+    // az előző játék utolsó üzenete a sávból; a sáv egy sorra áll, és a felszabaduló sorba már az új szint térképe kerül
+    message_clear();
     start_wandering_monster_timer();
 
     while (!is_player_dead()) {
         play_turn();
     }
 
-    // ideiglenes, a játék végéig (M10-01): a halál oka az üzenetsávban, a képernyő a halál pillanatában, és billentyűre vár
+    // ideiglenes, a játék végéig (M10-01): a halál oka az üzenetsávban, a képernyő a halál pillanatában; így látszik a modul
+    // betöltése alatt is (10.10)
     show_map_changes();
     draw_status();
     uint8_t death_cause = get_death_cause();
@@ -687,5 +692,11 @@ void run_game(void)
     } else {
         message_format(text_killed_by, text_monster_article, get_text_from_table(text_monster_names, death_cause - 'A'), 0);
     }
-    wait_for_key_and_clear_message();
+
+    // a betöltés felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az üzenetsáv
+    // törlése is)
+    load_screen_module(DEATH_MODULE_FILE_NAME);
+    show_death_screen();
+    // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
+    wait_for_key();
 }

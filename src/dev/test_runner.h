@@ -13,7 +13,7 @@ struct DevTest {
 
 #define TEST_COUNT(tests)  (sizeof(tests) / sizeof((tests)[0]))
 
-void init_test_program(void);       // a tesztprogram elején: platform, RNG és seed, mint a játékban; üres képernyő, a kurzor a bal felső sarokban
+void init_test_program(void);       // a tesztprogram elején: platform, RNG, nullázott játékállapot és seed, mint a játékban; üres képernyő, a kurzor a bal felső sarokban
 void end_test_program(bool all_ok); // a tesztprogram végén: „Done” az utolsó sorba, az eredmény a VICE-nek (-debugcart: 90 = mind sikerült, 91 = nem), majd megáll; a képernyő marad
 
 // a tesztek egymás után, soronként a név és az eredmény; a többpróbás teszt ESC-re leáll; igaz, ha mind sikerült
