@@ -28,8 +28,9 @@ int main(void)
     screen_clear();
     set_screen_colors(0, 0, 15);
 
-    // ideiglenes: a címképernyő (M10-05) elkészültéig a játék közvetlenül indul, és halál után újra; a halál képernyője a
-    // játékállapot helyére töltődött, ezért a következő játék nullázott állapottal és új seeddel indul
+    // ideiglenes: a ranglista (M10-03) és a címképernyő (M10-05) elkészültéig a játék közvetlenül indul, és a vége (halál,
+    // győzelem, kilépés) után billentyűre újra; a death és a victory a játékállapot helyére töltődött, ezért a következő játék
+    // nullázott állapottal és új seeddel indul
     while (true) {
         run_game();
         reset_game_state(calculate_seed());

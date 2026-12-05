@@ -68,6 +68,7 @@ int test_move_attack(uint16_t i);
 int test_monster_attack(uint16_t i);
 int test_fight_diagonal(uint16_t i);
 int test_fight_detected_target(uint16_t i);     // a nem látott szörny ellen nem indul f-harc („I see no monster there”, idő nélkül), szörnyérzékeléssel igen
+int test_command_state_reset(uint16_t i);       // új játékhoz (reset_command_state) a kamikaze f-harc és a futás leáll, a célpont jelölése törlődik
 int test_fight_hit_limit(uint16_t i);
 int test_fight_other_attack(uint16_t i);
 int test_fight_target_moves(uint16_t i);

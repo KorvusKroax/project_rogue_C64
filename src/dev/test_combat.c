@@ -13,6 +13,7 @@
 #include "../combat.h"
 #include "../equipment.h"
 #include "../explore.h"
+#include "../game.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
@@ -923,6 +924,24 @@ int test_fight_detected_target(uint16_t i)
     game.timers[TIMER_MONSTER_DETECTION] = 0;
 
     message_clear();
+    clear_combat_scene();
+    return ok;
+}
+
+// új játékhoz a kamikaze f-harc és a futás leáll, és a célpont jelölése törlődik
+int test_command_state_reset(uint16_t i)
+{
+    struct Monster *monster = put_combat_scene();
+    monster->hit_points = FIGHT_TEST_HIT_POINTS;
+
+    bool ok = start_fight(FIGHT_STEP_X, FIGHT_STEP_Y, true) && is_fighting();
+    reset_command_state();
+    ok = ok && !is_fighting() && !(monster->flags & MONSTER_TARGET);
+    start_running(FIGHT_STEP_X, FIGHT_STEP_Y, false);
+    ok = ok && is_running();
+    reset_command_state();
+    ok = ok && !is_running();
+
     clear_combat_scene();
     return ok;
 }

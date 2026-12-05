@@ -669,13 +669,21 @@ static void play_turn(void)
     apply_worn_ring_effects();
 }
 
+void reset_command_state(void)
+{
+    stop_running_and_repeating();
+    stop_fight();
+    last_code = 0;
+    last_item_index = NO_ITEM;
+}
+
 void run_game(void)
 {
     init_player();
     init_item_names();
     clear_last_message();
-    last_code = 0;
-    last_item_index = NO_ITEM;
+    // az előző játék futás, ismétlés vagy f-harc közben is véget érhetett (pl. halál az `F` közben)
+    reset_command_state();
     game.dungeon_level = 1;
     game.max_level = 1;
     game.levels_without_food = 0;
