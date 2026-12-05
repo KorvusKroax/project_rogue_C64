@@ -26,7 +26,7 @@ bekapcsolás / betöltés után:
   hardver előkészítése (10.2): memória-konfiguráció, képernyő, karakterkészlet, megszakítás, billentyűzet
   a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
   rogue.cfg beolvasása a lemezről, ha van (4.2.5); hiba esetén csendben az alapértékek
-  a képernyőmodul betöltése (10.10); a címképernyőt, a névbekérést és a seedet a modul kezeli
+  a rogue.title betöltése (képernyőmodul, 10.10); a címképernyőt, a névbekérést és a seedet ez kezeli
   címképernyő:
      Rogue: Exploring the Dungeons of Doom
      (c64 version of rogue 5.4.4)
@@ -43,8 +43,11 @@ bekapcsolás / betöltés után:
      főciklus (4.1)
   R: mentett játék betöltése (4.2.5), utána főciklus
   S: ranglista (4.3), szóközre vissza a címképernyőre
-  O: beállítások (4.2.5), utána vissza a címképernyőre (a modul még a memóriában van)
-játék vége (halál, kilépés, győzelem, mentés) után: a képernyőmodul betöltése, a végkimenetel szerinti képernyő és a ranglista (4.3), majd a címképernyő
+  O: beállítások (4.2.5), utána vissza a címképernyőre (a rogue.title még a memóriában van)
+játék vége után (4.3, 10.10):
+  halál: a rogue.death betöltése, a sírkő; győzelem: a rogue.victory betöltése, a győzelmi képernyő
+  utána a rogue.title betöltése (a sírkő vagy a győzelmi képernyő közben látszik), a ranglista, majd a címképernyő
+  kilépésnél sírkő nélkül, rögtön a rogue.title; mentés után ranglista nélkül, rögtön a címképernyő
 ```
 A forrásban lévő „varázsló” (wizard) mód egy külön fordítási változat hibakereső eszköze, a játék része nem; helyette a fejlesztői mód szolgál ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)), amely csak külön fordítási beállítással kerül a programba.
 

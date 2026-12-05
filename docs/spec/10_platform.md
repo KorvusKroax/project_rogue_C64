@@ -5,12 +5,12 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 ## 10.1 Célgép
 - Commodore 64 vagy 64C, PAL és NTSC; bővítés (REU, gyorstöltő, SuperCPU) nem szükséges, de nem is zavarhat.
 - Lemezegység: 1541 / 1571 / 1581 vagy kompatibilis (SD2IEC, emulátor), 8–11. eszközszám.
-- A program három PRG fájl:
+- A program öt PRG fájl:
   - a `rogue` maga a játék;
   - a `texts` a játék szövegei és a KERNAL alatti kód ([10.2](#102-memória)). A fordító ugyanabban a menetben írja ki, mint a játékot, és a nevét a szövegek régiójának nevéből adja, amely nem tartalmazhat pontot, ezért nincs `rogue.` előtagja;
-  - a `rogue.screens` a képernyőmodul ([10.10](#1010-képernyőmodul)).
+  - a `rogue.title`, a `rogue.death` és a `rogue.victory` a képernyőmodul ([10.10](#1010-képernyőmodul)).
 
-  A játék `LOAD"ROGUE",8,1` (vagy `,8` + `RUN`) után indul, egy BASIC-indítósorral (`SYS`). A szövegeket és a modult a játék tölti be. A kiadás egy lemezkép, amelyen mindhárom fájl rajta van.
+  A játék `LOAD"ROGUE",8,1` (vagy `,8` + `RUN`) után indul, egy BASIC-indítósorral (`SYS`). A szövegeket és a modul fájljait a játék tölti be. A kiadás egy lemezkép, amelyen mind az öt fájl rajta van.
 - A programból nincs kilépés a BASIC-be: a játék vége után a címképernyő jön ([0.1](00_attekintes.md#01-indítás)), a gépet újraindítással lehet elhagyni. Így a kilépéskor semmit nem kell visszaállítani (megszakításvektorok, ROM-lapozás, a BASIC zero page-e).
 - Fejlesztéshez és teszteléshez: VICE (x64sc) emulátor, a kiadás előtt valódi gépen is ki kell próbálni.
 
@@ -121,11 +121,11 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 ## 10.7 Lemezkezelés
 **Rutinok:** a KERNAL szabványos rutinjai (SETLFS, SETNAM, OPEN, CHKIN/CHKOUT, CHRIN/CHROUT, READST, CLRCHN, CLOSE), a `device` opció egységszámával ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)). Játék közben a KERNAL ki van lapozva ([10.2](#102-memória)): a lemezréteg a fájl megnyitása előtt belapozza (`$01 = $36`), a lezárása után kilapozza, sikertelen megnyitás után is, ezért a lezárás ekkor is kell. Közben nem futhat KERNAL alatti kód, és az IRQ a `$0314/$0315` vektoron át jön.
 
-**Fájlok** (a szövegek és a képernyőmodul PRG, a többi SEQ):
+**Fájlok** (a szövegek és a képernyőmodul fájljai PRG, a többi SEQ):
 | fájl | tartalom |
 |---|---|
 | `texts` | a játék szövegei és a KERNAL alatti kód ([10.2](#102-memória)) |
-| `rogue.screens` | képernyőmodul ([10.10](#1010-képernyőmodul)) |
+| `rogue.title`, `rogue.death`, `rogue.victory` | képernyőmodul ([10.10](#1010-képernyőmodul)) |
 | a `file` opció neve (alapból `rogue.sav`) | mentett játék |
 | `rogue.scr` | ranglista (legfeljebb 10 bejegyzés) |
 | `rogue.cfg` | beállítások és a legutóbbi név |
@@ -138,7 +138,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 - **A játék lemeze:** a szövegeket és a képernyőmodult a játék arról az egységről tölti be, amelyről ő maga betöltődött. Ha valamelyik nem tölthető be, mert nincs a lemezen, csonka, vagy az egység nem válaszol, a 0. sorban „insert the game disk and press space” jelenik meg. Szóközre a játék újra próbálkozik, amíg sikerül.
 - **Hiányzó fájlok:** a `rogue.cfg` és a `rogue.scr` hiánya nem hiba: ilyenkor az alapértékek, illetve üres ranglista jön. Mindkettő olyankor olvasódik, amikor a játék lemeze bizonyosan bent van:
   - a `rogue.cfg` induláskor, közvetlenül azután, hogy a játék onnan betöltődött;
-  - a ranglista a modulban, közvetlenül a modul betöltése után.
+  - a ranglista a `rogue.title`-ban, közvetlenül a fájl betöltése után.
 
 **Mentésfájl formátuma:**
 | eltolás | méret | tartalom |
@@ -163,7 +163,7 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (kb. 0,7 KB) a fő régión kívül vannak ([10.2](#102-memória)). Mérve (2026-11-27): az áthelyezésük a szabad helyet a játékban 4 264-ről 5 984, a fejlesztői buildben 0-ról 1 744 bájtra növelte. A fejlesztői buildben a térképírás ellenőrzésének kivétele és a fejlesztői fájlok méretre fordítása ([10.9](#109-fejlesztői-build-és-determinizmus)) után 2 672 bájt szabad. A nem időkritikus játékfájlok méretre fordítása után (lent, a hely tervénél) a játékban 7 416, a fejlesztői buildben 4 048 bájt szabad. Az M7 végén 280 / 208, a szintgenerálás KERNAL alá kerülése után (2026-12-01) 4 048 / 3 344 bájt szabad. Az M08-03 után (2026-12-03) 792 / 1 976, az elhelyezési terv első lépése után 2 040 / 2 480 bájt szabad. Az M09-02 után 248 / 240, a játék teljes `-Os -Oo` fordítása után (2026-12-04) 2 432 / 240 bájt szabad. |
 | kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941 (ebből 2026-12-01 óta 3 817 bájt a KERNAL alatt, [10.2](#102-memória)); 2026-12-03-án, az M08-03 után a fő régióban 36 202, a KERNAL alatt 4 663, az elhelyezési terv első lépése után 34 963, illetve 4 658; a hátralévő részre a becslés kód és szöveg együtt kb. 8,5–11,5 KB (lásd lent, az elhelyezési tervnél), mérföldkövenként mérni kell |
 | szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, a KERNAL alatti kóddal közösen, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. Mérve (2026-11-30, a specből): a még hiányzó, a ROM-ok alá kerülő szövegek tömörítés nélkül kb. 3,6 KB (súgó és jelleírások 0,8 KB, csapdák 0,8 KB, beállítások 0,2 KB, a többi üzenet), tömörítve a mutatókkal együtt kb. 2,4–2,6 KB; így a játék végén a ROM-ok alatt kb. 4,5 KB marad kódra; ebből 2026-12-01 óta 3 817 bájtot a szintgenerálás foglal, kb. 0,6–0,7 KB marad. |
-| képernyőmodul | kb. 3 KB kód és szöveg; a játékállapot-blokk helyére töltődik, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
+| képernyőmodul | három fájl, a legnagyobb (`rogue.title`) kb. 3–4,5 KB kód és szöveg; egyszerre egy töltődik a játékállapot-blokk helyére, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
 | állandó táblák (szörnyek, tárgyak, erő, xp) | kb. 1,5 KB |
 | játékállapot (perzisztens blokk) | kb. 8,5 KB |
 | képernyő + karakterkészlet | 3 KB |
@@ -351,28 +351,48 @@ Tömörítve a nyers méret kb. 65%-a.
 - A cél az eredeti játékszabályok követése, nem az eredeti program dobássorozatának bájtra pontos utánzása: kódváltozás után ugyanaz a seed más játékot adhat.
 
 ## 10.10 Képernyőmodul
-A címképernyő, a győzelmi képernyő, a sírkő és a ranglista egy külön lefordított programban, a `rogue.screens` fájlban van, mert ezekre csak a játékon kívül van szükség. A játék a modult a játékállapot-blokk helyére tölti be ([10.2](#102-memória)). Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön.
+A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három külön lefordított programban van, mert ezekre csak a játékon kívül van szükség. A modul a három fájl közös neve.
 
-- **Mikor töltődik be:**
+| fájl | tartalma | méret (becslés) | betöltés |
+|---|---|---|---|
+| `rogue.title` | címképernyő és menü, a név bekérése, a seed, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
+| `rogue.death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | kb. 1–1,5 KB | kb. 3–4 s |
+| `rogue.victory` | a győzelmi képernyő | kb. 1–1,5 KB | kb. 3–4 s |
+
+A ranglista azért a címképernyőhöz tartozik, mert a menü `S` pontjához úgyis kell. Így a kódja csak egy fájlban van, és a halál- és a győzelmi fájl kicsi marad.
+
+A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-memória)), egyszerre mindig csak egyet. Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön.
+
+- **A játék vége:**
+  - **Halál:** a játék betölti a `rogue.death`-et. Közben a térkép és a halált okozó üzenet látszik. A fájl kirajzolja a sírkövet (`tombstone` opció nélkül a „Killed by…” sort, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és visszatér.
+  - **Győzelem:** az eladási lista után ugyanígy a `rogue.victory` jön a győzelmi képernyővel ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
+  - **Utána a `rogue.title`:** a játék akkor tölti be, amikor a sírkő vagy a győzelmi képernyő már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
+  - **A ranglista:** a `rogue.title` kiírja a „[Press return to continue]”-t, majd beolvassa, frissíti és kiírja a ranglistát.
+  - **Visszaírás:** a ranglista csak akkor íródik vissza a lemezre, ha az új pontszám bekerült (a beszúrás szabályai: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)). Így a kb. 2–4 másodperces írás a játékok többségénél elmarad.
+  - **Kilépés:** nincs sírkő, a játék rögtön a `rogue.title`-t tölti be, a ranglista ugyanígy jön.
+  - **Sikeres mentés:** a ranglista elmarad, a címképernyő következik.
+- **A `rogue.title` máskor is betöltődik:**
   - induláskor;
-  - minden játék vége után (halál, kilépés, győzelem, sikeres mentés);
-  - ha a címképernyő `R` pontja után a betöltés nem sikerül, mert a mentés olvasása a modult felülírhatta.
+  - ha a címképernyő `R` pontja után a betöltés nem sikerül, mert a mentés olvasása a fájlt felülírhatta.
 
-  A címképernyő `O` pontja után a modul még a memóriában van, nem töltődik újra.
-- **Mit csinál:**
-  - Játék vége után a végkimenetel szerint megmutatja a sírkövet (`tombstone` opció nélkül a „Killed by…” sort) vagy a győzelmi képernyőt ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)). Utána jön a „[Press return to continue]”, majd a ranglista beolvasása, frissítése, kiírása és visszaírása. Mentés után ezek elmaradnak.
-  - Utána a címképernyő és a menü következik. `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
-  - A képernyőket a saját szövegeiből rajzolja ki, nem kész képernyőképként, így kicsi marad és gyorsan töltődik. Később grafika is kerülhet bele, például a címképernyőre.
-  - A halálokok nevéhez, a szörnynevekhez is, saját példánya van, mert a ranglista minden bejegyzéséhez kellenek.
-- **Visszatérés a játékba:** a modul visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is. A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi. Ha a hely elfogy ([10.8](#108-erőforrás-keretek), az elhelyezési terv), az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) is a modulba kerül; ehhez a modul a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül.
+  A címképernyő `O` pontja után a fájl még a memóriában van, nem töltődik újra.
+- **A címképernyő:** a menüben `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
+- **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. Később grafika is kerülhet beléjük, például a címképernyőre.
+- **Halálokok:** a `rogue.title`-nak saját példánya van a halálokok nevéből, a szörnynevekkel együtt, mert a ranglista minden bejegyzéséhez kellenek. A `rogue.death` a sírkőhöz a halálok nevét a játéktól kapja, az átadó blokkban.
+- **Visszatérés a játékba:** a `rogue.death` és a `rogue.victory` csak visszatér. A `rogue.title` visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is.
+  - A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi.
+  - Ha a hely elfogy ([10.8](#108-erőforrás-keretek), az elhelyezési terv), az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) is a `rogue.title`-be kerül. Ehhez a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül.
 - **Átadó blokk:** egy rögzített címen lévő kis terület a fő régióban, a játékállapot-blokkon kívül, rögzített mezőkkel.
-  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)).
-  - A modultól a játéknak: a választás és a seed.
+  - A játéktól a modulnak:
+    - a végkimenetel, a pontszám és a szint;
+    - a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés));
+    - a sírkőhöz a halálok neve szövegként (kb. 20 bájt).
+  - A `rogue.title`-tól a játéknak: a választás és a seed.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
-- **Közös szerződés:** a két program külön fordul. Egy közös fejlécfájl rögzíti:
-  - a modul betöltési és indítási címét;
+- **Közös szerződés:** a játék és a modul három fájlja külön fordul. Egy közös fejlécfájl rögzíti:
+  - a három fájl betöltési és indítási címét;
   - az átadó blokk és a beállításblokk címét és elrendezését.
 
-  Ezekre a modul nem írhat: a játék kódja (a KERNAL alatti is, [10.2](#102-memória)), az IRQ-kezelő, a képernyő, a karakterkészlet, a szövegek, az RNG szorzótáblái (mert csak induláskor töltődnek fel) és a két blokk. A `$C400–$C7FF` puffereit használhatja, mert a játék ezekbe olvasás előtt mindig ír, az előző üzenetet (CTRL-P) pedig új játéknál és betöltés után üríti ([10.2](#102-memória)). A modulba saját képernyő-, billentyű- és lemezrutinok fordulnak; a lemezrutinjai is be- és kilapozzák a KERNAL-t, mint a játéké ([10.7](#107-lemezkezelés)). A játék a modul hívása előtt elmenti a fordító által használt zero page-területet, és visszatérés után visszaírja. Ezeket a hibákat a fordító nem jelzi, ezért a modul első elkészültekor külön ki kell próbálni őket.
+  Ezekre a modul nem írhat: a játék kódja (a KERNAL alatti is, [10.2](#102-memória)), az IRQ-kezelő, a képernyő, a karakterkészlet, a szövegek, az RNG szorzótáblái (mert csak induláskor töltődnek fel) és a két blokk. A `$C400–$C7FF` puffereit használhatja, mert a játék ezekbe olvasás előtt mindig ír, az előző üzenetet (CTRL-P) pedig új játéknál és betöltés után üríti ([10.2](#102-memória)). Mindhárom fájlba saját képernyőrutinok fordulnak, a `rogue.title`-ba billentyű- és lemezrutinok is. Ezek a lemezrutinok is be- és kilapozzák a KERNAL-t, mint a játéké ([10.7](#107-lemezkezelés)). A játék a modul hívása előtt elmenti a fordító által használt zero page-területet, és visszatérés után visszaírja. Ezeket a hibákat a fordító nem jelzi, ezért a modul első elkészültekor külön ki kell próbálni őket.
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött. Ha nem sikerül, „insert the game disk and press space” ([10.7](#107-lemezkezelés)).
-- **Későbbi döntés:** az első induláskor a modul a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. Ennek feltétele, hogy a játékállapot-blokk ne legyen induláskor nullázott terület; ugyanez a feltétele az indítókód elhelyezésének is ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.
+- **Későbbi döntés:** az első induláskor a `rogue.title` a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. Ennek feltétele, hogy a játékállapot-blokk ne legyen induláskor nullázott terület; ugyanez a feltétele az indítókód elhelyezésének is ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.
