@@ -232,6 +232,9 @@ const char *const text_trap_names[TRAP_TYPE_COUNT] = {
 
 const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "bolt", "arrow", "dart", "starvation" };
 
+const char text_sale_list_header[] = "   Worth  Item";
+const char text_sale_list_gold[] = "Gold Pieces";
+
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",
     "bat",

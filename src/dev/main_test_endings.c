@@ -8,6 +8,11 @@ static const struct DevTest endings_tests[] = {
     { "END-DEATH MODULE", test_death_module, 1 },
     { "END-TOMBSTONE", test_tombstone, TOMBSTONE_CASE_COUNT },
     { "END-KILLED BY LINE", test_killed_by_line, KILLED_BY_CASE_COUNT },
+    { "END-WIN AT FIRST LEVEL", test_win_at_first_level, 1 },
+    // a victory betöltése után: a következők a modult használják
+    { "END-VICTORY MODULE", test_victory_module, 1 },
+    { "END-ITEM WORTH", test_item_worth, ITEM_WORTH_CASE_COUNT },
+    { "END-SALE LIST", test_sale_list, 1 },
 };
 
 int main(void)

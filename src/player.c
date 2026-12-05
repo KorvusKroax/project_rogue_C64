@@ -20,10 +20,12 @@ const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
 
 // a halál oka; halott játékossal nincs parancsolvasás, így mentés sem, ezért nem a játékállapotban van
 static uint8_t death_cause;
+static bool has_won;
 
 void init_player(void)
 {
     death_cause = NO_DEATH_CAUSE;
+    has_won = false;
     game.player.strength = INITIAL_STRENGTH;
     game.max_strength = INITIAL_STRENGTH;
     game.player.hit_points = INITIAL_HIT_POINTS;
@@ -54,6 +56,16 @@ bool is_player_dead(void)
 uint8_t get_death_cause(void)
 {
     return death_cause;
+}
+
+void win_game(void)
+{
+    has_won = true;
+}
+
+bool has_player_won(void)
+{
+    return has_won;
 }
 
 // a tized bitenkénti maradékos osztással, mert a 32 bites osztás könyvtári rutinja (divmod32) 231 bájt volna

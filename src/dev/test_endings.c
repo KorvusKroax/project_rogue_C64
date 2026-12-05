@@ -1,15 +1,25 @@
 #include "tests.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
 #include "../platform/screen_module.h"
 #include "../death_screen.h"
+#include "../item_names.h"
+#include "../items.h"
+#include "../level.h"
+#include "../map.h"
+#include "../pack.h"
 #include "../player.h"
+#include "../sale.h"
 #include "../state.h"
+#include "../texts.h"
+#include "../victory_screen.h"
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
 
@@ -96,6 +106,52 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
     { DEATH_CAUSE_ARROW, 7, "Killed by an arrow with 7 gold", "" },
 };
 
+// a győzelmi képernyő első inverz sora
+#define VICTORY_FIRST_ROW_TEXT      "          @   @"
+#define VICTORY_LAST_INVERSE_ROW    16
+#define VICTORY_LAST_INVERSE_TEXT   "light of day!"
+#define VICTORY_FIRST_PLAIN_ROW     17
+#define INVERSE                     0x80
+
+// a játékállapot-blokk térkép előtti része, amelyet a victory betöltése nem írhat felül
+#define STAIRS_Y_MARKER             0x5a
+
+#define WIN_TEST_X                  10
+#define WIN_TEST_Y                  (MAP_TOP_ROW + 5)
+
+#define WORTH_TEST_GOLD             100         // az eladás előtti arany
+#define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
+#define SALE_TEST_GOLD              850
+
+struct WorthCase {
+    uint8_t  type;
+    uint8_t  which;
+    uint8_t  count;
+    int8_t   property;              // fegyvernél a találati bónusz, páncélnál a védelem, gyűrűnél a mod, pálcánál a töltés
+    int8_t   damage_bonus;          // fegyvernél
+    bool     is_known;              // a tárgy (ITEM_KNOWN), és a típusa is azonosított
+    uint16_t worth;
+};
+
+static const struct WorthCase worth_cases[ITEM_WORTH_CASE_COUNT] = {
+    { ITEM_TYPE_FOOD, 0, 3, 0, 0, false, 6 },
+    { ITEM_TYPE_WEAPON, WEAPON_MACE, 1, 1, 2, false, 80 },            // 8 · (3 · 3 + 1)
+    { ITEM_TYPE_WEAPON, WEAPON_ARROW, 25, 0, 0, false, 25 },
+    { ITEM_TYPE_WEAPON, WEAPON_DAGGER, 1, -3, -1, false, 0 },         // 3 · (3 · −4 + 1) < 0
+    { ITEM_TYPE_ARMOR, ARMOR_RING_MAIL, 1, 6, 0, false, 335 },        // 25 + 100 · (9 − 6) + 10 · (7 − 6)
+    { ITEM_TYPE_ARMOR, ARMOR_LEATHER, 1, 10, 0, false, 0 },           // 20 + 100 · (9 − 10) + 10 · (8 − 10) < 0
+    { ITEM_TYPE_SCROLL, SCROLL_MAGIC_MAPPING, 2, 0, 0, false, 150 },  // 150 · 2 / 2
+    { ITEM_TYPE_SCROLL, SCROLL_MAGIC_MAPPING, 2, 0, 0, true, 300 },
+    { ITEM_TYPE_POTION, POTION_RAISE_LEVEL, 1, 0, 0, false, 125 },    // 250 / 2
+    { ITEM_TYPE_RING, RING_PROTECTION, 1, 2, 0, false, 450 },         // (400 + 300 + 100 · 2) / 2
+    { ITEM_TYPE_RING, RING_PROTECTION, 1, 2, 0, true, 900 },
+    { ITEM_TYPE_RING, RING_PROTECTION, 1, -1, 0, false, 5 },          // 10 / 2
+    { ITEM_TYPE_RING, RING_SEARCHING, 1, 0, 0, true, 720 },           // 420 + 300
+    { ITEM_TYPE_STICK, STICK_LIGHT, 1, 5, 0, false, 175 },            // (250 + 20 · 5) / 2
+    { ITEM_TYPE_STICK, STICK_LIGHT, 1, 5, 0, true, 350 },
+    { ITEM_TYPE_AMULET, 0, 1, 0, 0, false, 1000 },
+};
+
 static volatile uint8_t main_region_marker;
 static bool is_death_module_loaded;
 
@@ -108,6 +164,20 @@ static bool is_screen_row(uint8_t row, const char *text)
     }
     for (; x < SCREEN_WIDTH; x++) {
         if (get_screen_character(x, row) != ' ') return false;
+    }
+    return true;
+}
+
+// a sor a text, utána a sor végéig szóköz, mind inverzen
+static bool is_inverse_screen_row(uint8_t row, const char *text)
+{
+    for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+        char character = ' ';
+        if (*text) {
+            character = *text;
+            text++;
+        }
+        if (get_screen_character(x, row) != (character | INVERSE)) return false;
     }
     return true;
 }
@@ -196,6 +266,118 @@ int test_killed_by_line(uint16_t i)
     bool ok = is_screen_row(TOMBSTONE_TOP_ROW, "") && is_screen_row(KILLED_BY_ROW - 1, "") &&
         is_screen_row(KILLED_BY_ROW, test_case->first_row) && is_screen_row(KILLED_BY_ROW + 1, test_case->second_row) &&
         is_screen_row(KILLED_BY_ROW + 2, "");
+
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_win_at_first_level(uint16_t i)
+{
+    save_test_program_screen();
+    reset_game_state(0);
+    init_player();
+    init_item_names();
+    clear_item_table();
+    clear_map();
+    game.dungeon_level = 1;
+    game.player.x = WIN_TEST_X;
+    game.player.y = WIN_TEST_Y;
+    set_map_character(WIN_TEST_X, WIN_TEST_Y, CHAR_STAIRS);
+
+    go_up_stairs();
+    bool ok = !has_player_won() && game.dungeon_level == 1;
+    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
+    go_up_stairs();
+    ok = ok && has_player_won() && game.dungeon_level == 1;
+
+    init_player();
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_victory_module(uint16_t i)
+{
+    main_region_marker = MAIN_REGION_MARKER;
+    game.stairs_y = STAIRS_Y_MARKER;
+    game.has_seen_stairs = true;
+    save_test_program_screen();
+
+    load_screen_module(VICTORY_MODULE_FILE_NAME);
+    set_test_keys(" ");
+    show_victory_screen();
+    set_test_keys(NULL);
+    bool is_drawn = is_inverse_screen_row(0, VICTORY_FIRST_ROW_TEXT) &&
+        is_inverse_screen_row(VICTORY_LAST_INVERSE_ROW, VICTORY_LAST_INVERSE_TEXT) &&
+        is_screen_row(VICTORY_FIRST_PLAIN_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
+    wait_for_next_frame();
+
+    restore_test_program_screen();
+    return is_drawn && is_kernal_out && main_region_marker == MAIN_REGION_MARKER && game.stairs_y == STAIRS_Y_MARKER &&
+        game.has_seen_stairs;
+}
+
+int test_item_worth(uint16_t i)
+{
+    const struct WorthCase *test_case = &worth_cases[i];
+    init_item_names();
+    clear_item_table();
+    uint8_t index = create_item(test_case->type, test_case->which);
+    struct Item *item = get_item(index);
+    item->count = test_case->count;
+    item->flags = test_case->is_known ? ITEM_KNOWN : 0;
+    switch (test_case->type) {
+        case ITEM_TYPE_WEAPON:
+            item->properties.weapon.hit_bonus = test_case->property;
+            item->properties.weapon.damage_bonus = test_case->damage_bonus;
+            break;
+        case ITEM_TYPE_ARMOR:
+            item->properties.armor_class = test_case->property;
+            break;
+        case ITEM_TYPE_RING:
+            item->properties.ring_modifier = test_case->property;
+            game.ring_stones[test_case->which] = TEST_RING_STONE;
+            break;
+        case ITEM_TYPE_STICK:
+            item->properties.charges = test_case->property;
+            break;
+    }
+    uint8_t *knowledge = get_type_knowledge(test_case->type);
+    if (knowledge != NULL) {
+        knowledge[test_case->which] = test_case->is_known ? SUBTYPE_IDENTIFIED : SUBTYPE_UNKNOWN;
+    }
+    add_item_to_pack(index);
+    game.gold = WORTH_TEST_GOLD;
+
+    sell_pack_items();
+    return game.gold == WORTH_TEST_GOLD + test_case->worth && (item->flags & ITEM_KNOWN) &&
+        (knowledge == NULL || knowledge[test_case->which] == SUBTYPE_IDENTIFIED);
+}
+
+int test_sale_list(uint16_t i)
+{
+    save_test_program_screen();
+    init_item_names();
+    clear_item_table();
+    uint8_t food = create_item(ITEM_TYPE_FOOD, 0);
+    get_item(food)->count = 3;
+    add_item_to_pack(food);
+    uint8_t mace = create_item(ITEM_TYPE_WEAPON, WEAPON_MACE);
+    struct Item *item = get_item(mace);
+    item->flags = 0;
+    item->properties.weapon.hit_bonus = 1;
+    item->properties.weapon.damage_bonus = 1;
+    add_item_to_pack(mace);
+    game.gold = SALE_TEST_GOLD;
+
+    sell_pack_items();
+    set_test_keys(" ");
+    show_sale_list();
+    set_test_keys(NULL);
+    bool ok = is_screen_row(0, "   Worth  Item") && is_screen_row(1, "a)     6  3 rations of food") &&
+        is_screen_row(2, "b)    56  a +1,+1 mace") && is_screen_row(3, "     850  Gold Pieces") && is_screen_row(4, "") &&
+        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE) && game.gold == SALE_TEST_GOLD + 6 + 56;
 
     restore_test_program_screen();
     return ok;

@@ -54,6 +54,9 @@ void init_player(void);                 // új játékhoz: kezdőértékek, szin
 void kill_player(uint8_t cause);
 bool is_player_dead(void);
 uint8_t get_death_cause(void);          // a kill_player oka; csak halál után értelmes
+// győzelem (`<` az 1. szinten amulettel); a játék a parancs után azonnal véget ér, a kör hátralévő része elmarad (run_game)
+void win_game(void);
+bool has_player_won(void);
 uint32_t calculate_gold_after_death(void);  // halálkor az arany 10%-a elvész (4.3); a game.gold nem változik
 
 // lebegve „you can't. You're floating off the ground!” (a lépcső és a `,` előtt); igaz, ha a játékos lebeg (levit_check)

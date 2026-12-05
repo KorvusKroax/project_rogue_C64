@@ -25,8 +25,10 @@
 #include "pack.h"
 #include "potions.h"
 #include "rng.h"
+#include "sale.h"
 #include "scrolls.h"
 #include "view.h"
+#include "victory_screen.h"
 #include "player.h"
 #include "state.h"
 #include "status.h"
@@ -646,6 +648,8 @@ static void play_turn(void)
         }
         // a csapóajtón át a következő akció és a szörnyek lépése már az új szinten történik
         finish_trapdoor_fall();
+        // a győzelemmel a játék azonnal véget ér: a kör hátralévő része (a gyorsított második akció, a szörnyek, az időzítők) elmarad
+        if (has_player_won()) return;
         if (took_time) {
             actions--;
         }
@@ -678,19 +682,27 @@ void run_game(void)
     message_clear();
     start_wandering_monster_timer();
 
-    while (!is_player_dead()) {
+    while (!is_player_dead() && !has_player_won()) {
         play_turn();
     }
 
-    // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a modul betöltése alatt (10.10)
-    show_map_changes();
-    draw_status();
-    uint32_t gold = calculate_gold_after_death();
-
-    // a betöltés felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az üzenetsáv
-    // törlése is)
-    load_screen_module(DEATH_MODULE_FILE_NAME);
-    show_death_screen(get_death_cause(), gold);
-    // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
-    wait_for_key();
+    // a modul betöltése felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az
+    // üzenetsáv törlése is)
+    if (has_player_won()) {
+        // a betöltés alatt a térkép látszik; a victory a csomagot nem írja felül, így az eladás utána jön (10.10)
+        load_screen_module(VICTORY_MODULE_FILE_NAME);
+        show_victory_screen();
+        sell_pack_items();
+        show_sale_list();
+        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): a lista után új játék (main.c)
+    } else {
+        // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a betöltés alatt (10.10)
+        show_map_changes();
+        draw_status();
+        uint32_t gold = calculate_gold_after_death();
+        load_screen_module(DEATH_MODULE_FILE_NAME);
+        show_death_screen(get_death_cause(), gold);
+        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
+        wait_for_key();
+    }
 }

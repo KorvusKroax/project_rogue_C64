@@ -246,8 +246,6 @@ void use_up_pack_item(uint8_t index)
     free_item(index);
 }
 
-// a listasor a betűvel kezdődik: "a) a mace"
-#define PACK_LIST_PREFIX_LENGTH  3
 #define PACK_LIST_ENTRY_SIZE     (PACK_LIST_PREFIX_LENGTH + ITEM_NAME_SIZE)
 
 // a buffers szakaszban ($C400-$C7FF, platform.c)

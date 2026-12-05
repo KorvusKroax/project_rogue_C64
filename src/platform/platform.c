@@ -1,5 +1,6 @@
 #include "platform.h"
 
+#include <stddef.h>
 #include <c64/cia.h>
 #include <c64/memmap.h>
 #include <c64/vic.h>
@@ -18,7 +19,7 @@
 // $0880-       kód, állandó adatok, változók, verem
 //              – a main régió, lásd a #pragma region sort
 // -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai
-//              – a game_state régió és a modul régiói (death), lásd a #pragma region sorokat
+//              – a game_state régió és a modul régiói (death, victory), lásd a #pragma region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
 // $C400-$C7FF  pufferek; induláskor előbb a szövegek betöltésének puffere
 //              – a buffers régió, lásd a #pragma region sort
@@ -40,10 +41,13 @@
 // kezdőérték nélküli (bss) szakasz (state.h): a lemezre nem kerül, és induláskor nem nullázódik (reset_game_state)
 #pragma region(game_state, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , , {game_state})
 
-// a képernyőmodul fájljai (screen_module.h) a játékállapot-blokk helyén, a lemezen külön fájlként (a 2-es overlay); a nevük a
-// régió neve; a load_screen_module tölti be őket; a fordító hibát ad, ha egy fájl nem fér el a blokk helyén
+// a képernyőmodul fájljai (screen_module.h) a játékállapot-blokk helyén, a lemezen külön fájlként (a 2-es overlaytól); a nevük a
+// régió neve; a load_screen_module tölti be őket; a fordító hibát ad, ha egy fájl nem fér el a régiójában
 #pragma region(death, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , 2, {death_code, death_data, death_bss})
 #pragma overlay(death, 2)
+// a victory csak a térképrétegek helyére, így az előttük lévő részt (a csomag, a tárgyak ismerete, az arany) még olvashatja
+#pragma region(victory, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 3, {victory_code, victory_data, victory_bss})
+#pragma overlay(victory, 3)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
 #pragma section(rng_tables, 0, , , bss)
@@ -223,16 +227,18 @@ static void ask_for_game_disk(void)
     while (wait_for_key() != ' ') {}
 }
 
-// a fájl a betöltési címmel kezdődik, ez a játékállapot-blokk eleje; a fájl a régió végéig tarthat; a régió a fő régióban van, ezért
-// a KERNAL közvetlenül a helyére olvassa; igaz, ha a fájl jó címen kezdődött, belefért, és hiba nélkül véget ért
+// a fájl a betöltési címmel kezdődik, ez a régiója eleje, a játékállapot-blokkban; a fájl a blokk végéig tarthat; a régió a fő
+// régióban van, ezért a KERNAL közvetlenül a helyére olvassa; igaz, ha a fájl a blokkon belül kezdődött, belefért, és hiba nélkül
+// véget ért
 static bool load_screen_module_file(const char *file_name)
 {
     bool is_loaded = false;
 
     if (open_file_for_reading(file_name, get_game_device())) {
         uint16_t load_address = 0;
-        if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address) && load_address == GAME_STATE_ADDRESS) {
-            read_file((char *)GAME_STATE_ADDRESS, GAME_STATE_REGION_END - GAME_STATE_ADDRESS);
+        if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address) &&
+            load_address >= GAME_STATE_ADDRESS && load_address < GAME_STATE_REGION_END) {
+            read_file((char *)load_address, GAME_STATE_REGION_END - load_address);
             is_loaded = is_file_end_reached();
         }
         close_file();

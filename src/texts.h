@@ -237,6 +237,8 @@ extern const char text_you_have_found[];            // \1: a csapda neve vagy te
 extern const char text_no_trap_there[];
 extern const char text_you_found[];                 // \1: a csapda neve
 extern const char *const text_trap_names[TRAP_TYPE_COUNT];
+extern const char text_sale_list_header[];          // a győzelemkor eladott tárgyak listájának első sora
+extern const char text_sale_list_gold[];            // az eladási lista utolsó sora, az arany mennyisége után
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai névelő nélkül, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
 

@@ -502,8 +502,10 @@ void go_up_stairs(void)
         message(text_way_magically_blocked);
         return;
     }
-    // ide jön: az 1. szintről győzelem (M10-01); addig ott nem történik semmi
-    if (game.dungeon_level == 1) return;
+    if (game.dungeon_level == 1) {
+        win_game();
+        return;
+    }
 
     game.dungeon_level--;
     new_level();

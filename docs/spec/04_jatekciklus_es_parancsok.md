@@ -447,7 +447,7 @@ ________)/\\_//(\/(/\)/\//\/|_)_______
 
 **Kilépés** (`Q`): pontszám = arany, levonás nélkül.
 
-**Győzelem:** a csomag minden tárgya azonosítódik és eladásra kerül; pontszám = arany + a tárgyak értéke. Utána a képernyőmodul a győzelmi képernyőt mutatja ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)). Az eredetiben a győzelmi képernyő az eladás előtt jön. A sorrend azért fordult meg, mert az eladási listához a játék tárgynevei kellenek, a győzelmi képernyő pedig a modulban van. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>`, végül „<n>  Gold Pieces”; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)).
+**Győzelem:** előbb a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)), a végén szóközre vár.
 
 | tárgy | érték |
 |---|---|

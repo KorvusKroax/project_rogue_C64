@@ -9,6 +9,9 @@
 
 #define FIRST_PACK_LETTER  'a'
 
+// a csomag tárgyának listasora a betűvel kezdődik: "a) a mace"
+#define PACK_LIST_PREFIX_LENGTH  3
+
 // minden csomagbeli tárgy legalább egy helyet foglal és egy betűt kap, így a betű mindig elég
 #if MAX_PACK > 'z' - FIRST_PACK_LETTER + 1
     #error "a csomagnak több helye van, mint betűje"

@@ -357,22 +357,23 @@ A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három kül�
 |---|---|---|---|
 | `title` | címképernyő és menü, a név bekérése, a seed, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
 | `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 077 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
-| `victory` | a győzelmi képernyő | kb. 1–1,5 KB | kb. 3–4 s |
+| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 887 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
 
 A ranglista azért a címképernyőhöz tartozik, mert a menü `S` pontjához úgyis kell. Így a kódja csak egy fájlban van, és a halál- és a győzelmi fájl kicsi marad.
 
-A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-memória)), egyszerre mindig csak egyet. Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön.
+A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-memória)), egyszerre mindig csak egyet. Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön. Kivétel a `victory`: az csak a térképrétegek helyére töltődik, mert az eladáshoz a csomag és a tárgyak ismerete még kell (lent).
 
-- **Fordítás:** a fájlok a játékkal egy menetben fordulnak, overlayként, mint a `texts` ([10.2](#102-memória)). Mindegyiknek saját régiója van a játékállapot-blokk címén, a 2-es banktól kezdve; a fordító a régiót külön fájlba írja a lemezre, a régió nevével, ezért a fájlok neve `rogue.` előtag nélküli. A fájl a betöltési címmel kezdődik. Ha egy fájl nem fér el a blokk helyén, a fordítás hibával leáll.
+- **Fordítás:** a fájlok a játékkal egy menetben fordulnak, overlayként, mint a `texts` ([10.2](#102-memória)). Mindegyiknek saját régiója van a játékállapot-blokkban, a 2-es banktól kezdve: a `death`-é a blokk elején, a `victory`-é a térképrétegek elején (a `map_characters`-től a blokk végéig, kb. 5,3 KB). A fordító a régiót külön fájlba írja a lemezre, a régió nevével, ezért a fájlok neve `rogue.` előtag nélküli. A fájl a betöltési címmel kezdődik. Ha egy fájl nem fér el a régiójában, a fordítás hibával leáll.
   - A modul függvényei a játék részei: a játék közvetlenül hívja őket, és ők is hívják a játék függvényeit (képernyő, billentyűzet, lemez, szövegek), és látják a változóit. Ezért nem kell saját képernyő- és lemezrutin, közös fejlécfájl rögzített címekkel, és a zero page mentése sem.
   - A játékállapot-blokkot a modul nem használhatja, mert a betöltés felülírja. Amire a modulnak szüksége van belőle, azt a játék a betöltés előtt a blokkon kívülre másolja (lent, átadott adatok). A betöltés után a játék sem olvashat semmit a blokkból, ami belőle rajzol (térkép, státuszsor, az üzenetsáv törlése), amíg egy új játék vagy egy mentés betöltése újra ki nem tölti.
+  - Kivétel a `victory`: a blokk térképrétegek előtti részét (a csomag, a tárgytábla, a tárgyak ismerete, a névkészlet, az arany) olvashatja és írhatja, mert a betöltése azt nem írja felül. Ezért a térképrétegeknek a blokk végén kell maradniuk.
   - A modul a `$C400–$C7FF` puffereit használhatja, mert a játék ezekbe olvasás előtt mindig ír, az előző üzenetet (CTRL-P) pedig új játéknál és betöltés után üríti ([10.2](#102-memória)).
 - **A játék vége:**
   - **Halál:** a játék betölti a `death`-et. Közben nincs állapotjelzés: a térkép és a halált okozó üzenet látszik. A fájl kirajzolja a sírkövet (`tombstone` opció nélkül a „Killed by…” sort, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és visszatér.
-  - **Győzelem:** az eladási lista után ugyanígy a `victory` jön a győzelmi képernyővel ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
-  - **Utána a `title`:** a játék akkor tölti be, amikor a sírkő vagy a győzelmi képernyő már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
+  - **Győzelem:** a játék betölti a `victory`-t, közben a térkép látszik. A fájl kirajzolja a győzelmi képernyőt, szóközre eladja a csomag tárgyait, és kiírja az eladási listát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
+  - **Utána a `title`:** a játék akkor tölti be, amikor a sírkő vagy az eladási lista már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
   - **A ranglista:** a `title` kiírja a „[Press return to continue]”-t, majd beolvassa, frissíti és kiírja a ranglistát.
   - **Visszaírás:** a ranglista csak akkor íródik vissza a lemezre, ha az új pontszám bekerült (a beszúrás szabályai: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)). Így a kb. 2–4 másodperces írás a játékok többségénél elmarad.
   - **Kilépés:** nincs sírkő, a játék rögtön a `title`-t tölti be, a ranglista ugyanígy jön.
@@ -389,8 +390,8 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
   - A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi.
   - Ha a hely elfogy ([10.8](#108-erőforrás-keretek), az elhelyezési terv), az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) is a `title`-be kerül. Ehhez a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül.
 - **Átadott adatok:** a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja: a hívás paraméterei, vagy a fő régió közönséges változói.
-  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa.
+  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa. A `victory` a csomagot és az aranyat a játékállapot-blokkból olvassa (fent, a kivétel).
   - A `title`-tól a játéknak: a választás és a seed.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
-- **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokk címével kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.
+- **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokkon belüli címmel (a régiója elejével) kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.
 - **Későbbi döntés:** az első induláskor a `title` a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. A játékállapot-blokk induláskor már nem nullázott terület ([10.2](#102-memória)), ez az indítókód elhelyezésének is feltétele ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.

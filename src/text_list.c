@@ -126,6 +126,13 @@ static void show_list_in_message_bar(TextListEntryFunction get_entry, uint8_t en
     }
 }
 
+void show_text_list_screen(TextListEntryFunction get_entry, uint8_t entry_count)
+{
+    screen_clear();
+    draw_list_entries(get_entry, entry_count, 0, 0);
+    show_press_space(0, 0, CLEAR_PAGE_ROW_COUNT);
+}
+
 void show_text_list(TextListEntryFunction get_entry)
 {
     struct TextListSize size;
@@ -147,9 +154,7 @@ void show_text_list(TextListEntryFunction get_entry)
         draw_list_entries(get_entry, size.entry_count, left, WINDOW_MARGIN);
         show_press_space(left, WINDOW_MARGIN, size.row_count);
     } else {
-        screen_clear();
-        draw_list_entries(get_entry, size.entry_count, 0, 0);
-        show_press_space(0, 0, CLEAR_PAGE_ROW_COUNT);
+        show_text_list_screen(get_entry, size.entry_count);
     }
     close_temporary_window();
 }

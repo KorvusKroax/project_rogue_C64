@@ -196,7 +196,8 @@ struct Exit {
 
 // a játékállapot-blokk: a mentés és a betöltés egyben írja és olvassa (kezdőcím: &game, méret: sizeof(game))
 // csak ide kerülhet perzisztens adat; mutató nem, csak index
-// a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére töltődnek, és induláskor sem
+// a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére (a victory csak a térképrétegek
+// helyére) töltődnek, és induláskor sem
 // nullázódik: új játék előtt a reset_game_state nullázza
 // a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
 #define DUNGEON_LEVEL_MAX  (UINT8_MAX - 1)      // 254
@@ -248,6 +249,8 @@ struct GameState {
     uint8_t  stairs_y;
     bool     has_seen_stairs;                   // látta-e már a játékos a lépcsőt: a hallucináció a látott lépcsőt nem cseréli le (3.2)
 
+    // innen a blokk végéig a képernyőmodul victory fájlja is felülírja (platform.c): ide csak az kerülhet, amit a győzelem után
+    // (az eladás és a lista) már semmi nem olvas
     uint8_t  map_characters[MAP_ROWS][MAP_COLUMNS]; // a MAP karakterrétege: a mező valódi jele, a logikai y sora a [y - MAP_TOP_ROW]
     uint8_t  map_flags[MAP_ROWS][MAP_COLUMNS];      // a MAP flagrétege: a mezőflagek (map.h)
 

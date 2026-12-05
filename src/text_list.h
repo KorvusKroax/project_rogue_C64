@@ -31,4 +31,8 @@ bool does_text_list_fit_window(const struct TextListSize *size);
 // a clear és az overwrite mód ideiglenes ablak (view.h): a végén a képernyő visszaáll
 void show_text_list(TextListEntryFunction get_entry);
 
+// a lista első entry_count tétele (legalább egy) az inven opciótól függetlenül clear módban, egy tételnél is; a get_entry-t csak
+// ezekre hívja, így a lista végén nem kell NULL; nem ideiglenes ablak: a végén a képernyő nem áll vissza
+void show_text_list_screen(TextListEntryFunction get_entry, uint8_t entry_count);
+
 #endif
