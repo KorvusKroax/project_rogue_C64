@@ -442,7 +442,7 @@ A sírkövet, a sírkő nélküli sort, a győzelmi képernyőt és a ranglistá
         *|     *  *  *      | *
 ________)/\\_//(\/(/\)/\//\/|_)_______
 ```
-- *Sírkő nélkül:* a 22. sorban „Killed by a(n) <halálok> with <arany> gold” (éhhalál/fagyás esetén névelő nélkül); ha nem fér el, szóhatáron a 23. sorban folytatódik.
+- *Sírkő nélkül:* az üres képernyő 22. sorában „Killed by a(n) <halálok> with <arany> gold” (éhhalál/fagyás esetén névelő nélkül); ha nem fér el, szóhatáron a 23. sorban folytatódik.
 - Halálokok: szörny → a szörny neve; `arrow`, `bolt`, `dart` (névelővel), `hypothermia` (Ice monster), `starvation` (névelő nélkül).
 
 **Kilépés** (`Q`): pontszám = arany, levonás nélkül.

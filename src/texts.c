@@ -229,9 +229,8 @@ const char *const text_trap_names[TRAP_TYPE_COUNT] = {
     "a rust trap",
     "a mysterious trap",
 };
-const char text_killed_by[] = "killed by \1\2";
 
-const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "a bolt", "an arrow", "a dart", "starvation" };
+const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "bolt", "arrow", "dart", "starvation" };
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

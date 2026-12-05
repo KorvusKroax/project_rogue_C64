@@ -265,6 +265,7 @@ void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot
 // a beállítások bitjei (4.2.5)
 #define OPTION_FOLLOW_PASSAGES  0x01            // futásnál a folyosó kanyarjainak követése
 #define OPTION_JUMP_TO_RUN_END  0x02            // futás közben nincs rajzolás, csak a végén
+#define OPTION_TOMBSTONE        0x04            // halálkor sírkő, nélküle csak a „Killed by…” sor (4.3)
 
 // a listák megjelenítése (inven, 4.2.6)
 #define INVENTORY_CLEAR        0                // külön teljes képernyőn (alapérték)
@@ -272,10 +273,14 @@ void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot
 #define INVENTORY_SLOW         2                // soronként az üzenetsávban
 #define INVENTORY_STYLE_COUNT  3
 
-// a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; alapból minden kikapcsolva (nulla)
+#define PLAYER_NAME_LENGTH_MAX  15             // a játékos neve legfeljebb ennyi karakter (a sírkőre és a ranglistára)
+#define PLAYER_NAME_SIZE        (PLAYER_NAME_LENGTH_MAX + 1)
+
+// a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c)
 struct Options {
     uint8_t flags;                              // OPTION_ bitek
     uint8_t inventory_style;                    // INVENTORY_
+    char    player_name[PLAYER_NAME_SIZE];      // nullával lezárva
 };
 
 extern struct Options options;

@@ -4,10 +4,12 @@
 // a képernyőmodul (10.10): fájlonként egy overlay, amely a játékállapot-blokk helyére töltődik (platform.c); a játékkal egy
 // menetben fordul, ezért a játék függvényeit és változóit közvetlenül használja, a játékállapot-blokkot (game) viszont nem, mert
 // a betöltés felülírja
-// a fájl kódja és adatai a #pragma code(<fájl>_code) és #pragma data(<fájl>_data), illetve a #pragma code(code) és
-// #pragma data(data) sor közé kerülnek; a névtelen szövegek a kódszakaszba
+// a fájl kódja, adatai és kezdőérték nélküli változói a #pragma code(<fájl>_code), #pragma data(<fájl>_data) és
+// #pragma bss(<fájl>_bss), illetve a #pragma code(code), #pragma data(data) és #pragma bss(bss) sor közé kerülnek; a névtelen
+// szövegek a kódszakaszba; a függvények helyi változói a fő régió veremkeretébe kerülnének, ezért a nagyobbak a <fájl>_bss-be
 #pragma section(death_code, 0)
 #pragma section(death_data, 0)
+#pragma section(death_bss, 0, , , bss)
 
 // a fájlok neve a régiójuk neve, PETSCII-ben nagybetűvel
 #define DEATH_MODULE_FILE_NAME  "DEATH"

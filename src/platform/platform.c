@@ -42,7 +42,7 @@
 
 // a képernyőmodul fájljai (screen_module.h) a játékállapot-blokk helyén, a lemezen külön fájlként (a 2-es overlay); a nevük a
 // régió neve; a load_screen_module tölti be őket; a fordító hibát ad, ha egy fájl nem fér el a blokk helyén
-#pragma region(death, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , 2, {death_code, death_data})
+#pragma region(death, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , 2, {death_code, death_data, death_bss})
 #pragma overlay(death, 2)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel

@@ -682,21 +682,15 @@ void run_game(void)
         play_turn();
     }
 
-    // ideiglenes, a játék végéig (M10-01): a halál oka az üzenetsávban, a képernyő a halál pillanatában; így látszik a modul
-    // betöltése alatt is (10.10)
+    // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a modul betöltése alatt (10.10)
     show_map_changes();
     draw_status();
-    uint8_t death_cause = get_death_cause();
-    if (death_cause < DEATH_CAUSE_COUNT) {
-        message_format(text_killed_by, "", get_text_from_table(text_death_causes, death_cause), 0);
-    } else {
-        message_format(text_killed_by, text_monster_article, get_text_from_table(text_monster_names, death_cause - 'A'), 0);
-    }
+    uint32_t gold = calculate_gold_after_death();
 
     // a betöltés felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az üzenetsáv
     // törlése is)
     load_screen_module(DEATH_MODULE_FILE_NAME);
-    show_death_screen();
+    show_death_screen(get_death_cause(), gold);
     // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
     wait_for_key();
 }

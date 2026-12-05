@@ -56,6 +56,25 @@ uint8_t get_death_cause(void)
     return death_cause;
 }
 
+// a tized bitenkénti maradékos osztással, mert a 32 bites osztás könyvtári rutinja (divmod32) 231 bájt volna
+uint32_t calculate_gold_after_death(void)
+{
+    uint32_t tenth = game.gold;                 // az osztandó balra kilép, a hányados bitjei jobbról lépnek be
+    uint8_t remainder = 0;                      // mindig 10 alatt, így a léptetés után is elfér
+    for (uint8_t bit = 0; bit < 32; bit++) {
+        remainder <<= 1;
+        if (tenth & 0x80000000) {
+            remainder |= 1;
+        }
+        tenth <<= 1;
+        if (remainder >= 10) {
+            remainder -= 10;
+            tenth |= 1;
+        }
+    }
+    return game.gold - tenth;
+}
+
 bool report_floating_off_ground(void)
 {
     if (game.timers[TIMER_LEVITATION] == 0) return false;

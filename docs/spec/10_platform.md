@@ -356,7 +356,7 @@ A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három kül�
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
 | `title` | címképernyő és menü, a név bekérése, a seed, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
-| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | kb. 1–1,5 KB | kb. 3–4 s |
+| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 077 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
 | `victory` | a győzelmi képernyő | kb. 1–1,5 KB | kb. 3–4 s |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
@@ -388,8 +388,8 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
 - **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is.
   - A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi.
   - Ha a hely elfogy ([10.8](#108-erőforrás-keretek), az elhelyezési terv), az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) is a `title`-be kerül. Ehhez a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül.
-- **Átadott adatok:** a fő régió közönséges változói, a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja.
-  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)).
+- **Átadott adatok:** a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja: a hívás paraméterei, vagy a fő régió közönséges változói.
+  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa.
   - A `title`-tól a játéknak: a választás és a seed.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokk címével kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.

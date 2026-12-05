@@ -6,7 +6,8 @@
 struct GameState game;
 #pragma bss(bss)
 
-struct Options options;
+// ideiglenes, a névbekérésig (M10-05): a név rögzített
+struct Options options = { OPTION_TOMBSTONE, INVENTORY_CLEAR, "Player" };
 
 void reset_game_state(uint32_t seed)
 {
