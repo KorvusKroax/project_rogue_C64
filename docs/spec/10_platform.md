@@ -299,6 +299,38 @@ A szövegek a végére tömörítve kb. 8,1 KB-ot foglalnak. A `$D000–$DFFF` 4
 
 **A mérleg:** a 2 497 szabad bájthoz az 1. lépés kb. 1,3 KB-ot ad (kb. 3,8 KB), a teljes `-Os` további kb. 2,8 KB-ot (kb. 6,5 KB), az indítókód és az új játék előkészítése a modulban együtt kb. 1,2–1,4 KB-ot (kb. 7,7–7,9 KB). A kb. 8,5–11,5 KB-os igényhez így kb. 0,6–3,8 KB hiányozhat; ezt a kód átnézése és az egyszerűsítés fedezi. A becslést mérföldkövenként, a mért kódméret alapján újra kell nézni.
 
+**Az M9 mérése** (2026-12-05): a csapdák, az éhség, a regeneráció és a vándorlók az eredetiben 3 434 karakter, a mi kódunkban 2 365 bájt, karakterenként 0,69 (az M8-ban 0,88, `outline` nélkül). A becslés rájuk 1,9–2,7 KB volt. A mérés módja:
+- a kód a fő régióban és a KERNAL alatt együtt;
+- az M9 elejéhez és végéhez képest;
+- mindkét állapot `-Os -Oo`-val fordítva, a forrás másolatán.
+
+A szövegek nyersen 1 324, tömörítve 805 bájttal nőttek. A szintgenerálás leglassabb szintje 70 / 146 / 173 / 142 képkocka. A kör átlaga 92 / 85 / 98 / 129%, a leghosszabb kör 4,4 képkocka. Mindkettő ugyanannyi, mint a teljes `-Os` után.
+
+**A hátralévő igény az M9 után** (0,55–0,80 bájt karakterenként, mint az M8 után; az M9 aránya, 0,69 is ebbe esik):
+
+| egység | eredeti, karakter | KB |
+|---|---|---|
+| a hátralévő parancsok | kb. 800 | 0,4–0,6 |
+| játék vége, lemezréteg, mentés, betöltés | 1 849 | 1,0–1,5 |
+| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 |
+| C64-es többlet: lemezírás, a modul hívása | – | kb. 0,8 |
+| táblák, a játékállapot bővülése | – | 0,5–1 |
+| a hiányzó szövegek (nyersen kb. 1,4–1,7 KB) | – | 0,9–1,1 |
+| **összesen** | **kb. 5 900** | **kb. 5,4–7,6** |
+
+A hiányzó szövegek a spec szövegei közül azok, amelyek még nincsenek a `texts.c`-ben. Ebből kimaradnak:
+- a győzelmi képernyő és a sírkő, mert a képernyőmodulba kerülnek;
+- a már meglévő, de darabokból összerakott üzenetek.
+
+Tömörítve a nyers méret kb. 65%-a.
+
+**A mérleg az M9 után:**
+- A játékban 3 260 bájt szabad: a fő régióban 1 832, a KERNAL alatt 1 428.
+- A döntés 3. lépésének hátralévő pontjai ehhez kb. 1,2–1,4 KB-ot adnak, így kb. 4,5–4,7 KB lesz:
+  - az indítókód a játékállapot-blokk címén, kb. 0,7–0,9 KB;
+  - az új játék előkészítése a modulban, kb. 0,5 KB.
+- A kb. 5,4–7,6 KB-os igényhez így kb. 0,7–3,1 KB hiányozhat (az M8 után 0,6–3,8 KB). Ezt a kód átnézése és az egyszerűsítés fedezi.
+
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
 - **Fejlesztői build:** külön fordítási beállítással készül. Benne van a játék, a fejlesztői parancsok játék közben, és azok a belső ellenőrzések (hamis feltételnél hibaüzenet a forrásbeli hellyel, majd leállás), amelyekre itt is van hely. A fejlesztői kód ritkán fut, ezért méretre fordul; a fejlesztői build egészében is méretre fordul, az ismétlődő kódrészek alprogramba kiemelésével (`-Os -Oo`), különben nem férne el ([10.8](#108-erőforrás-keretek)). Induláskor kiírja a seedet, amely itt kézzel is megadható; a RETURN indítja a játékot. A kiadott változatban egyik sincs benne. 2026-12-04 óta a fejlesztői build kétféle, mert egyben nem fér el (lent, a fejlesztői parancsoknál): a szörnyes a szörnyek és a térkép parancsaival, a tárgyas a tárgyak parancsával és kimutatásaival; a játék, a seed, a közös parancsok és az ellenőrzések mindkettőben ugyanazok. A nem játékmechanikai egységek (a mentés és a betöltés, a beállítások, a súgó és a jel magyarázata, a képernyőmodul hívása) viszont a fejlesztői buildbe nem kerülnek bele, mert nem férnének el ([10.8](#108-erőforrás-keretek), az elhelyezési terv); ezeket a kiadási build és a tesztprogramok próbálják ki.
