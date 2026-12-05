@@ -125,6 +125,10 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define WIN_TEST_X                  10
 #define WIN_TEST_Y                  (MAP_TOP_ROW + 5)
 
+#define QUIT_TEST_GOLD              1234567
+#define QUIT_TEST_LINE              "You quit with 1234567 gold pieces"
+#define QUIT_KEY_ESCAPE             "\033"
+
 #define WORTH_TEST_GOLD             100         // az eladás előtti arany
 #define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
 #define SALE_TEST_GOLD              850
@@ -297,6 +301,34 @@ int test_win_at_first_level(uint16_t i)
     add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
     go_up_stairs();
     ok = ok && has_player_won() && game.dungeon_level == 1;
+
+    init_player();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a kérdés után ESC-re és más billentyűre nincs kilépés, `y`-ra van
+static bool ask_to_quit_with_key(const char *key)
+{
+    set_test_keys(key);
+    ask_to_quit();
+    set_test_keys(NULL);
+    return has_player_quit();
+}
+
+int test_quit(uint16_t i)
+{
+    save_test_program_screen();
+    reset_game_state(0);
+    init_player();
+    clear_map();
+    game.gold = QUIT_TEST_GOLD;
+
+    bool ok = !ask_to_quit_with_key(QUIT_KEY_ESCAPE) && !ask_to_quit_with_key("n") && !ask_to_quit_with_key("Y") &&
+        ask_to_quit_with_key("y");
+    show_quit_line();
+    ok = ok && is_screen_row(0, "") && is_screen_row(SCREEN_HEIGHT - 3, "") && is_screen_row(SCREEN_HEIGHT - 2, QUIT_TEST_LINE) &&
+        is_screen_row(SCREEN_HEIGHT - 1, "") && game.gold == QUIT_TEST_GOLD;
 
     init_player();
     restore_test_program_screen();

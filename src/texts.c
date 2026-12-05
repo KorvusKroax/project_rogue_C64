@@ -234,6 +234,8 @@ const char *const text_death_causes[DEATH_CAUSE_COUNT] = { "hypothermia", "bolt"
 
 const char text_sale_list_header[] = "   Worth  Item";
 const char text_sale_list_gold[] = "Gold Pieces";
+const char text_really_quit[] = "really quit?";
+const char text_you_quit_with[] = "you quit with \1 gold pieces";
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

@@ -57,6 +57,12 @@ uint8_t get_death_cause(void);          // a kill_player oka; csak halál után 
 // győzelem (`<` az 1. szinten amulettel); a játék a parancs után azonnal véget ér, a kör hátralévő része elmarad (run_game)
 void win_game(void);
 bool has_player_won(void);
+// a `Q` (4.3): „really quit?”, csak `y`-ra kilépés; a játék a parancs után azonnal véget ér, mint a győzelemnél (run_game); nem telik
+// idő
+void ask_to_quit(void);
+bool has_player_quit(void);
+// kilépéskor: üres képernyő, az utolsó előtti sorban „You quit with <arany> gold pieces” (pontszám = arany, levonás nélkül)
+void show_quit_line(void);
 uint32_t calculate_gold_after_death(void);  // halálkor az arany 10%-a elvész (4.3); a game.gold nem változik
 
 // lebegve „you can't. You're floating off the ground!” (a lépcső és a `,` előtt); igaz, ha a játékos lebeg (levit_check)

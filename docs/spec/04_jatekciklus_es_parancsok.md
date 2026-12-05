@@ -449,7 +449,7 @@ ________)/\\_//(\/(/\)/\//\/|_)_______
 - *Sírkő nélkül:* az üres képernyő 22. sorában „Killed by a(n) <halálok> with <arany> gold” (éhhalál/fagyás esetén névelő nélkül); ha nem fér el, szóhatáron a 23. sorban folytatódik.
 - Halálokok: szörny → a szörny neve; `arrow`, `bolt`, `dart` (névelővel), `hypothermia` (Ice monster), `starvation` (névelő nélkül).
 
-**Kilépés** (`Q`): pontszám = arany, levonás nélkül.
+**Kilépés** (`Q`): „really quit?” az üzenetsávban; csak `y`-ra lép ki, minden más billentyűre (ESC-re és `Y`-ra is) a sáv törlődik, és nem telik idő. Kilépéskor a játék azonnal véget ér (a kör hátralévő része elmarad), a képernyő törlődik, és az utolsó előtti sorban „You quit with <n> gold pieces”; pontszám = arany, levonás nélkül.
 
 **Győzelem:** előbb a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)), a végén szóközre vár.
 

@@ -550,6 +550,12 @@ static bool execute_command(uint8_t code)
         case '<':
             go_up_stairs();
             return false;
+        // a szörnyek fejlesztői buildjében (és a tesztprogramokban) nincs `Q`, mert nem fér el; a tesztek az ask_to_quit-ot hívják
+        #ifndef DEV_MONSTER_TOOLS
+            case 'Q':
+                ask_to_quit();
+                return false;
+        #endif
         case KEY_ESCAPE:
         case ' ':
             return false;
@@ -648,8 +654,9 @@ static void play_turn(void)
         }
         // a csapóajtón át a következő akció és a szörnyek lépése már az új szinten történik
         finish_trapdoor_fall();
-        // a győzelemmel a játék azonnal véget ér: a kör hátralévő része (a gyorsított második akció, a szörnyek, az időzítők) elmarad
-        if (has_player_won()) return;
+        // a győzelemmel és a kilépéssel a játék azonnal véget ér: a kör hátralévő része (a gyorsított második akció, a szörnyek, az
+        // időzítők) elmarad
+        if (has_player_won() || has_player_quit()) return;
         if (took_time) {
             actions--;
         }
@@ -682,7 +689,7 @@ void run_game(void)
     message_clear();
     start_wandering_monster_timer();
 
-    while (!is_player_dead() && !has_player_won()) {
+    while (!is_player_dead() && !has_player_won() && !has_player_quit()) {
         play_turn();
     }
 
@@ -695,6 +702,11 @@ void run_game(void)
         sell_pack_items();
         show_sale_list();
         // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): a lista után új játék (main.c)
+    } else if (has_player_quit()) {
+        // sírkő nincs; a sor a title betöltése alatt is látszik majd (10.10)
+        show_quit_line();
+        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
+        wait_for_key();
     } else {
         // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a betöltés alatt (10.10)
         show_map_changes();

@@ -3,13 +3,20 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "platform/key.h"
+#include "platform/screen.h"
 #include "equipment.h"
 #include "hunger.h"
 #include "items.h"
 #include "message.h"
+#include "num.h"
 #include "rng.h"
 #include "state.h"
 #include "texts.h"
+
+#ifdef DEVMODE
+    #include "platform/code_under_kernal.h"
+#endif
 
 const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
     10, 20, 40, 80, 160, 320, 640, 1300, 2600, 5200, 13000, 26000,
@@ -17,15 +24,18 @@ const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
 };
 
 #define NO_DEATH_CAUSE  0xff                    // a játékos él; se nem szörnybetű, se nem DEATH_CAUSE_ kód
+#define QUIT_LINE_ROW   (SCREEN_HEIGHT - 2)
 
 // a halál oka; halott játékossal nincs parancsolvasás, így mentés sem, ezért nem a játékállapotban van
 static uint8_t death_cause;
 static bool has_won;
+static bool has_quit;
 
 void init_player(void)
 {
     death_cause = NO_DEATH_CAUSE;
     has_won = false;
+    has_quit = false;
     game.player.strength = INITIAL_STRENGTH;
     game.max_strength = INITIAL_STRENGTH;
     game.player.hit_points = INITIAL_HIT_POINTS;
@@ -67,6 +77,38 @@ bool has_player_won(void)
 {
     return has_won;
 }
+
+bool has_player_quit(void)
+{
+    return has_quit;
+}
+
+// a fejlesztői buildben (és a tesztprogramokban) a kilépés kérdése és sora a KERNAL ROM alatt van, mert a fő régióban nem fér el;
+// lemezműveletet egyik sem hív
+#ifdef DEVMODE
+    #pragma code(code_under_kernal)
+#endif
+
+void ask_to_quit(void)
+{
+    message_prompt(text_really_quit);
+    if (wait_for_key_and_clear_message() == 'y') {
+        has_quit = true;
+    }
+}
+
+void show_quit_line(void)
+{
+    char gold_text[FORMAT_BUFFER_SIZE];
+    gold_text[format_int(gold_text, game.gold, 0)] = 0;
+    screen_clear();
+    set_screen_cursor(0, QUIT_LINE_ROW);
+    put_text(prepare_message_text(text_you_quit_with, gold_text, NULL, 0, false));
+}
+
+#ifdef DEVMODE
+    #pragma code(code)
+#endif
 
 // a tized bitenkénti maradékos osztással, mert a 32 bites osztás könyvtári rutinja (divmod32) 231 bájt volna
 uint32_t calculate_gold_after_death(void)

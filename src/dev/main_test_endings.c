@@ -9,6 +9,7 @@ static const struct DevTest endings_tests[] = {
     { "END-TOMBSTONE", test_tombstone, TOMBSTONE_CASE_COUNT },
     { "END-KILLED BY LINE", test_killed_by_line, KILLED_BY_CASE_COUNT },
     { "END-WIN AT FIRST LEVEL", test_win_at_first_level, 1 },
+    { "END-QUIT", test_quit, 1 },
     // a victory betöltése után: a következők a modult használják
     { "END-VICTORY MODULE", test_victory_module, 1 },
     { "END-ITEM WORTH", test_item_worth, ITEM_WORTH_CASE_COUNT },

@@ -246,6 +246,9 @@ int test_tombstone(uint16_t i);
 #define KILLED_BY_CASE_COUNT  6
 int test_killed_by_line(uint16_t i);
 int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett nélkül nem győzelem, amulettel az, és a szint nem változik
+// a „really quit?” után ESC-re, `n`-re és `Y`-ra nincs kilépés, `y`-ra van; utána üres képernyő, az utolsó előtti sorban a kilépés
+// sora az arannyal, levonás nélkül
+int test_quit(uint16_t i);
 // a victory fájl a lemezről a térképrétegek helyére töltődik: a térkép előtti rész és a fő régió változói megmaradnak; a győzelmi
 // képernyő 19 inverz sora, a többi sima, az utolsóban a szöveg vége; a hívás után a $01 és a raszter-IRQ a játékbeliek; a
 // következő tesztek a modult használják, a térképet nem írhatják
