@@ -424,9 +424,9 @@ ascend():  // '<'
 
 A sírkövet, a sírkő nélküli sort, a győzelmi képernyőt és a ranglistát a képernyőmodul jeleníti meg ([10.10](10_platform.md#1010-képernyőmodul)).
 
-> **C64-eltérés (E11, E17):** a sírkő a 40 oszlopos képernyőre 9 oszloppal balra tolva jelenik meg, és nincs rajta évszám, mert a C64-nek nincs valós idejű órája.
+> **C64-eltérés (E11, E17):** a sírkő a 40 oszlopos képernyőre 9 oszloppal balra tolva jelenik meg, és nincs rajta évszám, mert a C64-nek nincs valós idejű órája. A név fölött egy, alatta két, az arany alatt egy üres sor van, ezért a sírkő négy sorral magasabb (17 sor), és a teteje négy sorral feljebb kezdődik; a talaj marad a 20. sorban.
 
-- *Sírkő* (`tombstone` opció be), a képernyő 8. sorától; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`):
+- *Sírkő* (`tombstone` opció be), a képernyő 4. sorától; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`):
 ```
               __________
              /          \
@@ -434,8 +434,12 @@ A sírkövet, a sírkő nélküli sort, a győzelmi képernyőt és a ranglistá
            /      IN      \
           /     PEACE      \
          /                  \
-         |      <név>       |        ← 14. sor
-         |    <arany> Au    |        ← 15. sor
+         |                  |
+         |      <név>       |        ← 11. sor
+         |                  |
+         |                  |
+         |    <arany> Au    |        ← 14. sor
+         |                  |
          |   killed by a    |        ← 16. sor; „an” magánhangzónál, éhhalál/fagyásnál nincs névelő
          |    <halálok>     |        ← 17. sor
          |                  |        ← 18. sor (az eredetiben az évszám)
@@ -460,6 +464,8 @@ ________)/\\_//(\/(/\)/\//\/|_)_______
 | Amulett | 1000 |
 
 A negatív érték 0-nak számít.
+
+> **C64-eltérés (E11):** az eladási listában a név után nincs a használat utótagja („(weapon in hand)”, „(being worn)”, „(on left hand)”, „(on right hand)”). Az eladott tárgynál ennek nincs jelentősége, és nélküle a sorok ritkábban törnek 40 oszlopon (pl. „b)   335  +1 ring mail [protection 4]” egy sorban elfér).
 
 **Ranglista (top 10):**
 

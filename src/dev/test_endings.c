@@ -26,10 +26,11 @@
 // a fő régió egy változója, amelyet a betöltés nem írhat felül
 #define MAIN_REGION_MARKER  0xa5
 
-#define TOMBSTONE_TOP_ROW      8
+#define TOMBSTONE_TOP_ROW      4
 #define TOMBSTONE_TOP_TEXT     "              __________"
-#define TOMBSTONE_NAME_ROW     14
-#define TOMBSTONE_GOLD_ROW     15
+#define TOMBSTONE_EMPTY_TEXT   "         |                  |"
+#define TOMBSTONE_NAME_ROW     11
+#define TOMBSTONE_GOLD_ROW     14
 #define TOMBSTONE_ARTICLE_ROW  16
 #define TOMBSTONE_KILLER_ROW   17
 #define KILLED_BY_ROW          22
@@ -106,11 +107,16 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
     { DEATH_CAUSE_ARROW, 7, "Killed by an arrow with 7 gold", "" },
 };
 
-// a győzelmi képernyő első inverz sora
-#define VICTORY_FIRST_ROW_TEXT      "          @   @"
-#define VICTORY_LAST_INVERSE_ROW    16
-#define VICTORY_LAST_INVERSE_TEXT   "light of day!"
-#define VICTORY_FIRST_PLAIN_ROW     17
+// a győzelmi képernyő inverz sávja: a felirat az üres soraival, a „Congratulations…” két sora középre igazítva; utána
+// üres sor és a szöveg a képernyő aljáig
+#define VICTORY_FIRST_LETTER_ROW    1
+#define VICTORY_FIRST_LETTER_TEXT   "           @   @"
+#define VICTORY_WORD_GAP_ROW        8
+#define VICTORY_BANNER_END_ROW      16
+#define VICTORY_LAST_INVERSE_ROW    18
+#define VICTORY_LAST_INVERSE_TEXT   "          to the light of day!"
+#define VICTORY_FIRST_PLAIN_ROW     19
+#define VICTORY_LAST_ROW_TEXT       "admitted to the Fighters' Guild."
 #define INVERSE                     0x80
 
 // a játékállapot-blokk térkép előtti része, amelyet a victory betöltése nem írhat felül
@@ -244,11 +250,13 @@ int test_tombstone(uint16_t i)
     load_death_module_once();
 
     show_death_screen_with_options(OPTION_TOMBSTONE, test_case->player_name, test_case->death_cause, test_case->gold);
-    bool ok = is_screen_row(0, "") && is_screen_row(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT) &&
-        is_screen_row(TOMBSTONE_NAME_ROW, test_case->name_row) && is_screen_row(TOMBSTONE_GOLD_ROW, test_case->gold_row) &&
+    bool ok = is_screen_row(TOMBSTONE_TOP_ROW - 1, "") && is_screen_row(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT) &&
+        is_screen_row(TOMBSTONE_NAME_ROW - 1, TOMBSTONE_EMPTY_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW, test_case->name_row) &&
+        is_screen_row(TOMBSTONE_NAME_ROW + 1, TOMBSTONE_EMPTY_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW + 2, TOMBSTONE_EMPTY_TEXT) &&
+        is_screen_row(TOMBSTONE_GOLD_ROW, test_case->gold_row) && is_screen_row(TOMBSTONE_GOLD_ROW + 1, TOMBSTONE_EMPTY_TEXT) &&
         is_screen_row(TOMBSTONE_ARTICLE_ROW, test_case->article_row) &&
         is_screen_row(TOMBSTONE_KILLER_ROW, test_case->killer_row) &&
-        is_screen_row(TOMBSTONE_KILLER_ROW + 1, "         |                  |") &&
+        is_screen_row(TOMBSTONE_KILLER_ROW + 1, TOMBSTONE_EMPTY_TEXT) &&
         is_screen_row(TOMBSTONE_KILLER_ROW + 3, "________)/\\\\_//(\\/(/\\)/\\//\\/|_)_______") &&
         is_screen_row(TOMBSTONE_KILLER_ROW + 4, "");
 
@@ -306,9 +314,10 @@ int test_victory_module(uint16_t i)
     set_test_keys(" ");
     show_victory_screen();
     set_test_keys(NULL);
-    bool is_drawn = is_inverse_screen_row(0, VICTORY_FIRST_ROW_TEXT) &&
+    bool is_drawn = is_inverse_screen_row(0, "") && is_inverse_screen_row(VICTORY_FIRST_LETTER_ROW, VICTORY_FIRST_LETTER_TEXT) &&
+        is_inverse_screen_row(VICTORY_WORD_GAP_ROW, "") && is_inverse_screen_row(VICTORY_BANNER_END_ROW, "") &&
         is_inverse_screen_row(VICTORY_LAST_INVERSE_ROW, VICTORY_LAST_INVERSE_TEXT) &&
-        is_screen_row(VICTORY_FIRST_PLAIN_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+        is_screen_row(VICTORY_FIRST_PLAIN_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, VICTORY_LAST_ROW_TEXT);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
     wait_for_next_frame();
@@ -369,12 +378,15 @@ int test_sale_list(uint16_t i)
     item->properties.weapon.hit_bonus = 1;
     item->properties.weapon.damage_bonus = 1;
     add_item_to_pack(mace);
+    // a kézben tartott fegyver neve után sincs utótag
+    game.wielded_item = mace;
     game.gold = SALE_TEST_GOLD;
 
     sell_pack_items();
     set_test_keys(" ");
     show_sale_list();
     set_test_keys(NULL);
+    game.wielded_item = NO_ITEM;
     bool ok = is_screen_row(0, "   Worth  Item") && is_screen_row(1, "a)     6  3 rations of food") &&
         is_screen_row(2, "b)    56  a +1,+1 mace") && is_screen_row(3, "     850  Gold Pieces") && is_screen_row(4, "") &&
         is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE) && game.gold == SALE_TEST_GOLD + 6 + 56;

@@ -2,7 +2,6 @@
 
 #include <stdint.h>
 
-#include "texts.h"
 #include "platform/key.h"
 #include "platform/screen.h"
 #include "platform/screen_module.h"
@@ -12,7 +11,7 @@
 #pragma bss(victory_bss)
 
 #define VICTORY_ROW_COUNT          25
-#define VICTORY_INVERSE_ROW_COUNT  17           // a felirat és a "Congratulations..." két sora, a teljes sorszélességben
+#define VICTORY_INVERSE_ROW_COUNT  19           // a felirat az üres soraival és a "Congratulations..." két sora, a teljes sorszélességben
 #define INVERSE                    0x80         // a put_screen_character jeléhez adva inverz
 
 #if VICTORY_ROW_COUNT != SCREEN_HEIGHT
@@ -20,31 +19,31 @@
 #endif
 
 static const char *const victory_rows[VICTORY_ROW_COUNT] = {
-    "          @   @",
-    "          @   @",
-    "          @   @  @@@  @   @",
-    "           @@@@ @   @ @   @",
-    "              @ @   @ @   @",
-    "          @   @ @   @ @  @@",
-    "           @@@   @@@   @@ @",
-    "@   @           @          @@@  @     @",
-    "@@ @@           @           @   @     @",
-    "@ @ @  @@@   @@@@  @@@      @  @@@    @",
-    "@   @     @ @   @ @   @     @   @     @",
-    "@   @  @@@@ @   @ @@@@@     @   @     @",
-    "@   @ @   @ @   @ @         @   @  @",
-    "@   @  @@@@  @@@@  @@@     @@@   @@   @",
     "",
-    "Congratulations, you have made it to the",
-    "light of day!",
+    "           @   @",
+    "           @   @",
+    "           @   @  @@@  @   @",
+    "            @@@@ @   @ @   @",
+    "               @ @   @ @   @",
+    "           @   @ @   @ @  @@",
+    "            @@@   @@@   @@ @",
+    "",
+    " @   @           @         @@@  @     @",
+    " @@ @@           @          @   @     @",
+    " @ @ @  @@@   @@@@  @@@     @  @@@    @",
+    " @   @     @ @   @ @   @    @   @     @",
+    " @   @  @@@@ @   @ @@@@@    @   @     @",
+    " @   @ @   @ @   @ @        @   @  @",
+    " @   @  @@@@  @@@@  @@@    @@@   @@   @",
+    "",
+    "   Congratulations, you have made it",
+    "          to the light of day!",
     "",
     "You have joined the elite ranks of those",
     "who have escaped the Dungeons of Doom",
     "alive. You journey home and sell all",
     "your loot at a great profit and are",
     "admitted to the Fighters' Guild.",
-    "",
-    TEXT_PRESS_SPACE,
 };
 
 // a sor inverzen, a sor végéig kitöltve

@@ -242,33 +242,33 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 
 > **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „save options to disk?” és a „there's no room for that”.
 
-**Győzelmi képernyő** (E11): az eredeti 62 oszlopos felirat két részre vágva, egymás alatt (a „You” 10 oszloppal beljebb). A képernyő 0. sorától, a felirat és a „Congratulations…” két sora inverzen:
+**Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```
-          @   @
-          @   @
-          @   @  @@@  @   @
-           @@@@ @   @ @   @
-              @ @   @ @   @
-          @   @ @   @ @  @@
-           @@@   @@@   @@ @
-@   @           @          @@@  @     @
-@@ @@           @           @   @     @
-@ @ @  @@@   @@@@  @@@      @  @@@    @
-@   @     @ @   @ @   @     @   @     @
-@   @  @@@@ @   @ @@@@@     @   @     @
-@   @ @   @ @   @ @         @   @  @
-@   @  @@@@  @@@@  @@@     @@@   @@   @
 
-Congratulations, you have made it to the
-light of day!
+           @   @
+           @   @
+           @   @  @@@  @   @
+            @@@@ @   @ @   @
+               @ @   @ @   @
+           @   @ @   @ @  @@
+            @@@   @@@   @@ @
+
+ @   @           @         @@@  @     @
+ @@ @@           @          @   @     @
+ @ @ @  @@@   @@@@  @@@     @  @@@    @
+ @   @     @ @   @ @   @    @   @     @
+ @   @  @@@@ @   @ @@@@@    @   @     @
+ @   @ @   @ @   @ @        @   @  @
+ @   @  @@@@  @@@@  @@@    @@@   @@   @
+
+   Congratulations, you have made it
+          to the light of day!
 
 You have joined the elite ranks of those
 who have escaped the Dungeons of Doom
 alive. You journey home and sell all
 your loot at a great profit and are
 admitted to the Fighters' Guild.
-
---Press space to continue--
 ```
 A ranglista fejléce „Top Ten Rogueists:” (az eredeti „minden pontszámot” fordítási változata – „Top Ten Scores:” – nincs).
 

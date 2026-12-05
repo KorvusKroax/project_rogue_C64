@@ -45,8 +45,8 @@ bekapcsolás / betöltés után:
   S: ranglista (4.3), szóközre vissza a címképernyőre
   O: beállítások (4.2.5), utána vissza a címképernyőre (a title még a memóriában van)
 játék vége után (4.3, 10.10):
-  halál: a death betöltése, a sírkő; győzelem: a victory betöltése, a győzelmi képernyő
-  utána a title betöltése (a sírkő vagy a győzelmi képernyő közben látszik), a ranglista, majd a címképernyő
+  halál: a death betöltése, a sírkő; győzelem: a victory betöltése, a győzelmi képernyő, az eladási lista
+  utána a title betöltése (a sírkő vagy az eladási lista közben látszik), a ranglista, majd a címképernyő
   kilépésnél sírkő nélkül, rögtön a title; mentés után ranglista nélkül, rögtön a címképernyő
 ```
 A forrásban lévő „varázsló” (wizard) mód egy külön fordítási változat hibakereső eszköze, a játék része nem; helyette a fejlesztői mód szolgál ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)), amely csak külön fordítási beállítással kerül a programba.

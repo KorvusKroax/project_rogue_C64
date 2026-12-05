@@ -356,8 +356,8 @@ A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három kül�
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
 | `title` | címképernyő és menü, a név bekérése, a seed, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
-| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 077 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
-| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 887 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
+| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
+| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
 

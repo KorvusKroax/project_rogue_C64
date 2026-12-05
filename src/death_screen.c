@@ -17,11 +17,11 @@
 #pragma data(death_data)
 #pragma bss(death_bss)
 
-#define TOMBSTONE_TOP_ROW         8
-#define TOMBSTONE_ROW_COUNT       13
+#define TOMBSTONE_TOP_ROW         4
+#define TOMBSTONE_ROW_COUNT       17
 #define TOMBSTONE_CENTER_COLUMN   19            // a név, az arany és a halálok e köré igazítva
-#define TOMBSTONE_NAME_ROW        14
-#define TOMBSTONE_GOLD_ROW        15
+#define TOMBSTONE_NAME_ROW        11            // fölötte egy, alatta két üres sor
+#define TOMBSTONE_GOLD_ROW        14            // alatta egy üres sor
 #define TOMBSTONE_ARTICLE_ROW     16            // a „killed by a” sora
 #define TOMBSTONE_ARTICLE_COLUMN  23            // a „killed by a” névelője; magánhangzó előtt utána jön az „n”
 #define TOMBSTONE_KILLER_ROW      17
@@ -42,8 +42,11 @@
 static char killer_name[KILLER_NAME_SIZE];
 static char text[KILLED_BY_TEXT_SIZE];          // a kiírandó sor összeállítása; a sírkő aranysora is elfér benne
 
-#if TOMBSTONE_ARTICLE_ROW - TOMBSTONE_TOP_ROW != 8
+#if TOMBSTONE_ARTICLE_ROW - TOMBSTONE_TOP_ROW != 12
     #error "a TOMBSTONE_ARTICLE_ROW nem a tombstone_rows „killed by a” sora"
+#endif
+#if TOMBSTONE_TOP_ROW + TOMBSTONE_ROW_COUNT > SCREEN_HEIGHT
+    #error "a sírkő nem fér el a képernyőn"
 #endif
 
 static const char *const tombstone_rows[TOMBSTONE_ROW_COUNT] = {
@@ -53,6 +56,10 @@ static const char *const tombstone_rows[TOMBSTONE_ROW_COUNT] = {
     "           /      IN      \\",
     "          /     PEACE      \\",
     "         /                  \\",
+    "         |                  |",
+    "         |                  |",
+    "         |                  |",
+    "         |                  |",
     "         |                  |",
     "         |                  |",
     "         |   killed by a    |",

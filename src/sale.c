@@ -159,7 +159,7 @@ void sell_pack_items(void)
     }
 }
 
-// a fejléc, a csomag tárgyai (a betű, az érték és a név), végül az eladás előtti arany a tárgyak "a) " előtagja alatt
+// a fejléc, a csomag tárgyai (a betű, az érték és a név a használat utótagja nélkül), végül az eladás előtti arany a tárgyak "a) " előtagja alatt
 static const char *get_sale_list_entry(uint8_t index)
 {
     char *row = sale_list_entry;
@@ -175,11 +175,11 @@ static const char *get_sale_list_entry(uint8_t index)
     row[2] = ' ';
     if (index < sold_item_count) {
         const struct Item *item = get_item(sold_item_indexes[index]);
-        name = format_item_name(item);
+        name = format_item_name_without_suffix(item);
         row[0] = item->location.pack_letter;
         row[1] = ')';
     }
-    // a format_item_name hívása után: különben az Oscar64 1.32.273 a hívás előtt tölti a format_int paraméterregiszterébe, és a
+    // a név formázása után: különben az Oscar64 1.32.273 a hívás előtt tölti a format_int paraméterregiszterébe, és a
     // hívás felülírja (README, Oscar64-hibák, 17.)
     uint32_t worth = index < sold_item_count ? item_worths[index] : gold_before_sale;
     row += PACK_LIST_PREFIX_LENGTH;

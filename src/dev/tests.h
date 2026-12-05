@@ -238,7 +238,8 @@ void restore_test_program_screen(void);
 // fő régió változói a játékbeliek; utána a játékállapot érvénytelen, a következő tesztnek nulláznia kell (reset_game_state)
 int test_gold_after_death(uint16_t i);  // halálkor az arany 10%-a elvész, lefelé kerekítve
 int test_death_module(uint16_t i);
-// a sírkő a halálokok mindegyikére: a név (15 karakteres is), az arany és a halálok középre igazítva, a névelő (a, an, nincs)
+// a sírkő a halálokok mindegyikére: a név (15 karakteres is), az arany és a halálok középre igazítva, a név fölött egy, alatta két, az
+// arany alatt egy üres sor, a névelő (a, an, nincs)
 #define TOMBSTONE_CASE_COUNT  8
 int test_tombstone(uint16_t i);
 // sírkő nélkül a „Killed by…” sor a 22. sorban, ha nem fér el, szóhatáron a 23. sorban folytatódik
@@ -246,14 +247,14 @@ int test_tombstone(uint16_t i);
 int test_killed_by_line(uint16_t i);
 int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett nélkül nem győzelem, amulettel az, és a szint nem változik
 // a victory fájl a lemezről a térképrétegek helyére töltődik: a térkép előtti rész és a fő régió változói megmaradnak; a győzelmi
-// képernyő 17 inverz sora, a többi sima, az utolsóban a TEXT_PRESS_SPACE; a hívás után a $01 és a raszter-IRQ a játékbeliek; a
+// képernyő 19 inverz sora, a többi sima, az utolsóban a szöveg vége; a hívás után a $01 és a raszter-IRQ a játékbeliek; a
 // következő tesztek a modult használják, a térképet nem írhatják
 int test_victory_module(uint16_t i);
 // az eladás típusonként (4.3): a tárgy értéke az aranyhoz adódik, az ismeretlen tekercs, bájital, gyűrű és pálca a felét éri, a
 // negatív érték 0; utána a tárgy és a típusa azonosított
 #define ITEM_WORTH_CASE_COUNT  16
 int test_item_worth(uint16_t i);
-int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név, végül az eladás előtti arany
+int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal
