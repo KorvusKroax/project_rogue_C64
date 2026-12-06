@@ -4,6 +4,7 @@
 #include <string.h>
 #include <c64/cia.h>
 #include <c64/memmap.h>
+#include <c64/vic.h>
 
 #include "../platform/disk.h"
 #include "../platform/platform.h"
@@ -21,6 +22,13 @@
 #define CIA_INTERRUPT_ENABLE      0x80  // az icr írásakor a megadott forrásokat engedélyezi, enélkül tiltja
 #define CIA_INTERRUPT_ALL         0x7f
 #define CIA_TIMER_START_ONE_SHOT  0x19  // indítás, egyszeri lefutás, a kezdőérték betöltése
+#define CIA_TIMER_RUNNING         0x01  // a cra bitje: a számláló fut
+
+#define JIFFY_CLOCK            ((volatile uint8_t *)0x00a0)  // 3 bájt, a legnagyobb helyiértékkel kezdve
+#define JIFFY_CLOCK_SIZE       3
+#define SEED_TEST_JIFFY_HIGH   0x12
+#define SEED_TEST_JIFFY_MIDDLE 0x34
+#define SEED_TEST_JIFFY_LOW    0x56
 
 #define NMI_TEST_TEXT_LENGTH   120      // a másolása kb. 2500 ciklus (karakterenként kb. 21)
 #define NMI_TEST_TIMER_CYCLES  500      // ennyi ciklus után kér NMI-t a CIA2 időzítője: a másolás közben
@@ -170,6 +178,41 @@ int test_copy_text_pairs(uint16_t i)
         if (end != part_text + length || *end != 0 || end[1] != 'x' || memcmp(part_text, full_text, length) != 0) return false;
     }
     return true;
+}
+
+// a CIA1 A időzítője megállítva és a jiffy óra rögzítve: a seed alsó két bájtja az időzítő, a felső a jiffy óra alsó bájtja, a
+// harmadik a raszter-sor, a hívás előtti és utáni közötti, mind a jiffy óra másik két bájtjával XOR-olva
+int test_seed(uint16_t i)
+{
+    uint8_t jiffy[JIFFY_CLOCK_SIZE];
+
+    __asm { sei }                       // a raszter-IRQ ne léptesse a jiffy órát
+    for (uint8_t index = 0; index < JIFFY_CLOCK_SIZE; index++) {
+        jiffy[index] = JIFFY_CLOCK[index];
+    }
+    uint8_t timer_control = cia1.cra;
+    cia1.cra = timer_control & ~CIA_TIMER_RUNNING;
+    uint16_t timer = cia1.ta;
+    JIFFY_CLOCK[0] = SEED_TEST_JIFFY_HIGH;
+    JIFFY_CLOCK[1] = SEED_TEST_JIFFY_MIDDLE;
+    JIFFY_CLOCK[2] = SEED_TEST_JIFFY_LOW;
+
+    uint8_t raster_before = vic.raster;
+    uint32_t seed = calculate_seed();
+    uint8_t raster_after = vic.raster;
+
+    cia1.cra = timer_control;
+    for (uint8_t index = 0; index < JIFFY_CLOCK_SIZE; index++) {
+        JIFFY_CLOCK[index] = jiffy[index];
+    }
+    __asm { cli }
+
+    uint8_t mix = SEED_TEST_JIFFY_HIGH ^ SEED_TEST_JIFFY_MIDDLE;
+    uint8_t raster = (uint8_t)(seed >> 16) ^ mix;
+    bool is_timer_mixed = (uint16_t)seed == (timer ^ ((uint16_t)mix << 8 | mix));
+    bool is_jiffy_mixed = (uint8_t)(seed >> 24) == (uint8_t)(SEED_TEST_JIFFY_LOW ^ mix);
+    bool is_raster_mixed = (uint8_t)(raster - raster_before) <= (uint8_t)(raster_after - raster_before);
+    return is_timer_mixed && is_jiffy_mixed && is_raster_mixed;
 }
 
 // a KERNAL ROM alatti RAM-ból, a KERNAL lapozásától függetlenül

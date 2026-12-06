@@ -318,12 +318,20 @@ void platform_init(void)
 #pragma code(code)
 #pragma data(data)
 
-// ideiglenes: az E13 szerinti végleges változat (az N leütésekor) az M10-05-ben jön
+// a seed bájtjai az alsótól: a CIA1 A időzítőjének alsó és felső bájtja, a raszter-sor és a jiffy óra alsó bájtja, mindegyik
+// XOR-olva a jiffy óra másik két bájtjával; a 0 nem lehet seed, helyette 1
 uint32_t calculate_seed(void)
 {
-    uint32_t seed = ((uint32_t)(JIFFY_CLOCK[0]) << 16) | ((uint32_t)(JIFFY_CLOCK[1]) << 8) | JIFFY_CLOCK[2];
-    seed |= (uint32_t)(vic.raster) << 24;
-    seed ^= cia1.ta;
+    uint8_t mix = JIFFY_CLOCK[0] ^ JIFFY_CLOCK[1];
+    uint16_t timer = cia1.ta;
+    uint8_t raster = vic.raster;
+    uint8_t jiffy_low = JIFFY_CLOCK[2];
+
+    uint32_t seed = ((uint32_t)(uint8_t)(jiffy_low ^ mix) << 24) | ((uint32_t)(uint8_t)(raster ^ mix) << 16) |
+        (uint16_t)(timer ^ ((uint16_t)mix << 8 | mix));
+    if (seed == 0) {
+        seed = 1;
+    }
     return seed;
 }
 
