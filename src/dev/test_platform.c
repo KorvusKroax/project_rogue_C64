@@ -29,6 +29,11 @@
 #define PAIR_TEST_BUFFER_SIZE  80
 
 #define MISSING_FILE_NAME      "NO SUCH FILE"           // PETSCII; ilyen fájl nincs a lemezen
+
+#define DISK_TEST_FILE_NAME    "Disk Test"              // ASCII, kis- és nagybetűvel; a lemezen PETSCII-ben: disk_test_petscii_name
+#define DISK_TEST_DATA_SIZE    300                      // egy blokknál (254 bájt) hosszabb
+#define DIRECTORY_FILE_NAME    "$"                      // a könyvtár, PRG fájlként olvasva
+#define ABSENT_DEVICE          9                        // a VICE alapbeállításában (-default) itt nincs lemezegység
 #define STOP_KEY_FLAG          (*(volatile uint8_t *)0x0091)
 #define STOP_KEY_RELEASED      0xff
 #define HELD_REGISTER_A        0x5a                     // a raszter-IRQ alatt megtartandó értékek
@@ -211,8 +216,8 @@ int test_raster_interrupt(uint16_t i)
 
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
 
-    open_file_for_reading(MISSING_FILE_NAME, get_game_device());
-    close_file();
+    open_program_file_for_reading(MISSING_FILE_NAME, get_game_device());
+    close_program_file();
     bool is_kernal_out_after_disk = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
 
     return
@@ -250,4 +255,111 @@ int test_nmi_during_copy(uint16_t i)
     __asm { cli }
 
     return (interrupts & CIA_INTERRUPT_TIMER_A) && strcmp(buffer, text) == 0;
+}
+
+// a DISK_TEST_FILE_NAME a lemezen: a nagybetű $C1-$DA, a kisbetű $41-$5A, utána a könyvtárban a záró idézőjel
+static const char disk_test_petscii_name[] = { 0xc4, 'I', 'S', 'K', ' ', 0xd4, 'E', 'S', 'T', '"' };
+
+static uint8_t calculate_disk_test_byte(uint16_t position)
+{
+    return position * 7 + 3;
+}
+
+static bool is_disk_error(const char *expected)
+{
+    return strcmp(get_disk_error_text(), expected) == 0;
+}
+
+// a könyvtár (a fájlnevek idézőjelek között) legfeljebb a buffer hosszáig
+static bool is_name_in_directory(char *buffer, uint16_t size, uint8_t device)
+{
+    uint16_t count = 0;
+    if (open_program_file_for_reading(DIRECTORY_FILE_NAME, device)) {
+        count = read_file(buffer, size);
+    }
+    close_program_file();
+
+    for (uint16_t position = 0; position + sizeof(disk_test_petscii_name) < count; position++) {
+        if (buffer[position] == '"' && memcmp(buffer + position + 1, disk_test_petscii_name, sizeof(disk_test_petscii_name)) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int test_disk_file(uint16_t i)
+{
+    static char data[DISK_TEST_DATA_SIZE];
+    uint8_t device = get_game_device();
+
+    // egy korábbi, félbeszakadt futásból maradt fájl ne zavarjon
+    bool is_deleted_before = delete_file(DISK_TEST_FILE_NAME, device) && is_disk_error("");
+
+    bool is_missing = !open_sequential_file_for_reading(DISK_TEST_FILE_NAME, device);
+    is_missing = !close_sequential_file() && is_missing && is_file_not_found() && is_disk_error("62, FILE NOT FOUND");
+
+    for (uint16_t position = 0; position < DISK_TEST_DATA_SIZE; position++) {
+        data[position] = calculate_disk_test_byte(position);
+    }
+    bool is_written = open_sequential_file_for_writing(DISK_TEST_FILE_NAME, device);
+    write_file(data, DISK_TEST_DATA_SIZE);
+    is_written = close_sequential_file() && is_written && is_disk_error("");
+
+    // a meglévő fájl nem íródik felül; hiba után a write_file nem ír
+    bool is_existing_kept = !open_sequential_file_for_writing(DISK_TEST_FILE_NAME, device);
+    write_file(data, 1);
+    is_existing_kept = !close_sequential_file() && is_existing_kept && !is_file_not_found() && is_disk_error("63, FILE EXISTS");
+
+    memset(data, 0, DISK_TEST_DATA_SIZE);
+    bool is_read = open_sequential_file_for_reading(DISK_TEST_FILE_NAME, device);
+    uint16_t count = read_file(data, DISK_TEST_DATA_SIZE);
+    bool is_end_reached = is_file_end_reached();
+    is_read = close_sequential_file() && is_read && count == DISK_TEST_DATA_SIZE && is_end_reached;
+    for (uint16_t position = 0; position < DISK_TEST_DATA_SIZE; position++) {
+        if ((uint8_t)data[position] != calculate_disk_test_byte(position)) {
+            is_read = false;
+        }
+    }
+
+    bool is_listed = is_name_in_directory(data, DISK_TEST_DATA_SIZE, device);
+
+    bool is_deleted = delete_file(DISK_TEST_FILE_NAME, device);
+    bool is_gone = !open_sequential_file_for_reading(DISK_TEST_FILE_NAME, device);
+    is_gone = !close_sequential_file() && is_gone && is_file_not_found();
+
+    return
+        is_deleted_before &&
+        is_missing &&
+        is_written &&
+        is_existing_kept &&
+        is_read &&
+        is_listed &&
+        is_deleted &&
+        is_gone &&
+        MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+}
+
+int test_disk_device_not_present(uint16_t i)
+{
+    static const char data[] = "x";
+
+    bool is_write_refused = !open_sequential_file_for_writing(DISK_TEST_FILE_NAME, ABSENT_DEVICE);
+    write_file(data, 1);
+    is_write_refused = !close_sequential_file() && is_write_refused && is_disk_error("device not present");
+
+    bool is_read_refused = !open_sequential_file_for_reading(DISK_TEST_FILE_NAME, ABSENT_DEVICE);
+    is_read_refused = !close_sequential_file() && is_read_refused && !is_file_not_found() && is_disk_error("device not present");
+
+    bool is_delete_refused = !delete_file(DISK_TEST_FILE_NAME, ABSENT_DEVICE) && is_disk_error("device not present");
+
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    uint8_t frame = frame_count;
+    wait_for_next_frame();
+
+    return
+        is_write_refused &&
+        is_read_refused &&
+        is_delete_refused &&
+        is_kernal_out &&
+        frame_count != frame;
 }

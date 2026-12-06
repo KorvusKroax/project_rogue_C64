@@ -241,6 +241,7 @@ extern const char text_sale_list_header[];          // a győzelemkor eladott t�
 extern const char text_sale_list_gold[];            // az eladási lista utolsó sora, az arany mennyisége után
 extern const char text_really_quit[];               // a `Q` kérdése
 extern const char text_you_quit_with[];             // kilépéskor a képernyő utolsó előtti sorában; \1: az arany
+extern const char text_device_not_present[];        // a lemezhiba szövege, ha a lemezegység nem válaszol (disk.c)
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai névelő nélkül, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
 

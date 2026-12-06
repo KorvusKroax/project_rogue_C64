@@ -180,7 +180,7 @@ static bool load_texts(void)
     char *texts_end = (char *)&texts_section_end;
     bool is_loaded = false;
 
-    if (open_file_for_reading(TEXTS_FILE_NAME, get_game_device())) {
+    if (open_program_file_for_reading(TEXTS_FILE_NAME, get_game_device())) {
         uint16_t load_address = 0;
         if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address)) {
             // szöveg nélkül a fájl a KERNAL alatti kóddal kezdődik; ha az sincs, a fordító betöltési cím nélküli, nullákkal kezdődő
@@ -207,7 +207,7 @@ static bool load_texts(void)
                 is_loaded = destination >= texts_end && is_file_end_reached();
             }
         }
-        close_file();
+        close_program_file();
     }
     return is_loaded;
 }
@@ -234,14 +234,14 @@ static bool load_screen_module_file(const char *file_name)
 {
     bool is_loaded = false;
 
-    if (open_file_for_reading(file_name, get_game_device())) {
+    if (open_program_file_for_reading(file_name, get_game_device())) {
         uint16_t load_address = 0;
         if (read_file((char *)&load_address, sizeof(load_address)) == sizeof(load_address) &&
             load_address >= GAME_STATE_ADDRESS && load_address < GAME_STATE_REGION_END) {
             read_file((char *)load_address, GAME_STATE_REGION_END - load_address);
             is_loaded = is_file_end_reached();
         }
-        close_file();
+        close_program_file();
     }
     return is_loaded;
 }

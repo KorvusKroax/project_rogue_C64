@@ -27,6 +27,8 @@ static const struct DevTest core_tests[] = {
     { "PLATFORM-COPY PAIRS", test_copy_text_pairs, 1 },
     { "PLATFORM-NMI IN COPY", test_nmi_during_copy, 1 },
     { "PLATFORM-RASTER IRQ", test_raster_interrupt, 1 },
+    { "DISK-FILE", test_disk_file, 1 },
+    { "DISK-NO DEVICE", test_disk_device_not_present, 1 },
 };
 
 int main(void)

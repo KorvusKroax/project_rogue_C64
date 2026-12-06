@@ -35,6 +35,8 @@ int test_copy_text(uint16_t i);                 // a szöveg és a táblaelem a 
 int test_copy_text_pairs(uint16_t i);           // egy hosszú, párkódot tartalmazó játékszöveg minden hosszal kimásolva a teljes másolat eleje, pontosan a megadott hosszon vágva (egy pár közepén is), a lezáró nulla után a puffer érintetlen; a teljes másolatban nincs párkód
 int test_raster_interrupt(uint16_t i);          // játék közben $01 = $35 (KERNAL ki), egy nem létező fájl megnyitása és lezárása után is; a STOP-jelző $FF; a raszter-IRQ kilapozott és belapozott KERNAL mellett is megtartja az A, X és Y regisztert, és a jiffy óra egyet lép
 int test_nmi_during_copy(uint16_t i);          // a RAM-beli NMI-vektor ugyanoda mutat, mint a $0318; a CIA2 időzítőjének NMI-je a kilapozott ROM melletti másolás közben visszatér, és a másolás hibátlan
+int test_disk_file(uint16_t i);                 // SEQ fájl a játék lemezén: a hiányzó fájl „62, FILE NOT FOUND”, írás egy blokknál hosszabban, a meglévő fájl írása „63, FILE EXISTS” és nem rontja el, visszaolvasás a fájl végéig, a név a könyvtárban PETSCII-ben, törlés; utána $01 = $35
+int test_disk_device_not_present(uint16_t i);   // hiányzó egységnél a megnyitás, a lezárás és a törlés hamis, „device not present”; utána $01 = $35, és a raszter-IRQ fut
 int test_diagonal_step(uint16_t i);
 int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);

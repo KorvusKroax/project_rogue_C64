@@ -259,7 +259,7 @@ waste_time():
 
 **Mentésfájl:**
 
-> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad.
+> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött.
 
 ```
 save_game():   // SHIFT-s
@@ -272,13 +272,15 @@ save_game():   // SHIFT-s
   siker: vissza a címképernyőre
 
 restore_game():   // címképernyő, R
-  "file name: " (előtöltve a file opcióval); ESC: vissza a címképernyőre
-  megnyitás; lemezhiba (pl. 62,FILE NOT FOUND): "disk error: <kód>,<szöveg>", vissza a címképernyőre
+  "restore file (<file>)? "             // y: a file opció neve; n: "file name: " bekérése; más: "please answer Y or N"
+     ESC a kérdésnél vagy a fájlnév bekérésekor: vissza a címképernyőre
+  megnyitás; lemezhiba (pl. 62, FILE NOT FOUND): "disk error: <kód>,<szöveg>", vissza a címképernyőre
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
   az állapotblokk beolvasása; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
   a fájl törlése a lemezről                     // a "halott"-ellenőrzés ELŐTT, mint az eredetiben
   ha hpt <= 0: "\"He's dead, Jim\"", vissza a címképernyőre
-  center_view_window(), teljes újrarajzolás; "file name: <fájl>"; a főciklus folytatódik
+  a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
+  center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik
 ```
 - Tartalom: a teljes perzisztens játékállapot ([1.4.5](01_adatmodell_es_flagek.md#145-térképrétegek)): minden globális változó és flag, az opciók, a tárgytípusok neve/ismertsége/elnevezése, a szintek számlálói (`level`, `max_level`, `no_food`, `food_left`, `gold`, `flytrap_grip`, `seed` …), a térképrétegek, a szobák, a folyosórendszerek és az ajtótábla ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)), a szörny- és tárgytáblák a listákkal, a futó időzítők. A formátumot a [10.7](10_platform.md#107-lemezkezelés) írja le.
 - A bájtok XOR-ral el vannak rejtve (egyszerű elrejtés, nem biztonsági titkosítás), [10.7](10_platform.md#107-lemezkezelés).

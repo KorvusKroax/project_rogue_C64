@@ -222,13 +222,15 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |
-| mentés – rossz válasz | please answer Y or N |
-| mentés – fájlnév | file name: |
+| betöltés – ismert fájlnév | restore file (<fájl>)? |
+| mentés, betöltés – rossz válasz | please answer Y or N |
+| mentés, betöltés – fájlnév | file name: |
 | mentés – létező fájl | File exists. Do you wish to overwrite it? (rossz válaszra: please answer Y or N, ugyanaz a szöveg, mint fent) |
+| mentés, betöltés közben | saving... / restoring... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
 | betöltés után | file name: <fájl> |
 | betöltés – más verzió vagy hibás fájl | Sorry, saved game is out of date. |
 | betöltés – halott játékos | "He's dead, Jim" |
-| lemezhiba (mentés, betöltés, ranglista, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62,FILE NOT FOUND) |
+| lemezhiba (mentés, betöltés, ranglista, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
 | hiányzó játéklemez (a szövegek vagy a képernyőmodul nem tölthető be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
 | beállítások mentése | save options to disk? |
 | kilépés kérdése | really quit? |
@@ -240,7 +242,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | győzelem – eladás | Worth  Item, soronként „<b>) <érték>  <név>”, végül „<n>  Gold Pieces” |
 | betelt tárgytábla darabolásnál | there's no room for that ([1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)) |
 
-> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „save options to disk?” és a „there's no room for that”.
+> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”.
 
 **Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```
