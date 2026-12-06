@@ -10,6 +10,8 @@
             "defines": [
                 "DEVMODE",
                 "__interrupt=",
+                "__memmap=",
+                "__noinline=",
                 "__forceinline=inline"
             ],
             "cStandard": "c23",

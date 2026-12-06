@@ -25,6 +25,9 @@
 #define NMI_TEST_TEXT_LENGTH   120      // a másolása kb. 2500 ciklus (karakterenként kb. 21)
 #define NMI_TEST_TIMER_CYCLES  500      // ennyi ciklus után kér NMI-t a CIA2 időzítője: a másolás közben
 
+#define PAGE_END_TABLE_SIZE    2                        // elem
+#define PAGE_END_BUFFER_SIZE   (256 + PAGE_END_TABLE_SIZE * sizeof(const char *))  // a lap végére igazított tábla biztosan elfér
+
 #define PAIR_TEST_TEXT         text_no_room_for_names   // a leghosszabb játékszöveg (68 betű)
 #define PAIR_TEST_BUFFER_SIZE  80
 
@@ -59,10 +62,21 @@ static bool is_copied(const char *buffer, const char *end, const char *expected)
     return strcmp(buffer, expected) == 0 && end == buffer + strlen(expected);
 }
 
+static volatile uint8_t page_end_index;            // a lap végén kezdődő tábla indexe
+
+// a table másolata a buffer-ben, egy lap utolsó bájtjától ($xxFF): a 0. elem két bájtja két lapra esik
+static const char *const *place_table_at_page_end(uint8_t *buffer, const char *const *table)
+{
+    uint8_t *start = buffer + (uint8_t)(0xff - (uint8_t)(uint16_t)buffer);
+    memcpy(start, table, PAGE_END_TABLE_SIZE * sizeof(const char *));
+    return (const char *const *)start;
+}
+
 int test_copy_text(uint16_t i)
 {
     static const char text[] = "hello";
-    static const char *const table[] = { "alpha", text };
+    static const char *const table[PAGE_END_TABLE_SIZE] = { "alpha", text };
+    static uint8_t page_end_buffer[PAGE_END_BUFFER_SIZE];
     char buffer[COPY_TEST_BUFFER_SIZE];
     uint8_t memory_configuration = MEMORY_CONFIGURATION;
 
@@ -80,10 +94,21 @@ int test_copy_text(uint16_t i)
     memset(buffer, 'x', sizeof(buffer));
     bool is_shortened = is_copied(buffer, copy_text(buffer, text, 3), "hel") && buffer[4] == 'x';
 
+    // a lap végén kezdődő táblából is a teljes mutató (a felső bájtja a következő lapról); az index volatile változóból, mert ha a
+    // fordító minden hívásnál ismeri a tartományát, más kódot fordít, és a hiba nem jön elő
+    const char *const *page_end_table = place_table_at_page_end(page_end_buffer, table);
+    page_end_index = 0;
+    bool is_page_end_table_read = ((uint16_t)page_end_table & 0xff) == 0xff;
+    is_page_end_table_read = get_text_from_table(page_end_table, page_end_index) == table[0] && is_page_end_table_read;
+    is_page_end_table_read = is_copied(buffer, copy_text_from_table(buffer, page_end_table, page_end_index, sizeof(buffer) - 1), "alpha") && is_page_end_table_read;
+    page_end_index = 1;
+    is_page_end_table_read = get_text_from_table(page_end_table, page_end_index) == text && is_page_end_table_read;
+
     return
         is_disabled_kept &&
         is_enabled_kept &&
         is_shortened &&
+        is_page_end_table_read &&
         is_copied(buffer, copy_text(buffer, text, sizeof(buffer) - 1), "hello") &&
         is_copied(buffer, copy_text(buffer, text, 5), "hello") &&
         is_copied(buffer, copy_text(buffer, text, 0), "") &&

@@ -396,7 +396,10 @@ char *copy_text_from_table(char *destination, const char *const *table, uint8_t 
     uint8_t memory_configuration = MEMORY_CONFIGURATION;
     MEMORY_CONFIGURATION = MMAP_RAM;
 
-    char *end = copy_characters(destination, table[index], max_length);
+    // az elem címe egész számként, nem table[index]: így az Y regiszterbe a páros 2 * index kerül, a tábla címének alsó bájtja helyett,
+    // amelyet $xxFF-nél az INY átfordítana (README, Oscar64-hibák, 18.)
+    const char *const *entry = (const char *const *)((uint16_t)table + 2 * index);
+    char *end = copy_characters(destination, *entry, max_length);
 
     MEMORY_CONFIGURATION = memory_configuration;
     __asm {
@@ -414,7 +417,9 @@ const char *get_text_from_table(const char *const *table, uint8_t index)
     uint8_t memory_configuration = MEMORY_CONFIGURATION;
     MEMORY_CONFIGURATION = MMAP_RAM;
 
-    const char *text = table[index];
+    // az elem címe egész számként, nem table[index] (lásd copy_text_from_table)
+    const char *const *entry = (const char *const *)((uint16_t)table + 2 * index);
+    const char *text = *entry;
 
     MEMORY_CONFIGURATION = memory_configuration;
     __asm {
