@@ -279,8 +279,9 @@ int test_rebuild_monster_tile_flags(uint16_t i);
 // a betöltés az első kérdésnél ESC-re és a hiányzó fájlnál („Disk error: 62, FILE NOT FOUND.”) elmarad, a beállítások nem változnak
 int test_restore_escape_and_missing(uint16_t i);
 // mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
-// opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”, a játék nem ért
-// véget
+// opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
+// állapot alaphelyzetben: a játék vége (győzelem, mentés, halál) törölve, a futás leállt, a CTRL-P a „File name: savetest.”-et hozza
+// vissza, nem a betöltés előtti üzenetet
 int test_restore(uint16_t i);
 // az egy bájtjában megváltoztatott és a csonka mentésfájl betöltése „Sorry, saved game is out of date.” üzenettel elmarad, a
 // beállítások nem változnak, a fájl megmarad

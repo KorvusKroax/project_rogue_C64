@@ -12,6 +12,7 @@
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
+#include "../move.h"
 #include "../player.h"
 #include "../rng.h"
 #include "../save.h"
@@ -325,16 +326,25 @@ int test_restore(uint16_t i)
         rolls[roll] = RN();
     }
 
-    // egy másik állapot és név, a mentés jelzője még áll
+    // egy másik állapot és név, és a blokkon kívül a játék vége, futás és egy üzenet
     prepare_save_test_game(999);
     strcpy(options.player_name, "other");
     strcpy(options.save_file_name, "other");
+    win_game();
+    end_game_after_save();
+    kill_player(DEATH_CAUSE_ARROW);
+    start_running(1, 0, false);
+    message("before restore");
 
     bool is_restored = restore_game_with_keys("n" SAVE_TEST_FILE_NAME "\r");
     bool is_message_shown = is_message_bar_text("File name: savetest.");
     bool is_state_restored = is_game_state_copied();
     bool are_options_restored = strcmp(options.player_name, "saved") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
-    bool is_running = !has_game_ended_by_command() && !is_player_dead();
+    bool is_outside_state_reset = !has_game_ended_by_command() && !has_player_won() && !has_player_saved() && !is_player_dead() &&
+        !is_running();
+    message_clear();
+    repeat_last_message();
+    is_outside_state_reset = is_outside_state_reset && is_message_bar_text("File name: savetest.");
     bool are_rolls_same = true;
     for (uint8_t roll = 0; roll < SAVE_TEST_ROLL_COUNT; roll++) {
         if (RN() != rolls[roll]) {
@@ -348,7 +358,8 @@ int test_restore(uint16_t i)
     reset_game_state(0);
     init_player();
     restore_test_program_screen();
-    return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_running && are_rolls_same &&
+    return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_outside_state_reset &&
+        are_rolls_same &&
         is_deleted && is_kernal_out;
 }
 
