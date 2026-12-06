@@ -196,17 +196,21 @@ struct Exit {
 #define HAND_RIGHT  1
 #define HAND_COUNT  2
 
+// a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
+#define DUNGEON_LEVEL_MAX  (UINT8_MAX - 1)      // 254
+
 // a játékállapot-blokk: a mentés és a betöltés egyben írja és olvassa (kezdőcím: &game, méret: sizeof(game))
 // csak ide kerülhet perzisztens adat; mutató nem, csak index
 // a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére (a victory csak a térképrétegek
 // helyére) töltődnek, és induláskor sem
 // nullázódik: új játék előtt a reset_game_state nullázza
-// a mentésfájl formátumverziója (10.7): eggyel nő minden olyan változásnál, amely a GameState vagy az Options elrendezését
-// módosítja (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is), különben egy régi mentés betöltése
-// hibás állapotot adna
+// a mentésfájl formátumverziója (10.7): eggyel nő minden olyan változásnál, amely után egy régi mentés betöltése hibás állapotot
+// adna, mert a betöltés csak a verziót, a hosszt és az összeget ellenőrzi:
+// - a GameState vagy az Options elrendezése (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is);
+// - egy mező értékeinek jelentése (pl. a flagbitek, a típus- és altípuskódok, az időzítők és a táblák sorrendje), akkor is, ha a
+//   méret nem változik;
+// - a mentésfájl saját formátuma (a fejléc, az elrejtés, az összeg, save.c)
 #define SAVE_FORMAT_VERSION  1
-// a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
-#define DUNGEON_LEVEL_MAX  (UINT8_MAX - 1)      // 254
 
 struct GameState {
     uint32_t seed;
@@ -293,7 +297,7 @@ void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot
 #endif
 
 // a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c), a
-// disk_device-é induláskor (main.c)
+// disk_device-é induláskor (main.c); a mentésbe is bekerül, ezért a változásakor a SAVE_FORMAT_VERSION is nőhet (fent)
 struct Options {
     uint8_t flags;                              // OPTION_ bitek
     uint8_t inventory_style;                    // INVENTORY_

@@ -146,7 +146,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 | eltolás | méret | tartalom |
 |---|---|---|
 | 0 | 8 | `ROGUE64` + 0 |
-| 8 | 1 | formátumverzió – minden olyan változtatásnál nő, amely az állapotblokk elrendezését módosítja |
+| 8 | 1 | formátumverzió – minden olyan változtatásnál nő, amely után egy régi mentés betöltése hibás állapotot adna: a beállításblokk vagy az állapotblokk elrendezése, egy mező értékeinek jelentése (pl. flagbitek, típuskódok, táblák sorrendje), vagy a mentésfájl saját formátuma (a szabály a kódban: `SAVE_FORMAT_VERSION`, `state.h`) |
 | 9 | 2 | a beállításblokk és az állapotblokk együttes hossza (alacsony bájt előbb) |
 | 11 | n | a beállításblokk, utána az állapotblokk, elrejtve (lent) |
 | 11+n | 2 | 16 bites összeg a fájlba írt, elrejtett bájtokból (alacsony bájt előbb); így bármely egy bájtjuk megváltozása megváltoztatja |
