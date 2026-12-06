@@ -713,7 +713,11 @@ void run_game(void)
     // az előző játék utolsó üzenete a sávból; a sáv egy sorra áll, és a felszabaduló sorba már az új szint térképe kerül
     message_clear();
     start_wandering_monster_timer();
+    continue_game();
+}
 
+void continue_game(void)
+{
     while (!is_player_dead() && !has_game_ended_by_command()) {
         play_turn();
     }

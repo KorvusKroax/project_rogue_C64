@@ -10,6 +10,7 @@
 #include "message.h"
 #include "player.h"
 #include "rng.h"
+#include "save.h"
 #include "state.h"
 #include "text_list.h"
 #include "texts.h"
@@ -52,19 +53,23 @@ int main(void)
     while (true) {
         #ifdef DEVMODE
             prepare_new_game(seed);
-        #else
-            // ideiglenes: az R a mentett játék betöltésével jön (M10-05), addig a menü újra megjelenik
-            while (show_title_menu() != TITLE_CHOICE_NEW_GAME) {}
-            // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
-            uint32_t seed = calculate_seed();
-            message_format(text_hello, options.player_name, NULL, 0);
-            prepare_new_game(seed);
-        #endif
-        run_game();
-        #ifdef DEVMODE
+            run_game();
             wait_for_space_on_bottom_row();
             seed = calculate_seed();
         #else
+            if (show_title_menu() == TITLE_CHOICE_NEW_GAME) {
+                // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
+                uint32_t seed = calculate_seed();
+                message_format(text_hello, options.player_name, NULL, 0);
+                prepare_new_game(seed);
+                run_game();
+            } else if (restore_game()) {
+                continue_game();
+            } else {
+                // ESC, vagy a betöltés nem sikerült: a beolvasás a title-t felülírhatta (10.10); közben az üzenet látszik
+                load_screen_module(TITLE_MODULE_FILE_NAME);
+                continue;
+            }
             // a betöltés alatt a sírkő, az eladási lista vagy a kilépés sora látszik
             load_screen_module(TITLE_MODULE_FILE_NAME);
             if (!has_player_saved()) {

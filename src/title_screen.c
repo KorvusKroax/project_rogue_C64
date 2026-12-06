@@ -57,7 +57,6 @@ static bool ask_player_name(void)
 {
     static char name[PLAYER_NAME_SIZE];    // statikus, hogy a title_bss-be kerüljön, ne a fő régióba
 
-    message_clear();
     if (!ask_text_with_value(NAME_PROMPT_TEXT, name, PLAYER_NAME_LENGTH_MAX, options.player_name)) return false;
     strcpy(options.player_name, name);
     return true;
@@ -82,7 +81,9 @@ uint8_t show_title_menu(void)
             }
         }
 
+        // a sávban az előző játék szövege is lehet: a bekérések előtt üres
         screen_clear();
+        message_clear();
         if (code != TITLE_CHOICE_NEW_GAME || ask_player_name()) return code;
     }
 }
