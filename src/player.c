@@ -14,10 +14,6 @@
 #include "state.h"
 #include "texts.h"
 
-#ifdef DEVMODE
-    #include "platform/code_under_kernal.h"
-#endif
-
 const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
     10, 20, 40, 80, 160, 320, 640, 1300, 2600, 5200, 13000, 26000,
     50000, 100000, 200000, 400000, 800000, 2000000, 4000000, 8000000
@@ -34,7 +30,7 @@ static bool has_quit;
     static bool has_saved;
 #endif
 
-void init_player(void)
+void clear_game_end(void)
 {
     death_cause = NO_DEATH_CAUSE;
     has_won = false;
@@ -42,6 +38,11 @@ void init_player(void)
     #ifdef HAS_SAVE_AND_RESTORE
         has_saved = false;
     #endif
+}
+
+void init_player(void)
+{
+    clear_game_end();
     game.player.strength = INITIAL_STRENGTH;
     game.max_strength = INITIAL_STRENGTH;
     game.player.hit_points = INITIAL_HIT_POINTS;
@@ -110,12 +111,6 @@ bool has_game_ended_by_command(void)
     #endif
 }
 
-// a fejlesztői buildben (és a tesztprogramokban) a kilépés kérdése és sora a KERNAL ROM alatt van, mert a fő régióban nem fér el;
-// lemezműveletet egyik sem hív
-#ifdef DEVMODE
-    #pragma code(code_under_kernal)
-#endif
-
 void ask_to_quit(void)
 {
     message_prompt(text_really_quit);
@@ -132,10 +127,6 @@ void show_quit_line(void)
     set_screen_cursor(0, QUIT_LINE_ROW);
     put_text(prepare_message_text(text_you_quit_with, gold_text, NULL, 0, false));
 }
-
-#ifdef DEVMODE
-    #pragma code(code)
-#endif
 
 // a tized bitenkénti maradékos osztással, mert a 32 bites osztás könyvtári rutinja (divmod32) 231 bájt volna
 uint32_t calculate_gold_after_death(void)

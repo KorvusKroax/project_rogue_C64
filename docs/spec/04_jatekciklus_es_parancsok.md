@@ -279,9 +279,10 @@ restore_game():   // címképernyő, R
      ESC a kérdésnél vagy a fájlnév bekérésekor: vissza a címképernyőre
   megnyitás; lemezhiba (pl. 62, FILE NOT FOUND): "disk error: <kód>,<szöveg>", vissza a címképernyőre
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
-  az állapotblokk beolvasása; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
+  a beállításblokk és az állapotblokk beolvasása; a beállítások csak sikeres beolvasás után cserélődnek, a device a mostani marad
+  a fájl neve a file opcióba kerül; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
   a fájl törlése a lemezről                     // a "halott"-ellenőrzés ELŐTT, mint az eredetiben
-  a fájl neve a file opcióba kerül
+     lemezhiba (pl. írásvédett lemez): "disk error: <kód>,<szöveg>", vissza a címképernyőre (az eredetiben is elmarad)
   ha hpt <= 0: "\"He's dead, Jim\"", vissza a címképernyőre
   a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
   center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik

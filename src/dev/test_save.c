@@ -9,8 +9,11 @@
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
+#include "../map.h"
 #include "../message.h"
+#include "../monsters.h"
 #include "../player.h"
+#include "../rng.h"
 #include "../save.h"
 #include "../state.h"
 
@@ -21,6 +24,9 @@
 #define SAVE_TEST_HEADER_SIZE   11
 #define SAVE_TEST_CHUNK_SIZE    64
 #define SAVE_TEST_ABSENT_DEVICE 9
+#define SAVE_TEST_MISSING_NAME  "nosuchsave"
+#define SAVE_TEST_FILE_SIZE     (SAVE_TEST_HEADER_SIZE + sizeof(options) + sizeof(game) + 2)
+#define SAVE_TEST_ROLL_COUNT    4
 
 // a 10.7 szerint, a játék kódjától függetlenül
 static const char save_test_obscuring_key[] = "rogue 5.4.4 c64";
@@ -33,10 +39,10 @@ static void fill_save_test_state(uint8_t seed)
     }
 }
 
-// a set_test_keys leütéseivel; igaz, ha a mentés sikerült
+// a set_test_keys leütéseivel; igaz, ha a mentés sikerült; a játékállapot-blokk nem változik
 static bool save_game_with_keys(const char *keys)
 {
-    init_player();
+    clear_game_end();
     set_test_keys(keys);
     save_game();
     set_test_keys(NULL);
@@ -56,7 +62,7 @@ static uint8_t checked_previous_byte;
 static uint8_t checked_key_position;
 static char check_buffer[SAVE_TEST_CHUNK_SIZE];
 
-// a nyitott mentésfájl következő size bájtja visszafejtve éppen az expected bájtjai; közben az összeghez adódnak
+// a nyitott mentésfájl következő size bájtja visszafejtve éppen az expected bájtjai; az elrejtett bájtok közben az összeghez adódnak
 // a két blokk külön hívással, mert egy közös, a helytől függő kifejezéssel (pozíció < sizeof(options) ? options : game) az Oscar64
 // hibás kódot fordított: a beállításblokk ágát elhagyta
 static bool is_obscured_block_in_file(const uint8_t *expected, uint16_t size)
@@ -75,7 +81,7 @@ static bool is_obscured_block_in_file(const uint8_t *expected, uint16_t size)
             if (byte != expected[index]) {
                 ok = false;
             }
-            checked_sum += byte;
+            checked_sum += (uint8_t)check_buffer[index];
         }
         expected += count;
         size -= count;
@@ -194,4 +200,206 @@ int test_save_device_not_present(uint16_t i)
     options.disk_device = device;
     restore_test_program_screen();
     return is_refused && is_kernal_out && frame_count != frame;
+}
+
+// a játékállapot-blokk és a mentésfájl másolata az összevetéshez és a fájl módosításához
+static uint8_t state_copy[sizeof(game)];
+static uint8_t file_copy[SAVE_TEST_FILE_SIZE];
+
+// érvényes játékállapot két szörnnyel és mintával a térkép rétegeiben; a TILE_MONSTER bitet csak a szörnyek mezője kapja
+static void prepare_save_test_game(uint32_t seed)
+{
+    reset_game_state(seed);
+    init_player();
+    game.dungeon_level = 1;
+    uint8_t *characters = &game.map_characters[0][0];
+    uint8_t *flags = &game.map_flags[0][0];
+    uint8_t *seen = &game.seen_map[0][0];
+    for (uint16_t position = 0; position < sizeof(game.map_flags); position++) {
+        characters[position] = '.' + (uint8_t)(position % 5);
+        flags[position] = (uint8_t)(position * 7) & ~TILE_MONSTER;
+        seen[position] = ' ' + (uint8_t)(position % 3);
+    }
+    create_monster('B', 10, MAP_TOP_ROW + 3);
+    create_monster('K', 30, MAP_TOP_ROW + 8);
+    game.player.x = 20;
+    game.player.y = MAP_TOP_ROW + 5;
+}
+
+static void copy_game_state(void)
+{
+    memcpy(state_copy, &game, sizeof(game));
+}
+
+// bájtonként, mert a memcmp egy feltételben az Oscar64-gyel hibás kódot adott (README, Oscar64-hibák)
+static bool is_game_state_copied(void)
+{
+    const uint8_t *bytes = (const uint8_t *)&game;
+    for (uint16_t position = 0; position < sizeof(game); position++) {
+        if (bytes[position] != state_copy[position]) return false;
+    }
+    return true;
+}
+
+static bool restore_game_with_keys(const char *keys)
+{
+    set_test_keys(keys);
+    bool is_restored = restore_game();
+    set_test_keys(NULL);
+    return is_restored;
+}
+
+// a mentésfájl első size bájtja a file_copy-ba; igaz, ha éppen ennyi volt
+static bool read_test_file(uint16_t size)
+{
+    bool ok = open_sequential_file_for_reading(SAVE_TEST_FILE_NAME, options.disk_device);
+    ok = ok && read_file((char *)file_copy, size) == size;
+    return close_sequential_file() && ok;
+}
+
+// a file_copy első size bájtja a mentésfájl helyére
+static bool write_test_file(uint16_t size)
+{
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+    open_sequential_file_for_writing(SAVE_TEST_FILE_NAME, options.disk_device);
+    write_file((const char *)file_copy, size);
+    return close_sequential_file();
+}
+
+int test_rebuild_monster_tile_flags(uint16_t i)
+{
+    prepare_save_test_game(1);
+    memcpy(state_copy, game.map_flags, sizeof(game.map_flags));
+
+    remove_map_flags_everywhere(TILE_MONSTER);
+    bool is_removed = !(get_map_flags(10, MAP_TOP_ROW + 3) & TILE_MONSTER) && !(get_map_flags(30, MAP_TOP_ROW + 8) & TILE_MONSTER);
+    rebuild_monster_tile_flags();
+
+    const uint8_t *flags = &game.map_flags[0][0];
+    bool is_rebuilt = true;
+    for (uint16_t position = 0; position < sizeof(game.map_flags); position++) {
+        if (flags[position] != state_copy[position]) {
+            is_rebuilt = false;
+        }
+    }
+
+    reset_game_state(0);
+    init_player();
+    return is_removed && is_rebuilt;
+}
+
+int test_restore_escape_and_missing(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    strcpy(options.player_name, "before");
+
+    static const char escape[] = { KEY_ESCAPE, 0 };
+    bool is_escaped = !restore_game_with_keys(escape) && is_message_bar_empty();
+    bool is_missing = !restore_game_with_keys("n" SAVE_TEST_MISSING_NAME "\r") &&
+        is_message_bar_text("Disk error: 62, FILE NOT FOUND.");
+    message_clear();
+
+    bool is_unchanged = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && strcmp(options.player_name, "before") == 0;
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_escaped && is_missing && is_unchanged && is_kernal_out;
+}
+
+int test_restore(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    strcpy(options.player_name, "saved");
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    prepare_save_test_game(12345);
+    copy_game_state();
+    bool is_saved = save_game_with_keys("y");
+
+    uint16_t rolls[SAVE_TEST_ROLL_COUNT];
+    for (uint8_t roll = 0; roll < SAVE_TEST_ROLL_COUNT; roll++) {
+        rolls[roll] = RN();
+    }
+
+    // egy másik állapot és név, a mentés jelzője még áll
+    prepare_save_test_game(999);
+    strcpy(options.player_name, "other");
+    strcpy(options.save_file_name, "other");
+
+    bool is_restored = restore_game_with_keys("n" SAVE_TEST_FILE_NAME "\r");
+    bool is_message_shown = is_message_bar_text("File name: savetest.");
+    bool is_state_restored = is_game_state_copied();
+    bool are_options_restored = strcmp(options.player_name, "saved") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
+    bool is_running = !has_game_ended_by_command() && !is_player_dead();
+    bool are_rolls_same = true;
+    for (uint8_t roll = 0; roll < SAVE_TEST_ROLL_COUNT; roll++) {
+        if (RN() != rolls[roll]) {
+            are_rolls_same = false;
+        }
+    }
+    bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    message_clear();
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_running && are_rolls_same &&
+        is_deleted && is_kernal_out;
+}
+
+int test_restore_out_of_date(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    strcpy(options.player_name, "saved");
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    prepare_save_test_game(2);
+    bool is_prepared = save_game_with_keys("y") && read_test_file(SAVE_TEST_FILE_SIZE);
+    strcpy(options.player_name, "kept");
+
+    // egy bájt a játékállapot-blokk közepén
+    file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
+    is_prepared = write_test_file(SAVE_TEST_FILE_SIZE) && is_prepared;
+    bool is_changed_refused = !restore_game_with_keys("y") && is_message_bar_text("Sorry, saved game is out of date.");
+    message_clear();
+
+    // a fájl fele
+    file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
+    is_prepared = write_test_file(SAVE_TEST_FILE_SIZE / 2) && is_prepared;
+    bool is_short_refused = !restore_game_with_keys("y") && is_message_bar_text("Sorry, saved game is out of date.");
+    message_clear();
+
+    bool is_kept = strcmp(options.player_name, "kept") == 0 && !is_test_file_missing(SAVE_TEST_FILE_NAME);
+    bool is_deleted = delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_prepared && is_changed_refused && is_short_refused && is_kept && is_deleted;
+}
+
+int test_restore_dead_player(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    prepare_save_test_game(3);
+    game.player.hit_points = 0;
+    bool is_saved = save_game_with_keys("y");
+
+    bool is_refused = !restore_game_with_keys("y") && is_message_bar_text("\"He's dead, Jim\".");
+    message_clear();
+    bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_saved && is_refused && is_deleted;
 }

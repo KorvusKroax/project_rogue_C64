@@ -149,7 +149,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 | 8 | 1 | formátumverzió – minden olyan változtatásnál nő, amely az állapotblokk elrendezését módosítja |
 | 9 | 2 | a beállításblokk és az állapotblokk együttes hossza (alacsony bájt előbb) |
 | 11 | n | a beállításblokk, utána az állapotblokk, elrejtve (lent) |
-| 11+n | 2 | 16 bites összeg az elrejtés előtti bájtokból |
+| 11+n | 2 | 16 bites összeg a fájlba írt, elrejtett bájtokból (alacsony bájt előbb); így bármely egy bájtjuk megváltozása megváltoztatja |
 
 Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a kulcs a `"rogue 5.4.4 c64"` szöveg ASCII-bájtjai. Ha az azonosító, a verzió, a hossz vagy az összeg nem egyezik, a betöltés „Sorry, saved game is out of date.” üzenettel leáll ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)).
 

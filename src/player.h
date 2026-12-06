@@ -69,6 +69,7 @@ bool has_player_quit(void);
     bool has_player_saved(void);
 #endif
 bool has_game_ended_by_command(void);   // győzelem, kilépés vagy mentés: a játék a parancs után azonnal véget ér (run_game)
+void clear_game_end(void);              // új játéknál (init_player) és betöltés után: nincs halál, győzelem, kilépés, mentés
 // kilépéskor: üres képernyő, az utolsó előtti sorban „You quit with <arany> gold pieces” (pontszám = arany, levonás nélkül)
 void show_quit_line(void);
 uint32_t calculate_gold_after_death(void);  // halálkor az arany 10%-a elvész (4.3); a game.gold nem változik

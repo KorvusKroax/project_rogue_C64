@@ -274,6 +274,19 @@ int test_save_new_file(uint16_t i);
 int test_save_overwrite(uint16_t i);
 // a hiányzó egységnél (9-es) nincs mentés, „Disk error: device not present.”, utána $01 = $35, és a raszter-IRQ fut
 int test_save_device_not_present(uint16_t i);
+// a TILE_MONSTER bit minden mezőn törölve, majd a szörnytáblából újraépítve a térkép flagrétege bájtra ugyanaz
+int test_rebuild_monster_tile_flags(uint16_t i);
+// a betöltés az első kérdésnél ESC-re és a hiányzó fájlnál („Disk error: 62, FILE NOT FOUND.”) elmarad, a beállítások nem változnak
+int test_restore_escape_and_missing(uint16_t i);
+// mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
+// opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”, a játék nem ért
+// véget
+int test_restore(uint16_t i);
+// az egy bájtjában megváltoztatott és a csonka mentésfájl betöltése „Sorry, saved game is out of date.” üzenettel elmarad, a
+// beállítások nem változnak, a fájl megmarad
+int test_restore_out_of_date(uint16_t i);
+// a halott játékos mentése betöltéskor „"He's dead, Jim".”, a betöltés elmarad, a fájl törlődik
+int test_restore_dead_player(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

@@ -71,6 +71,15 @@ void clear_monsters(void)
     game.monster_count = 0;
 }
 
+void rebuild_monster_tile_flags(void)
+{
+    remove_map_flags_everywhere(TILE_MONSTER);
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        add_map_flags(monster->x, monster->y, TILE_MONSTER);
+    }
+}
+
 uint8_t find_monster_at(uint8_t x, uint8_t y)
 {
     if (!(get_map_flags(x, y) & TILE_MONSTER)) return NO_MONSTER;

@@ -61,6 +61,7 @@ struct Monster *get_monster(uint8_t index);     // index: 1..game.monster_count
 uint8_t allocate_monster(void);                 // új, kitöltetlen hely a tábla végén; NO_MONSTER, ha betelt
 void clear_monsters(void);                      // a szörnytábla üres: új szintnél
 uint8_t find_monster_at(uint8_t x, uint8_t y);  // az x, y mezőn álló szörny indexe, vagy NO_MONSTER; a táblát csak TILE_MONSTER bitnél nézi végig
+void rebuild_monster_tile_flags(void);          // betöltés után: a TILE_MONSTER bit minden mezőn törlődik, majd a szörnytábla szörnyeinek mezőjén bekapcsol (1.4.5)
 
 // a szörnyek körében (move_monsters) a soron lévő szörny rekordja, a körön kívül NULL; a remove_monster lépteti vissza, ha előtte
 // álló szörny kerül ki (pl. a sárkány lángja megöli), így a soron lévőn marad, és a köre a következővel folytatódik (1.4.1, J44)

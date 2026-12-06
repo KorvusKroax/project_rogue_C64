@@ -243,6 +243,11 @@ const char text_file_name[] = "file name: ";
 const char text_file_exists[] = "File exists. Do you wish to overwrite it?";
 const char text_saving[] = "saving...";
 const char text_disk_error[] = "disk error: \1";
+const char text_restore_file[] = "restore file (\1)? ";
+const char text_restoring[] = "restoring...";
+const char text_saved_game_out_of_date[] = "Sorry, saved game is out of date.";
+const char text_hes_dead_jim[] = "\"He's dead, Jim\"";
+const char text_restored_file_name[] = "file name: \1";
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

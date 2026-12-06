@@ -12,6 +12,11 @@ static const struct DevTest save_tests[] = {
     // a fájlt a SAVE-NEW FILE hozza létre
     { "SAVE-OVERWRITE", test_save_overwrite, 1 },
     { "SAVE-NO DEVICE", test_save_device_not_present, 1 },
+    { "RESTORE-TILE FLAGS", test_rebuild_monster_tile_flags, 1 },
+    { "RESTORE-ESC/MISSING", test_restore_escape_and_missing, 1 },
+    { "RESTORE", test_restore, 1 },
+    { "RESTORE-OUT OF DATE", test_restore_out_of_date, 1 },
+    { "RESTORE-DEAD PLAYER", test_restore_dead_player, 1 },
 };
 
 int main(void)
