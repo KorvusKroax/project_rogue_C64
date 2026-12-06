@@ -236,13 +236,14 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | kilépés kérdése | really quit? |
 | kilépés | You quit with <n> gold pieces |
 | halál, sírkő nélkül | Killed by a(n) <ok> with <n> gold |
-| halál/kilépés/győzelem után | [Press return to continue] |
+| halál/kilépés/győzelem után, a `title` betöltése után | --Press space to continue-- (a 24. sorban; az eredeti „[Press return to continue]” helyett, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | ranglista fejléc | Top Ten Rogueists: / Score Name |
+| ranglista – sérült fájl | score file is damaged ([10.7](10_platform.md#107-lemezkezelés)) |
 | győzelem | a lenti felirat és szöveg, a végén --Press space to continue-- |
 | győzelem – eladás | Worth  Item, soronként „<b>) <érték>  <név>”, végül „<n>  Gold Pieces” |
 | betelt tárgytábla darabolásnál | there's no room for that ([1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)) |
 
-> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”.
+> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?”, a „score file is damaged” és a „there's no room for that”.
 
 **Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```

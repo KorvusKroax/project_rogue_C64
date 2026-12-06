@@ -153,7 +153,8 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 
 Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a kulcs a `"rogue 5.4.4 c64"` szöveg ASCII-bájtjai. Ha az azonosító, a verzió, a hossz vagy az összeg nem egyezik, a betöltés „Sorry, saved game is out of date.” üzenettel leáll ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)).
 
-**Ranglista-fájl:** bejegyzésenként: pontszám (3 bájt), név (16 bájt, nullával lezárva), ok (1 bájt: killed / quit / winner / killed with amulet), szint (1 bájt), halálok (1 bájt: szörnybetű, vagy kód az arrow / bolt / dart / hypothermia / starvation okokra). Az elején 1 bájt: a bejegyzések száma.
+**Ranglista-fájl:** az elején 1 bájt formátumverzió (minden olyan változtatásnál nő, amely után egy régi fájlból hibás lista lenne: a bejegyzés elrendezése vagy egy mező értékeinek jelentése), utána 1 bájt: a bejegyzések száma (0..10). Bejegyzésenként: pontszám (3 bájt), név (16 bájt, nullával lezárva), ok (1 bájt: killed / quit / winner / killed with amulet), szint (1 bájt), halálok (1 bájt: szörnybetű, vagy kód az arrow / bolt / dart / hypothermia / starvation okokra).
+- A fájl sérült, ha ismeretlen a verziója, 10-nél több bejegyzést jelez, rövidebb a jelzett bejegyzésszámnál, vagy egy bejegyzésben érvénytelen érték van (nullával le nem zárt név, ismeretlen ok vagy halálok). Ilyenkor „score file is damaged”, és a ranglista úgy viselkedik, mint lemezhibánál ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)): üres listából indul, és nem íródik vissza.
 
 **Beállításfájl:** a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) opciói rögzített sorrendben (logikai opciók bitekként, szövegek nullával lezárva), elején egy formátumverzió-bájttal; ismeretlen verziónál a fájl figyelmen kívül marad.
 
@@ -382,8 +383,8 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
   - **Halál:** a játék betölti a `death`-et. Közben nincs állapotjelzés: a térkép és a halált okozó üzenet látszik. A fájl kirajzolja a sírkövet (`tombstone` opció nélkül a „Killed by…” sort, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és visszatér.
   - **Győzelem:** a játék betölti a `victory`-t, közben a térkép látszik. A fájl kirajzolja a győzelmi képernyőt, szóközre eladja a csomag tárgyait, és kiírja az eladási listát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
   - **Utána a `title`:** a játék akkor tölti be, amikor a sírkő vagy az eladási lista már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
-  - **A ranglista:** a `title` kiírja a „[Press return to continue]”-t, majd beolvassa, frissíti és kiírja a ranglistát.
-  - **Visszaírás:** a ranglista csak akkor íródik vissza a lemezre, ha az új pontszám bekerült (a beszúrás szabályai: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)). Így a kb. 2–4 másodperces írás a játékok többségénél elmarad.
+  - **A ranglista:** a `title` eldobja a betöltés alatt leütött billentyűket, a 24. sorba kiírja a „--Press space to continue--”-t, és szóközre beolvassa, frissíti és kiírja a ranglistát. A betöltés alatt a 24. sor üres; az eladási lista utolsó oldala ezért nem vár külön ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
+  - **Visszaírás:** a ranglista csak akkor íródik vissza a lemezre, ha az új pontszám bekerült (a beszúrás szabályai: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és a beolvasás sikerült vagy a fájl hiányzott; lemezhiba vagy sérült fájl után nem. Így a kb. 2–4 másodperces írás a játékok többségénél elmarad.
   - **Kilépés:** nincs sírkő; a játék törli a képernyőt, kiírja a kilépés sorát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és rögtön a `title`-t tölti be, közben a sor látszik; a ranglista ugyanígy jön.
   - **Sikeres mentés:** a ranglista elmarad, a címképernyő következik.
 - **A `title` máskor is betöltődik:**

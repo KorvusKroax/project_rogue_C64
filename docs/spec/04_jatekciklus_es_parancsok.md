@@ -458,7 +458,7 @@ ________)/\\_//(\/(/\)/\//\/|_)_______
 
 **Kilépés** (`Q`): „really quit?” az üzenetsávban; csak `y`-ra lép ki, minden más billentyűre (ESC-re és `Y`-ra is) a sáv törlődik, és nem telik idő. Kilépéskor a játék azonnal véget ér (a kör hátralévő része elmarad), a képernyő törlődik, és az utolsó előtti sorban „You quit with <n> gold pieces”; pontszám = arany, levonás nélkül.
 
-**Győzelem:** előbb a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)), a végén szóközre vár.
+**Győzelem:** előbb a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)). Az utolsó oldalon a 24. sor üres marad, és a lista nem vár: a felirat a `title` betöltése után jelenik meg ugyanott (lent, ranglista).
 
 | tárgy | érték |
 |---|---|
@@ -478,7 +478,9 @@ A negatív érték 0-nak számít.
 
 > **C64-eltérés (E8):** a ranglista a `rogue.scr` fájlban van a `device` egységen. Felhasználóazonosító nincs, a „felhasználónként egy bejegyzés” szabály a **név** (pontos egyezés) szerint működik. Fájlzárolás nincs („The score file is very busy…” üzenet sincs).
 
-Halál, kilépés és győzelem után a képernyőmodul `title` fájljában „[Press return to continue]”, majd a ranglista beolvasása, frissítése, kiírása, és ha az új pontszám bekerült, visszaírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre.
+Halál, kilépés és győzelem után a képernyőmodul `title` fájlja töltődik be; közben a sírkő, a kilépés sora vagy az eladási lista látszik, a 24. sor üres. A betöltés után a közben leütött billentyűk elvesznek, a 24. sorban „--Press space to continue--”, és szóközre jön a ranglista beolvasása, frissítése, kiírása, és ha az új pontszám bekerült, visszaírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre.
+
+> **C64-eltérés (E11):** az eredeti „[Press return to continue]” (a terminálról egy sort olvasott, ezért RETURN-re várt) helyett „--Press space to continue--”, szóközre, mint a többi teljes képernyős várakozás. Az eredetiben az eladási lista után rögtön ez a kérdés jött; itt a lista utolsó oldala nem vár külön, hogy a `title` betöltése alatt a játékos a listát olvassa, és ne kelljen kétszer továbblépnie.
 ```
 Top Ten Rogueists:
    Score Name
@@ -489,7 +491,11 @@ Top Ten Rogueists:
 ```
 - Egy bejegyzés: pontszám, név, ok (`killed`, `quit`, `A total winner`, `killed with Amulet`), szint (győzelemnél a `max_level`, egyébként az aktuális), halálnál a halálok.
 - Sorformátum: `%2d %5d %s: %s on level %d` (halálnál ` by <halálok>`) és `.`; ha nem fér el 40 karakterben, szóhatáron törik, a folytatósor 9 szóközzel beljebb kezdődik.
-- Beszúrás: a pontszám szerint csökkenő sorrendben, ha nagyobb valamelyik meglévőnél. Névenként csak **egy** nem-győztes bejegyzés maradhat: ha az új jobb, a régi kiesik; ha az adott névnek már van jobb nem-győztes bejegyzése, az új nem kerül fel. Győzelmek korlátlanul.
-- Az új bejegyzés kiemelve (inverz) jelenik meg.
-- Ha a fájl nem létezik, üres ranglistával indul. Lemezhiba esetén „disk error: <kód>,<szöveg>”; a ranglista ilyenkor is kiíródik (a memóriában frissítve), csak nem mentődik.
+- Lapozás: a lista a 0. sortól kezdődik. Ha nem fér el a 0..23. sorban (egy bejegyzés legfeljebb 3 sor, így 10 bejegyzés a fejléccel legfeljebb 32 sor), a *clear* módú listák szerint lapozódik ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)): a 24. sorban „--Press space to continue--”, és szóközre új oldalon folytatódik; egy bejegyzés nem törik két oldalra. Az utolsó oldalon is a 24. sorban áll; erre a szóközre jön a címképernyő.
+- Beszúrás: a pontszám szerint csökkenő sorrendben, az ugyanannyi pontos meglévők mögé. Az új bejegyzés felkerül, ha nagyobb valamelyik meglévőnél, vagy ha a lista nincs tele, és a pontszám nagyobb 0-nál (az üres hely 0 pontnak számít); a 0 pontszám soha nem kerül fel. Tele listánál az utolsó bejegyzés kiesik.
+- Névenként csak **egy** nem-győztes bejegyzés maradhat (nem-győztes: `killed`, `quit`, `killed with Amulet`): ha az adott névnek már van legalább ugyanannyi pontos nem-győztes bejegyzése, az új nem-győztes nem kerül fel; ha az új jobb, a név régi nem-győztes bejegyzése esik ki (az utolsó helyett). Győzelmek korlátlanul, a névtől függetlenül; győzelemnél a név nem-győztes bejegyzése is megmarad.
+- Az új bejegyzés kiemelve (inverz) jelenik meg: az első sora a 0. oszloptól, a folytatósorai a behúzás utáni első karaktertől inverzek (a 9 szóközös behúzás normál), mindegyik a sor szövegének végéig; a sor utáni üres rész normál.
+- Ha a fájl nem létezik, üres ranglistával indul, és a játék végén a fájl létrejön.
+- Ha a beolvasás más okból nem sikerül, a ranglista üres listából indul, és nem íródik vissza, hogy a lemezen lévő régi lista ne vesszen el; az új bejegyzés így is felkerülhet, és kiemelve látszik. Lemezhibánál „disk error: <kód>,<szöveg>”, sérült fájlnál (ismeretlen formátumverzió vagy érvénytelen tartalom, [10.7](10_platform.md#107-lemezkezelés)) „score file is damaged”.
+- Ha az írás nem sikerül, „disk error: <kód>,<szöveg>”; a ranglista ettől még látszik.
 - A címképernyő `S` menüpontja csak beolvassa és kiírja a ranglistát.
