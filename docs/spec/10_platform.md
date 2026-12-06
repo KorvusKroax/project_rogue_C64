@@ -392,7 +392,7 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
   - ha a címképernyő `R` pontja után a betöltés nem sikerül, mert a mentés olvasása a fájlt felülírhatta.
 
   A címképernyő `O` pontja után a fájl még a memóriában van, nem töltődik újra.
-- **A címképernyő:** a menüben `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
+- **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
 - **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. A saját szövegeik a fájlban vannak, nem a játék szövegei között. Később grafika is kerülhet beléjük, például a címképernyőre.
 - **Halálokok:** a halálokok és a szörnyek neve a játék szövegei között van ([10.2](#102-memória)), a modul onnan olvassa őket, a sírkőhöz és a ranglista bejegyzéseihez is.
 - **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is.

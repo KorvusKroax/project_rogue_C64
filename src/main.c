@@ -8,6 +8,7 @@
 #include "game.h"
 #include "rng.h"
 #include "state.h"
+#include "title_screen.h"
 
 #ifdef DEVMODE
     #include "dev/dev.h"
@@ -37,13 +38,15 @@ int main(void)
     screen_clear();
     set_screen_colors(0, 0, 15);
 
-    // ideiglenes: a ranglista (M10-03) és a címképernyő (M10-05) elkészültéig a játék közvetlenül indul, és a vége (halál,
-    // győzelem, kilépés) után billentyűre újra, új seeddel
+    // a játék vége (halál, győzelem, kilépés) után ideiglenesen, a ranglistáig (M10-03) billentyűre a címképernyő jön, a fejlesztői
+    // buildben új játék, új seeddel
     while (true) {
         #ifdef DEVMODE
             prepare_new_game(seed);
         #else
             load_screen_module(TITLE_MODULE_FILE_NAME);
+            // ideiglenes: az R a mentett játék betöltésével jön (M10-05), addig a menü újra megjelenik
+            while (show_title_menu() != TITLE_CHOICE_NEW_GAME) {}
             prepare_new_game(calculate_seed());
         #endif
         run_game();

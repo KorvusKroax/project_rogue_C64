@@ -20,6 +20,7 @@
 #include "../sale.h"
 #include "../state.h"
 #include "../texts.h"
+#include "../title_screen.h"
 #include "../victory_screen.h"
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
@@ -135,6 +136,14 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define NEW_GAME_TEST_OTHER_FILL    0x5a
 #define NEW_GAME_TEST_SEED          12345
 #define NEW_GAME_PACK_ITEM_COUNT    5           // a kezdőfelszerelés: étel, gyűrűs ing, buzogány, rövid íj, nyílköteg
+
+#define TITLE_SCREEN_TITLE_ROW      7
+#define TITLE_SCREEN_TITLE_TEXT     " Rogue: Exploring the Dungeons of Doom"
+#define TITLE_SCREEN_VERSION_ROW    9
+#define TITLE_SCREEN_VERSION_TEXT   "      (c64 version of rogue 5.4.4)"
+#define TITLE_SCREEN_MENU_ROW       13
+#define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
+#define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
 
 #define WORTH_TEST_GOLD             100         // az eladás előtti arany
 #define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
@@ -469,4 +478,31 @@ int test_sale_list(uint16_t i)
 
     restore_test_program_screen();
     return ok;
+}
+
+int test_title_menu(uint16_t i)
+{
+    main_region_marker = MAIN_REGION_MARKER;
+    save_test_program_screen();
+
+    load_screen_module(TITLE_MODULE_FILE_NAME);
+    draw_title_screen();
+    bool ok = is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
+        is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 2, "");
+
+    // más leütés nem választ, a nagybetű is jó; a választás után a képernyő üres
+    set_test_keys("xR");
+    ok = ok && show_title_menu() == TITLE_CHOICE_RESTORE && is_screen_row(TITLE_SCREEN_TITLE_ROW, "") &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW, "");
+    set_test_keys("an");
+    ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
+    set_test_keys(NULL);
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
+    wait_for_next_frame();
+
+    restore_test_program_screen();
+    return ok && is_kernal_out && main_region_marker == MAIN_REGION_MARKER;
 }
