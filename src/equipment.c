@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "platform/key.h"
+#include "platform/screen_module.h"
 #include "explore.h"
 #include "game.h"
 #include "item_names.h"
@@ -15,6 +16,10 @@
 #include "rng.h"
 #include "state.h"
 #include "texts.h"
+
+// a kezdőfelszerelést csak az új játék előkészítése hozza létre: a játékban a title fájlban van (screen_module.h)
+#pragma code(NEW_GAME_CODE)
+#pragma data(NEW_GAME_DATA)
 
 // a kezdőfelszerelés fegyvere: a bónuszai, és azonosítva
 static void set_starting_weapon(uint8_t index, int8_t hit_bonus, int8_t damage_bonus)
@@ -52,6 +57,9 @@ void create_starting_equipment(void)
     get_item(arrows)->count = rnd(STARTING_ARROW_COUNT_RANGE) + STARTING_ARROW_COUNT_MIN;
     add_item_to_pack(arrows);
 }
+
+#pragma code(code)
+#pragma data(data)
 
 bool is_item_in_use(uint8_t index)
 {

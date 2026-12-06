@@ -2,10 +2,10 @@
 #define STARTUP_CODE_H
 
 // az indítókód szakasza: a platform.c startup_code régiójában, a játékállapot-blokk helyén, így a programfájl végén; az első játék
-// előkészítése (reset_game_state) felülírja, ezért csak olyan függvény lehet itt, amely csak előtte, induláskor fut; a függvények a
-// #pragma code(startup_code) és a #pragma code(code) sor közé kerülnek, a csak általuk használt állandók a #pragma data(startup_code)
-// és a #pragma data(data) sor közé; a függvényeik szövegállandói is ide kerülnek, és a fordító más szakasz egyező szövegét nem vonja
-// össze velük
+// előkészítése (prepare_new_game, a fejlesztői buildben már a reset_game_state) felülírja, ezért csak olyan függvény lehet itt,
+// amely csak előtte, induláskor fut; a függvények a #pragma code(startup_code) és a #pragma code(code) sor közé kerülnek, a csak
+// általuk használt állandók a #pragma data(startup_code) és a #pragma data(data) sor közé; a függvényeik szövegállandói is ide
+// kerülnek, és a fordító más szakasz egyező szövegét nem vonja össze velük
 // kívülről csak a main (és a tesztprogramok init_test_program-ja) hívhatja őket, és a címüket sem szabad venni; a build.bat minden
 // fordítás után ellenőrzi a hívásokat (check_startup_code.py)
 #pragma section(startup_code, 0)

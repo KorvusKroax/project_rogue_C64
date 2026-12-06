@@ -10,6 +10,7 @@
 #include "../platform/screen.h"
 #include "../platform/screen_module.h"
 #include "../death_screen.h"
+#include "../game.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../level.h"
@@ -128,6 +129,12 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define QUIT_TEST_GOLD              1234567
 #define QUIT_TEST_LINE              "You quit with 1234567 gold pieces"
 #define QUIT_KEY_ESCAPE             "\033"
+
+// az új játék előtti tartalom két mintája: a térkép előtti rész összege mindkettőből ugyanaz, ha az előkészítés mindent kitölt
+#define NEW_GAME_TEST_FILL          0xa5
+#define NEW_GAME_TEST_OTHER_FILL    0x5a
+#define NEW_GAME_TEST_SEED          12345
+#define NEW_GAME_PACK_ITEM_COUNT    5           // a kezdőfelszerelés: étel, gyűrűs ing, buzogány, rövid íj, nyílköteg
 
 #define WORTH_TEST_GOLD             100         // az eladás előtti arany
 #define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
@@ -332,6 +339,43 @@ int test_quit(uint16_t i)
 
     init_player();
     restore_test_program_screen();
+    return ok;
+}
+
+// a blokk fill-lel kitöltve, utána új játék; a térkép előtti rész bájtjainak összege, a nyílköteg kötegazonosítója nélkül, mert az
+// a blokkon kívüli számlálóból jön (items.c), így két új játékban más
+static uint16_t prepare_new_game_over(uint8_t fill)
+{
+    memset(&game, fill, sizeof(game));
+    prepare_new_game(NEW_GAME_TEST_SEED);
+
+    const uint8_t *bytes = (const uint8_t *)&game;
+    uint16_t sum = 0;
+    for (uint16_t offset = 0; offset < offsetof(struct GameState, map_characters); offset++) {
+        sum += bytes[offset];
+    }
+    uint8_t arrows = find_pack_item_by_letter(FIRST_PACK_LETTER + NEW_GAME_PACK_ITEM_COUNT - 1);
+    return sum - get_item(arrows)->group;
+}
+
+int test_new_game_preparation(uint16_t i)
+{
+    uint16_t other_sum = prepare_new_game_over(NEW_GAME_TEST_OTHER_FILL);
+    uint16_t sum = prepare_new_game_over(NEW_GAME_TEST_FILL);
+    bool ok = sum == other_sum;
+
+    // a térképrétegek és ami utánuk van, érintetlen: ott fut a title
+    const uint8_t *bytes = (const uint8_t *)&game;
+    for (uint16_t offset = offsetof(struct GameState, map_characters); offset < sizeof(game); offset++) {
+        if (bytes[offset] != NEW_GAME_TEST_FILL) {
+            ok = false;
+        }
+    }
+
+    ok = ok && game.dungeon_level == 1 && game.max_level == 1 && game.levels_without_food == 0 && game.monster_count == 0 &&
+        game.first_floor_item == NO_ITEM && game.gold == 0 && game.player.hit_points == INITIAL_HIT_POINTS && !is_player_dead();
+    ok = ok && find_pack_item_by_letter(FIRST_PACK_LETTER + NEW_GAME_PACK_ITEM_COUNT - 1) != NO_ITEM &&
+        find_pack_item_by_letter(FIRST_PACK_LETTER + NEW_GAME_PACK_ITEM_COUNT) == NO_ITEM;
     return ok;
 }
 

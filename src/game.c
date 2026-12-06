@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 #include "platform/key.h"
 #include "platform/platform.h"
@@ -683,21 +684,31 @@ void reset_command_state(void)
     last_item_index = NO_ITEM;
 }
 
-void run_game(void)
+// a játékban a title fájlban van (screen_module.h)
+#pragma code(NEW_GAME_CODE)
+#pragma data(NEW_GAME_DATA)
+
+void prepare_new_game(uint32_t seed)
 {
+    // a térképrétegeket és ami utánuk van, az első szint generálása írja felül (new_level); a játékban a title ezek helyén fut
+    memset(&game, 0, offsetof(struct GameState, map_characters));
+    game.seed = seed;
     init_player();
     init_item_names();
+    game.dungeon_level = 1;
+    game.max_level = 1;
+    clear_item_table();
+    create_starting_equipment();
+}
+
+#pragma code(code)
+#pragma data(data)
+
+void run_game(void)
+{
     clear_last_message();
     // az előző játék futás, ismétlés vagy f-harc közben is véget érhetett (pl. halál az `F` közben)
     reset_command_state();
-    game.dungeon_level = 1;
-    game.max_level = 1;
-    game.levels_without_food = 0;
-    // az előző játék szörnyei is eltűnnek: a csomagjuk tárgyai a tárgytábla törlésével felszabadulnak, így az új szint már nem
-    // szabadítja fel őket
-    clear_monsters();
-    clear_item_table();
-    create_starting_equipment();
     new_level();
     // az előző játék utolsó üzenete a sávból; a sáv egy sorra áll, és a felszabaduló sorba már az új szint térképe kerül
     message_clear();

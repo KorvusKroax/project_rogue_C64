@@ -252,6 +252,9 @@ int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett n
 // a „really quit?” után ESC-re, `n`-re és `Y`-ra nincs kilépés, `y`-ra van; utána üres képernyő, az utolsó előtti sorban a kilépés
 // sora az arannyal, levonás nélkül
 int test_quit(uint16_t i);
+// az új játék előkészítése bármilyen előző tartalom után ugyanazt adja a térkép előtti részben, a térképrétegeket és ami utánuk van,
+// nem írja (ott fut a title); az 1. szint, a kezdő hp, a kezdőfelszerelés 5 tárgya, nincs szörny, padlótárgy, arany és halál
+int test_new_game_preparation(uint16_t i);
 // a victory fájl a lemezről a térképrétegek helyére töltődik: a térkép előtti rész és a fő régió változói megmaradnak; a győzelmi
 // képernyő 19 inverz sora, a többi sima, az utolsóban a szöveg vége; a hívás után a $01 és a raszter-IRQ a játékbeliek; a
 // következő tesztek a modult használják, a térképet nem írhatják

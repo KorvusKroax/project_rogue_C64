@@ -5,6 +5,7 @@
 
 #include "platform/key.h"
 #include "platform/screen.h"
+#include "platform/screen_module.h"
 #include "equipment.h"
 #include "hunger.h"
 #include "items.h"
@@ -40,6 +41,10 @@ void clear_game_end(void)
     #endif
 }
 
+// csak az új játék előkészítése hívja: a játékban a title fájlban van (screen_module.h)
+#pragma code(NEW_GAME_CODE)
+#pragma data(NEW_GAME_DATA)
+
 void init_player(void)
 {
     clear_game_end();
@@ -59,6 +64,9 @@ void init_player(void)
     memset(game.timers, 0, sizeof(game.timers));
     game.gold = 0;
 }
+
+#pragma code(code)
+#pragma data(data)
 
 void kill_player(uint8_t cause)
 {

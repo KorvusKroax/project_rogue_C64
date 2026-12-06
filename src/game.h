@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 void stop_running_and_repeating(void);  // a futás és a számprefixes ismétlés megszakítása (pl. sikeres keresés)
 // futás és számprefixes ismétlés közben jump_to_run_end mellett a térkép csak a végén rajzolódik ki (3.5): a lépések és az animációk
@@ -12,7 +13,10 @@ bool is_map_drawing_deferred(void);
 void waste_time(void);
 // új játékhoz: nincs futás, számprefixes ismétlés és f-harc, és az `a`-nak nincs mit ismételnie
 void reset_command_state(void);
-// új játék: a játékos kezdőértékei és az első szint, majd a körök ismétlése a játék végéig (halál, győzelem, kilépés); utána a
+// új játékhoz: a játékállapot-blokk térképrétegek előtti része nullázva, a seed a megadott, a játékos kezdőértékei, az álnevek, a
+// szintszámlálók és a kezdőfelszerelés; a játékban a title fájlban van (screen_module.h), és csak a betöltése után hívható
+void prepare_new_game(uint32_t seed);
+// a prepare_new_game után: az első szint, majd a körök ismétlése a játék végéig (halál, győzelem, kilépés, mentés); utána a
 // sírkő, a győzelmi képernyő és az eladási lista, illetve a kilépés sora; ideiglenesen (M10-01) a végén szóközre, illetve
 // billentyűre vár, és a hívó új játékot indít
 void run_game(void);

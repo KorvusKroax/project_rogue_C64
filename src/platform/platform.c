@@ -41,7 +41,7 @@
 #pragma region(main, 0x0880, GAME_STATE_ADDRESS, , , {code, data, bss, heap, stack})
 #pragma heapsize(0)
 
-// kezdőérték nélküli (bss) szakasz (state.h): a lemezre nem kerül, és induláskor nem nullázódik (reset_game_state)
+// kezdőérték nélküli (bss) szakasz (state.h): a lemezre nem kerül, és induláskor nem nullázódik (prepare_new_game)
 #pragma region(game_state, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , , {game_state})
 
 // az indítókód (startup_code.h) a játékállapot-blokk helyén: a programfájl ezzel ér véget, így a fő régió és a blokk közti rész is
@@ -55,6 +55,10 @@
 // a victory csak a térképrétegek helyére, így az előttük lévő részt (a csomag, a tárgyak ismerete, az arany) még olvashatja
 #pragma region(victory, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 3, {victory_code, victory_data, victory_bss})
 #pragma overlay(victory, 3)
+// a title is csak a térképrétegek helyére, mert az előttük lévő részt az új játékhoz kitölti (prepare_new_game), és azokat csak az
+// első szint generálása írja felül
+#pragma region(title, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 4, {title_code, title_data, title_bss})
+#pragma overlay(title, 4)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
 #pragma section(rng_tables, 0, , , bss)

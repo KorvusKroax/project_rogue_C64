@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "platform/platform.h"
+#include "platform/screen_module.h"
 #include "input.h"
 #include "items.h"
 #include "message.h"
@@ -27,42 +28,6 @@
 #if POTION_COLOR_COUNT > 255 || RING_STONE_COUNT > 255 || STICK_MATERIAL_COUNT > 255
     #error "túl hosszú álnévlista: az index 8 bites"
 #endif
-
-static bool is_index_among(const uint8_t *indexes, uint8_t count, uint8_t index)
-{
-    for (uint8_t position = 0; position < count; position++) {
-        if (indexes[position] == index) return true;
-    }
-    return false;
-}
-
-// altípusonként egy index a 0..list_length-1 közül, ismétlés nélkül
-static void choose_pseudonyms(uint8_t *pseudonyms, uint8_t subtype_count, uint8_t list_length)
-{
-    for (uint8_t which = 0; which < subtype_count; which++) {
-        uint8_t index;
-        do {
-            index = rnd(list_length);
-        } while (is_index_among(pseudonyms, which, index));
-        pseudonyms[which] = index;
-    }
-}
-
-// pálcatípusonként egy anyag a közös listából, ismétlés nélkül: fele eséllyel fém (pálca), fele eséllyel fa (bot)
-static void choose_stick_materials(void)
-{
-    for (uint8_t which = 0; which < STICK_SUBTYPE_COUNT; which++) {
-        uint8_t index;
-        do {
-            if (rnd(2) == 0) {
-                index = rnd(STICK_METAL_COUNT);
-            } else {
-                index = STICK_METAL_COUNT + rnd(STICK_WOOD_COUNT);
-            }
-        } while (is_index_among(game.stick_materials, which, index));
-        game.stick_materials[which] = index;
-    }
-}
 
 // a feliratgenerátor saját állapotú xorshift (roll_xorshift), így a felirat előállítása nem hívja az RN-t;
 // a kezdőállapot a mag és az altípus szorzatának kizáró vagya: a szorzó páratlan, így altípusonként más
@@ -108,6 +73,46 @@ void write_scroll_title(char *out, uint8_t which)
         }
     }
     out[length] = 0;
+}
+
+// innen az init_item_names végéig csak az új játék előkészítése hívja: a játékban a title fájlban van (screen_module.h)
+#pragma code(NEW_GAME_CODE)
+#pragma data(NEW_GAME_DATA)
+
+static bool is_index_among(const uint8_t *indexes, uint8_t count, uint8_t index)
+{
+    for (uint8_t position = 0; position < count; position++) {
+        if (indexes[position] == index) return true;
+    }
+    return false;
+}
+
+// altípusonként egy index a 0..list_length-1 közül, ismétlés nélkül
+static void choose_pseudonyms(uint8_t *pseudonyms, uint8_t subtype_count, uint8_t list_length)
+{
+    for (uint8_t which = 0; which < subtype_count; which++) {
+        uint8_t index;
+        do {
+            index = rnd(list_length);
+        } while (is_index_among(pseudonyms, which, index));
+        pseudonyms[which] = index;
+    }
+}
+
+// pálcatípusonként egy anyag a közös listából, ismétlés nélkül: fele eséllyel fém (pálca), fele eséllyel fa (bot)
+static void choose_stick_materials(void)
+{
+    for (uint8_t which = 0; which < STICK_SUBTYPE_COUNT; which++) {
+        uint8_t index;
+        do {
+            if (rnd(2) == 0) {
+                index = rnd(STICK_METAL_COUNT);
+            } else {
+                index = STICK_METAL_COUNT + rnd(STICK_WOOD_COUNT);
+            }
+        } while (is_index_among(game.stick_materials, which, index));
+        game.stick_materials[which] = index;
+    }
 }
 
 #define FINGERPRINT_START  5381                 // a djb2 kezdőértéke
@@ -160,6 +165,9 @@ void init_item_names(void)
         game.name_pool[slot][0] = 0;
     }
 }
+
+#pragma code(code)
+#pragma data(data)
 
 // a szabad hely üres szöveg, mert üres név nincs: az üres beírás a nevet törli; NO_NAME, ha nincs szabad hely
 static uint8_t find_free_name(void)

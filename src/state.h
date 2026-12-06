@@ -201,9 +201,9 @@ struct Exit {
 
 // a játékállapot-blokk: a mentés és a betöltés egyben írja és olvassa (kezdőcím: &game, méret: sizeof(game))
 // csak ide kerülhet perzisztens adat; mutató nem, csak index
-// a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére (a victory csak a térképrétegek
-// helyére) töltődnek, és induláskor sem
-// nullázódik: új játék előtt a reset_game_state nullázza
+// a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére (a victory és a title csak a
+// térképrétegek helyére) töltődnek, és induláskor sem nullázódik: új játék előtt a prepare_new_game nullázza a térképrétegek előtti
+// részt, a térképrétegeket és ami utánuk van, az első szint generálása tölti ki
 // a mentésfájl formátumverziója (10.7): eggyel nő minden olyan változásnál, amely után egy régi mentés betöltése hibás állapotot
 // adna, mert a betöltés csak a verziót, a hosszt és az összeget ellenőrzi:
 // - a GameState vagy az Options elrendezése (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is);
@@ -273,7 +273,7 @@ struct GameState {
 
 extern struct GameState game;
 
-void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot-blokk nullázása, a seed a megadott
+void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és a tesztekben: a teljes blokk nullázása, a seed a megadott
 
 // a beállítások bitjei (4.2.5)
 #define OPTION_FOLLOW_PASSAGES  0x01            // futásnál a folyosó kanyarjainak követése
