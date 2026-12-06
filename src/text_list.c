@@ -130,6 +130,10 @@ void show_text_list_screen(TextListEntryFunction get_entry, uint8_t entry_count)
 {
     screen_clear();
     draw_list_entries(get_entry, entry_count, 0, 0);
+}
+
+void wait_for_space_on_bottom_row(void)
+{
     show_press_space(0, 0, CLEAR_PAGE_ROW_COUNT);
 }
 
@@ -155,6 +159,7 @@ void show_text_list(TextListEntryFunction get_entry)
         show_press_space(left, WINDOW_MARGIN, size.row_count);
     } else {
         show_text_list_screen(get_entry, size.entry_count);
+        wait_for_space_on_bottom_row();
     }
     close_temporary_window();
 }

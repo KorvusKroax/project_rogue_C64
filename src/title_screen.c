@@ -8,6 +8,7 @@
 #include "input.h"
 #include "message.h"
 #include "state.h"
+#include "text_list.h"
 
 #pragma code(title_code)
 #pragma data(title_data)
@@ -60,6 +61,12 @@ static bool ask_player_name(void)
     if (!ask_text_with_value(NAME_PROMPT_TEXT, name, PLAYER_NAME_LENGTH_MAX, options.player_name)) return false;
     strcpy(options.player_name, name);
     return true;
+}
+
+void wait_after_game(void)
+{
+    flush_key_buffer();
+    wait_for_space_on_bottom_row();
 }
 
 uint8_t show_title_menu(void)

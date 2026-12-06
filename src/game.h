@@ -17,8 +17,8 @@ void reset_command_state(void);
 // szintszámlálók és a kezdőfelszerelés; a játékban a title fájlban van (screen_module.h), és csak a betöltése után hívható
 void prepare_new_game(uint32_t seed);
 // a prepare_new_game után: az első szint, majd a körök ismétlése a játék végéig (halál, győzelem, kilépés, mentés); utána a
-// sírkő, a győzelmi képernyő és az eladási lista, illetve a kilépés sora; ideiglenesen (M10-01) a végén szóközre, illetve
-// billentyűre vár, és a hívó új játékot indít
+// sírkő, a győzelmi képernyő és az eladási lista, illetve a kilépés sora, a mentés után semmi; a végén nem vár, a képernyő
+// 24. sora üres (a hívó tölti be a title-t, 10.10)
 void run_game(void);
 
 #endif

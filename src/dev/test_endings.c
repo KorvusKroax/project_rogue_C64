@@ -470,14 +470,13 @@ int test_sale_list(uint16_t i)
     game.wielded_item = mace;
     game.gold = SALE_TEST_GOLD;
 
+    // az utolsó oldalon nem vár, a 24. sor üres
     sell_pack_items();
-    set_test_keys(" ");
     show_sale_list();
-    set_test_keys(NULL);
     game.wielded_item = NO_ITEM;
     bool ok = is_screen_row(0, "   Worth  Item") && is_screen_row(1, "a)     6  3 rations of food") &&
         is_screen_row(2, "b)    56  a +1,+1 mace") && is_screen_row(3, "     850  Gold Pieces") && is_screen_row(4, "") &&
-        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE) && game.gold == SALE_TEST_GOLD + 6 + 56;
+        is_screen_row(SCREEN_HEIGHT - 1, "") && game.gold == SALE_TEST_GOLD + 6 + 56;
 
     restore_test_program_screen();
     return ok;
@@ -535,6 +534,23 @@ int test_title_name(uint16_t i)
     ok = is_screen_row(MESSAGE_ROW, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, "") && ok;
 
     strcpy(options.player_name, player_name);
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_title_after_game(uint16_t i)
+{
+    save_test_program_screen();
+    screen_clear();
+
+    // a pufferben váró leütés elvész, a nem szóköz nem lép tovább: utána nincs több leütés
+    put_key_into_buffer('a');
+    set_test_keys("x ");
+    wait_after_game();
+    bool is_space_waited = read_key() == 0;
+    set_test_keys(NULL);
+    bool ok = is_space_waited && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE) && is_screen_row(SCREEN_HEIGHT - 2, "");
+
     restore_test_program_screen();
     return ok;
 }

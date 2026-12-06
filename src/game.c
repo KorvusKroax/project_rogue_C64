@@ -719,7 +719,6 @@ void run_game(void)
     }
 
     #ifdef HAS_SAVE_AND_RESTORE
-        // ideiglenes, a címképernyőig (M10-05): a mentés után új játék (main.c)
         if (has_player_saved()) return;
     #endif
 
@@ -731,12 +730,9 @@ void run_game(void)
         show_victory_screen();
         sell_pack_items();
         show_sale_list();
-        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): a lista után új játék (main.c)
     } else if (has_player_quit()) {
         // sírkő nincs; a sor a title betöltése alatt is látszik majd (10.10)
         show_quit_line();
-        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
-        wait_for_key();
     } else {
         // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a betöltés alatt (10.10)
         show_map_changes();
@@ -744,7 +740,5 @@ void run_game(void)
         uint32_t gold = calculate_gold_after_death();
         load_screen_module(DEATH_MODULE_FILE_NAME);
         show_death_screen(get_death_cause(), gold);
-        // ideiglenes, a ranglistáig és a címképernyőig (M10-03, M10-05): billentyűre új játék (main.c)
-        wait_for_key();
     }
 }

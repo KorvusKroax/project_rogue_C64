@@ -8,8 +8,10 @@
 #include "platform/startup_code.h"
 #include "game.h"
 #include "message.h"
+#include "player.h"
 #include "rng.h"
 #include "state.h"
+#include "text_list.h"
 #include "texts.h"
 #include "title_screen.h"
 
@@ -41,13 +43,16 @@ int main(void)
     screen_clear();
     set_screen_colors(0, 0, 15);
 
-    // a játék vége (halál, győzelem, kilépés) után ideiglenesen, a ranglistáig (M10-03) billentyűre a címképernyő jön, a fejlesztői
-    // buildben új játék, új seeddel
+    #ifndef DEVMODE
+        load_screen_module(TITLE_MODULE_FILE_NAME);
+    #endif
+
+    // a játék vége után a title betöltése, és a halál, a győzelem és a kilépés után szóközre a címképernyő (10.10); a fejlesztői
+    // buildben szóközre új játék, új seeddel
     while (true) {
         #ifdef DEVMODE
             prepare_new_game(seed);
         #else
-            load_screen_module(TITLE_MODULE_FILE_NAME);
             // ideiglenes: az R a mentett játék betöltésével jön (M10-05), addig a menü újra megjelenik
             while (show_title_menu() != TITLE_CHOICE_NEW_GAME) {}
             // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
@@ -57,7 +62,14 @@ int main(void)
         #endif
         run_game();
         #ifdef DEVMODE
+            wait_for_space_on_bottom_row();
             seed = calculate_seed();
+        #else
+            // a betöltés alatt a sírkő, az eladási lista vagy a kilépés sora látszik
+            load_screen_module(TITLE_MODULE_FILE_NAME);
+            if (!has_player_saved()) {
+                wait_after_game();
+            }
         #endif
     }
 }

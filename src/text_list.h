@@ -32,7 +32,11 @@ bool does_text_list_fit_window(const struct TextListSize *size);
 void show_text_list(TextListEntryFunction get_entry);
 
 // a lista első entry_count tétele (legalább egy) az inven opciótól függetlenül clear módban, egy tételnél is; a get_entry-t csak
-// ezekre hívja, így a lista végén nem kell NULL; nem ideiglenes ablak: a végén a képernyő nem áll vissza
+// ezekre hívja, így a lista végén nem kell NULL; az utolsó oldalon nem vár, a 24. sor üres marad; nem ideiglenes ablak: a végén
+// a képernyő nem áll vissza
 void show_text_list_screen(TextListEntryFunction get_entry, uint8_t entry_count);
+
+// a képernyő utolsó sorában TEXT_PRESS_SPACE, és szóközre vár (a clear módú lista végén, és a játék vége után)
+void wait_for_space_on_bottom_row(void);
 
 #endif

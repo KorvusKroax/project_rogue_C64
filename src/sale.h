@@ -9,7 +9,8 @@
 void sell_pack_items(void);
 
 // az eladás listája teljes képernyőn, lapozva (show_text_list_screen): a fejléc, tárgyanként a betű, az érték és a név, végül az
-// eladás előtti arany; a végén szóközre vár; csak a sell_pack_items után hívható
+// eladás előtti arany; az utolsó oldalon nem vár, a 24. sor üres (a felirat a title betöltése után jön, 4.3); csak a
+// sell_pack_items után hívható
 void show_sale_list(void);
 
 #endif
