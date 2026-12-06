@@ -292,7 +292,8 @@ int test_save_overwrite(uint16_t i);
 int test_save_device_not_present(uint16_t i);
 // a TILE_MONSTER bit minden mezőn törölve, majd a szörnytáblából újraépítve a térkép flagrétege bájtra ugyanaz
 int test_rebuild_monster_tile_flags(uint16_t i);
-// a betöltés az első kérdésnél ESC-re és a hiányzó fájlnál („Disk error: 62, FILE NOT FOUND.”) elmarad, a beállítások nem változnak
+// a betöltés az első kérdésnél ESC-re és a hiányzó fájlnál („Disk error: 62, FILE NOT FOUND.”) elmarad, a beállítások nem változnak;
+// ESC után nem vár, a hiba után csak szóközre megy tovább, és utána a 24. sor üres; a többi hibás betöltés is így vár
 int test_restore_escape_and_missing(uint16_t i);
 // mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
 // opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli

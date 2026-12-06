@@ -16,6 +16,7 @@
 #include "monsters.h"
 #include "player.h"
 #include "status.h"
+#include "text_list.h"
 #include "texts.h"
 #include "view.h"
 
@@ -230,6 +231,17 @@ static bool read_save_file(void)
     return read_checksum == checksum && is_file_end_reached();
 }
 
+// a betöltés hibája után az üzenet a sávban marad, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár, mert utána a címképernyő jön;
+// a --More-- nem jó, mert az a státuszsort is kirajzolná, a játékállapot-blokk pedig érvénytelen lehet; a felirat utána törlődik,
+// mert a title újratöltése alatt nem vár
+static bool stop_restore_after_error(void)
+{
+    wait_for_space_on_bottom_row();
+    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    clear_to_row_end();
+    return false;
+}
+
 bool restore_game(void)
 {
     char name[SAVE_FILE_NAME_SIZE];
@@ -244,11 +256,11 @@ bool restore_game(void)
     // a lemezhiba (pl. a hiányzó fájl) előbb, mert utána a beolvasott rész sem érvényes
     if (!is_read) {
         report_disk_error();
-        return false;
+        return stop_restore_after_error();
     }
     if (!is_valid) {
         message(text_saved_game_out_of_date);
-        return false;
+        return stop_restore_after_error();
     }
 
     // a lemezegység a mostani marad: a fájl erről töltődött be, és erről törlődik
@@ -260,11 +272,11 @@ bool restore_game(void)
     // a „halott”-ellenőrzés előtt, mint az eredetiben; ha nem törölhető, a betöltés elmarad, mint az eredetiben
     if (!delete_file(name, options.disk_device)) {
         report_disk_error();
-        return false;
+        return stop_restore_after_error();
     }
     if (game.player.hit_points <= 0) {
         message(text_hes_dead_jim);
-        return false;
+        return stop_restore_after_error();
     }
 
     // a játékállapot-blokkon kívüli állapot új

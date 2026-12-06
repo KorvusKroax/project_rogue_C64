@@ -284,6 +284,8 @@ restore_game():   // címképernyő, R
   a fájl törlése a lemezről                     // a "halott"-ellenőrzés ELŐTT, mint az eredetiben
      lemezhiba (pl. írásvédett lemez): "disk error: <kód>,<szöveg>", vissza a címképernyőre (az eredetiben is elmarad)
   ha hpt <= 0: "\"He's dead, Jim\"", vissza a címképernyőre
+  a hibák után (ESC után nem) az üzenet a sávban marad, a 24. sorban "--Press space to continue--", szóközre a sor törlődik, és a
+  title újratöltése után (10.10) jön a címképernyő; a --More-- nem jó, mert az a státuszsort is kirajzolná a talán érvénytelen állapotból
   a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
   center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik
 ```

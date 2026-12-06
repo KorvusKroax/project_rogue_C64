@@ -158,10 +158,33 @@ static bool is_game_state_copied(void)
     return true;
 }
 
+static void clear_bottom_row(void)
+{
+    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    clear_to_row_end();
+}
+
+// a képernyő utolsó sora a text, utána a sor végéig szóköz; utána a sor üres, hogy a következő eset ne lássa
+static bool is_bottom_row_text(const char *text)
+{
+    bool is_text = true;
+    for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+        char expected = *text ? *text++ : ' ';
+        if (get_screen_character(x, SCREEN_HEIGHT - 1) != expected) {
+            is_text = false;
+        }
+    }
+    clear_bottom_row();
+    return is_text;
+}
+
+static bool are_test_keys_used;                 // a restore_game_with_keys után: a betöltés minden leütést elhasznált
+
 static bool restore_game_with_keys(const char *keys)
 {
     set_test_keys(keys);
     bool is_restored = restore_game();
+    are_test_keys_used = read_key() == 0;
     set_test_keys(NULL);
     return is_restored;
 }
@@ -308,10 +331,13 @@ int test_restore_escape_and_missing(uint16_t i)
     strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
     strcpy(options.player_name, "before");
 
-    static const char escape[] = { KEY_ESCAPE, 0 };
-    bool is_escaped = !restore_game_with_keys(escape) && is_message_bar_empty();
-    bool is_missing = !restore_game_with_keys("n" SAVE_TEST_MISSING_NAME "\r") &&
-        is_message_bar_text("Disk error: 62, FILE NOT FOUND.");
+    // ESC-re nem vár: a szóköz megmarad; a hiba után csak szóközre megy tovább, és utána a 24. sor üres
+    static const char escape_then_space[] = { KEY_ESCAPE, ' ', 0 };
+    clear_bottom_row();
+    bool is_escaped = !restore_game_with_keys(escape_then_space) && !are_test_keys_used && is_message_bar_empty() &&
+        is_bottom_row_text("");
+    bool is_missing = !restore_game_with_keys("n" SAVE_TEST_MISSING_NAME "\rx ") && are_test_keys_used &&
+        is_message_bar_text("Disk error: 62, FILE NOT FOUND.") && is_bottom_row_text("");
     message_clear();
 
     bool is_unchanged = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && strcmp(options.player_name, "before") == 0;
@@ -390,13 +416,15 @@ int test_restore_out_of_date(uint16_t i)
     // egy bájt a játékállapot-blokk közepén
     file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
     is_prepared = write_test_file(SAVE_TEST_FILE_SIZE) && is_prepared;
-    bool is_changed_refused = !restore_game_with_keys("y") && is_message_bar_text("Sorry, saved game is out of date.");
+    bool is_changed_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
+        are_test_keys_used && is_bottom_row_text("");
     message_clear();
 
     // a fájl fele
     file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
     is_prepared = write_test_file(SAVE_TEST_FILE_SIZE / 2) && is_prepared;
-    bool is_short_refused = !restore_game_with_keys("y") && is_message_bar_text("Sorry, saved game is out of date.");
+    bool is_short_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
+        are_test_keys_used && is_bottom_row_text("");
     message_clear();
 
     bool is_kept = strcmp(options.player_name, "kept") == 0 && !is_test_file_missing(SAVE_TEST_FILE_NAME);
@@ -418,7 +446,8 @@ int test_restore_dead_player(uint16_t i)
     game.player.hit_points = 0;
     bool is_saved = save_game_with_keys("y");
 
-    bool is_refused = !restore_game_with_keys("y") && is_message_bar_text("\"He's dead, Jim\".");
+    bool is_refused = !restore_game_with_keys("y ") && is_message_bar_text("\"He's dead, Jim\".") &&
+        are_test_keys_used && is_bottom_row_text("");
     message_clear();
     bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
 
@@ -436,7 +465,8 @@ int test_restore_device_not_present(uint16_t i)
     uint8_t device = options.disk_device;
     options.disk_device = SAVE_TEST_ABSENT_DEVICE;
 
-    bool is_refused = !restore_game_with_keys("y") && is_message_bar_text("Disk error: device not present.");
+    bool is_refused = !restore_game_with_keys("y ") && is_message_bar_text("Disk error: device not present.") &&
+        are_test_keys_used && is_bottom_row_text("");
     message_clear();
     bool is_unchanged = strcmp(options.player_name, "kept") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 &&
         options.disk_device == SAVE_TEST_ABSENT_DEVICE;

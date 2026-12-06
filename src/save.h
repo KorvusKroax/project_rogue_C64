@@ -11,7 +11,8 @@
 
     // a betöltés (4.2.5), a címképernyő `R` pontja után (main.c): a kérdések után a fájl beolvasása és ellenőrzése, a szörnyek
     // mezőflagje, a fájl törlése; igaz, ha a játék folytatható: a képernyő kirajzolva, a sávban a fájl neve, utána a főciklus jön;
-    // hamis, ha a betöltés elmaradt (ESC) vagy nem sikerült (az üzenet a sávban), ilyenkor a játékállapot-blokk érvénytelen lehet
+    // hamis, ha a betöltés elmaradt (ESC) vagy nem sikerült (az üzenet a sávban, a 24. sorban TEXT_PRESS_SPACE, és
+    // szóközre vár, utána a 24. sor üres), ilyenkor a játékállapot-blokk érvénytelen lehet
     bool restore_game(void);
 #endif
 
