@@ -10,7 +10,8 @@
 
 #define MAX_FILE_NAME_LENGTH  16    // a lemezegység fájlneveié
 
-uint8_t get_game_device(void);  // az egység, amelyről a játék betöltődött; ha az nem lemezegység, a 8-as
+void remember_game_device(void);    // induláskor, az első lemezművelet előtt (platform_init)
+uint8_t get_game_device(void);      // az egység, amelyről a játék betöltődött; ha az nem lemezegység, a 8-as
 
 // PRG fájl (a szövegek, a képernyőmodul): a betöltési címmel kezdve olvasható; hibacsatorna nincs, a hiányzó fájl és egység csak
 // az olvasáskor derül ki; a név PETSCII

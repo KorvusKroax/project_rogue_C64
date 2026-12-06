@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "platform/disk.h"
+
 // a logikai térkép mérete; térképmező: x = 0..MAP_COLUMNS-1, y = MAP_TOP_ROW..MAP_TOP_ROW+MAP_ROWS-1
 #define MAP_COLUMNS  80                         // default: 80
 #define MAP_ROWS     22                         // default: 22
@@ -279,11 +281,23 @@ void reset_game_state(uint32_t seed);   // új játék előtt: a játékállapot
 #define PLAYER_NAME_LENGTH_MAX  15             // a játékos neve legfeljebb ennyi karakter (a sírkőre és a ranglistára)
 #define PLAYER_NAME_SIZE        (PLAYER_NAME_LENGTH_MAX + 1)
 
-// a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c)
+#define SAVE_FILE_NAME_SIZE     (MAX_FILE_NAME_LENGTH + 1)
+
+// a mentés és a betöltés a fejlesztői buildben nincs benne (10.9), a játékban és a tesztprogramokban igen
+#if !defined(DEVMODE) || defined(TEST_PROGRAM)
+    #define HAS_SAVE_AND_RESTORE
+#endif
+
+// a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c), a
+// disk_device-é induláskor (main.c)
 struct Options {
     uint8_t flags;                              // OPTION_ bitek
     uint8_t inventory_style;                    // INVENTORY_
     char    player_name[PLAYER_NAME_SIZE];      // nullával lezárva
+    #ifdef HAS_SAVE_AND_RESTORE
+        char    save_file_name[SAVE_FILE_NAME_SIZE];    // a mentésfájl neve (file), nullával lezárva
+        uint8_t disk_device;                    // a SEQ fájlok lemezegysége (device)
+    #endif
 };
 
 extern struct Options options;

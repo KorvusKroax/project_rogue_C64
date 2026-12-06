@@ -342,6 +342,7 @@ int test_disk_file(uint16_t i)
 int test_disk_device_not_present(uint16_t i)
 {
     static const char data[] = "x";
+    uint8_t game_device = get_game_device();
 
     bool is_write_refused = !open_sequential_file_for_writing(DISK_TEST_FILE_NAME, ABSENT_DEVICE);
     write_file(data, 1);
@@ -353,6 +354,7 @@ int test_disk_device_not_present(uint16_t i)
     bool is_delete_refused = !delete_file(DISK_TEST_FILE_NAME, ABSENT_DEVICE) && is_disk_error("device not present");
 
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    bool is_game_device_kept = get_game_device() == game_device;   // a KERNAL legutóbbi egysége közben a hiányzó lett
     uint8_t frame = frame_count;
     wait_for_next_frame();
 
@@ -361,5 +363,6 @@ int test_disk_device_not_present(uint16_t i)
         is_read_refused &&
         is_delete_refused &&
         is_kernal_out &&
+        is_game_device_kept &&
         frame_count != frame;
 }

@@ -1,5 +1,6 @@
 #include <stdbool.h>
 
+#include "platform/disk.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
 #include "game.h"
@@ -14,6 +15,10 @@ int main(void)
 {
     platform_init();
     rng_init();
+
+    #ifdef HAS_SAVE_AND_RESTORE
+        options.disk_device = get_game_device();
+    #endif
 
     reset_game_state(calculate_seed());
 

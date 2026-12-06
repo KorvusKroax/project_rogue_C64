@@ -287,6 +287,8 @@ void platform_init(void)
 
     __asm { cli }
 
+    remember_game_device();
+
     // ha a fájl nem olvasható be, vagy csak hiányosan (nincs a lemezen, az egység nem válaszol), szóközre újra
     show_loading_status("loading...");
     while (!load_texts()) {

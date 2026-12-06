@@ -8,7 +8,7 @@
 #include "platform.h"
 #include "../texts.h"
 
-#define CURRENT_DEVICE             (*(volatile uint8_t *)0x00ba)    // a KERNAL legutóbb használt egysége: induláskor az, amelyről a játék betöltődött
+#define CURRENT_DEVICE             (*(volatile uint8_t *)0x00ba)    // a KERNAL legutóbb használt egysége: induláskor az, amelyről a játék betöltődött, utána minden megnyitás átírja
 #define FIRST_DISK_DEVICE          8
 #define DATA_FILE_NUMBER           2                                // a KERNAL fájlszámai
 #define COMMAND_FILE_NUMBER        15
@@ -31,6 +31,7 @@ static_assert(sizeof(WRITE_SUFFIX) <= sizeof(READ_SUFFIX) && sizeof(DELETE_COMMA
 #define STATUS_TEXT_SIZE           41                               // a hibacsatorna sora (kód,szöveg,sáv,szektor) és a lezáró nulla
 #define STATUS_END_CHARACTER       13
 
+static uint8_t game_device;     // remember_game_device tölti
 static uint8_t disk_status;     // a megnyitás vagy a törlés óta az első hiba kódja; 0, ha nem volt hiba
 
 // a buffers szakaszban ($C400-$C7FF, platform.c)
@@ -39,10 +40,15 @@ static char petscii_file_name[FILE_NAME_AFFIX_LENGTH + MAX_FILE_NAME_LENGTH + 1]
 static char disk_error_text[STATUS_TEXT_SIZE];
 #pragma bss(bss)
 
-uint8_t get_game_device(void)
+void remember_game_device(void)
 {
     uint8_t device = CURRENT_DEVICE;
-    return device < FIRST_DISK_DEVICE ? FIRST_DISK_DEVICE : device;
+    game_device = device < FIRST_DISK_DEVICE ? FIRST_DISK_DEVICE : device;
+}
+
+uint8_t get_game_device(void)
+{
+    return game_device;
 }
 
 bool open_program_file_for_reading(const char *name, uint8_t device)
