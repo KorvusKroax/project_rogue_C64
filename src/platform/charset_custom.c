@@ -1,4 +1,8 @@
 #include "charset.h"
+#include "startup_code.h"
+
+#pragma code(startup_code)
+#pragma data(startup_code)
 
 // a 32..126. jel képe, jelenként 8 sor: az 1-es bit a világító pont
 static const uint8_t glyphs[] = {
@@ -965,3 +969,6 @@ void charset_load(volatile uint8_t *target)
         target[i] = bits;
     }
 }
+
+#pragma code(code)
+#pragma data(data)

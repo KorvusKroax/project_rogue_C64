@@ -26,4 +26,8 @@ char *copy_text_from_table(char *destination, const char *const *table, uint8_t 
 // a table index. eleme, a szöveg címe; a tábla bármely címen lehet; a szöveget a copy_text olvassa
 const char *get_text_from_table(const char *const *table, uint8_t index);
 
+// állapotjelzés a lemezművelet alatt a 0. sorban, nem üzenet: a sor többi része üres, üres szöveggel a sor törlése; a szöveg a RAM-ban
+// legyen (a texts szakasz szövegét előbb a copy_text másolja ki)
+void show_disk_status(const char *text);
+
 #endif

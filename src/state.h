@@ -201,6 +201,10 @@ struct Exit {
 // a game_state szakaszban van, a fő régió fölött (platform.c); a képernyőmodul fájljai a helyére (a victory csak a térképrétegek
 // helyére) töltődnek, és induláskor sem
 // nullázódik: új játék előtt a reset_game_state nullázza
+// a mentésfájl formátumverziója (10.7): eggyel nő minden olyan változásnál, amely a GameState vagy az Options elrendezését
+// módosítja (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is), különben egy régi mentés betöltése
+// hibás állapotot adna
+#define SAVE_FORMAT_VERSION  1
 // a legmélyebb szint, innen nincs lefelé út; a mélység 8 bites, és a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre
 #define DUNGEON_LEVEL_MAX  (UINT8_MAX - 1)      // 254
 

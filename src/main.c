@@ -3,6 +3,7 @@
 #include "platform/disk.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
+#include "platform/startup_code.h"
 #include "game.h"
 #include "rng.h"
 #include "state.h"
@@ -13,6 +14,7 @@
 
 int main(void)
 {
+    hide_basic_rom();
     platform_init();
     rng_init();
 

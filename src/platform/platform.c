@@ -10,6 +10,7 @@
 #include "key.h"
 #include "screen.h"
 #include "screen_module.h"
+#include "startup_code.h"
 #include "../state.h"
 #include "../texts.h"
 
@@ -18,8 +19,10 @@
 //              – a rng_tables régió, lásd a #pragma region sort
 // $0880-       kód, állandó adatok, változók, verem
 //              – a main régió, lásd a #pragma region sort
-// -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai
-//              – a game_state régió és a modul régiói (death, victory), lásd a #pragma region sorokat
+// -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai, és a
+//              programfájlban itt van az indítókód
+//              – a game_state régió, az indítókód régiója (startup_code) és a modul régiói (death, victory), lásd a #pragma
+//                region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
 // $C400-$C7FF  pufferek; induláskor előbb a szövegek betöltésének puffere
 //              – a buffers régió, lásd a #pragma region sort
@@ -40,6 +43,10 @@
 
 // kezdőérték nélküli (bss) szakasz (state.h): a lemezre nem kerül, és induláskor nem nullázódik (reset_game_state)
 #pragma region(game_state, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , , {game_state})
+
+// az indítókód (startup_code.h) a játékállapot-blokk helyén: a programfájl ezzel ér véget, így a fő régió és a blokk közti rész is
+// a fájlba kerül; amíg a fő régió nem telt be, a szabad része is (nullákként)
+#pragma region(startup_code, GAME_STATE_ADDRESS, GAME_STATE_REGION_END, , , {startup_code})
 
 // a képernyőmodul fájljai (screen_module.h) a játékállapot-blokk helyén, a lemezen külön fájlként (a 2-es overlaytól); a nevük a
 // régió neve; a load_screen_module tölti be őket; a fordító hibát ad, ha egy fájl nem fér el a régiójában
@@ -73,7 +80,7 @@ extern void texts_section_start, texts_section_end;
 #define TEXTS_FILE_NAME       "TEXTS"               // a régió neve, PETSCII-ben nagybetűvel
 #define TEXT_LOAD_BUFFER      ((char *)0xc400)      // a buffers régió eleje
 #define TEXT_LOAD_CHUNK_SIZE  256
-#define LOADING_ROW           0                     // a szövegek betöltésének állapotsora, mint a „saving...”-é (10.7)
+#define DISK_STATUS_ROW       0                     // a lemezműveletek állapotsora: „loading...”, „saving...” (10.7)
 
 #if TEXT_LOAD_CHUNK_SIZE > 0x400
     #error "a szövegek betöltésének puffere nem fér el a $C400-$C7FF területen"
@@ -149,6 +156,8 @@ __asm restore_key_handler
     rti
 }
 
+#pragma code(startup_code)
+
 // mint a memcpy, a ROM-ok és az I/O alá is; a php és a plp miatt tiltott megszakítás mellett hívva sem engedélyezi
 static void copy_to_memory_under_roms(char *destination, const char *source, uint16_t count)
 {
@@ -212,18 +221,19 @@ static bool load_texts(void)
     return is_loaded;
 }
 
-// állapotjelzés a LOADING_ROW sorában, nem üzenet: a sor többi része üres
-static void show_loading_status(const char *text)
+#pragma code(code)
+
+void show_disk_status(const char *text)
 {
-    set_screen_cursor(0, LOADING_ROW);
+    set_screen_cursor(0, DISK_STATUS_ROW);
     put_text(text);
     clear_to_row_end();
 }
 
-// a hiányzó lemez jelzése a LOADING_ROW sorában; szóközre tér vissza
+// a hiányzó lemez jelzése a DISK_STATUS_ROW sorában; szóközre tér vissza
 static void ask_for_game_disk(void)
 {
-    show_loading_status("insert the game disk and press space");
+    show_disk_status("insert the game disk and press space");
     while (wait_for_key() != ' ') {}
 }
 
@@ -257,9 +267,12 @@ void load_screen_module(const char *file_name)
         has_asked_for_disk = true;
     }
     if (has_asked_for_disk) {
-        show_loading_status("");
+        show_disk_status("");
     }
 }
+
+#pragma code(startup_code)
+#pragma data(startup_code)
 
 void platform_init(void)
 {
@@ -290,13 +303,16 @@ void platform_init(void)
     remember_game_device();
 
     // ha a fájl nem olvasható be, vagy csak hiányosan (nincs a lemezen, az egység nem válaszol), szóközre újra
-    show_loading_status("loading...");
+    show_disk_status("loading...");
     while (!load_texts()) {
         ask_for_game_disk();
-        show_loading_status("loading...");
+        show_disk_status("loading...");
     }
-    show_loading_status("");
+    show_disk_status("");
 }
+
+#pragma code(code)
+#pragma data(data)
 
 // ideiglenes: az E13 szerinti végleges változat (az N leütésekor) az M10-05-ben jön
 uint32_t calculate_seed(void)

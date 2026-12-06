@@ -2,9 +2,14 @@
 
 #include <c64/memmap.h>
 
+#include "startup_code.h"
+
 // a gyári kisbetűs készlet a ROM-ban
 #define CHAR_ROM   ((volatile uint8_t *)0xD800)
 #define NOT_IN_ROM 255
+
+#pragma code(startup_code)
+#pragma data(startup_code)
 
 // a ROM-ból hiányzó jelek képe, kódsorrendben, jelenként 8 sor
 static const uint8_t own_glyphs[] = {
@@ -117,3 +122,6 @@ void charset_load(volatile uint8_t *target)
     }
     mmap_set(memory_configuration);
 }
+
+#pragma code(code)
+#pragma data(data)

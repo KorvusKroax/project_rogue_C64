@@ -262,6 +262,19 @@ int test_victory_module(uint16_t i);
 int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany
 
+// a mentés (test_save.c), a játék lemezén, a teszt fájlnevével
+// az első kérdésnél ESC-re, rossz billentyű után ESC-re (utána a CTRL-P „Please answer Y or N.”) és a fájlnév ESC-ére nincs mentés,
+// a fájl nem jön létre, a file opció nem változik
+int test_save_escape(uint16_t i);
+// „N”, üres fájlnév után újra a kérdés, a beírt névből a tiltott jelek kimaradnak; a mentés sikerül, a név a file opcióba kerül, az
+// állapotjelzés utána törlődik, a fájl a 10.7 szerint (fejléc, a visszafejtett beállításblokk és játékállapot-blokk, összeg, vége)
+int test_save_new_file(uint16_t i);
+// a létező fájlnál rossz billentyű, `n` után újra az első kérdés, ott ESC, illetve a felülírás kérdésénél ESC: nincs mentés, a fájl
+// megmarad; `Y`, `Y`-ra felülíródik az új állapottal; utána a fájl törölhető
+int test_save_overwrite(uint16_t i);
+// a hiányzó egységnél (9-es) nincs mentés, „Disk error: device not present.”, utána $01 = $35, és a raszter-IRQ fut
+int test_save_device_not_present(uint16_t i);
+
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal
 #define LEVEL_TEST_DEPTH_COUNT  4               // ennyi mélységen, felváltva (test_level.c)

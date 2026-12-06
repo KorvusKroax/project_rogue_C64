@@ -10,6 +10,10 @@
 bool input_text(char *buffer, uint8_t max_length, uint8_t last_row);    // a kurzortól, legfeljebb a last_row sor végéig; RETURN: igaz, ESC: hamis és üres szöveg
 bool ask_text(const char *prompt, char *buffer, uint8_t max_length);    // kérdés a sávba a mező helyével (message_prompt_with_input_space), utána input_text; utána a sáv üres
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
+#ifdef HAS_SAVE_AND_RESTORE
+    // „file name: ”, mint az ask_text, de a FILE_NAME_REFUSED_CHARACTERS jelei nem írhatók be; a buffer legalább SAVE_FILE_NAME_SIZE bájtos
+    bool ask_file_name(char *buffer);
+#endif
 
 // a billentyű kiírható alakja: a vezérlőkód ^ + nagybetű (^A, ^[), a törlés ^?, a többi maga a karakter; a name legalább KEY_NAME_SIZE bájtos
 #define KEY_NAME_SIZE  3                        // legfeljebb két karakter és a lezáró nulla

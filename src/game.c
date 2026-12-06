@@ -26,6 +26,7 @@
 #include "potions.h"
 #include "rng.h"
 #include "sale.h"
+#include "save.h"
 #include "scrolls.h"
 #include "view.h"
 #include "victory_screen.h"
@@ -556,6 +557,11 @@ static bool execute_command(uint8_t code)
                 ask_to_quit();
                 return false;
         #endif
+        #ifdef HAS_SAVE_AND_RESTORE
+            case 'S':
+                save_game();
+                return false;
+        #endif
         case KEY_ESCAPE:
         case ' ':
             return false;
@@ -654,9 +660,9 @@ static void play_turn(void)
         }
         // a csapóajtón át a következő akció és a szörnyek lépése már az új szinten történik
         finish_trapdoor_fall();
-        // a győzelemmel és a kilépéssel a játék azonnal véget ér: a kör hátralévő része (a gyorsított második akció, a szörnyek, az
-        // időzítők) elmarad
-        if (has_player_won() || has_player_quit()) return;
+        // a győzelemmel, a kilépéssel és a mentéssel a játék azonnal véget ér: a kör hátralévő része (a gyorsított második akció, a
+        // szörnyek, az időzítők) elmarad
+        if (has_game_ended_by_command()) return;
         if (took_time) {
             actions--;
         }
@@ -697,9 +703,14 @@ void run_game(void)
     message_clear();
     start_wandering_monster_timer();
 
-    while (!is_player_dead() && !has_player_won() && !has_player_quit()) {
+    while (!is_player_dead() && !has_game_ended_by_command()) {
         play_turn();
     }
+
+    #ifdef HAS_SAVE_AND_RESTORE
+        // ideiglenes, a címképernyőig (M10-05): a mentés után új játék (main.c)
+        if (has_player_saved()) return;
+    #endif
 
     // a modul betöltése felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az
     // üzenetsáv törlése is)

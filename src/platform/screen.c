@@ -3,6 +3,7 @@
 #include <c64/vic.h>
 
 #include "charset.h"
+#include "startup_code.h"
 #include "../num.h"
 
 #define SCREEN_RAM   ((volatile uint8_t *)0xC000)
@@ -20,6 +21,8 @@
 
 static uint8_t cursor_x, cursor_y;
 
+#pragma code(startup_code)
+
 void screen_init(void)
 {
     // a felső fél az alsó negáltja
@@ -32,6 +35,8 @@ void screen_init(void)
     screen_clear();
     vic_setmode(VICM_TEXT, (const char *)SCREEN_RAM, (const char *)CHARSET_RAM);
 }
+
+#pragma code(code)
 
 void set_screen_colors(uint8_t border, uint8_t background, uint8_t text)
 {

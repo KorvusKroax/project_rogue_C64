@@ -3,6 +3,7 @@
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
+#include "../platform/startup_code.h"
 #include "../rng.h"
 #include "../state.h"
 
@@ -25,6 +26,7 @@ static uint8_t failed_test_count;
 
 void init_test_program(void)
 {
+    hide_basic_rom();
     platform_init();
     rng_init();
     reset_game_state(calculate_seed());

@@ -3,6 +3,7 @@
 #include <stdbool.h>
 
 #include "key_codes.h"
+#include "startup_code.h"
 
 #define CIA1_PORT_A  (*(volatile uint8_t *)0xdc00)  // mátrix: oszlopkiválasztás (0 = kiválasztva)
 #define CIA1_PORT_B  (*(volatile uint8_t *)0xdc01)  // mátrix: sorolvasás (0 = lenyomva)
@@ -146,6 +147,8 @@ void enable_function_keys(void)
     function_keys_enabled = true;
 }
 
+#pragma code(startup_code)
+
 void key_init(void)
 {
     // az induláskor lenyomva tartott billentyű (pl. a RUN RETURN-je) nem leütés
@@ -153,6 +156,8 @@ void key_init(void)
         key_counted[column] = 0xff;
     }
 }
+
+#pragma code(code)
 
 #ifdef DEVMODE
     static const char *test_keys;               // a tesztek leütései, nullával lezárva; NULL vagy a végén: nincs több

@@ -1,6 +1,7 @@
 #include "input.h"
 
 #include <stddef.h>
+#include <string.h>
 
 #include "platform/charset.h"
 #include "platform/key.h"
@@ -30,6 +31,19 @@ static void put_field_character(uint8_t index, uint8_t character)
 static bool is_printable(uint8_t code)
 {
     return code >= GLYPH_FIRST && code <= GLYPH_LAST;
+}
+
+#ifdef HAS_SAVE_AND_RESTORE
+    static bool is_file_name_field;             // ask_file_name állítja be a bekérés idejére
+#endif
+
+// a leütés a mezőbe írható: kiírható, és a fájlnév mezőjében nem a lemezegység parancsainak jele
+static bool is_accepted_in_field(uint8_t code)
+{
+    #ifdef HAS_SAVE_AND_RESTORE
+        if (is_file_name_field && strchr(FILE_NAME_REFUSED_CHARACTERS, code)) return false;
+    #endif
+    return is_printable(code);
 }
 
 bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
@@ -64,7 +78,7 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
             if (length) {
                 length--;
             }
-        } else if (is_printable(code) && length < max_length) {
+        } else if (is_accepted_in_field(code) && length < max_length) {
             buffer[length] = code;
             put_field_character(length, code);
             length++;
@@ -80,6 +94,16 @@ bool ask_text(const char *prompt, char *buffer, uint8_t max_length)
     message_clear();
     return answered;
 }
+
+#ifdef HAS_SAVE_AND_RESTORE
+    bool ask_file_name(char *buffer)
+    {
+        is_file_name_field = true;
+        bool answered = ask_text(text_file_name, buffer, MAX_FILE_NAME_LENGTH);
+        is_file_name_field = false;
+        return answered;
+    }
+#endif
 
 uint8_t ask_key(const char *prompt)
 {

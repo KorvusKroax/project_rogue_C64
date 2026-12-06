@@ -1,6 +1,7 @@
 #include "rng.h"
 
 #include "state.h"
+#include "platform/startup_code.h"
 
 // RN: seed = seed * RN_MULTIPLIER + RN_INCREMENT (mod 2^32), a véletlenszám a seed felső 16 bitje
 #define RN_MULTIPLIER  11109                    // default: 11109 (0x2B65)
@@ -25,7 +26,10 @@ static uint8_t high_byte_product_low[256];
 static uint8_t high_byte_product_high[256];
 #pragma bss(bss)
 
-void rng_init(void)
+#pragma code(startup_code)
+
+// nem épül be a hívóba, hogy az indítókódban maradjon
+__noinline void rng_init(void)
 {
     for (uint16_t i = 0; i < 256; i++) {
         uint16_t low_byte_product = i * RN_MULTIPLIER_LOW_BYTE;
@@ -37,6 +41,8 @@ void rng_init(void)
         high_byte_product_high[i] = (uint8_t)(high_byte_product >> 8);
     }
 }
+
+#pragma code(code)
 
 // a szorzat bájtoszloponként, mint az írásbeli szorzásnál: a seed i. bájtja a szorzó alsó bájtjával az i. oszlopba,
 // a felső bájtjával az i + 1. oszlopba kerül; a 3. oszlop fölötti rész elveszik (mod 2^32)

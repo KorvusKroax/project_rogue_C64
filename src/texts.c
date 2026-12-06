@@ -237,6 +237,12 @@ const char text_sale_list_gold[] = "Gold Pieces";
 const char text_really_quit[] = "really quit?";
 const char text_you_quit_with[] = "you quit with \1 gold pieces";
 const char text_device_not_present[] = "device not present";
+const char text_save_file[] = "save file (\1)? ";
+const char text_please_answer_y_or_n[] = "please answer Y or N";
+const char text_file_name[] = "file name: ";
+const char text_file_exists[] = "File exists. Do you wish to overwrite it?";
+const char text_saving[] = "saving...";
+const char text_disk_error[] = "disk error: \1";
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

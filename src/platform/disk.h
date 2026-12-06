@@ -9,6 +9,7 @@
 // a KERNAL alatti kód
 
 #define MAX_FILE_NAME_LENGTH  16    // a lemezegység fájlneveié
+#define FILE_NAME_REFUSED_CHARACTERS  ":,*?=@"  // a lemezegység parancsainak jelei, a fájlnévben nem lehetnek
 
 void remember_game_device(void);    // induláskor, az első lemezművelet előtt (platform_init)
 uint8_t get_game_device(void);      // az egység, amelyről a játék betöltődött; ha az nem lemezegység, a 8-as
@@ -18,8 +19,8 @@ uint8_t get_game_device(void);      // az egység, amelyről a játék betöltő
 bool open_program_file_for_reading(const char *name, uint8_t device);
 void close_program_file(void);
 
-// SEQ fájl (a mentés, a ranglista, a beállítások): a név ASCII, legfeljebb MAX_FILE_NAME_LENGTH karakter, a `: , * ? = @` jelek
-// nélkül; a megnyitás és a lezárás a hibacsatornát is kiolvassa; hamis, ha az egység hibát jelzett (a hiányzó fájlra a 62-t), vagy
+// SEQ fájl (a mentés, a ranglista, a beállítások): a név ASCII, legfeljebb MAX_FILE_NAME_LENGTH karakter, a
+// FILE_NAME_REFUSED_CHARACTERS jelei nélkül; a megnyitás és a lezárás a hibacsatornát is kiolvassa; hamis, ha az egység hibát jelzett (a hiányzó fájlra a 62-t), vagy
 // nincs bekapcsolva: ekkor a hiba szövege a get_disk_error_text; a megnyitás utáni első hiba megmarad, a lezárás azzal tér vissza
 bool open_sequential_file_for_reading(const char *name, uint8_t device);
 bool open_sequential_file_for_writing(const char *name, uint8_t device);

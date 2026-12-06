@@ -6,6 +6,7 @@
 #include <c64/memmap.h>
 
 #include "platform.h"
+#include "startup_code.h"
 #include "../texts.h"
 
 #define CURRENT_DEVICE             (*(volatile uint8_t *)0x00ba)    // a KERNAL legutóbb használt egysége: induláskor az, amelyről a játék betöltődött, utána minden megnyitás átírja
@@ -40,11 +41,15 @@ static char petscii_file_name[FILE_NAME_AFFIX_LENGTH + MAX_FILE_NAME_LENGTH + 1]
 static char disk_error_text[STATUS_TEXT_SIZE];
 #pragma bss(bss)
 
+#pragma code(startup_code)
+
 void remember_game_device(void)
 {
     uint8_t device = CURRENT_DEVICE;
     game_device = device < FIRST_DISK_DEVICE ? FIRST_DISK_DEVICE : device;
 }
+
+#pragma code(code)
 
 uint8_t get_game_device(void)
 {

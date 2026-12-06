@@ -30,12 +30,18 @@ const uint32_t experience_thresholds[EXPERIENCE_THRESHOLD_COUNT] = {
 static uint8_t death_cause;
 static bool has_won;
 static bool has_quit;
+#ifdef HAS_SAVE_AND_RESTORE
+    static bool has_saved;
+#endif
 
 void init_player(void)
 {
     death_cause = NO_DEATH_CAUSE;
     has_won = false;
     has_quit = false;
+    #ifdef HAS_SAVE_AND_RESTORE
+        has_saved = false;
+    #endif
     game.player.strength = INITIAL_STRENGTH;
     game.max_strength = INITIAL_STRENGTH;
     game.player.hit_points = INITIAL_HIT_POINTS;
@@ -81,6 +87,27 @@ bool has_player_won(void)
 bool has_player_quit(void)
 {
     return has_quit;
+}
+
+#ifdef HAS_SAVE_AND_RESTORE
+    void end_game_after_save(void)
+    {
+        has_saved = true;
+    }
+
+    bool has_player_saved(void)
+    {
+        return has_saved;
+    }
+#endif
+
+bool has_game_ended_by_command(void)
+{
+    #ifdef HAS_SAVE_AND_RESTORE
+        return has_won || has_quit || has_saved;
+    #else
+        return has_won || has_quit;
+    #endif
 }
 
 // a fejlesztői buildben (és a tesztprogramokban) a kilépés kérdése és sora a KERNAL ROM alatt van, mert a fő régióban nem fér el;

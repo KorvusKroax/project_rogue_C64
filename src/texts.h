@@ -242,6 +242,12 @@ extern const char text_sale_list_gold[];            // az eladási lista utolsó
 extern const char text_really_quit[];               // a `Q` kérdése
 extern const char text_you_quit_with[];             // kilépéskor a képernyő utolsó előtti sorában; \1: az arany
 extern const char text_device_not_present[];        // a lemezhiba szövege, ha a lemezegység nem válaszol (disk.c)
+extern const char text_save_file[];                 // a mentés első kérdése; \1: a file opció
+extern const char text_please_answer_y_or_n[];      // az igen-nem kérdések rossz válaszára
+extern const char text_file_name[];                 // a fájlnév bekérése
+extern const char text_file_exists[];               // a mentés kérdése, ha a fájl már létezik
+extern const char text_saving[];                    // állapotjelzés a mentés alatt (show_disk_status)
+extern const char text_disk_error[];                // \1: a lemezegység hibaszövege (get_disk_error_text)
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai névelő nélkül, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
 

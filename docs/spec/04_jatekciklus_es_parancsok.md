@@ -259,15 +259,18 @@ waste_time():
 
 **Mentésfájl:**
 
-> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött.
+> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött. Mentéskor a lemezhiba után a játék folytatódik (az eredetiben a megnyitás hibája után újra a „file name: ” jött), és az eredeti „Yes”, illetve felülíráskor „file name: <név>” sora helyett a „saving...” állapotjelzés látszik.
 
 ```
 save_game():   // SHIFT-s
   "save file (<file>)? "                // y: a file opció neve; n: "file name: " bekérése; más: "please answer Y or N"
-     ESC a fájlnév bekérésekor: a mentés elmarad, a játék folytatódik
+     ESC a kérdésnél vagy a fájlnév bekérésekor: a mentés elmarad, a játék folytatódik
+     üres fájlnévre újra a "file name: "; a fájlnévbe a 10.7 tiltott jelei nem írhatók be
+     a nagybetűs Y és N is jó (a betöltés kérdésénél is)
   ha a fájl már létezik a lemezen: "File exists. Do you wish to overwrite it?"
-     y: a régi fájl törlése; n vagy ESC: vissza a "file name: " kérdéshez; más: "please answer Y or N"
-  kiírás: fejléc + a teljes állapotblokk (10.7)
+     y: a régi fájl törlése; n: vissza a "save file (<file>)? " kérdéshez; ESC: a mentés elmarad; más: "please answer Y or N"
+  a használt név a file opcióba kerül (a betöltésnél is)
+  kiírás: fejléc + a beállításblokk és az állapotblokk (10.7)
   lemezhiba: "disk error: <kód>,<szöveg>"; a játék folytatódik (a félig írt fájl törlődik)
   siker: vissza a címképernyőre
 
@@ -278,6 +281,7 @@ restore_game():   // címképernyő, R
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
   az állapotblokk beolvasása; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
   a fájl törlése a lemezről                     // a "halott"-ellenőrzés ELŐTT, mint az eredetiben
+  a fájl neve a file opcióba kerül
   ha hpt <= 0: "\"He's dead, Jim\"", vissza a címképernyőre
   a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
   center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik

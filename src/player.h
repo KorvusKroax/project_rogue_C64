@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "state.h"
+
 #define BASE_ARMOR  10                  // páncél nélkül ennyi a védelem (default: 10)
 
 #define STRENGTH_MIN  3                 // az erő legalább ennyi (default: 3)
@@ -61,6 +63,12 @@ bool has_player_won(void);
 // idő
 void ask_to_quit(void);
 bool has_player_quit(void);
+#ifdef HAS_SAVE_AND_RESTORE
+    // a sikeres mentés (save_game) után a játék azonnal véget ér, mint a kilépésnél, de a kilépés sora nélkül; nem telik idő
+    void end_game_after_save(void);
+    bool has_player_saved(void);
+#endif
+bool has_game_ended_by_command(void);   // győzelem, kilépés vagy mentés: a játék a parancs után azonnal véget ér (run_game)
 // kilépéskor: üres képernyő, az utolsó előtti sorban „You quit with <arany> gold pieces” (pontszám = arany, levonás nélkül)
 void show_quit_line(void);
 uint32_t calculate_gold_after_death(void);  // halálkor az arany 10%-a elvész (4.3); a game.gold nem változik
