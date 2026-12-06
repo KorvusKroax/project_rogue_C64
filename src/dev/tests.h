@@ -265,9 +265,12 @@ int test_victory_module(uint16_t i);
 int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany
 // a title fájl a lemezről a térképrétegek helyére töltődik; a címképernyő sorai a helyükön; más leütésre nincs választás, az `R` a
-// betöltést, az `n` az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; a hívás után a $01, a raszter-IRQ és a
+// betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; a hívás után a $01, a raszter-IRQ és a
 // fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
+// a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat
+// letörölve a név marad, ESC után újra a menü és a név nem változik, a hosszú névből PLAYER_NAME_LENGTH_MAX betű; utána üres a képernyő
+int test_title_name(uint16_t i);
 
 // a mentés (test_save.c), a játék lemezén, a teszt fájlnevével
 // az első kérdésnél ESC-re, rossz billentyű után ESC-re (utána a CTRL-P „Please answer Y or N.”) és a fájlnév ESC-ére nincs mentés,

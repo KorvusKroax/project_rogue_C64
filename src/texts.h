@@ -253,6 +253,7 @@ extern const char text_restoring[];                 // állapotjelzés a betölt
 extern const char text_saved_game_out_of_date[];    // a betöltött fájl nem ennek a verziónak a mentése, csonka vagy hibás
 extern const char text_hes_dead_jim[];              // a betöltött játékban a játékos halott
 extern const char text_restored_file_name[];        // a sikeres betöltés után; \1: a fájl neve
+extern const char text_hello[];                     // új játéknál a szintgenerálás előtt; \1: a játékos neve
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai névelő nélkül, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
 

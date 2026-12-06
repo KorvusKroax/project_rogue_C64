@@ -15,6 +15,7 @@
 #include "../items.h"
 #include "../level.h"
 #include "../map.h"
+#include "../message.h"
 #include "../pack.h"
 #include "../player.h"
 #include "../sale.h"
@@ -144,6 +145,8 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_MENU_ROW       13
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
+#define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
+#define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
 
 #define WORTH_TEST_GOLD             100         // az eladás előtti arany
 #define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
@@ -496,7 +499,7 @@ int test_title_menu(uint16_t i)
     set_test_keys("xR");
     ok = ok && show_title_menu() == TITLE_CHOICE_RESTORE && is_screen_row(TITLE_SCREEN_TITLE_ROW, "") &&
         is_screen_row(TITLE_SCREEN_MENU_ROW, "");
-    set_test_keys("an");
+    set_test_keys("an\r");                 // az `n` után a név bekérése: RETURN-re a név marad
     ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
     set_test_keys(NULL);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
@@ -505,4 +508,33 @@ int test_title_menu(uint16_t i)
 
     restore_test_program_screen();
     return ok && is_kernal_out && main_region_marker == MAIN_REGION_MARKER;
+}
+
+// a show_title_menu a megadott leütésekkel új játékot választ, és utána a név a várt
+static bool is_name_asked(const char *keys, const char *expected_name)
+{
+    set_test_keys(keys);
+    bool is_chosen = show_title_menu() == TITLE_CHOICE_NEW_GAME;
+    set_test_keys(NULL);
+    return strcmp(options.player_name, expected_name) == 0 && is_chosen;
+}
+
+int test_title_name(uint16_t i)
+{
+    save_test_program_screen();
+    char player_name[PLAYER_NAME_SIZE];
+    strcpy(player_name, options.player_name);
+
+    strcpy(options.player_name, "rogue");
+    bool ok = is_name_asked("n\r", "rogue");                // RETURN-re a név marad
+    ok = is_name_asked("nBo\r", "Bo") && ok;                // a beírt név a helyére kerül
+    ok = is_name_asked("nx\x7f\r", "Bo") && ok;             // a beírtat letörölve a név marad
+    ok = is_name_asked("nZed\x1bn\r", "Bo") && ok;          // ESC után újra a menü, a név nem változik
+    ok = is_name_asked(TITLE_NAME_TOO_LONG_KEYS, TITLE_NAME_LONGEST) && ok;
+    // utána a képernyő üres
+    ok = is_screen_row(MESSAGE_ROW, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, "") && ok;
+
+    strcpy(options.player_name, player_name);
+    restore_test_program_screen();
+    return ok;
 }

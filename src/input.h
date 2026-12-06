@@ -9,6 +9,9 @@
 // a buffer legalább max_length + 1 bájtos; a mező üresen indul, és max_length + 1 cellás, mert a kurzor a teli mezőben is a szöveg után áll
 bool input_text(char *buffer, uint8_t max_length, uint8_t last_row);    // a kurzortól, legfeljebb a last_row sor végéig; RETURN: igaz, ESC: hamis és üres szöveg
 bool ask_text(const char *prompt, char *buffer, uint8_t max_length);    // kérdés a sávba a mező helyével (message_prompt_with_input_space), utána input_text; utána a sáv üres
+// mint az ask_text, de a mező helyén a value látszik (legfeljebb max_length karakter), a kurzor az első betűjén; az első leütés letörli,
+// és ha RETURN-ig nem írtak be semmit, a buffer-be a value kerül; ESC-re hamis és üres szöveg; a buffer és a value külön terület
+bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, const char *value);
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
 #ifdef HAS_SAVE_AND_RESTORE
     // „file name: ”, mint az ask_text, de a FILE_NAME_REFUSED_CHARACTERS jelei nem írhatók be; a buffer legalább SAVE_FILE_NAME_SIZE bájtos

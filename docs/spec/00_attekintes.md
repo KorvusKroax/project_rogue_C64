@@ -26,7 +26,7 @@ bekapcsolás / betöltés után:
   hardver előkészítése (10.2): memória-konfiguráció, képernyő, karakterkészlet, megszakítás, billentyűzet
   a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
   rogue.cfg beolvasása a lemezről, ha van (4.2.5); hiba esetén csendben az alapértékek
-  a title betöltése (képernyőmodul, 10.10); a címképernyőt, a névbekérést és a seedet ez kezeli
+  a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő:
      Rogue: Exploring the Dungeons of Doom
      (c64 version of rogue 5.4.4)
@@ -35,6 +35,8 @@ bekapcsolás / betöltés után:
      S  top ten scores
      O  options
   N: "what is your name? " (alapérték: a legutóbbi név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
+     a mezőben a mostani név, a kurzor az első betűjén; az első leütés letörli, üres RETURN-re a név marad (5.4.4 get_str)
+     ESC: a név nem változik, vissza a címképernyőre
      seed beállítása (0.2)
      "Hello <név>, just a moment while I dig the dungeon..."
      init: valószínűségi táblák, játékos (5.1), tekercsnevek, bájitalszínek, gyűrűkövek, pálcaanyagok (8.8)
@@ -65,7 +67,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 - Az `RN` a `seed` 16..31. bitjét adja, ezért mindig 0..65535, és az eredeti `abs()` elhagyható. A szorzó (11109 = $2B65) 16 bites, így a lépés egy 32×16 bites szorzás és egy összeadás (6502-n gyors rutinnal, [10.5](10_platform.md#105-aritmetika)).
 - Az `rnd` maradékos osztása 16 bites előjel nélküli osztás.
 
-> **C64-eltérés (E13):** **seed** – az eredeti `idő + folyamatazonosító` helyett: a címképernyőn az `N` lenyomásakor a CIA1 A időzítőjének (16 bit), a raszter-sornak és a jiffy-órának (3 bájt) összekeverése 32 bitre ([10.6](10_platform.md#106-időzítés)). Fejlesztői módban a mag kézzel is megadható. A ranglistán az eredetiben szereplő játéksorszám (`dnum`) nincs.
+> **C64-eltérés (E13):** **seed** – az eredeti `idő + folyamatazonosító` helyett: új játéknál, a név bekérése után a CIA1 A időzítőjének (16 bit), a raszter-sornak és a jiffy-órának (3 bájt) összekeverése 32 bitre ([10.6](10_platform.md#106-időzítés)). Fejlesztői módban a mag kézzel is megadható. A ranglistán az eredetiben szereplő játéksorszám (`dnum`) nincs.
 
 **Sebzés-string** (`"NxM"` vagy `"NxM/NxM/..."`): `/` mentén szegmensekre bontva, mindegyik szegmens egy önálló támadás `ROLL(N, M)` sebzéssel. `"0x0"` = nulla sebzés (a találat ettől még számít, pl. speciális hatásnál). C64-en nem szövegként, hanem bájtpárok listájaként tárolódik ([1.4](01_adatmodell_es_flagek.md#14-ábrázolás-c64-en)); a táblákban az olvashatóság kedvéért szövegként szerepel.
 

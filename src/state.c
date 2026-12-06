@@ -6,9 +6,9 @@
 struct GameState game;
 #pragma bss(bss)
 
-// ideiglenes, a névbekérésig (M10-05): a név rögzített
+// a név alapértéke a „rogue”, a címképernyő névbekérése írja át
 struct Options options = {
-    OPTION_TOMBSTONE, INVENTORY_CLEAR, "Player",
+    OPTION_TOMBSTONE, INVENTORY_CLEAR, "rogue",
     #ifdef HAS_SAVE_AND_RESTORE
         "rogue.sav"
     #endif

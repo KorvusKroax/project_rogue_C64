@@ -117,7 +117,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 - **Raszter-IRQ** képkockánként egyszer (PAL 50 Hz, NTSC 60 Hz): billentyűolvasás, képkocka-számláló, jiffy óra (`$A0–$A2`, a kezelő maga lépteti, a KERNAL nélkül, [10.2](#102-memória)).
 - **Futás üteme:** futás közben (`jump_to_run_end` nélkül) minden lépés után a játék a következő ütem elejéig vár, így minden lépés ugyanannyi képkockáig tart (3 vagy 4, [10.8](#108-erőforrás-keretek)), akár van szörny a közelben, akár nincs. Ha egy lépés ennél tovább tart (pl. szobába lépés, sok gyorsított vagy repülő szörny), a következő ütemig vár, így az ütem egyszer csúszik. `jump_to_run_end` mellett nincs várakozás, mert a futás közben nincs rajzolás.
 - **Animációs késleltetés:** a dobott tárgy és a lövedék lépésenként 2 képkockát vár, a sugár (7.6) lépésenként 2-t, és a teljes sugár a visszarajzolás előtt még 10 képkockáig látszik. Csak a kirajzolt lépések várnak: a nézőablakon kívüliek, az üzenetsáv által takartak és a dobott tárgy nem látható lépései nem ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés), [7.4](07_harc.md#74-hajítás-t)).
-- **Seed:** a címképernyőn az `N` lenyomásakor a 32 bites seed bájtjai: CIA1 A időzítő alsó bájtja, felső bájtja, a raszter-sor (`$D012`) és a jiffy-számláló alsó bájtja, mindegyik XOR-olva a jiffy-számláló többi bájtjával ([0.2](00_attekintes.md#02-alapprimitívek)). Ha az eredmény 0, a seed 1.
+- **Seed:** új játéknál, a név bekérése után (a RETURN leütésekor) a 32 bites seed bájtjai: CIA1 A időzítő alsó bájtja, felső bájtja, a raszter-sor (`$D012`) és a jiffy-számláló alsó bájtja, mindegyik XOR-olva a jiffy-számláló többi bájtjával ([0.2](00_attekintes.md#02-alapprimitívek)). Ha az eredmény 0, a seed 1.
 - A játéklogika soha nem függ az időtől: az időzítés csak a megjelenítést és a seed kezdőértékét érinti.
 
 ## 10.7 Lemezkezelés
@@ -364,7 +364,7 @@ A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három kül�
 
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
-| `title` | címképernyő és menü, a név bekérése, a seed, az új játék előkészítése, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
+| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | kb. 3–4,5 KB | kb. 8–12 s |
 | `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
 | `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 
@@ -392,15 +392,15 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
   - ha a címképernyő `R` pontja után a betöltés nem sikerül, mert a mentés olvasása a fájlt felülírhatta.
 
   A címképernyő `O` pontja után a fájl még a memóriában van, nem töltődik újra.
-- **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése és a seed előállítása ([10.6](#106-időzítés)).
+- **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése; a seedet utána a játék állítja elő ([10.6](#106-időzítés)).
 - **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. A saját szövegeik a fájlban vannak, nem a játék szövegei között. Később grafika is kerülhet beléjük, például a címképernyőre.
 - **Halálokok:** a halálokok és a szörnyek neve a játék szövegei között van ([10.2](#102-memória)), a modul onnan olvassa őket, a sírkőhöz és a ranglista bejegyzéseihez is.
-- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`), új játéknál a seedet is.
-  - A betöltést, a beállítások menüjét és az új játék indítását (a „Hello…” üzenettől) a játék végzi.
+- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja.
+  - A betöltést, a beállítások menüjét és az új játék indítását (a seedtől és a „Hello…” üzenettől) a játék végzi.
   - Az új játék előkészítése (a blokk térképrétegek előtti részének nullázása, a játékos, az álnevek, a szintszámlálók, a kezdőfelszerelés) a `title`-ben van, mert a fő régióban nem fér el ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Ezért a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül. A fejlesztői buildben és a tesztprogramokban az előkészítés a fő régióban van, mert ott nincs címképernyő ([10.9](#109-fejlesztői-build-és-determinizmus)), a tesztek pedig a modul betöltése nélkül hívják.
 - **Átadott adatok:** a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja: a hívás paraméterei, vagy a fő régió közönséges változói.
   - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa. A `victory` a csomagot és az aranyat a játékállapot-blokkból olvassa (fent, a kivétel).
-  - A `title`-tól a játéknak: a választás és a seed.
+  - A `title`-tól a játéknak: a választás, új játéknál a név a beállításblokkban.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokkon belüli címmel (a régiója elejével) kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.
 - **Későbbi döntés:** az első induláskor a `title` a játék PRG-jébe ágyazva eleve a helyén lehetne, így induláskor nem kellene külön betölteni. A játékállapot-blokk induláskor már nem nullázott terület ([10.2](#102-memória)), ez az indítókód elhelyezésének is feltétele ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Erről akkor döntünk, amikor a modul elkészült. Címképernyő-grafikával valószínűleg nem fér be.

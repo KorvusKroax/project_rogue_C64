@@ -5,6 +5,9 @@
 #include "platform/key.h"
 #include "platform/screen.h"
 #include "platform/screen_module.h"
+#include "input.h"
+#include "message.h"
+#include "state.h"
 
 #pragma code(title_code)
 #pragma data(title_data)
@@ -15,6 +18,7 @@
 #define TITLE_ROW          7
 #define VERSION_ROW        9
 #define MENU_FIRST_ROW     13
+#define NAME_PROMPT_TEXT   "what is your name? "
 
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
 #define MENU_LONGEST_TEXT  "R  restore saved game"
@@ -47,20 +51,33 @@ void draw_title_screen(void)
     }
 }
 
+// a név bekérése az üres képernyő sávjában, a mostani névvel a mezőben; ESC-re hamis, és a név nem változik
+static bool ask_player_name(void)
+{
+    static char name[PLAYER_NAME_SIZE];    // statikus, hogy a title_bss-be kerüljön, ne a fő régióba
+
+    message_clear();
+    if (!ask_text_with_value(NAME_PROMPT_TEXT, name, PLAYER_NAME_LENGTH_MAX, options.player_name)) return false;
+    strcpy(options.player_name, name);
+    return true;
+}
+
 uint8_t show_title_menu(void)
 {
-    draw_title_screen();
+    while (true) {
+        draw_title_screen();
 
-    uint8_t code = 0;
-    while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE) {
-        code = wait_for_key();
-        if (code == 'N' || code == 'R') {
-            code += 'a' - 'A';
+        uint8_t code = 0;
+        while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE) {
+            code = wait_for_key();
+            if (code == 'N' || code == 'R') {
+                code += 'a' - 'A';
+            }
         }
-    }
 
-    screen_clear();
-    return code;
+        screen_clear();
+        if (code != TITLE_CHOICE_NEW_GAME || ask_player_name()) return code;
+    }
 }
 
 #pragma code(code)

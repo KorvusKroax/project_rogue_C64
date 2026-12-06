@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "platform/disk.h"
 #include "platform/platform.h"
@@ -6,8 +7,10 @@
 #include "platform/screen_module.h"
 #include "platform/startup_code.h"
 #include "game.h"
+#include "message.h"
 #include "rng.h"
 #include "state.h"
+#include "texts.h"
 #include "title_screen.h"
 
 #ifdef DEVMODE
@@ -47,7 +50,10 @@ int main(void)
             load_screen_module(TITLE_MODULE_FILE_NAME);
             // ideiglenes: az R a mentett játék betöltésével jön (M10-05), addig a menü újra megjelenik
             while (show_title_menu() != TITLE_CHOICE_NEW_GAME) {}
-            prepare_new_game(calculate_seed());
+            // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
+            uint32_t seed = calculate_seed();
+            message_format(text_hello, options.player_name, NULL, 0);
+            prepare_new_game(seed);
         #endif
         run_game();
         #ifdef DEVMODE

@@ -37,6 +37,8 @@ static bool is_printable(uint8_t code)
     static bool is_file_name_field;             // ask_file_name állítja be a bekérés idejére
 #endif
 
+static const char *field_value;                 // ask_text_with_value állítja be a bekérés idejére: a mező helyén látszó érték
+
 // a leütés a mezőbe írható: kiírható, és a fájlnév mezőjében nem a lemezegység parancsainak jele
 static bool is_accepted_in_field(uint8_t code)
 {
@@ -58,13 +60,29 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
 
     uint8_t length = 0;
 
+    // a field_value a mező helyén, a kurzor az első betűjén; az első leütés letörli
+    uint8_t shown_length = 0;
+    if (field_value) {
+        while (field_value[shown_length]) {
+            put_field_character(shown_length, field_value[shown_length]);
+            shown_length++;
+        }
+    }
+
     while (true) {
-        put_field_character(length, INPUT_CURSOR);
+        put_field_character(length, shown_length ? field_value[0] + INVERSE_OFFSET : INPUT_CURSOR);
         uint8_t code = wait_for_key();
+        while (shown_length) {
+            put_field_character(--shown_length, ' ');
+        }
         put_field_character(length, ' ');
 
         if (code == KEY_RETURN) {
             buffer[length] = 0;
+            // ha nem írtak be semmit, az érték marad
+            if (field_value && length == 0) {
+                strcpy(buffer, field_value);
+            }
             return true;
         }
 
@@ -92,6 +110,14 @@ bool ask_text(const char *prompt, char *buffer, uint8_t max_length)
 
     bool answered = input_text(buffer, max_length, MESSAGE_ROW + MESSAGE_ROW_COUNT - 1);
     message_clear();
+    return answered;
+}
+
+bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, const char *value)
+{
+    field_value = value;
+    bool answered = ask_text(prompt, buffer, max_length);
+    field_value = NULL;
     return answered;
 }
 

@@ -18,6 +18,8 @@ static const struct DevTest endings_tests[] = {
     { "END-SALE LIST", test_sale_list, 1 },
     // a title a victory helyére töltődik
     { "TITLE-MENU", test_title_menu, 1 },
+    // a title betöltése után
+    { "TITLE-NAME", test_title_name, 1 },
 };
 
 int main(void)
