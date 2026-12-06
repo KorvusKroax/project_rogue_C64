@@ -267,12 +267,14 @@ int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc,
 // a fájl nem jön létre, a file opció nem változik
 int test_save_escape(uint16_t i);
 // „N”, üres fájlnév után újra a kérdés, a beírt névből a tiltott jelek kimaradnak; a mentés sikerül, a név a file opcióba kerül, az
-// állapotjelzés utána törlődik, a fájl a 10.7 szerint (fejléc, a visszafejtett beállításblokk és játékállapot-blokk, összeg, vége)
+// állapotjelzés utána törlődik, utána $01 = $35, és a raszter-IRQ fut; a fájl a 10.7 szerint (fejléc, a visszafejtett
+// beállításblokk és játékállapot-blokk, összeg, vége)
 int test_save_new_file(uint16_t i);
 // a létező fájlnál rossz billentyű, `n` után újra az első kérdés, ott ESC, illetve a felülírás kérdésénél ESC: nincs mentés, a fájl
 // megmarad; `Y`, `Y`-ra felülíródik az új állapottal; utána a fájl törölhető
 int test_save_overwrite(uint16_t i);
-// a hiányzó egységnél (9-es) nincs mentés, „Disk error: device not present.”, utána $01 = $35, és a raszter-IRQ fut
+// a hiányzó egységnél (9-es) nincs mentés, „Disk error: device not present.”, a játék folytatható: a játékállapot-blokk bájtra
+// változatlan, és a játék nem ért véget; utána $01 = $35, és a raszter-IRQ fut
 int test_save_device_not_present(uint16_t i);
 // a TILE_MONSTER bit minden mezőn törölve, majd a szörnytáblából újraépítve a térkép flagrétege bájtra ugyanaz
 int test_rebuild_monster_tile_flags(uint16_t i);
@@ -281,13 +283,16 @@ int test_restore_escape_and_missing(uint16_t i);
 // mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
 // opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
 // állapot alaphelyzetben: a játék vége (győzelem, mentés, halál) törölve, a futás leállt, a CTRL-P a „File name: savetest.”-et hozza
-// vissza, nem a betöltés előtti üzenetet
+// vissza, nem a betöltés előtti üzenetet; utána $01 = $35, és a raszter-IRQ fut
 int test_restore(uint16_t i);
 // az egy bájtjában megváltoztatott és a csonka mentésfájl betöltése „Sorry, saved game is out of date.” üzenettel elmarad, a
 // beállítások nem változnak, a fájl megmarad
 int test_restore_out_of_date(uint16_t i);
 // a halott játékos mentése betöltéskor „"He's dead, Jim".”, a betöltés elmarad, a fájl törlődik
 int test_restore_dead_player(uint16_t i);
+// a hiányzó egységnél (9-es) nincs betöltés, „Disk error: device not present.”, a beállítások nem változnak; utána $01 = $35, és a
+// raszter-IRQ fut
+int test_restore_device_not_present(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

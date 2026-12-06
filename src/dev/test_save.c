@@ -119,90 +119,6 @@ static bool is_save_file_valid(const char *name)
     return close_sequential_file() && ok;
 }
 
-int test_save_escape(uint16_t i)
-{
-    save_test_program_screen();
-    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
-    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
-
-    static const char escape[] = { KEY_ESCAPE, 0 };
-    static const char wrong_key_then_escape[] = { 'x', KEY_ESCAPE, 0 };
-    static const char no_then_escape[] = { 'n', KEY_ESCAPE, 0 };
-
-    bool is_escaped = !save_game_with_keys(escape) && is_message_bar_empty();
-    bool is_wrong_key_answered = !save_game_with_keys(wrong_key_then_escape);
-    repeat_last_message();
-    is_wrong_key_answered = is_wrong_key_answered && is_message_bar_text("Please answer Y or N.");
-    message_clear();
-    bool is_name_escaped = !save_game_with_keys(no_then_escape) && is_message_bar_empty();
-
-    bool ok = is_escaped && is_wrong_key_answered && is_name_escaped && is_test_file_missing(SAVE_TEST_FILE_NAME) &&
-        strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
-
-    restore_test_program_screen();
-    return ok;
-}
-
-int test_save_new_file(uint16_t i)
-{
-    save_test_program_screen();
-    strcpy(options.save_file_name, "other");
-    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
-
-    fill_save_test_state(1);
-    bool is_saved = save_game_with_keys(SAVE_TEST_TYPED_KEYS);
-    bool is_named = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
-    bool is_status_cleared = is_message_bar_empty();
-    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
-    bool is_valid = is_save_file_valid(SAVE_TEST_FILE_NAME);
-
-    reset_game_state(0);
-    init_player();
-    restore_test_program_screen();
-    return is_saved && is_named && is_status_cleared && is_kernal_out && is_valid;
-}
-
-int test_save_overwrite(uint16_t i)
-{
-    save_test_program_screen();
-    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
-
-    static const char escape_after_retry[] = { 'y', 'x', 'n', KEY_ESCAPE, 0 };
-    static const char escape_at_overwrite[] = { 'y', KEY_ESCAPE, 0 };
-
-    // a létező fájlnál: rossz billentyű, „n”-re vissza az első kérdéshez, ott ESC; a fájl megmarad
-    fill_save_test_state(2);
-    bool is_kept = !save_game_with_keys(escape_after_retry) && !is_test_file_missing(SAVE_TEST_FILE_NAME);
-    is_kept = !save_game_with_keys(escape_at_overwrite) && is_kept && !is_test_file_missing(SAVE_TEST_FILE_NAME);
-
-    bool is_overwritten = save_game_with_keys("YY") && is_save_file_valid(SAVE_TEST_FILE_NAME);
-
-    bool is_deleted = delete_file(SAVE_TEST_FILE_NAME, options.disk_device) && is_test_file_missing(SAVE_TEST_FILE_NAME);
-
-    reset_game_state(0);
-    init_player();
-    restore_test_program_screen();
-    return is_kept && is_overwritten && is_deleted;
-}
-
-int test_save_device_not_present(uint16_t i)
-{
-    save_test_program_screen();
-    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
-    uint8_t device = options.disk_device;
-    options.disk_device = SAVE_TEST_ABSENT_DEVICE;
-
-    bool is_refused = !save_game_with_keys("y") && is_message_bar_text("Disk error: device not present.");
-    message_clear();
-    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
-    uint8_t frame = frame_count;
-    wait_for_next_frame();
-
-    options.disk_device = device;
-    restore_test_program_screen();
-    return is_refused && is_kernal_out && frame_count != frame;
-}
-
 // a játékállapot-blokk és a mentésfájl másolata az összevetéshez és a fájl módosításához
 static uint8_t state_copy[sizeof(game)];
 static uint8_t file_copy[SAVE_TEST_FILE_SIZE];
@@ -265,6 +181,103 @@ static bool write_test_file(uint16_t size)
     open_sequential_file_for_writing(SAVE_TEST_FILE_NAME, options.disk_device);
     write_file((const char *)file_copy, size);
     return close_sequential_file();
+}
+
+// a lemezművelet után a KERNAL ki van lapozva ($01 = $35), és a raszter-IRQ fut (vele a billentyűzet olvasása is)
+static bool is_platform_running_after_disk(void)
+{
+    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    uint8_t frame = frame_count;
+    wait_for_next_frame();
+    return is_kernal_out && frame_count != frame;
+}
+
+int test_save_escape(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    static const char escape[] = { KEY_ESCAPE, 0 };
+    static const char wrong_key_then_escape[] = { 'x', KEY_ESCAPE, 0 };
+    static const char no_then_escape[] = { 'n', KEY_ESCAPE, 0 };
+
+    bool is_escaped = !save_game_with_keys(escape) && is_message_bar_empty();
+    bool is_wrong_key_answered = !save_game_with_keys(wrong_key_then_escape);
+    repeat_last_message();
+    is_wrong_key_answered = is_wrong_key_answered && is_message_bar_text("Please answer Y or N.");
+    message_clear();
+    bool is_name_escaped = !save_game_with_keys(no_then_escape) && is_message_bar_empty();
+
+    bool ok = is_escaped && is_wrong_key_answered && is_name_escaped && is_test_file_missing(SAVE_TEST_FILE_NAME) &&
+        strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_save_new_file(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, "other");
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    fill_save_test_state(1);
+    bool is_saved = save_game_with_keys(SAVE_TEST_TYPED_KEYS);
+    bool is_named = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
+    bool is_status_cleared = is_message_bar_empty();
+    bool is_platform_running = is_platform_running_after_disk();
+    bool is_valid = is_save_file_valid(SAVE_TEST_FILE_NAME);
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_saved && is_named && is_status_cleared && is_platform_running && is_valid;
+}
+
+int test_save_overwrite(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+
+    static const char escape_after_retry[] = { 'y', 'x', 'n', KEY_ESCAPE, 0 };
+    static const char escape_at_overwrite[] = { 'y', KEY_ESCAPE, 0 };
+
+    // a létező fájlnál: rossz billentyű, „n”-re vissza az első kérdéshez, ott ESC; a fájl megmarad
+    fill_save_test_state(2);
+    bool is_kept = !save_game_with_keys(escape_after_retry) && !is_test_file_missing(SAVE_TEST_FILE_NAME);
+    is_kept = !save_game_with_keys(escape_at_overwrite) && is_kept && !is_test_file_missing(SAVE_TEST_FILE_NAME);
+
+    bool is_overwritten = save_game_with_keys("YY") && is_save_file_valid(SAVE_TEST_FILE_NAME);
+
+    bool is_deleted = delete_file(SAVE_TEST_FILE_NAME, options.disk_device) && is_test_file_missing(SAVE_TEST_FILE_NAME);
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_kept && is_overwritten && is_deleted;
+}
+
+int test_save_device_not_present(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    uint8_t device = options.disk_device;
+    options.disk_device = SAVE_TEST_ABSENT_DEVICE;
+
+    // a játék folytatható: az állapot változatlan, és a játék nem ért véget
+    prepare_save_test_game(4);
+    copy_game_state();
+    bool is_refused = !save_game_with_keys("y") && is_message_bar_text("Disk error: device not present.");
+    message_clear();
+    bool is_game_kept = is_game_state_copied() && !has_game_ended_by_command();
+    bool is_platform_running = is_platform_running_after_disk();
+
+    options.disk_device = device;
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_refused && is_game_kept && is_platform_running;
 }
 
 int test_rebuild_monster_tile_flags(uint16_t i)
@@ -352,7 +365,7 @@ int test_restore(uint16_t i)
         }
     }
     bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
-    bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    bool is_platform_running = is_platform_running_after_disk();
     message_clear();
 
     reset_game_state(0);
@@ -360,7 +373,7 @@ int test_restore(uint16_t i)
     restore_test_program_screen();
     return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_outside_state_reset &&
         are_rolls_same &&
-        is_deleted && is_kernal_out;
+        is_deleted && is_platform_running;
 }
 
 int test_restore_out_of_date(uint16_t i)
@@ -413,4 +426,25 @@ int test_restore_dead_player(uint16_t i)
     init_player();
     restore_test_program_screen();
     return is_saved && is_refused && is_deleted;
+}
+
+int test_restore_device_not_present(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    strcpy(options.player_name, "kept");
+    uint8_t device = options.disk_device;
+    options.disk_device = SAVE_TEST_ABSENT_DEVICE;
+
+    bool is_refused = !restore_game_with_keys("y") && is_message_bar_text("Disk error: device not present.");
+    message_clear();
+    bool is_unchanged = strcmp(options.player_name, "kept") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 &&
+        options.disk_device == SAVE_TEST_ABSENT_DEVICE;
+    bool is_platform_running = is_platform_running_after_disk();
+
+    options.disk_device = device;
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_refused && is_unchanged && is_platform_running;
 }

@@ -17,6 +17,7 @@ static const struct DevTest save_tests[] = {
     { "RESTORE", test_restore, 1 },
     { "RESTORE-OUT OF DATE", test_restore_out_of_date, 1 },
     { "RESTORE-DEAD PLAYER", test_restore_dead_player, 1 },
+    { "RESTORE-NO DEVICE", test_restore_device_not_present, 1 },
 };
 
 int main(void)
