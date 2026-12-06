@@ -80,7 +80,7 @@ extern void texts_section_start, texts_section_end;
 #define TEXTS_FILE_NAME       "TEXTS"               // a régió neve, PETSCII-ben nagybetűvel
 #define TEXT_LOAD_BUFFER      ((char *)0xc400)      // a buffers régió eleje
 #define TEXT_LOAD_CHUNK_SIZE  256
-#define DISK_STATUS_ROW       0                     // a lemezműveletek állapotsora: „loading...”, „saving...” (10.7)
+#define DISK_STATUS_ROW       0                     // a lemezműveletek állapotsora: „loading...”, „saving...”, „restoring...” (10.7)
 
 #if TEXT_LOAD_CHUNK_SIZE > 0x400
     #error "a szövegek betöltésének puffere nem fér el a $C400-$C7FF területen"
