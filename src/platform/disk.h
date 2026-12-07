@@ -10,6 +10,8 @@
 
 #define MAX_FILE_NAME_LENGTH  16    // a lemezegység fájlneveié
 #define FILE_NAME_REFUSED_CHARACTERS  ":,*?=@"  // a lemezegység parancsainak jelei, a fájlnévben nem lehetnek
+#define FIRST_DISK_DEVICE  8        // a lemezegységek száma 8..11 (a device opció, 4.2.5)
+#define LAST_DISK_DEVICE   11
 
 void remember_game_device(void);    // induláskor, az első lemezművelet előtt (platform_init)
 uint8_t get_game_device(void);      // az egység, amelyről a játék betöltődött; ha az nem lemezegység, a 8-as

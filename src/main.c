@@ -8,6 +8,7 @@
 #include "platform/startup_code.h"
 #include "game.h"
 #include "message.h"
+#include "options_menu.h"
 #include "player.h"
 #include "rng.h"
 #include "save.h"
@@ -57,7 +58,13 @@ int main(void)
             wait_for_space_on_bottom_row();
             seed = calculate_seed();
         #else
-            if (show_title_menu() == TITLE_CHOICE_NEW_GAME) {
+            uint8_t choice = show_title_menu();
+            if (choice == TITLE_CHOICE_OPTIONS) {
+                // a title a memóriában marad, utána újra a címképernyő (10.10)
+                show_options_menu();
+                continue;
+            }
+            if (choice == TITLE_CHOICE_NEW_GAME) {
                 // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
                 uint32_t seed = calculate_seed();
                 message_format(text_hello, options.player_name, NULL, 0);

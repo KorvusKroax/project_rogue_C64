@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "platform/charset.h"
+#include "platform/key.h"
 #include "platform/platform.h"
 #include "equipment.h"
 #include "explore.h"
@@ -380,6 +381,7 @@ static void kill_monster(struct Monster *monster, bool is_reported)
     game.player.experience = capped_add(game.player.experience, monster->experience);
     remove_dead_monster(monster, is_reported ? text_defeated : NULL);
     update_experience_level();
+    flush_typeahead_in_battle();
 }
 
 void drain_monster(struct Monster *monster, int16_t amount)
@@ -754,7 +756,17 @@ bool attack_player(struct Monster *monster)
             stop_fight();
         }
     }
+    if (!is_fight_active) {
+        flush_typeahead_in_battle();
+    }
     return did_hit;
+}
+
+void flush_typeahead_in_battle(void)
+{
+    if (options.flags & OPTION_FLUSH) {
+        flush_key_buffer();
+    }
 }
 
 bool start_fight(int8_t step_x, int8_t step_y, bool is_kamikaze)

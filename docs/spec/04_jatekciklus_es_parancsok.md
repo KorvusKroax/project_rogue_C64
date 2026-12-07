@@ -239,21 +239,21 @@ waste_time():
 
 **Beállítások (`o`):**
 
-> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről és a játékból (`o`) érhetők el, és a lemezre menthetők (`rogue.cfg`). Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak.
+> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről és a játékból (`o`) érhetők el, és a lemezre menthetők (`rogue.cfg`). Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak. A menü sorai az eredeti idézőjeles opciónév (pl. `("flush")`, a `ROGUEOPTS` kulcsa) nélkül állnak, mert ilyen változó nincs, és így a sor a bekérés jeleivel együtt is elfér 40 oszlopon. A szöveges mezőben leütött ESC után a régi érték marad; az eredetiben a már beírt szöveg lett az érték.
 
 | opció | alapérték | sor a menüben | jelentés |
 |---|---|---|---|
-| flush | ki | Flush typeahead ("flush") | harcban eldobja az előre leütött billentyűket |
-| jump_to_run_end (eredetileg jump) | ki | Jump to end of run ("jump") | futás és számprefixes ismétlés közben nem rajzol minden lépést, csak a végén ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)) |
-| follow_passages (eredetileg passgo) | ki | Follow corridors ("passgo") | futásnál a folyosó kanyarjait követi ([4.2.1](#421-mozgás)) |
-| tombstone | be | Tombstone at death ("tombstone") | halálkor sírkő-rajz ([4.3](#43-szintváltás-és-játék-vége)) |
-| inven | clear | Inventory style ("inven") | csomaglista: overwrite (a térkép fölé), slow (soronként az üzenetsávban), clear (külön képernyő) |
-| name | a megadott név (0.1) | Name ("name") | a sírkövön és a ranglistán; ≤ 15 karakter |
-| fruit | slime-mold | Fruit ("fruit") | a gyümölcs neve; ≤ 15 karakter |
-| file | rogue.sav | Save file ("file") | a mentésfájl neve; ≤ 16 karakter |
-| device | 8 (ha a program más egységről töltődött be, az) | Disk device ("device") | a lemezegység száma, 8..11 |
+| flush | ki | Flush typeahead | harcban eldobja az előre leütött billentyűket: a szörny támadása után (az f-harcban nem, [4.2.2](#422-harc-és-célzás)), a célba vett szörny kikerülésekor (halál, eltűnés) és a játékos által megölt szörny után |
+| jump_to_run_end (eredetileg jump) | ki | Jump to end of run | futás és számprefixes ismétlés közben nem rajzol minden lépést, csak a végén ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)) |
+| follow_passages (eredetileg passgo) | ki | Follow corridors | futásnál a folyosó kanyarjait követi ([4.2.1](#421-mozgás)) |
+| tombstone | be | Tombstone at death | halálkor sírkő-rajz ([4.3](#43-szintváltás-és-játék-vége)) |
+| inven | clear | Inventory style | csomaglista: overwrite (a térkép fölé), slow (soronként az üzenetsávban), clear (külön képernyő) |
+| name | a megadott név (0.1) | Name | a sírkövön és a ranglistán; ≤ 15 karakter |
+| fruit | slime-mold | Fruit | a gyümölcs neve; ≤ 15 karakter |
+| file | rogue.sav | Save file | a mentésfájl neve; ≤ 16 karakter |
+| device | 8 (ha a program más egységről töltődött be, az) | Disk device | a lemezegység száma, 8..11 |
 
-- A menü egy teljes képernyő, soronként `<sor a menüben>: <érték>` (logikai: True/False). A kurzor sorról sorra lép: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c`, device-nál a szám, szöveges opciónál a szöveg szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel); RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza, ESC befejezi. Bekéréskor a sor végén „(T or F)”, illetve „(O, S, or C)” áll. A végén „--Press space to continue--”.
+- A menü egy teljes képernyő, a 0. sortól soronként `<sor a menüben>: <érték>` (logikai: True/False, inven: Overwrite / Slow / Clear). A kurzor sorról sorra lép, a bekért sor értékének első betűje inverz: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c` (nagybetűvel is; más billentyű nem csinál semmit), és bekéréskor az érték után „(T or F)”, illetve „(O, S, or C)” áll. A szöveges opció és a device mezőben szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel, mint a névbekérésnél: a mezőben a mostani érték, az első leütés letörli, üres RETURN-re az érték marad); a fájlnévbe a [10.7](10_platform.md#107-lemezkezelés) tiltott jelei nem írhatók be. A device mezője legfeljebb 2 jegyű, és csak a 8..11 fogadható el; más szám vagy szöveg után a régi érték marad. RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza (a mezőben csak üres mezőn, első leütésként vagy miután mindent kitöröltek; az első soron marad), ESC befejezi (a mezőben az érték nem változik). Az utolsó sor után és ESC-re a 24. sorban „--Press space to continue--”, és szóközre vár. A menü nem visz időt.
 - A menü elhagyásakor: „save options to disk? ” – `y`-ra a `rogue.cfg` fájl (az opciók és a név) a `device` egységre íródik ([10.7](10_platform.md#107-lemezkezelés)); lemezhiba esetén „disk error: <kód>,<szöveg>”.
 - A `rogue.cfg` induláskor betöltődik ([0.1](00_attekintes.md#01-indítás)).
 

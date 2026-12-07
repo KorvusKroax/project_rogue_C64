@@ -279,6 +279,7 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 #define OPTION_FOLLOW_PASSAGES  0x01            // futásnál a folyosó kanyarjainak követése
 #define OPTION_JUMP_TO_RUN_END  0x02            // futás közben nincs rajzolás, csak a végén
 #define OPTION_TOMBSTONE        0x04            // halálkor sírkő, nélküle csak a „Killed by…” sor (4.3)
+#define OPTION_FLUSH            0x08            // harcban az előre leütött billentyűk eldobása (flush_typeahead_in_battle)
 
 // a listák megjelenítése (inven, 4.2.6)
 #define INVENTORY_CLEAR        0                // külön teljes képernyőn (alapérték)
@@ -294,6 +295,15 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 // a mentés és a betöltés a fejlesztői buildben nincs benne (10.9), a játékban és a tesztprogramokban igen
 #if !defined(DEVMODE) || defined(TEST_PROGRAM)
     #define HAS_SAVE_AND_RESTORE
+#endif
+
+// a beállítások menüje sincs a fejlesztői buildben (10.9); a device és a file opciót is állítja, ezért csak a mentéssel együtt lehet
+#if !defined(DEVMODE) || defined(TEST_PROGRAM)
+    #define HAS_OPTIONS_MENU
+#endif
+
+#if defined(HAS_OPTIONS_MENU) && !defined(HAS_SAVE_AND_RESTORE)
+    #error "a beállítások menüje a mentés mezőit (file, device) is állítja"
 #endif
 
 // a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c), a

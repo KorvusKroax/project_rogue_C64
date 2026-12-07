@@ -202,6 +202,9 @@ int test_eat_taste(uint16_t i);                 // a gyümölcs dicsérete, az �
 int test_regeneration_slow(uint16_t i);         // FAST_REGENERATION_LEVEL alatt 21 − 2 · szint körönként 1 HP (1. és 7. szint), közben a csendes körök száma nő, a gyógyuláskor 0; teli HP-nál a HP nem nő, a számláló ugyanúgy 0 lesz
 int test_regeneration_fast(uint16_t i);         // FAST_REGENERATION_LEVEL-től 3 körönként 1..szint − 7 HP (10. szinten 1 és 3 is előfordul), a legalacsonyabb gyors szinten mindig 1
 int test_regeneration_rings(uint16_t i);        // a regeneration gyűrű kezenként minden körben 1 HP, az alap-regeneráció mellette elmarad; legfeljebb a max. HP-ig
+// a flush opció (4.2.5): kikapcsolva a szörny támadása után a leütés megmarad, bekapcsolva elvész, de az f-harcban nem; a megölt
+// célpont után is elvész
+int test_battle_flush(uint16_t i);
 int test_regeneration_reset(uint16_t i);        // a csendes körök száma új játéknál, a szörny és a játékos támadásánál 0; az üres kör is regenerál
 int test_wander_start(uint16_t i);              // az indított vándorló-időzítő spread(WANDER_TIME) tartományában (a két széle is előfordul), a dobások számlálója 0
 int test_wander_countdown(uint16_t i);          // a futó időzítő körönként egyet lép, az üres körben is; lejárta után WANDER_CHECK_INTERVAL körönként egy dobás: vándorló nélkül az időzítő 0 marad, vándorlóval újraindul és egyet lép
@@ -269,6 +272,8 @@ int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc,
 // betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; a hívás után a $01, a raszter-IRQ és a
 // fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
+// a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya
+int test_options_menu(uint16_t i);
 // a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat
 // letörölve a név marad, ESC után újra a menü és a név nem változik, a hosszú névből PLAYER_NAME_LENGTH_MAX betű; utána üres a képernyő
 int test_title_name(uint16_t i);

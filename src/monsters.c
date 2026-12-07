@@ -95,6 +95,7 @@ void remove_monster(struct Monster *monster)
 {
     if (monster->flags & MONSTER_TARGET) {
         stop_fight();
+        flush_typeahead_in_battle();
     }
     remove_map_flags(monster->x, monster->y, TILE_MONSTER);
     draw_tile(monster->x, monster->y, monster->character_below);

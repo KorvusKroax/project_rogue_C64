@@ -10,7 +10,6 @@
 #include "../texts.h"
 
 #define CURRENT_DEVICE             (*(volatile uint8_t *)0x00ba)    // a KERNAL legutóbb használt egysége: induláskor az, amelyről a játék betöltődött, utána minden megnyitás átírja
-#define FIRST_DISK_DEVICE          8
 #define DATA_FILE_NUMBER           2                                // a KERNAL fájlszámai
 #define COMMAND_FILE_NUMBER        15
 #define PROGRAM_READ_CHANNEL       0                                // a 0. csatornán a PRG fájl a betöltési címével együtt olvasható

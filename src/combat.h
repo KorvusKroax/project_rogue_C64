@@ -154,6 +154,9 @@ void drop_item_near(uint8_t index, uint8_t center_x, uint8_t center_y, bool is_r
 // legnagyobb egyszeri sebzésére vagy az alá nem esik; igaz, ha időt vitt (nem visz időt: nincs ott ilyen szörny, vagy szabálytalan az
 // átló, J15)
 bool start_fight(int8_t step_x, int8_t step_y, bool is_kamikaze);
+// a flush opcióval (4.2.5) az előre leütött billentyűk eldobása: a szörny támadása után (az f-harcban nem), a célba vett szörny
+// kikerülésekor és a játékos által megölt szörny után
+void flush_typeahead_in_battle(void);
 void stop_fight(void);          // az f-harc vége; a célpont jelölése (MONSTER_TARGET) törlődik (J23)
 bool is_fighting(void);
 

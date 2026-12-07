@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "../platform/charset.h"
+#include "../platform/key.h"
 #include "../combat.h"
 #include "../equipment.h"
 #include "../game.h"
@@ -188,7 +189,8 @@ static void put_hunger_tile(uint8_t x, uint8_t y)
     add_map_flags(x, y, TILE_PASSAGE | HUNGER_PASSAGE_NUMBER);
 }
 
-int test_hunger_interrupt(uint16_t i)
+// az f-harc jelenete (put_hunger_scene után): a játékos és jobbra mellette a troll; szörnyérzékeléssel, így a troll célpont lehet
+static struct Monster *put_hunger_fight_scene(void)
 {
     put_hunger_scene();
     put_hunger_tile(HUNGER_PLAYER_X, HUNGER_PLAYER_Y);
@@ -196,8 +198,13 @@ int test_hunger_interrupt(uint16_t i)
     game.player.x = HUNGER_PLAYER_X;
     game.player.y = HUNGER_PLAYER_Y;
     game.player.room = get_room_at(HUNGER_PLAYER_X, HUNGER_PLAYER_Y);
-    struct Monster *monster = get_monster(create_monster(HUNGER_TEST_MONSTER, HUNGER_MONSTER_X, HUNGER_PLAYER_Y));
     game.timers[TIMER_MONSTER_DETECTION] = HUNGER_TEST_DETECTION;
+    return get_monster(create_monster(HUNGER_TEST_MONSTER, HUNGER_MONSTER_X, HUNGER_PLAYER_Y));
+}
+
+int test_hunger_interrupt(uint16_t i)
+{
+    struct Monster *monster = put_hunger_fight_scene();
 
     // a futás és az f-harc egyszerre fut, így mindkettő megszakítása látszik
     bool ok = start_fight(1, 0, false) && is_fighting();
@@ -209,6 +216,44 @@ int test_hunger_interrupt(uint16_t i)
         is_digestion(HUNGRY_FOOD_LIMIT, HUNGRY_FOOD_LIMIT - 1, HUNGER_STATE_HUNGRY, "You are starting to get hungry.") &&
         !is_running() && !is_fighting() && !(monster->flags & MONSTER_TARGET);
 
+    clear_hunger_scene();
+    return ok;
+}
+
+#define FLUSH_TEST_KEY          'x'
+#define FLUSH_TEST_HIT_POINTS   1000            // ennyi HP-val a troll támadásai nem ölnek, és az f-harc sem áll le
+
+// egy leütés a billentyűpufferben, utána a szörny támadása; igaz, ha a leütés megmaradt; utána a puffer üres
+static bool is_key_kept_after_attack(struct Monster *monster)
+{
+    put_key_into_buffer(FLUSH_TEST_KEY);
+    attack_player(monster);
+    bool is_kept = read_key() == FLUSH_TEST_KEY;
+    flush_key_buffer();
+    return is_kept;
+}
+
+int test_battle_flush(uint16_t i)
+{
+    struct Monster *monster = put_hunger_fight_scene();
+    game.player.max_hit_points = FLUSH_TEST_HIT_POINTS;
+    game.player.hit_points = FLUSH_TEST_HIT_POINTS;
+    uint8_t flags = options.flags;
+
+    options.flags &= ~OPTION_FLUSH;
+    bool ok = is_key_kept_after_attack(monster);
+    options.flags |= OPTION_FLUSH;
+    ok = ok && !is_key_kept_after_attack(monster);
+
+    // az f-harcban a támadás után nem
+    ok = ok && start_fight(1, 0, false) && is_fighting() && is_key_kept_after_attack(monster) && is_fighting();
+
+    // a megölt célpont után igen
+    put_key_into_buffer(FLUSH_TEST_KEY);
+    drain_monster(monster, INT16_MAX);
+    ok = ok && read_key() == 0 && game.monster_count == 0 && !is_fighting();
+
+    options.flags = flags;
     clear_hunger_scene();
     return ok;
 }

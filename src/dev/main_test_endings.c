@@ -21,6 +21,7 @@ static const struct DevTest endings_tests[] = {
     // a title betöltése után
     { "TITLE-NAME", test_title_name, 1 },
     { "TITLE-AFTER GAME", test_title_after_game, 1 },
+    { "OPTIONS-MENU", test_options_menu, 1 },
 };
 
 int main(void)

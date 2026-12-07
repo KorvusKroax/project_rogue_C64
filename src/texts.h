@@ -5,6 +5,7 @@
 
 #include "items.h"
 #include "monsters.h"
+#include "options_menu.h"
 #include "player.h"
 #include "traps.h"
 
@@ -254,6 +255,11 @@ extern const char text_saved_game_out_of_date[];    // a betöltött fájl nem e
 extern const char text_hes_dead_jim[];              // a betöltött játékban a játékos halott
 extern const char text_restored_file_name[];        // a sikeres betöltés után; \1: a fájl neve
 extern const char text_hello[];                     // új játéknál a szintgenerálás előtt; \1: a játékos neve
+extern const char *const text_option_names[OPTIONS_MENU_ROW_COUNT];    // a beállítások menüjének sorai (options_menu.c), az érték előtt
+extern const char *const text_flag_values[2];       // a logikai opció értéke: hamis, igaz
+extern const char *const text_inventory_styles[INVENTORY_STYLE_COUNT];    // az inven opció értékei, az INVENTORY_ sorrendjében
+extern const char text_true_or_false[];             // a logikai opció bekérésekor a sor végén
+extern const char text_overwrite_slow_or_clear[];   // az inven opció bekérésekor a sor végén
 extern const char *const text_death_causes[DEATH_CAUSE_COUNT];     // a nem szörny okozta halál okai névelő nélkül, a DEATH_CAUSE_ kódok sorrendjében
 extern const char *const text_monster_names[MONSTER_TYPE_COUNT];   // a szörnytípusok neve, a betűjük sorrendjében ('A'..'Z')
 

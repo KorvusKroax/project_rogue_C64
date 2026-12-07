@@ -16,6 +16,7 @@
 #include "../level.h"
 #include "../map.h"
 #include "../message.h"
+#include "../options_menu.h"
 #include "../pack.h"
 #include "../player.h"
 #include "../sale.h"
@@ -145,6 +146,7 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_MENU_ROW       13
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
+#define TITLE_SCREEN_OPTIONS_TEXT   "         O  options"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
 
@@ -492,7 +494,8 @@ int test_title_menu(uint16_t i)
     bool ok = is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
         is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 2, "");
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 3, "");
 
     // más leütés nem választ, a nagybetű is jó; a választás után a képernyő üres
     set_test_keys("xR");
@@ -500,6 +503,8 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_MENU_ROW, "");
     set_test_keys("an\r");                 // az `n` után a név bekérése: RETURN-re a név marad
     ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
+    set_test_keys("O");
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && is_screen_row(TITLE_SCREEN_MENU_ROW, "");
     set_test_keys(NULL);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
@@ -534,6 +539,86 @@ int test_title_name(uint16_t i)
     ok = is_screen_row(MESSAGE_ROW, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, "") && ok;
 
     strcpy(options.player_name, player_name);
+    restore_test_program_screen();
+    return ok;
+}
+
+// a beállítások menüje a keys leütéseivel, utána a 0..OPTIONS_MENU_ROW_COUNT - 1. sor a rows sorai, alattuk üres sor, a 24. sorban
+// TEXT_PRESS_SPACE
+static bool is_options_menu_shown(const char *keys, const char *const *rows)
+{
+    set_test_keys(keys);
+    show_options_menu();
+    bool is_space_waited = read_key() == 0;
+    set_test_keys(NULL);
+
+    bool ok = is_space_waited && is_screen_row(OPTIONS_MENU_ROW_COUNT, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    for (uint8_t row = 0; row < OPTIONS_MENU_ROW_COUNT; row++) {
+        ok = ok && is_screen_row(row, rows[row]);
+    }
+    return ok;
+}
+
+static const char *const default_options_rows[OPTIONS_MENU_ROW_COUNT] = {
+    "Flush typeahead: False",
+    "Jump to end of run: False",
+    "Follow corridors: False",
+    "Tombstone at death: True",
+    "Inventory style: Clear",
+    "Name: rogue",
+    "Save file: rogue.sav",
+    "Disk device: 8",
+};
+
+static const char *const changed_options_rows[OPTIONS_MENU_ROW_COUNT] = {
+    "Flush typeahead: True",
+    "Jump to end of run: False",
+    "Follow corridors: False",
+    "Tombstone at death: False",
+    "Inventory style: Slow",
+    "Name: Bo",
+    "Save file: ab",
+    "Disk device: 8",
+};
+
+// a sorok bejárása (lásd lent):
+// - flush: `-` az első soron marad, `t`: True
+// - jump: más betű nem állít, `T`: True; a passgo sorában `-`: vissza, `f`: False
+// - passgo: RETURN: marad; tombstone: `f`: False; inven: `O`: Overwrite
+// - name: `-` első leütésként: vissza, az inven-nél `s`: Slow; utána a beírt név
+// - file: a `:` nem írható be
+// - device: a 12 nem egység, a régi marad
+#define OPTIONS_MENU_TEST_KEYS  "-txT-f\rfO-sBo\ra:b\r12\r "
+
+int test_options_menu(uint16_t i)
+{
+    save_test_program_screen();
+    struct Options saved_options;
+    memcpy(&saved_options, &options, sizeof(options));
+    options.flags = OPTION_TOMBSTONE;
+    options.inventory_style = INVENTORY_CLEAR;
+    strcpy(options.player_name, "rogue");
+    strcpy(options.save_file_name, "rogue.sav");
+    options.disk_device = 8;
+
+    // ESC az első soron: semmi nem változik
+    bool ok = is_options_menu_shown("\x1b ", default_options_rows) && options.flags == OPTION_TOMBSTONE;
+
+    ok = ok && is_options_menu_shown(OPTIONS_MENU_TEST_KEYS, changed_options_rows) && options.flags == OPTION_FLUSH &&
+        options.inventory_style == INVENTORY_SLOW && strcmp(options.player_name, "Bo") == 0 &&
+        strcmp(options.save_file_name, "ab") == 0 && options.disk_device == 8;
+
+    // a mezőben ESC-re a név marad, és a menü véget ér; a device 10 lesz
+    set_test_keys("\r\r\r\r\rZed\x1b ");
+    show_options_menu();
+    set_test_keys(NULL);
+    ok = ok && strcmp(options.player_name, "Bo") == 0;
+    set_test_keys("\r\r\r\r\r\r\r10\r ");
+    show_options_menu();
+    set_test_keys(NULL);
+    ok = ok && options.disk_device == 10 && is_screen_row(OPTIONS_MENU_ROW_COUNT - 1, "Disk device: 10");
+
+    memcpy(&options, &saved_options, sizeof(options));
     restore_test_program_screen();
     return ok;
 }

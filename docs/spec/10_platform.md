@@ -248,7 +248,7 @@ A játékban ez kb. 8,8–9,8 KB a kb. 10–17 KB-os (az M7 arányával 12,3 KB-
 | a hátralévő parancsok | kb. 800 | 0,4–0,6 | fő régió |
 | játék vége, lemezréteg, mentés, betöltés | 1 849 | 1,0–1,5 | fő régió |
 | C64-es többlet: lemezírás, a modul hívása | – | kb. 0,8 | fő régió |
-| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 | fő régió (beállítások), KERNAL alatt (súgó, jel magyarázata) |
+| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 | KERNAL alatt (a beállítások menüje, a súgó, a jel magyarázata), fő régió (a beállításfájl írása) |
 | táblák, a játékállapot bővülése | – | 0,5–1 | fő régió |
 | a hiányzó szövegek (nyersen kb. 2,8 KB) | – | 2,1–2,3 | ROM-ok alatt (lent) |
 | **összesen** | | **kb. 8,5–11,5** | |
@@ -292,7 +292,7 @@ Csak akkor jön szóba, ha a fentiek nem elegendők:
 |---|---|
 | körönként futó játékmenet (felderítés, mozgás, szörnyek, harc, időzítők, a csapdák hatása, éhség, regeneráció, vándorlók), tárgyak, megjelenítés, bevitel, platform | fő régió |
 | lemezréteg, mentés, betöltés, a beállításfájl írása, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
-| beállítások | fő régió, mert a menü elhagyásakor a beállításfájl íródhat |
+| a beállítások menüje | KERNAL alatt, mert lemezt nem használ: a beállításfájl írását a menü után a hívója indítja, az a fő régióban van; a fő régióban nem fért el (lent, a menü mérése) |
 | súgó, jel magyarázata | KERNAL alatt, mert lemezt nem használnak, és a szövegek után ott még van hely (2026-12-07: a ROM-ok alatt 1 203 bájt szabad, mind a KERNAL alatt, a fő régióban 456) |
 | szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
 | szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
@@ -340,6 +340,11 @@ Tömörítve a nyers méret kb. 65%-a.
 - A játékban a fő régióban 632, a ROM-ok alatt 1 300 bájt szabad (mind a KERNAL alatt); a fejlesztői buildben 704 / 744, illetve 125 / 124. A fejlesztői buildben a kilépés kódja a KERNAL alól a fő régióba került, mert az új szövegektől a tömörítés párjai átrendeződtek, és a `dev items` szövegei 3 bájttal nem fértek el a ROM-ok alatt.
 - A betöltést a címképernyő `R` pontja az [M10-05](https://github.com/KorvusKroax/project_rogue_C64/issues/44)-ben kötötte be. Előtte a forrás másolatán, ideiglenes bekötéssel mérve +664 bájt a fő régióban (ebből maga a betöltés 312, a mentéssel közös fájlnév-kérdés 138, a visszafejtés 106) és +65 bájt szöveg a ROM-ok alatt, így a játék kb. 32 bájttal nem férne el. Erről az M10-05-ben döntünk; a terv következő pontja az új játék előkészítése a képernyőmodulban (kb. 0,5 KB). Ez az M10-05 elején elkészült (fent, a döntés 3. lépésénél): utána a fő régióban 1 328 bájt szabad. A bekötés után (a név bekérése, a játék vége utáni címképernyő és a seed után) a fő régióban 472 bájt szabad; a bekötés ára 648 bájt a fő régióban és 65 bájt a ROM-ok alatt. A sikertelen betöltés utáni várakozással (4.2.5) 456 bájt szabad.
 - A program 157 blokk (39 811 bájt), a szövegfájl 48 blokk (12 160 bájt).
+
+**A beállítások menüjének mérése** (2026-12-07, [M10-06](https://github.com/KorvusKroax/project_rogue_C64/issues/62)):
+- A menü, a `flush` és a bekötésük a fő régióban 864 bájt lett volna, a ROM-ok alatt 143 bájt szöveg; a fő régióban 456 bájt volt szabad, így 408 hiányzott. Ezért a menü kódja (kb. 650 bájt) a KERNAL alá került; a fő régióban a mezőbevitel bővítése, a `flush` és a bekötés maradt.
+- Utána a játékban a fő régióban 248, a ROM-ok alatt 406 bájt szabad (mind a KERNAL alatt); a fejlesztői buildben, amelyben a menü nincs benne, 520 / 560, illetve 127 / 126. A szövegfájl a KERNAL alatti kóddal 11 081 helyett 11 878 bájt, a betöltése a mért kb. 418 bájt/s-mal kb. 1,9 másodperccel hosszabb.
+- A hátralévő rész (a súgó, a jel magyarázata, a beállításfájl, a gyümölcs) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.

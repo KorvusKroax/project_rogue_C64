@@ -12,6 +12,17 @@ bool ask_text(const char *prompt, char *buffer, uint8_t max_length);    // kérd
 // mint az ask_text, de a mező helyén a value látszik (legfeljebb max_length karakter), a kurzor az első betűjén; az első leütés letörli,
 // és ha RETURN-ig nem írtak be semmit, a buffer-be a value kerül; ESC-re hamis és üres szöveg; a buffer és a value külön terület
 bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, const char *value);
+// a mező bekérésének eredménye
+#define FIELD_ACCEPTED  0                       // RETURN
+#define FIELD_ESCAPED   1                       // ESC
+#define FIELD_BACK      2                       // `-` az üres mezőben (input_option_text)
+
+#ifdef HAS_OPTIONS_MENU
+    // a beállítások menüjének mezője a kurzortól a sor végéig, a mező helyén a value-val, mint az ask_text_with_value-é; az üres
+    // mezőben (első leütésként, vagy miután mindent kitöröltek) a `-` FIELD_BACK, a buffer üres; is_file_name mellett a
+    // FILE_NAME_REFUSED_CHARACTERS jelei nem írhatók be; FIELD_
+    uint8_t input_option_text(char *buffer, uint8_t max_length, const char *value, bool is_file_name);
+#endif
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
 #ifdef HAS_SAVE_AND_RESTORE
     // „file name: ”, mint az ask_text, de a FILE_NAME_REFUSED_CHARACTERS jelei nem írhatók be; a buffer legalább SAVE_FILE_NAME_SIZE bájtos

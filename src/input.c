@@ -39,6 +39,10 @@ static bool is_printable(uint8_t code)
 
 static const char *field_value;                 // ask_text_with_value állítja be a bekérés idejére: a mező helyén látszó érték
 
+#ifdef HAS_OPTIONS_MENU
+    static bool is_back_key_allowed;            // input_option_text állítja be a bekérés idejére: az üres mezőben a `-` FIELD_BACK
+#endif
+
 // a leütés a mezőbe írható: kiírható, és a fájlnév mezőjében nem a lemezegység parancsainak jele
 static bool is_accepted_in_field(uint8_t code)
 {
@@ -48,7 +52,8 @@ static bool is_accepted_in_field(uint8_t code)
     return is_printable(code);
 }
 
-bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
+// a mező bekérése (input_text); FIELD_
+static uint8_t read_field(char *buffer, uint8_t max_length, uint8_t last_row)
 {
     start_field();
 
@@ -83,13 +88,20 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
             if (field_value && length == 0) {
                 strcpy(buffer, field_value);
             }
-            return true;
+            return FIELD_ACCEPTED;
         }
 
         if (code == KEY_ESCAPE) {
             buffer[0] = 0;
-            return false;
+            return FIELD_ESCAPED;
         }
+
+        #ifdef HAS_OPTIONS_MENU
+            if (code == '-' && is_back_key_allowed && length == 0) {
+                buffer[0] = 0;
+                return FIELD_BACK;
+            }
+        #endif
 
         // a törölt karakter helyére a kurzor kerül
         if (code == KEY_DELETE) {
@@ -103,6 +115,25 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
         }
     }
 }
+
+bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
+{
+    return read_field(buffer, max_length, last_row) == FIELD_ACCEPTED;
+}
+
+#ifdef HAS_OPTIONS_MENU
+    uint8_t input_option_text(char *buffer, uint8_t max_length, const char *value, bool is_file_name)
+    {
+        field_value = value;
+        is_back_key_allowed = true;
+        is_file_name_field = is_file_name;
+        uint8_t result = read_field(buffer, max_length, get_screen_cursor_y());
+        field_value = NULL;
+        is_back_key_allowed = false;
+        is_file_name_field = false;
+        return result;
+    }
+#endif
 
 bool ask_text(const char *prompt, char *buffer, uint8_t max_length)
 {
