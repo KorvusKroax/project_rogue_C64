@@ -695,3 +695,102 @@ int test_score_file(uint16_t i)
     restore_test_program_screen();
     return ok;
 }
+
+// a file_copy első size bájtja a ranglista fájljának helyére
+static void write_score_test_bytes(uint16_t size)
+{
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+    open_sequential_file_for_writing(SCORE_TEST_FILE_NAME, options.disk_device);
+    write_file((const char *)file_copy, size);
+    close_sequential_file();
+}
+
+int test_score_file_damaged(uint16_t i)
+{
+    save_test_program_screen();
+
+    // hibátlan fájl két bejegyzéssel, a 0. eset ezt olvassa be, a többi elrontja
+    fill_score_test_list(2);
+    scores.format_version = SCORE_FILE_FORMAT_VERSION;
+    memcpy(&scores_copy, &scores, sizeof(scores));
+    uint16_t size = SCORE_TEST_HEADER_SIZE + 2 * SCORE_TEST_ENTRY_SIZE;
+    memcpy(file_copy, &scores, size);
+    uint8_t *second_entry = file_copy + SCORE_TEST_HEADER_SIZE + SCORE_TEST_ENTRY_SIZE;
+    switch (i) {
+        case 1:
+            file_copy[0]++;
+            break;
+        case 2:
+            file_copy[1] = SCORE_ENTRY_COUNT_MAX + 1;
+            break;
+        case 3:
+            size--;
+            break;
+        case 4:
+            size = 0;
+            break;
+        case 5:
+            memset(second_entry + 3, 'a', PLAYER_NAME_SIZE);
+            break;
+        case 6:
+            second_entry[19] = SCORE_REASON_COUNT;
+            break;
+        case 7:
+            second_entry[21] = DEATH_CAUSE_COUNT;
+            break;
+        case 8:
+            second_entry[21] = 'Z' + 1;
+            break;
+    }
+    write_score_test_bytes(size);
+
+    message_clear();
+    memset(&scores, 0x55, sizeof(scores));
+    uint8_t result = read_score_file();
+    bool ok = i == 0 ? result == SCORE_FILE_READ && are_scores_copied(2) && is_message_bar_empty() :
+        result == SCORE_FILE_DAMAGED && scores.count == 0 && is_message_bar_text("Score file is damaged.");
+    ok = is_platform_running_after_disk() && ok;
+
+    message_clear();
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_score_file_missing_and_no_device(uint16_t i)
+{
+    save_test_program_screen();
+
+    // a hiányzó fájl: üres lista üzenet nélkül; az írás létrehozza
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+    message_clear();
+    memset(&scores, 0x55, sizeof(scores));
+    bool ok = read_score_file() == SCORE_FILE_MISSING && scores.count == 0 && is_message_bar_empty();
+    fill_score_test_list(1);
+    memcpy(&scores_copy, &scores, sizeof(scores));
+    ok = write_score_file() && ok;
+    memset(&scores, 0x55, sizeof(scores));
+    ok = read_score_file() == SCORE_FILE_READ && are_scores_copied(1) && ok;
+
+    // a kikapcsolt egység: üres lista, az olvasás és az írás is „disk error”, utána a platform fut
+    uint8_t device = options.disk_device;
+    options.disk_device = SAVE_TEST_ABSENT_DEVICE;
+    message_clear();
+    memset(&scores, 0x55, sizeof(scores));
+    ok = read_score_file() == SCORE_FILE_DISK_ERROR && scores.count == 0 && is_message_bar_text("Disk error: device not present.") && ok;
+    ok = is_platform_running_after_disk() && ok;
+    message_clear();
+    fill_score_test_list(1);
+    ok = !write_score_file() && is_message_bar_text("Disk error: device not present.") && ok;
+    ok = is_platform_running_after_disk() && ok;
+    options.disk_device = device;
+
+    // a meglévő fájlt a sikertelen írás nem bántja
+    memset(&scores, 0x55, sizeof(scores));
+    ok = read_score_file() == SCORE_FILE_READ && are_scores_copied(1) && ok;
+
+    message_clear();
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+    restore_test_program_screen();
+    return ok;
+}

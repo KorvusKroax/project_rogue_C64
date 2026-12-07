@@ -340,6 +340,14 @@ int test_options_file_invalid(uint16_t i);
 // visszahozza a bejegyzéseket; mindkettő után üres a sáv, a KERNAL ki van lapozva, és a raszter-IRQ fut
 #define SCORE_FILE_CASE_COUNT  3
 int test_score_file(uint16_t i);
+// a sérült ranglistafájl (10.7): a hibátlan beolvasódik, üzenet nélkül; ismeretlen verziónál, 10-nél több bejegyzésnél, a jelzettnél
+// rövidebb és üres fájlnál, nullával le nem zárt névnél, ismeretlen oknál és halálok-kódnál (a kódok és a betűk között, a 'Z' után)
+// üres lista és „Score file is damaged.”; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
+#define SCORE_FILE_DAMAGED_CASE_COUNT  9
+int test_score_file_damaged(uint16_t i);
+// a hiányzó ranglistafájl: üres lista üzenet nélkül, az írás létrehozza; a kikapcsolt egységnél (9-es) üres lista, az olvasás és az
+// írás is „Disk error: device not present.”, utána a platform fut, és a meglévő fájl megmarad
+int test_score_file_missing_and_no_device(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

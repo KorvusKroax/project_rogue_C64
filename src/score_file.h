@@ -49,7 +49,8 @@ extern struct ScoreFile scores;
 
 // a fájl a scores-ba; közben a 0. sorban „reading scores...”, utána a sor üres; a fájl sérült, ha ismeretlen a verziója, 10-nél
 // több bejegyzést jelez, rövidebb a jelzett bejegyzésszámnál, vagy egy bejegyzésben nullával le nem zárt név, ismeretlen ok vagy
-// halálok van (10.7); SCORE_FILE_ értéket ad
+// halálok van (10.7); a sávban lemezhibánál „disk error: …”, sérült fájlnál „score file is damaged”, a hiányzó fájlnál semmi;
+// SCORE_FILE_ értéket ad
 uint8_t read_score_file(void);
 
 // a scores a fájlba, a régi fájl előbb törlődik (10.7); közben a 0. sorban „saving scores...”, utána a sor üres; lemezhibánál a

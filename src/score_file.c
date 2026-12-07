@@ -13,6 +13,7 @@
 #include "texts.h"
 
 #define SCORE_FILE_NAME  "rogue.scr"
+#define SCORE_FILE_DAMAGED_TEXT  "score file is damaged"
 
 // a fájl eleje: a formátumverzió és a bejegyzések száma
 #define SCORE_FILE_HEADER_SIZE  offsetof(struct ScoreFile, entries)
@@ -83,6 +84,12 @@ uint8_t read_score_file(void)
     }
     if (result != SCORE_FILE_READ) {
         scores.count = 0;
+    }
+    // a hiányzó fájl nem hiba (10.7)
+    if (result == SCORE_FILE_DISK_ERROR) {
+        message_format(text_disk_error, get_disk_error_text(), NULL, 0);
+    } else if (result == SCORE_FILE_DAMAGED) {
+        message(SCORE_FILE_DAMAGED_TEXT);
     }
     return result;
 }
