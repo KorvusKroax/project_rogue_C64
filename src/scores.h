@@ -33,6 +33,10 @@ void show_scores(uint8_t highlighted_index);
 // az új bejegyzés kiemelve (show_scores)
 void show_scores_after_game(void);
 
+// a címképernyő `S` pontja (4.3): a ranglista beolvasása és kiírása, kiemelés nélkül; a beolvasás hibájánál az üzenet a sávban
+// marad, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár, utána a lista (üres)
+void show_saved_scores(void);
+
 #endif
 
 #endif

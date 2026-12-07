@@ -238,11 +238,27 @@ void show_scores(uint8_t highlighted_index)
     wait_for_space_on_bottom_row();
 }
 
-void show_scores_after_game(void)
+// a beolvasás; hibánál (a hiányzó fájl nem az, 10.7) az üzenet után szóközre vár; igaz, ha a lista visszaírható
+static bool read_scores_and_report(void)
 {
     uint8_t result = read_score_file();
-    // a hiányzó fájl nem hiba: a visszaírás létrehozza (10.7)
-    bool has_error = result == SCORE_FILE_DAMAGED || result == SCORE_FILE_DISK_ERROR;
+    if (result == SCORE_FILE_DAMAGED || result == SCORE_FILE_DISK_ERROR) {
+        wait_for_space_on_bottom_row();
+        return false;
+    }
+    return true;
+}
+
+void show_saved_scores(void)
+{
+    read_scores_and_report();
+    show_scores(NO_SCORE_ENTRY);
+}
+
+void show_scores_after_game(void)
+{
+    // hibás beolvasás után a lemezen lévő régi lista nem vész el
+    bool is_writable = read_scores_and_report();
 
     uint32_t score = game_result.score < SCORE_MAX ? game_result.score : SCORE_MAX;
     new_entry.score[0] = (uint8_t)score;
@@ -254,11 +270,7 @@ void show_scores_after_game(void)
     new_entry.death_cause = game_result.death_cause;
     uint8_t index = insert_score_entry(&new_entry);
 
-    // hibás beolvasás után a lemezen lévő régi lista nem vész el
-    if (index != NO_SCORE_ENTRY && !has_error) {
-        has_error = !write_score_file();
-    }
-    if (has_error) {
+    if (index != NO_SCORE_ENTRY && is_writable && !write_score_file()) {
         wait_for_space_on_bottom_row();
     }
     show_scores(index);

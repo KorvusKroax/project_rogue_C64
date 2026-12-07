@@ -151,6 +151,8 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_MENU_ROW       13
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
+#define TITLE_SCREEN_SCORES_TEXT    "         S  top ten scores"
+#define TITLE_SCORES_TEST_FILE_NAME "rogue.scr"
 #define TITLE_SCREEN_OPTIONS_TEXT   "         O  options"
 #define TITLE_SCREEN_HELP_TEXT      "         ?  help"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
@@ -548,8 +550,9 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "");
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_SCORES_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_OPTIONS_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 4, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 5, "");
 
     // más leütés nem választ, a nagybetű is jó; a választás után a képernyő üres
     set_test_keys("xR");
@@ -562,7 +565,24 @@ int test_title_menu(uint16_t i)
     // a `?` a súgó (egy billentyű, utána szóköz), és utána újra a címképernyő
     set_test_keys("?h O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
+    // az `S` a ranglista: sérült fájlnál az üzenet után szóköz, a lista után szóköz, és utána újra a címképernyő
+    uint8_t device = options.disk_device;
+    options.disk_device = get_game_device();
+    delete_file(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
+    open_sequential_file_for_writing(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
+    static const char damaged[] = { SCORE_FILE_FORMAT_VERSION + 1, 0 };
+    write_file(damaged, sizeof(damaged));
+    close_sequential_file();
+    clear_last_message();
+    set_test_keys("S  O");
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     set_test_keys(NULL);
+    message_clear();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("Score file is damaged.");
+    message_clear();
+    delete_file(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
+    options.disk_device = device;
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
     wait_for_next_frame();

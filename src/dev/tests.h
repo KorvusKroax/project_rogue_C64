@@ -276,8 +276,8 @@ int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany; a 24. sor üres (nem vár)
 // a title fájl a lemezről a térképrétegek helyére töltődik; a címképernyő sorai a helyükön; más leütésre nincs választás, az `R` a
 // betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; a `?` a
-// súgó után újra a címképernyőt adja; a hívás után a $01, a raszter-IRQ és a
-// fő régió változói a játékbeliek
+// súgó után újra a címképernyőt adja; az `S` a ranglista (sérült fájlnál az üzenet és két szóköz) után szintén; a hívás után a $01,
+// a raszter-IRQ és a fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
 // a súgó (4.2.6): egy billentyűre a sora (az irányos, a CTRL-os és az ESC jele is), a futás összerakott sorai, ismeretlenre
 // „Unknown character”, utána TEXT_PRESS_SPACE; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége

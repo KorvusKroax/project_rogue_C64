@@ -8,6 +8,7 @@
 #include "help.h"
 #include "input.h"
 #include "message.h"
+#include "scores.h"
 #include "state.h"
 #include "text_list.h"
 
@@ -25,7 +26,7 @@
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
 #define MENU_LONGEST_TEXT  "R  restore saved game"
 #define MENU_COLUMN        ((SCREEN_WIDTH - (sizeof(MENU_LONGEST_TEXT) - 1)) / 2)
-#define MENU_ROW_COUNT     4
+#define MENU_ROW_COUNT     5
 
 #if MENU_FIRST_ROW + MENU_ROW_COUNT > SCREEN_HEIGHT
     #error "a címképernyő menüje nem fér el a képernyőn"
@@ -34,6 +35,7 @@
 static const char *const menu_rows[MENU_ROW_COUNT] = {
     "N  new game",
     MENU_LONGEST_TEXT,
+    "S  top ten scores",
     "O  options",
     "?  help",
 };
@@ -77,12 +79,25 @@ uint8_t show_title_menu(void)
         draw_title_screen();
 
         uint8_t code = 0;
-        while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE && code != TITLE_CHOICE_OPTIONS && code != '?') {
+        while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE && code != TITLE_CHOICE_OPTIONS && code != 's' &&
+               code != '?') {
             code = wait_for_key();
-            if (code == 'N' || code == 'R' || code == 'O') {
+            if (code == 'N' || code == 'R' || code == 'S' || code == 'O') {
                 code += 'a' - 'A';
             }
         }
+
+        // a ranglista, utána újra a címképernyő; a betöltés és a beolvasás alatt a címképernyő látszik; a scores a title mellé
+        // töltődik, így a title-t nem kell újratölteni (10.10); a tesztprogramokban a ranglista a fő régióban van, nincs mit betölteni
+        #ifdef HAS_SCORES
+            if (code == 's') {
+                #ifndef DEVMODE
+                    load_screen_module(SCORES_MODULE_FILE_NAME);
+                #endif
+                show_saved_scores();
+                continue;
+            }
+        #endif
 
         // a sávban az előző játék szövege is lehet: a bekérések előtt üres
         screen_clear();

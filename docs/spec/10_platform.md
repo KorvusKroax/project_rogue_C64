@@ -373,8 +373,8 @@ A címképernyő, a ranglista, a sírkő és a győzelmi képernyő négy külö
 
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
-| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 657 bájt (mérve, 2026-12-07) | kb. 8,7 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
-| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 847 bájt (mérve, 2026-12-07) | kb. 4,4 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
+| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 706 bájt (mérve, 2026-12-07) | kb. 8,9 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
+| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 879 bájt (mérve, 2026-12-07) | kb. 4,5 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
 | `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
 | `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 
@@ -403,7 +403,7 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
 
   A címképernyő `O` és `S` pontja után a fájl még a memóriában van, nem töltődik újra.
 - **A `scores` betöltődik:** a játék vége után a `title` után (fent), és a címképernyő `S` pontjára.
-- **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése; a seedet utána a játék állítja elő ([10.6](#106-időzítés)).
+- **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menü sorai: `N  new game`, `R  restore saved game`, `S  top ten scores`, `O  options`, `?  help`. A menüben `S`-re a ranglista jön (a `scores` betöltése és a ranglista beolvasása alatt a címképernyő látszik), `N`-re a név bekérése; a seedet utána a játék állítja elő ([10.6](#106-időzítés)).
 - **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. A saját szövegeik a fájlban vannak, nem a játék szövegei között. Később grafika is kerülhet beléjük, például a címképernyőre.
 - **Halálokok:** a halálokok és a szörnyek neve a játék szövegei között van ([10.2](#102-memória)), a modul onnan olvassa őket, a sírkőhöz és a ranglista bejegyzéseihez is.
 - **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja. A súgót (`?`) és a ranglistát (`S`, a `scores` betöltésével) maga hívja, utána újra a címképernyő jön.
