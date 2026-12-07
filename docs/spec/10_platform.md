@@ -375,8 +375,8 @@ A címképernyő, a ranglista, a sírkő és a győzelmi képernyő négy külö
 |---|---|---|---|
 | `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 706 bájt (mérve, 2026-12-07) | kb. 10,4 s (mérve, 2026-12-07) |
 | `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 879 bájt (mérve, 2026-12-07) | kb. 6,6 s (mérve, 2026-12-07) |
-| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
-| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
+| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 4,0 s (mérve, 2026-12-07) |
+| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6,1 s (mérve, 2026-12-07) |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
 
@@ -415,4 +415,4 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
   - A `title`-tól a játéknak: a választás, új játéknál a név a beállításblokkban.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokkon belüli címmel (a régiója elejével) kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.
-- **A `title` külön fájl marad, induláskor sem a programfájlba ágyazva** (döntés: 2026-12-06, [M10-05](https://github.com/KorvusKroax/project_rogue_C64/issues/44)). A betöltés ideje a bájtok számával arányos (mérve: kb. 418 bájt/s, a fájl megnyitása elhanyagolható). A programfájl egyben töltődik, ezért a beágyazott `title`-ig a köztes üres részt is tartalmaznia kellene: az indítókód vége ($A386) és a `title` vége ($AFAF) között 3 113 bájt, kb. +7,4 s induláskor, a külön fájl 2,6 s-ával szemben. A játék vége után a `title`-t így is be kell tölteni, mert addigra a térkép felülírja.
+- **A `title` külön fájl marad, induláskor sem a programfájlba ágyazva** (döntés: 2026-12-06, [M10-05](https://github.com/KorvusKroax/project_rogue_C64/issues/44)). A betöltés ideje kb. 1 s a fájl megnyitása, plusz a bájtok száma kb. 390–420 bájt/s-mal (mérve: a szövegfájlon 418 bájt/s; 2026-12-07-én a képernyőmodulokon 4,0–10,4 s, a lemez későbbi fájljai fél másodperccel lassabban). A programfájl egyben töltődik, ezért a beágyazott `title`-ig a köztes üres részt is tartalmaznia kellene: az indítókód vége ($A386) és a `title` vége ($AFAF) között 3 113 bájt, kb. +7,4 s induláskor, a külön fájl 2,6 s-ával szemben. A játék vége után a `title`-t így is be kell tölteni, mert addigra a térkép felülírja.
