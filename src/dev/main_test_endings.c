@@ -23,6 +23,7 @@ static const struct DevTest endings_tests[] = {
     { "TITLE-AFTER GAME", test_title_after_game, 1 },
     { "OPTIONS-MENU", test_options_menu, 1 },
     { "HELP", test_help, 1 },
+    { "SCORES-INSERTION", test_score_insertion, SCORE_INSERTION_CASE_COUNT },
 };
 
 int main(void)

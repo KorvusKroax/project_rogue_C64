@@ -21,6 +21,7 @@
 #include "../pack.h"
 #include "../player.h"
 #include "../sale.h"
+#include "../scores.h"
 #include "../state.h"
 #include "../texts.h"
 #include "../title_screen.h"
@@ -700,4 +701,111 @@ int test_title_after_game(uint16_t i)
 
     restore_test_program_screen();
     return ok;
+}
+
+
+// a ranglista szabályai (scores.c); a listák szövegként: bejegyzésenként „pontszám név ok”, vesszővel elválasztva; az ok K
+// (killed), Q (quit), W (winner) vagy A (killed with amulet)
+#define FULL_TEST_SCORES  "100 a K,90 b K,80 c K,70 d K,60 e K,50 f K,40 g K,30 h K,20 i K,10 j K"
+
+struct ScoreInsertionCase {
+    const char *before;                         // a lista a beszúrás előtt
+    const char *entry;                          // az új bejegyzés
+    const char *after;                          // a lista utána
+    uint8_t     index;                          // az insert_score_entry eredménye
+};
+
+static const struct ScoreInsertionCase score_insertion_cases[SCORE_INSERTION_CASE_COUNT] = {
+    // üres listára
+    { "", "50 a K", "50 a K", 0 },
+    // a 0 pontszám soha
+    { "", "0 a W", "", NO_SCORE_ENTRY },
+    // csökkenő sorrend, középre
+    { "90 a K,50 b K", "70 c K", "90 a K,70 c K,50 b K", 1 },
+    // a 3 bájtos pontszám minden bájtja számít
+    { "70000 a K,65536 b K", "65537 c K", "70000 a K,65537 c K,65536 b K", 1 },
+    // az ugyanannyi pontosak mögé
+    { "70 a K,70 b K,50 c K", "70 d K", "70 a K,70 b K,70 d K,50 c K", 2 },
+    // nem tele listán a legkisebb is felkerül, a végére
+    { "90 a K", "1 b K", "90 a K,1 b K", 1 },
+    // tele listán a legkisebbnél kisebb és a vele egyenlő nem
+    { FULL_TEST_SCORES, "5 z K", FULL_TEST_SCORES, NO_SCORE_ENTRY },
+    { FULL_TEST_SCORES, "10 z K", FULL_TEST_SCORES, NO_SCORE_ENTRY },
+    // tele listán a nagyobb felkerül, az utolsó kiesik
+    { FULL_TEST_SCORES, "55 z K", "100 a K,90 b K,80 c K,70 d K,60 e K,55 z K,50 f K,40 g K,30 h K,20 i K", 5 },
+    // a név legalább ugyanannyi pontos nem-győztese mellé az új nem-győztes nem kerül fel (mindhárom nem-győztes ok)
+    { "50 a Q", "50 a K", "50 a Q", NO_SCORE_ENTRY },
+    { "50 a A", "40 a Q", "50 a A", NO_SCORE_ENTRY },
+    // ha az új jobb, a név régi nem-győztese esik ki, a lista nem bővül
+    { "30 a Q,20 b K", "40 a A", "40 a A,20 b K", 0 },
+    // tele listán is a név régi bejegyzése esik ki, nem az utolsó
+    { FULL_TEST_SCORES, "95 e Q", "100 a K,95 e Q,90 b K,80 c K,70 d K,50 f K,40 g K,30 h K,20 i K,10 j K", 1 },
+    // győzelmek korlátlanul, a névtől függetlenül
+    { "100 a W,50 a W", "70 a W", "100 a W,70 a W,50 a W", 1 },
+    // győzelemnél a név nem-győztese megmarad
+    { "50 a K", "70 a W", "70 a W,50 a K", 0 },
+    // a név győzelme nem számít a nem-győztesnél
+    { "70 a W", "50 a Q", "70 a W,50 a Q", 1 },
+    // a név pontos egyezés: a kis- és nagybetű különbözik
+    { "50 bob K", "40 Bob K", "50 bob K,40 Bob K", 1 },
+};
+
+// egy bejegyzés a szövegből; a vessző utánra mutat, vagy a szöveg végére
+static const char *parse_test_score_entry(const char *text, struct ScoreEntry *entry)
+{
+    static const char reasons[SCORE_REASON_COUNT + 1] = "KQWA";
+
+    memset(entry, 0, sizeof(*entry));
+    uint32_t score = 0;
+    while (*text != ' ') {
+        score = score * 10 + (*text++ - '0');
+    }
+    entry->score[0] = (uint8_t)score;
+    entry->score[1] = (uint8_t)(score >> 8);
+    entry->score[2] = (uint8_t)(score >> 16);
+    text++;
+    uint8_t length = 0;
+    while (*text != ' ') {
+        entry->name[length++] = *text++;
+    }
+    text++;
+    entry->reason = strchr(reasons, *text++) - reasons;
+    if (*text == ',') {
+        text++;
+    }
+    return text;
+}
+
+static void set_test_scores(struct ScoreFile *list, const char *text)
+{
+    memset(list, 0, sizeof(*list));
+    while (*text != 0) {
+        text = parse_test_score_entry(text, &list->entries[list->count]);
+        list->count++;
+    }
+}
+
+static struct ScoreFile expected_scores;
+
+// bájtonként, mert a memcmp egy feltételben az Oscar64-gyel hibás kódot adott (README, Oscar64-hibák)
+static bool are_scores_expected(void)
+{
+    const uint8_t *actual = (const uint8_t *)scores.entries;
+    const uint8_t *expected = (const uint8_t *)expected_scores.entries;
+    for (uint16_t position = 0; position < expected_scores.count * sizeof(struct ScoreEntry); position++) {
+        if (actual[position] != expected[position]) return false;
+    }
+    return scores.count == expected_scores.count;
+}
+
+int test_score_insertion(uint16_t i)
+{
+    const struct ScoreInsertionCase *insertion = &score_insertion_cases[i];
+    struct ScoreEntry entry;
+
+    set_test_scores(&scores, insertion->before);
+    parse_test_score_entry(insertion->entry, &entry);
+    set_test_scores(&expected_scores, insertion->after);
+    uint8_t index = insert_score_entry(&entry);
+    return index == insertion->index && are_scores_expected();
 }
