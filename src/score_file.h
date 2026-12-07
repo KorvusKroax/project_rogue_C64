@@ -58,6 +58,11 @@ uint8_t read_score_file(void);
 // sávban „disk error: …” (a félig írt fájl törlése előtt, mert az a hiba szövegét felülírja), a fájl törlődik, és hamis
 bool write_score_file(void);
 
+#ifdef DEVMODE
+    // a tesztprogramoknak: nem 0 értéknél az írás erre az egységre megy, nem az options.disk_device-ra (alapból 0)
+    void set_score_file_write_device(uint8_t device);
+#endif
+
 #endif
 
 #endif

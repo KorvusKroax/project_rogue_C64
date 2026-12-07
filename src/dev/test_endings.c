@@ -1000,6 +1000,7 @@ int test_forget_message_bar(uint16_t i)
 // a ranglista a játék vége után
 #define AFTER_GAME_TEST_FILE_NAME  "rogue.scr"
 #define AFTER_GAME_TEST_PLAYER     "tester"
+#define AFTER_GAME_TEST_ABSENT_DEVICE  9
 
 static void set_test_game_result(uint32_t score, uint8_t reason, uint8_t level, uint8_t death_cause)
 {
@@ -1077,6 +1078,34 @@ int test_scores_after_game(uint16_t i)
     ok = ok && is_message_bar_text("Score file is damaged.");
     message_clear();
     ok = read_score_file() == SCORE_FILE_DAMAGED && ok;
+
+    // kikapcsolt egység: a hiba után szóközre vár, utána a lista a bejegyzéssel
+    message_clear();
+    clear_last_message();
+    options.disk_device = AFTER_GAME_TEST_ABSENT_DEVICE;
+    ok = show_scores_after_game_with_keys("  ") && ok;
+    ok = ok && is_score_screen_row(2, " 1   100 tester: quit on level 3.", true, 0);
+    message_clear();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("Disk error: device not present.");
+    options.disk_device = get_game_device();
+
+    // a beolvasás sikerül, az írás nem: a hiba után szóközre vár, utána a lista; a régi fájl megmarad
+    message_clear();
+    clear_last_message();
+    scores.count = 0;
+    set_test_score_entry(0, 5000, "al", SCORE_REASON_WINNER, 26, 0);
+    scores.count = 1;
+    write_score_file();
+    set_score_file_write_device(AFTER_GAME_TEST_ABSENT_DEVICE);
+    ok = show_scores_after_game_with_keys("  ") && ok;
+    set_score_file_write_device(0);
+    ok = ok && is_score_screen_row(3, " 2   100 tester: quit on level 3.", true, 0);
+    message_clear();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("Disk error: device not present.");
+    message_clear();
+    ok = read_score_file() == SCORE_FILE_READ && scores.count == 1 && ok;
 
     message_clear();
     delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);

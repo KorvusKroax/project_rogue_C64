@@ -373,8 +373,8 @@ A címképernyő, a ranglista, a sírkő és a győzelmi képernyő négy külö
 
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
-| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 706 bájt (mérve, 2026-12-07) | kb. 8,9 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
-| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 879 bájt (mérve, 2026-12-07) | kb. 4,5 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
+| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 706 bájt (mérve, 2026-12-07) | kb. 10,4 s (mérve, 2026-12-07) |
+| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 879 bájt (mérve, 2026-12-07) | kb. 6,6 s (mérve, 2026-12-07) |
 | `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
 | `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 

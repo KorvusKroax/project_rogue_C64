@@ -36,6 +36,15 @@
 
 struct ScoreFile scores;
 
+#ifdef DEVMODE
+    static uint8_t write_device_override = 0;
+
+    void set_score_file_write_device(uint8_t device)
+    {
+        write_device_override = device;
+    }
+#endif
+
 // a bejegyzés mezői érvényesek: a név nullával lezárt, az ok és a halálok ismert
 static bool is_score_entry_valid(const struct ScoreEntry *entry)
 {
@@ -100,10 +109,16 @@ bool write_score_file(void)
     scores.format_version = SCORE_FILE_FORMAT_VERSION;
 
     // a felülírás előtt a régi fájl törlése (10.7); a hiányzó fájl nem hiba; a megnyitás és az írás hibája a lezáráskor derül ki
+    uint8_t device = options.disk_device;
+    #ifdef DEVMODE
+        if (write_device_override != 0) {
+            device = write_device_override;
+        }
+    #endif
     bool is_opened = false;
-    bool is_written = delete_file(SCORE_FILE_NAME, options.disk_device);
+    bool is_written = delete_file(SCORE_FILE_NAME, device);
     if (is_written) {
-        is_opened = open_sequential_file_for_writing(SCORE_FILE_NAME, options.disk_device);
+        is_opened = open_sequential_file_for_writing(SCORE_FILE_NAME, device);
         write_file((const char *)&scores, SCORE_FILE_HEADER_SIZE + scores.count * sizeof(struct ScoreEntry));
         is_written = close_sequential_file();
     }
@@ -113,7 +128,7 @@ bool write_score_file(void)
         message_format(text_disk_error, get_disk_error_text(), NULL, 0);
         // a félig írt fájl ne maradjon a lemezen
         if (is_opened) {
-            delete_file(SCORE_FILE_NAME, options.disk_device);
+            delete_file(SCORE_FILE_NAME, device);
         }
     }
     return is_written;
