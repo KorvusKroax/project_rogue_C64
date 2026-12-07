@@ -314,6 +314,15 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
     #define HAS_HELP
 #endif
 
+// a ranglista sincs a fejlesztői buildben (10.9)
+#if !defined(DEVMODE) || defined(TEST_PROGRAM)
+    #define HAS_SCORES
+#endif
+
+#if defined(HAS_SCORES) && !defined(HAS_SAVE_AND_RESTORE)
+    #error "a ranglista a device opció egységén van, amely a mentés mezői között van"
+#endif
+
 #if defined(HAS_OPTIONS_MENU) && !defined(HAS_SAVE_AND_RESTORE)
     #error "a beállítások menüje a mentés mezőit (file, device) is állítja"
 #endif

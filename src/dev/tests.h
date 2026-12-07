@@ -324,6 +324,11 @@ int test_options_file(uint16_t i);
 // névnél, rossz inven-nél és device-nál és hiányzó fájlnál a beállítások nem változnak
 #define OPTIONS_FILE_INVALID_CASE_COUNT  8
 int test_options_file_invalid(uint16_t i);
+// a ranglista fájlja a device egységén, 10, 1 és 0 bejegyzéssel: az írás a régi fájlt felülírja, a fájl bájtjai a 10.7 szerint
+// (verzió, szám, bejegyzésenként a pontszám alacsony bájttal előbb, a név, az ok, a szint, a halálok, utána vége); a beolvasás
+// visszahozza a bejegyzéseket; mindkettő után üres a sáv, a KERNAL ki van lapozva, és a raszter-IRQ fut
+#define SCORE_FILE_CASE_COUNT  3
+int test_score_file(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

@@ -17,6 +17,7 @@
 #include "../player.h"
 #include "../rng.h"
 #include "../save.h"
+#include "../score_file.h"
 #include "../state.h"
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
@@ -597,5 +598,100 @@ int test_options_file_invalid(uint16_t i)
 
     delete_file(OPTIONS_TEST_FILE_NAME, get_game_device());
     memcpy(&options, &options_before_test, sizeof(options));
+    return ok;
+}
+
+
+// a ranglista fájlja (score_file.c)
+#define SCORE_TEST_FILE_NAME      "rogue.scr"
+#define SCORE_TEST_ENTRY_SIZE     22            // a 10.7 szerint: pontszám 3, név 16, ok 1, szint 1, halálok 1
+#define SCORE_TEST_HEADER_SIZE    2             // formátumverzió, bejegyzések száma
+
+static const uint8_t score_test_entry_counts[SCORE_FILE_CASE_COUNT] = { SCORE_ENTRY_COUNT_MAX, 1, 0 };
+static struct ScoreFile scores_copy;
+
+static uint32_t get_score_test_value(uint8_t index)
+{
+    return 0x0a0b0cUL - index * 0x010203UL;
+}
+
+// próbaértékek: a pontszámnak mindhárom bájtja más, a név a mező hosszáig változó hosszú, minden ok és mindkét fajta halálok
+static void fill_score_test_list(uint8_t count)
+{
+    memset(&scores, 0, sizeof(scores));
+    scores.count = count;
+    for (uint8_t index = 0; index < count; index++) {
+        struct ScoreEntry *entry = &scores.entries[index];
+        uint32_t score = get_score_test_value(index);
+        entry->score[0] = (uint8_t)score;
+        entry->score[1] = (uint8_t)(score >> 8);
+        entry->score[2] = (uint8_t)(score >> 16);
+        memset(entry->name, 'a' + index, index + PLAYER_NAME_LENGTH_MAX - SCORE_ENTRY_COUNT_MAX + 1);
+        entry->reason = index % SCORE_REASON_COUNT;
+        entry->level = 200 + index;
+        entry->death_cause = index % 2 == 0 ? 'A' + index : index % DEATH_CAUSE_COUNT;
+    }
+}
+
+// a fájl bájtjai a 10.7 szerint, a ScoreFile elrendezésétől függetlenül: a verzió, a szám, bejegyzésenként a pontszám alacsony
+// bájttal előbb, a név, az ok, a szint, a halálok; utána a fájl vége
+static bool is_score_test_file_valid(uint8_t count)
+{
+    uint16_t size = SCORE_TEST_HEADER_SIZE + count * SCORE_TEST_ENTRY_SIZE;
+    bool ok = open_sequential_file_for_reading(SCORE_TEST_FILE_NAME, options.disk_device);
+    ok = ok && read_file((char *)file_copy, size) == size && is_file_end_reached();
+    ok = close_sequential_file() && ok;
+    ok = ok && file_copy[0] == SCORE_FILE_FORMAT_VERSION && file_copy[1] == count;
+
+    const uint8_t *bytes = file_copy + SCORE_TEST_HEADER_SIZE;
+    for (uint8_t index = 0; index < count; index++) {
+        const struct ScoreEntry *entry = &scores_copy.entries[index];
+        uint32_t score = bytes[0] | ((uint32_t)bytes[1] << 8) | ((uint32_t)bytes[2] << 16);
+        bool is_name_same = true;
+        for (uint8_t position = 0; position < PLAYER_NAME_SIZE; position++) {
+            if (bytes[3 + position] != (uint8_t)entry->name[position]) {
+                is_name_same = false;
+            }
+        }
+        ok = ok && score == get_score_test_value(index) && is_name_same && bytes[19] == entry->reason &&
+            bytes[20] == entry->level && bytes[21] == entry->death_cause;
+        bytes += SCORE_TEST_ENTRY_SIZE;
+    }
+    return ok;
+}
+
+// bájtonként, mert a memcmp egy feltételben az Oscar64-gyel hibás kódot adott (README, Oscar64-hibák)
+static bool are_scores_copied(uint8_t count)
+{
+    const uint8_t *actual = (const uint8_t *)scores.entries;
+    const uint8_t *expected = (const uint8_t *)scores_copy.entries;
+    for (uint16_t position = 0; position < count * sizeof(struct ScoreEntry); position++) {
+        if (actual[position] != expected[position]) return false;
+    }
+    return scores.count == count;
+}
+
+int test_score_file(uint16_t i)
+{
+    save_test_program_screen();
+    uint8_t count = score_test_entry_counts[i];
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+
+    // a régi fájl felülíródik
+    fill_score_test_list(SCORE_ENTRY_COUNT_MAX);
+    bool ok = write_score_file();
+    fill_score_test_list(count);
+    memcpy(&scores_copy, &scores, sizeof(scores));
+    ok = write_score_file() && ok;
+    ok = is_message_bar_empty() && is_platform_running_after_disk() && ok;
+    ok = is_score_test_file_valid(count) && ok;
+
+    // a beolvasás visszahozza a bejegyzéseket
+    memset(&scores, 0x55, sizeof(scores));
+    ok = read_score_file() == SCORE_FILE_READ && are_scores_copied(count) && ok;
+    ok = is_message_bar_empty() && is_platform_running_after_disk() && ok;
+
+    delete_file(SCORE_TEST_FILE_NAME, options.disk_device);
+    restore_test_program_screen();
     return ok;
 }
