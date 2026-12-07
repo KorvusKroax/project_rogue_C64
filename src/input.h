@@ -25,6 +25,9 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
 #endif
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
 #ifdef HAS_SAVE_AND_RESTORE
+    // a kérdés (message_prompt_format, a \1 helyén a first_text), amíg `y`, `n` (a nagybetű is jó) vagy ESC nem jön; más leütésre
+    // „please answer Y or N”, és újra a kérdés; a válasz kisbetűvel vagy KEY_ESCAPE; utána a sáv üres
+    uint8_t ask_yes_or_no(const char *question, const char *first_text);
     // „file name: ”, mint az ask_text, de a FILE_NAME_REFUSED_CHARACTERS jelei nem írhatók be; a buffer legalább SAVE_FILE_NAME_SIZE bájtos
     bool ask_file_name(char *buffer);
 #endif

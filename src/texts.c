@@ -249,6 +249,7 @@ const char text_saved_game_out_of_date[] = "Sorry, saved game is out of date.";
 const char text_hes_dead_jim[] = "\"He's dead, Jim\"";
 const char text_restored_file_name[] = "file name: \1";
 const char text_hello[] = "Hello \1, just a moment while I dig the dungeon...";
+const char text_save_options[] = "save options to disk? ";
 const char *const text_option_names[OPTIONS_MENU_ROW_COUNT] = {
     "Flush typeahead",
     "Jump to end of run",

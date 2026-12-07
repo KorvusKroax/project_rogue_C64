@@ -212,6 +212,10 @@ struct Exit {
 // - a mentésfájl saját formátuma (a fejléc, az elrejtés, az összeg, save.c)
 #define SAVE_FORMAT_VERSION  2
 
+// a beállításfájl (rogue.cfg) formátumverziója (10.7): eggyel nő az Options minden olyan változásánál, mint a SAVE_FORMAT_VERSION;
+// ismeretlen verziónál a fájl figyelmen kívül marad (options_file.c)
+#define OPTIONS_FILE_FORMAT_VERSION  1
+
 struct GameState {
     uint32_t seed;
     uint8_t  dungeon_level;                     // 1..DUNGEON_LEVEL_MAX

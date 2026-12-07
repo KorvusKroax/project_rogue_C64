@@ -51,21 +51,6 @@ static uint16_t checksum;
 static uint8_t previous_obscured_byte;
 static uint8_t key_position;
 
-// a kérdés, amíg `y`, `n` (a nagybetű is jó) vagy ESC nem jön; más leütésre „please answer Y or N”, és újra a kérdés; a válasz
-// kisbetűvel vagy KEY_ESCAPE; utána a sáv üres
-static uint8_t ask_yes_or_no(const char *question, const char *first_text)
-{
-    while (true) {
-        message_prompt_format(question, first_text);
-        uint8_t code = wait_for_key_and_clear_message();
-        if (code == 'Y' || code == 'N') {
-            code += 'a' - 'A';
-        }
-        if (code == 'y' || code == 'n' || code == KEY_ESCAPE) return code;
-        message(text_please_answer_y_or_n);
-    }
-}
-
 static void report_disk_error(void)
 {
     message_format(text_disk_error, get_disk_error_text(), NULL, 0);

@@ -313,6 +313,13 @@ int test_restore_dead_player(uint16_t i);
 // a hiányzó egységnél (9-es) nincs betöltés, „Disk error: device not present.”, a beállítások nem változnak; utána $01 = $35, és a
 // raszter-IRQ fut
 int test_restore_device_not_present(uint16_t i);
+// a beállításfájl a játék egységén: rossz billentyű után `y`-ra mentés, utána üres sáv, és a beolvasás visszahozza a mentett
+// beállításokat; `n`-re és ESC-re nincs mentés; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
+int test_options_file(uint16_t i);
+// a beolvasás: a hibátlan fájl beállításai bekerülnek; ismeretlen verziónál, rövidebb és hosszabb fájlnál, nullával le nem zárt
+// névnél, rossz inven-nél és device-nál és hiányzó fájlnál a beállítások nem változnak
+#define OPTIONS_FILE_INVALID_CASE_COUNT  8
+int test_options_file_invalid(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

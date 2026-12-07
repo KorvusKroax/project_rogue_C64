@@ -130,7 +130,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 | `title`, `death`, `victory` | képernyőmodul ([10.10](#1010-képernyőmodul)) |
 | a `file` opció neve (alapból `rogue.sav`) | mentett játék |
 | `rogue.scr` | ranglista (legfeljebb 10 bejegyzés) |
-| `rogue.cfg` | beállítások és a legutóbbi név |
+| `rogue.cfg` | beállítások és a velük mentett név |
 
 - **Fájlnevek:** ASCII-ból PETSCII-re alakítva: `a`–`z` → `$41–$5A`, `A`–`Z` → `$C1–$DA`, a többi nyomtatható karakter változatlan. A fájlnév nem tartalmazhat `:` `,` `*` `?` `=` `@` karaktert (ezekre a bekérés nem enged).
 - **Hibacsatorna:** minden művelet után a 15. csatornáról a `kód,szöveg,sáv,szektor` sor olvasható; 00–19 rendben, egyébként „disk error: <kód>,<szöveg>”, a szöveg úgy, ahogy a meghajtó küldi (az 1541 a vessző után szóközt tesz, pl. „disk error: 62, FILE NOT FOUND”). Ha az egység nincs bekapcsolva (READST: `DEVICE NOT PRESENT`), az üzenet „disk error: device not present”.
@@ -156,7 +156,7 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 **Ranglista-fájl:** az elején 1 bájt formátumverzió (minden olyan változtatásnál nő, amely után egy régi fájlból hibás lista lenne: a bejegyzés elrendezése vagy egy mező értékeinek jelentése), utána 1 bájt: a bejegyzések száma (0..10). Bejegyzésenként: pontszám (3 bájt), név (16 bájt, nullával lezárva), ok (1 bájt: killed / quit / winner / killed with amulet), szint (1 bájt), halálok (1 bájt: szörnybetű, vagy kód az arrow / bolt / dart / hypothermia / starvation okokra).
 - A fájl sérült, ha ismeretlen a verziója, 10-nél több bejegyzést jelez, rövidebb a jelzett bejegyzésszámnál, vagy egy bejegyzésben érvénytelen érték van (nullával le nem zárt név, ismeretlen ok vagy halálok). Ilyenkor „score file is damaged”, és a ranglista úgy viselkedik, mint lemezhibánál ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)): üres listából indul, és nem íródik vissza.
 
-**Beállításfájl:** a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) opciói rögzített sorrendben (logikai opciók bitekként, szövegek nullával lezárva), elején egy formátumverzió-bájttal; ismeretlen verziónál a fájl figyelmen kívül marad.
+**Beállításfájl:** a játék saját egységén (amelyről a játék betöltődött), nem a `device` egységen; csak a címképernyőről indított beállítások menüje után íródik, a régi fájl előbb törlődik ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)). Az elején egy formátumverzió-bájt (minden olyan változtatásnál nő, amely után egy régi fájlból hibás beállítások lennének; a szabály a kódban: `OPTIONS_FILE_FORMAT_VERSION`, `state.h`), utána a beállításblokk ([10.10](#1010-képernyőmodul)) a mezői sorrendjében: a logikai opciók bitjei egy bájtban, az `inven`, a név, a gyümölcs és a mentésfájl neve rögzített hosszú, nullával lezárt mezőkben, végül a `device`. A fájl figyelmen kívül marad, ha ismeretlen a verziója, rövidebb vagy hosszabb a vártnál, egy szöveg nincs nullával lezárva, vagy az `inven`, illetve a `device` érvénytelen; ilyenkor, és lemezhibánál is, csendben az alapértékek maradnak.
 
 **Sebesség:** a KERNAL soros átvitele kb. 400 bájt/s, így egy kb. 8,5 KB-os mentés kb. 21 másodperc. Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
 
@@ -345,7 +345,8 @@ Tömörítve a nyers méret kb. 65%-a.
 - A menü, a `flush` és a bekötésük a fő régióban 864 bájt lett volna, a ROM-ok alatt 143 bájt szöveg; a fő régióban 456 bájt volt szabad, így 408 hiányzott. Ezért a menü kódja (kb. 650 bájt) a KERNAL alá került; a fő régióban a mezőbevitel bővítése, a `flush` és a bekötés maradt.
 - Utána a játékban a fő régióban 248, a ROM-ok alatt 406 bájt szabad (mind a KERNAL alatt); a fejlesztői buildben, amelyben a menü nincs benne, 520 / 560, illetve 127 / 126. A szövegfájl a KERNAL alatti kóddal 11 081 helyett 11 878 bájt, a betöltése a mért kb. 418 bájt/s-mal kb. 1,9 másodperccel hosszabb.
 - A `fruit` opció (a beállításblokkban, a menü 9. soraként) után a játékban 224 / 385, a fejlesztői buildben 504 / 544, illetve 135 / 134 bájt szabad.
-- A hátralévő rész (a súgó, a jel magyarázata, a beállításfájl) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
+- A beállításfájl után (a beolvasás az indítókódban, az írás és a kérdése a fő régióban) a játékban a fő régióban 80, a KERNAL alatt 373 bájt szabad; az írás a kérdéssel 144 bájt. A program 179 bájttal hosszabb (39 994 bájt), a betöltése kb. 0,4 másodperccel.
+- A hátralévő rész (a súgó, a jel magyarázata) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.

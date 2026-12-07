@@ -25,7 +25,7 @@ A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának specifikáció
 bekapcsolás / betöltés után:
   hardver előkészítése (10.2): memória-konfiguráció, képernyő, karakterkészlet, megszakítás, billentyűzet
   a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
-  rogue.cfg beolvasása a lemezről, ha van (4.2.5); hiba esetén csendben az alapértékek
+  rogue.cfg beolvasása a játék saját egységéről, ha van (4.2.5); hiba esetén csendben az alapértékek
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő:
      Rogue: Exploring the Dungeons of Doom
@@ -34,7 +34,7 @@ bekapcsolás / betöltés után:
      R  restore saved game
      S  top ten scores
      O  options
-  N: "what is your name? " (alapérték: a legutóbbi név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
+  N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
      a mezőben a mostani név, a kurzor az első betűjén; az első leütés letörli, üres RETURN-re a név marad (5.4.4 get_str)
      ESC: a név nem változik, vissza a címképernyőre
      seed beállítása (0.2)
@@ -45,7 +45,7 @@ bekapcsolás / betöltés után:
      főciklus (4.1)
   R: mentett játék betöltése (4.2.5), utána főciklus
   S: ranglista (4.3), szóközre vissza a címképernyőre
-  O: beállítások (4.2.5), utána vissza a címképernyőre (a title még a memóriában van)
+  O: beállítások (4.2.5), utána "save options to disk? ", majd vissza a címképernyőre (a title még a memóriában van)
 játék vége után (4.3, 10.10):
   halál: a death betöltése, a sírkő; győzelem: a victory betöltése, a győzelmi képernyő, az eladási lista
   utána a title betöltése (a sírkő vagy az eladási lista közben látszik), a ranglista, majd a címképernyő

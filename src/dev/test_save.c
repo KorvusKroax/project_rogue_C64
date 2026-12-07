@@ -13,6 +13,7 @@
 #include "../message.h"
 #include "../monsters.h"
 #include "../move.h"
+#include "../options_file.h"
 #include "../player.h"
 #include "../rng.h"
 #include "../save.h"
@@ -477,4 +478,124 @@ int test_restore_device_not_present(uint16_t i)
     init_player();
     restore_test_program_screen();
     return is_refused && is_unchanged && is_platform_running;
+}
+
+
+// a beállításfájl (options_file.c)
+#define OPTIONS_TEST_FILE_NAME  "rogue.cfg"
+#define OPTIONS_TEST_FILE_SIZE  (1 + sizeof(options))
+
+static struct Options options_copy;
+static struct Options options_before_test;
+
+// próbaértékek, a név a megadott; a device a játék egysége, mert a beolvasás csak 8..11-et fogad el
+static void set_test_options(const char *name)
+{
+    options.flags = OPTION_FLUSH | OPTION_FOLLOW_PASSAGES;
+    options.inventory_style = INVENTORY_OVERWRITE;
+    strcpy(options.player_name, name);
+    strcpy(options.fruit_name, "mango");
+    strcpy(options.save_file_name, "cfgtest");
+    options.disk_device = get_game_device();
+}
+
+static bool are_options_copied(void)
+{
+    const uint8_t *actual = (const uint8_t *)&options;
+    const uint8_t *expected = (const uint8_t *)&options_copy;
+    for (uint8_t position = 0; position < sizeof(options); position++) {
+        if (actual[position] != expected[position]) return false;
+    }
+    return true;
+}
+
+static void ask_to_save_options_file_with_keys(const char *keys)
+{
+    set_test_keys(keys);
+    ask_to_save_options_file();
+    set_test_keys(NULL);
+}
+
+int test_options_file(uint16_t i)
+{
+    save_test_program_screen();
+    memcpy(&options_before_test, &options, sizeof(options));
+
+    // rossz billentyű után `y`: mentés; utána a sáv üres, és a beolvasás visszahozza a mentett beállításokat
+    set_test_options("first");
+    memcpy(&options_copy, &options, sizeof(options));
+    ask_to_save_options_file_with_keys("xy");
+    bool ok = is_message_bar_text("");
+    set_test_options("changed");
+    options.flags = 0;
+    load_options_file();
+    ok = are_options_copied() && ok;
+
+    // `n`-re és ESC-re nincs mentés
+    strcpy(options.player_name, "second");
+    ask_to_save_options_file_with_keys("n");
+    ask_to_save_options_file_with_keys("\x1b");
+    load_options_file();
+    ok = are_options_copied() && ok;
+    ok = is_platform_running_after_disk() && ok;
+
+    delete_file(OPTIONS_TEST_FILE_NAME, get_game_device());
+    memcpy(&options, &options_before_test, sizeof(options));
+    restore_test_program_screen();
+    return ok;
+}
+
+// a file_copy első size bájtja a beállításfájl helyére
+static void write_options_test_file(uint16_t size)
+{
+    delete_file(OPTIONS_TEST_FILE_NAME, get_game_device());
+    open_sequential_file_for_writing(OPTIONS_TEST_FILE_NAME, get_game_device());
+    write_file((const char *)file_copy, size);
+    close_sequential_file();
+}
+
+int test_options_file_invalid(uint16_t i)
+{
+    memcpy(&options_before_test, &options, sizeof(options));
+
+    // hibátlan fájl a próbaértékekkel, a 0. eset ezt olvassa be, a többi elrontja
+    set_test_options("valid");
+    file_copy[0] = OPTIONS_FILE_FORMAT_VERSION;
+    memcpy(file_copy + 1, &options, sizeof(options));
+    struct Options *file_options = (struct Options *)(file_copy + 1);
+    uint16_t size = OPTIONS_TEST_FILE_SIZE;
+    switch (i) {
+        case 1:
+            file_copy[0]++;
+            break;
+        case 2:
+            size--;
+            break;
+        case 3:
+            file_copy[size] = 0;
+            size++;
+            break;
+        case 4:
+            memset(file_options->player_name, 'a', PLAYER_NAME_SIZE);
+            break;
+        case 5:
+            file_options->inventory_style = INVENTORY_STYLE_COUNT;
+            break;
+        case 6:
+            file_options->disk_device = FIRST_DISK_DEVICE - 1;
+            break;
+    }
+    if (i == OPTIONS_FILE_INVALID_CASE_COUNT - 1) {
+        delete_file(OPTIONS_TEST_FILE_NAME, get_game_device());
+    } else {
+        write_options_test_file(size);
+    }
+
+    set_test_options("kept");
+    load_options_file();
+    bool ok = i == 0 ? strcmp(options.player_name, "valid") == 0 : strcmp(options.player_name, "kept") == 0;
+
+    delete_file(OPTIONS_TEST_FILE_NAME, get_game_device());
+    memcpy(&options, &options_before_test, sizeof(options));
+    return ok;
 }

@@ -8,6 +8,7 @@
 #include "platform/startup_code.h"
 #include "game.h"
 #include "message.h"
+#include "options_file.h"
 #include "options_menu.h"
 #include "player.h"
 #include "rng.h"
@@ -29,6 +30,10 @@ int main(void)
 
     #ifdef HAS_SAVE_AND_RESTORE
         options.disk_device = get_game_device();
+    #endif
+    #ifdef HAS_OPTIONS_MENU
+        // a szövegek betöltése után, amíg a játék lemeze biztosan bent van (10.7)
+        load_options_file();
     #endif
 
     #ifdef DEVMODE
@@ -62,6 +67,7 @@ int main(void)
             if (choice == TITLE_CHOICE_OPTIONS) {
                 // a title a memóriában marad, utána újra a címképernyő (10.10)
                 show_options_menu();
+                ask_to_save_options_file();
                 continue;
             }
             if (choice == TITLE_CHOICE_NEW_GAME) {

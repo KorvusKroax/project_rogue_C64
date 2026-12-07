@@ -153,6 +153,19 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
 }
 
 #ifdef HAS_SAVE_AND_RESTORE
+    uint8_t ask_yes_or_no(const char *question, const char *first_text)
+    {
+        while (true) {
+            message_prompt_format(question, first_text);
+            uint8_t code = wait_for_key_and_clear_message();
+            if (code == 'Y' || code == 'N') {
+                code += 'a' - 'A';
+            }
+            if (code == 'y' || code == 'n' || code == KEY_ESCAPE) return code;
+            message(text_please_answer_y_or_n);
+        }
+    }
+
     bool ask_file_name(char *buffer)
     {
         is_file_name_field = true;
