@@ -21,6 +21,7 @@
 #include "../pack.h"
 #include "../player.h"
 #include "../sale.h"
+#include "../score_file.h"
 #include "../scores.h"
 #include "../state.h"
 #include "../texts.h"
@@ -353,6 +354,53 @@ int test_quit(uint16_t i)
     show_quit_line();
     ok = ok && is_screen_row(0, "") && is_screen_row(SCREEN_HEIGHT - 3, "") && is_screen_row(SCREEN_HEIGHT - 2, QUIT_TEST_LINE) &&
         is_screen_row(SCREEN_HEIGHT - 1, "") && game.gold == QUIT_TEST_GOLD;
+
+    init_player();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a game_result a játékállapotból
+static bool is_game_result(uint8_t reason, uint32_t score, uint8_t level, uint8_t death_cause)
+{
+    record_game_result();
+    return game_result.reason == reason && game_result.score == score && game_result.level == level &&
+        game_result.death_cause == death_cause;
+}
+
+// a játék kezdőállapota a megadott mélységgel és arannyal, a legmélyebb szint ennél mélyebb
+static void prepare_game_result_test(uint32_t gold)
+{
+    reset_game_state(0);
+    init_player();
+    init_item_names();
+    clear_item_table();
+    game.dungeon_level = 7;
+    game.max_level = 26;
+    game.gold = gold;
+}
+
+int test_game_result(uint16_t i)
+{
+    save_test_program_screen();
+
+    // halál: a levonás utáni arany, az aktuális szint, a halálok; amulettel a „killed with Amulet” ok
+    prepare_game_result_test(1234);
+    kill_player('T');
+    bool ok = is_game_result(SCORE_REASON_KILLED, 1111, 7, 'T');
+    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
+    ok = ok && is_game_result(SCORE_REASON_KILLED_WITH_AMULET, 1111, 7, 'T');
+
+    // kilépés: az arany levonás nélkül, az aktuális szint, amulettel is
+    prepare_game_result_test(1234);
+    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
+    ok = ok && ask_to_quit_with_key("y") && is_game_result(SCORE_REASON_QUIT, 1234, 7, 0);
+
+    // győzelem: az arany, a legmélyebb szint
+    prepare_game_result_test(5000);
+    game.dungeon_level = 1;
+    win_game();
+    ok = ok && is_game_result(SCORE_REASON_WINNER, 5000, 26, 0);
 
     init_player();
     restore_test_program_screen();

@@ -256,6 +256,9 @@ int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett n
 // a „really quit?” után ESC-re, `n`-re és `Y`-ra nincs kilépés, `y`-ra van; utána üres képernyő, az utolsó előtti sorban a kilépés
 // sora az arannyal, levonás nélkül
 int test_quit(uint16_t i);
+// a ranglistához átadott adatok: halálnál a levonás utáni arany, az aktuális szint és a halálok, amulettel a „killed with Amulet” ok;
+// kilépésnél az arany levonás nélkül és az aktuális szint (amulettel is quit); győzelemnél az arany és a legmélyebb szint
+int test_game_result(uint16_t i);
 // az új játék előkészítése bármilyen előző tartalom után ugyanazt adja a térkép előtti részben, a térképrétegeket és ami utánuk van,
 // nem írja (ott fut a title); az 1. szint, a kezdő hp, a kezdőfelszerelés 5 tárgya, nincs szörny, padlótárgy, arany és halál
 int test_new_game_preparation(uint16_t i);
