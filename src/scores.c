@@ -5,20 +5,68 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "platform/platform.h"
+#include "platform/screen.h"
 #include "platform/screen_module.h"
+#include "combat.h"
+#include "message.h"
+#include "num.h"
+#include "player.h"
+#include "text_list.h"
+#include "texts.h"
 
 // a ranglista csak a címképernyőről és a játék vége után kell, ezért a játékban a title fájlban van; a tesztprogramokban a fő
 // régióban
 #ifdef DEVMODE
     #define SCORES_CODE  code
     #define SCORES_DATA  data
+    #define SCORES_BSS   bss
 #else
     #define SCORES_CODE  title_code
     #define SCORES_DATA  title_data
+    #define SCORES_BSS   title_bss
 #endif
 
 #pragma code(SCORES_CODE)
 #pragma data(SCORES_DATA)
+#pragma bss(SCORES_BSS)
+
+#define SCORES_TITLE_TEXT      "Top Ten Rogueists:"
+#define SCORES_HEADER_TEXT     "   Score Name"
+#define SCORES_HEADER_ROW_COUNT  2
+#define SCORES_PAGE_ROW_COUNT  (SCREEN_HEIGHT - 1)  // a képernyő utolsó sora a TEXT_PRESS_SPACE-é
+#define SCORE_RANK_WIDTH       2
+#define SCORE_WIDTH            5
+#define SCORE_NAME_GAP_TEXT    ": "
+#define SCORE_LEVEL_TEXT       " on level "
+#define SCORE_KILLER_TEXT      " by "
+#define SCORE_ARTICLE_TEXT        "a "
+#define SCORE_VOWEL_ARTICLE_TEXT  "an "         // magánhangzó előtt; a hosszabbik névelő
+#define SCORE_END_TEXT         "."
+#define SCORE_REASON_LENGTH_MAX  18             // a leghosszabb ok: „killed with Amulet”
+#define SCORE_DIGITS_MAX       8                // a 3 bájtos pontszám legfeljebb 8 jegyű
+#define SCORE_LEVEL_DIGITS_MAX 3
+#define KILLER_NAME_SIZE       MONSTER_NAME_TEXT_SIZE   // a leghosszabb szörnynév is elfér, a halálokok rövidebbek
+
+// a bejegyzés szövege: egy bejegyzés legfeljebb 3 sor (4.3)
+#define SCORE_ROW_SIZE  (SCORE_RANK_WIDTH + 1 + SCORE_DIGITS_MAX + 1 + PLAYER_NAME_LENGTH_MAX + sizeof(SCORE_NAME_GAP_TEXT) - 1 + \
+                         SCORE_REASON_LENGTH_MAX + sizeof(SCORE_LEVEL_TEXT) - 1 + SCORE_LEVEL_DIGITS_MAX + \
+                         sizeof(SCORE_KILLER_TEXT) - 1 + sizeof(SCORE_VOWEL_ARTICLE_TEXT) - 1 + KILLER_NAME_SIZE - 1 + \
+                         sizeof(SCORE_END_TEXT))
+
+#if SCORES_HEADER_ROW_COUNT + 3 > SCORES_PAGE_ROW_COUNT
+    #error "a fejléc és egy 3 soros bejegyzés nem fér el egy oldalon"
+#endif
+
+static const char *const score_reason_texts[SCORE_REASON_COUNT] = {
+    "killed",
+    "quit",
+    "A total winner",
+    "killed with Amulet",
+};
+
+static char score_row[SCORE_ROW_SIZE];
+static char killer_name[KILLER_NAME_SIZE];
 
 uint32_t get_score_entry_score(const struct ScoreEntry *entry)
 {
@@ -79,7 +127,111 @@ uint8_t insert_score_entry(const struct ScoreEntry *entry)
     return position;
 }
 
+// a source a destination végére; az új végre mutat
+static char *append_text(char *destination, const char *source)
+{
+    while (*source) {
+        *destination++ = *source++;
+    }
+    *destination = 0;
+    return destination;
+}
+
+static bool is_vowel(char character)
+{
+    return character == 'a' || character == 'e' || character == 'i' || character == 'o' || character == 'u';
+}
+
+// „ by <halálok>”: szörnynél és az arrow, bolt, dart okoknál névelővel, éhhalálnál és fagyásnál anélkül (4.3)
+static char *append_killer(char *end, uint8_t death_cause)
+{
+    bool has_article = true;
+    if (death_cause < DEATH_CAUSE_COUNT) {
+        copy_text_from_table(killer_name, text_death_causes, death_cause, KILLER_NAME_SIZE - 1);
+        has_article = death_cause != DEATH_CAUSE_STARVATION && death_cause != DEATH_CAUSE_HYPOTHERMIA;
+    } else {
+        copy_text_from_table(killer_name, text_monster_names, death_cause - 'A', KILLER_NAME_SIZE - 1);
+    }
+
+    end = append_text(end, SCORE_KILLER_TEXT);
+    if (has_article) {
+        end = append_text(end, is_vowel(killer_name[0]) ? SCORE_VOWEL_ARTICLE_TEXT : SCORE_ARTICLE_TEXT);
+    }
+    return append_text(end, killer_name);
+}
+
+// a bejegyzés szövege a score_row-ba (4.3): „%2d %5d %s: %s on level %d”, halálnál „ by <halálok>”, és „.”
+static void format_score_row(uint8_t index, const struct ScoreEntry *entry)
+{
+    char *end = score_row;
+    end += format_int(end, index + 1, SCORE_RANK_WIDTH);
+    *end++ = ' ';
+    end += format_int(end, get_score_entry_score(entry), SCORE_WIDTH);
+    *end++ = ' ';
+    end = append_text(end, entry->name);
+    end = append_text(end, SCORE_NAME_GAP_TEXT);
+    end = append_text(end, score_reason_texts[entry->reason]);
+    end = append_text(end, SCORE_LEVEL_TEXT);
+    end += format_int(end, entry->level, 0);
+    if (entry->reason == SCORE_REASON_KILLED || entry->reason == SCORE_REASON_KILLED_WITH_AMULET) {
+        end = append_killer(end, entry->death_cause);
+    }
+    append_text(end, SCORE_END_TEXT);
+}
+
+// a score_row tördelt sorai a y. sortól, ha is_drawn, különben csak a számuk; kiemelve a sorok szövege inverz, a behúzás nem;
+// a sorok számát adja
+static uint8_t draw_score_row(uint8_t y, bool is_drawn, bool is_highlighted)
+{
+    uint8_t inverse = is_highlighted ? 0x80 : 0;
+    const char *text = score_row;
+    uint8_t column = 0;
+    uint8_t row_count = 0;
+    while (true) {
+        uint8_t length = calculate_message_chars_fitting_row(text, SCREEN_WIDTH - column);
+        if (is_drawn) {
+            for (uint8_t position = 0; position < length; position++) {
+                put_screen_character(column + position, y + row_count, text[position] | inverse);
+            }
+        }
+        row_count++;
+        text += length;
+        // a törés szóköze nem kerül a következő sor elejére
+        if (*text == ' ') {
+            text++;
+        }
+        if (*text == 0) return row_count;
+        column = SCORE_CONTINUATION_INDENT;
+    }
+}
+
+void show_scores(uint8_t highlighted_index)
+{
+    screen_clear();
+    set_screen_cursor(0, 0);
+    put_text(SCORES_TITLE_TEXT);
+    set_screen_cursor(0, 1);
+    put_text(SCORES_HEADER_TEXT);
+
+    uint8_t y = SCORES_HEADER_ROW_COUNT;
+    const struct ScoreEntry *entry = scores.entries;
+    for (uint8_t index = 0; index < scores.count; index++) {
+        format_score_row(index, entry);
+        uint8_t row_count = draw_score_row(0, false, false);
+        if (y + row_count > SCORES_PAGE_ROW_COUNT) {
+            wait_for_space_on_bottom_row();
+            screen_clear();
+            y = 0;
+        }
+        draw_score_row(y, true, index == highlighted_index);
+        y += row_count;
+        entry++;
+    }
+    wait_for_space_on_bottom_row();
+}
+
 #pragma code(code)
 #pragma data(data)
+#pragma bss(bss)
 
 #endif

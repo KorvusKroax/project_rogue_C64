@@ -283,6 +283,10 @@ int test_help(uint16_t i);
 // névegyezés; az eredmény az új bejegyzés indexe
 #define SCORE_INSERTION_CASE_COUNT  17
 int test_score_insertion(uint16_t i);
+// a ranglista kiírása: a fejléc, a 3 soros bejegyzés kiemelve (az első sora a 0. oszloptól, a folytatósorai a behúzás után inverzek,
+// a sor többi része normál), a 2 soros, a pontosan 40 karakteres, a halálok névelővel, „an”-nal és névelő nélkül, a 24. sorban
+// TEXT_PRESS_SPACE; 10 db 3 soros bejegyzés két oldalon: a 8. nem törik ketté, a második oldal a 0. sortól, a kiemelés ott is
+int test_score_list(uint16_t i);
 // a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya
 int test_options_menu(uint16_t i);
 // a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat

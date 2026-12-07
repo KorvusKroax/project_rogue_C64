@@ -809,3 +809,97 @@ int test_score_insertion(uint16_t i)
     uint8_t index = insert_score_entry(&entry);
     return index == insertion->index && are_scores_expected();
 }
+
+// a ranglista kiírása (scores.c)
+#define SCORE_TEST_PAGE_BREAK_HIGHLIGHT  8      // a 2. oldal középső bejegyzése
+
+// a sor a text (az elején a folytatósor behúzásával), utána a sor végéig szóköz; kiemelve a szöveg a inverse_column. oszloptól
+// a végéig inverz, előtte és utána normál
+static bool is_score_screen_row(uint8_t row, const char *text, bool is_highlighted, uint8_t inverse_column)
+{
+    uint8_t length = strlen(text);
+    for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+        uint8_t expected = x < length ? text[x] : ' ';
+        if (is_highlighted && x >= inverse_column && x < length) {
+            expected |= INVERSE;
+        }
+        if (get_screen_character(x, row) != expected) return false;
+    }
+    return true;
+}
+
+static void set_test_score_entry(uint8_t index, uint32_t score, const char *name, uint8_t reason, uint8_t level, uint8_t death_cause)
+{
+    struct ScoreEntry *entry = &scores.entries[index];
+    memset(entry, 0, sizeof(*entry));
+    entry->score[0] = (uint8_t)score;
+    entry->score[1] = (uint8_t)(score >> 8);
+    entry->score[2] = (uint8_t)(score >> 16);
+    strcpy(entry->name, name);
+    entry->reason = reason;
+    entry->level = level;
+    entry->death_cause = death_cause;
+}
+
+// a 3 soros bejegyzés: a leghosszabb név és ok, a legnagyobb pontszám és szint, hosszú szörnynév
+static void set_long_test_score_entry(uint8_t index, const char *name)
+{
+    set_test_score_entry(index, 0xffffffUL, name, SCORE_REASON_KILLED_WITH_AMULET, DUNGEON_LEVEL_MAX, 'F');
+}
+
+// a ranglista a keys leütéseivel; igaz, ha mindet elhasználta
+static bool show_scores_with_keys(const char *keys, uint8_t highlighted_index)
+{
+    set_test_keys(keys);
+    show_scores(highlighted_index);
+    bool are_keys_used = read_key() == 0;
+    set_test_keys(NULL);
+    return are_keys_used;
+}
+
+int test_score_list(uint16_t i)
+{
+    save_test_program_screen();
+
+    // egy oldal: a kiemelt 3 soros bejegyzés, a két soros halálok névelővel, a rövid sor, a pontosan 40 karakteres sor, névelő
+    // nélküli és „an” névelős halálok, a bolt
+    scores.count = 7;
+    set_long_test_score_entry(0, "abcdefghijklmno");
+    set_test_score_entry(1, 1210, "alice", SCORE_REASON_KILLED, 14, 'T');
+    set_test_score_entry(2, 302, "bob", SCORE_REASON_QUIT, 3, 0);
+    set_test_score_entry(3, 100, "cy", SCORE_REASON_WINNER, 26, 0);
+    set_test_score_entry(4, 50, "dave", SCORE_REASON_KILLED, 5, DEATH_CAUSE_STARVATION);
+    set_test_score_entry(5, 20, "eve", SCORE_REASON_KILLED, 2, 'O');
+    set_test_score_entry(6, 10, "f", SCORE_REASON_KILLED, 1, DEATH_CAUSE_BOLT);
+    bool ok = show_scores_with_keys(" ", 0);
+    ok = ok && is_screen_row(0, "Top Ten Rogueists:") && is_screen_row(1, "   Score Name");
+    ok = ok && is_score_screen_row(2, " 1 16777215 abcdefghijklmno: killed with", true, 0);
+    ok = ok && is_score_screen_row(3, "         Amulet on level 254 by a venus", true, SCORE_CONTINUATION_INDENT);
+    ok = ok && is_score_screen_row(4, "         flytrap.", true, SCORE_CONTINUATION_INDENT);
+    ok = ok && is_screen_row(5, " 2  1210 alice: killed on level 14 by a") && is_screen_row(6, "         troll.");
+    ok = ok && is_screen_row(7, " 3   302 bob: quit on level 3.");
+    ok = ok && is_screen_row(8, " 4   100 cy: A total winner on level 26.");
+    ok = ok && is_screen_row(9, " 5    50 dave: killed on level 5 by") && is_screen_row(10, "         starvation.");
+    ok = ok && is_screen_row(11, " 6    20 eve: killed on level 2 by an") && is_screen_row(12, "         orc.");
+    ok = ok && is_screen_row(13, " 7    10 f: killed on level 1 by a bolt.");
+    ok = ok && is_screen_row(14, "") && is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+
+    // két oldal: 10 db 3 soros bejegyzés; az első oldalon a fejléc után 7 fér el, a 8. nem törik ketté, a második oldal a 0. sortól
+    static char name[] = "abcdefghijklmn0";
+    scores.count = SCORE_ENTRY_COUNT_MAX;
+    for (uint8_t index = 0; index < SCORE_ENTRY_COUNT_MAX; index++) {
+        name[PLAYER_NAME_LENGTH_MAX - 1] = '0' + index;
+        set_long_test_score_entry(index, name);
+    }
+    ok = show_scores_with_keys("  ", SCORE_TEST_PAGE_BREAK_HIGHLIGHT) && ok;
+    ok = ok && is_score_screen_row(0, " 8 16777215 abcdefghijklmn7: killed with", false, 0);
+    ok = ok && is_score_screen_row(2, "         flytrap.", false, 0);
+    ok = ok && is_score_screen_row(3, " 9 16777215 abcdefghijklmn8: killed with", true, 0);
+    ok = ok && is_score_screen_row(4, "         Amulet on level 254 by a venus", true, SCORE_CONTINUATION_INDENT);
+    ok = ok && is_score_screen_row(6, "10 16777215 abcdefghijklmn9: killed with", false, 0);
+    ok = ok && is_screen_row(8, "         flytrap.") && is_screen_row(9, "") && is_screen_row(SCREEN_HEIGHT - 2, "");
+    ok = ok && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+
+    restore_test_program_screen();
+    return ok;
+}

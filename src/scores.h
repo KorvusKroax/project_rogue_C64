@@ -19,6 +19,14 @@ uint32_t get_score_entry_score(const struct ScoreEntry *entry);
 // az új bejegyzés indexét adja, vagy NO_SCORE_ENTRY-t
 uint8_t insert_score_entry(const struct ScoreEntry *entry);
 
+// a ranglista kiírása (4.3) üres képernyőre, a 0. sortól: a fejléc két sora, utána bejegyzésenként „%2d %5d %s: %s on level %d”,
+// halálnál „ by <halálok>”, és „.”; ami nem fér el 40 oszlopban, szóhatáron törik, a folytatósor SCORE_CONTINUATION_INDENT
+// szóközzel beljebb; ha egy bejegyzés nem fér el a 0..23. sorban, a 24. sorban TEXT_PRESS_SPACE, szóközre új oldal a 0. sortól
+// (egy bejegyzés nem törik két oldalra); a highlighted_index. bejegyzés (NO_SCORE_ENTRY: egyik sem) inverzen, a sora szövegének
+// végéig, a behúzás nélkül; a végén is a 24. sorban TEXT_PRESS_SPACE, és szóközre tér vissza
+#define SCORE_CONTINUATION_INDENT  9
+void show_scores(uint8_t highlighted_index);
+
 #endif
 
 #endif
