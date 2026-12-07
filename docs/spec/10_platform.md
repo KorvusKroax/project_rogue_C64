@@ -248,7 +248,7 @@ A játékban ez kb. 8,8–9,8 KB a kb. 10–17 KB-os (az M7 arányával 12,3 KB-
 | a hátralévő parancsok | kb. 800 | 0,4–0,6 | fő régió |
 | játék vége, lemezréteg, mentés, betöltés | 1 849 | 1,0–1,5 | fő régió |
 | C64-es többlet: lemezírás, a modul hívása | – | kb. 0,8 | fő régió |
-| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 | fő régió |
+| súgó, jel magyarázata, beállítások | 3 260 | 1,8–2,6 | fő régió (beállítások), KERNAL alatt (súgó, jel magyarázata) |
 | táblák, a játékállapot bővülése | – | 0,5–1 | fő régió |
 | a hiányzó szövegek (nyersen kb. 2,8 KB) | – | 2,1–2,3 | ROM-ok alatt (lent) |
 | **összesen** | | **kb. 8,5–11,5** | |
@@ -291,11 +291,12 @@ Csak akkor jön szóba, ha a fentiek nem elegendők:
 | egység | hely |
 |---|---|
 | körönként futó játékmenet (felderítés, mozgás, szörnyek, harc, időzítők, a csapdák hatása, éhség, regeneráció, vándorlók), tárgyak, megjelenítés, bevitel, platform | fő régió |
-| lemezréteg, mentés, betöltés, beállításfájl, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
-| súgó, jel magyarázata, beállítások | fő régió, mert a KERNAL alatt a szintgenerálás és a szövegek kitöltik a helyet |
+| lemezréteg, mentés, betöltés, a beállításfájl írása, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
+| beállítások | fő régió, mert a menü elhagyásakor a beállításfájl íródhat |
+| súgó, jel magyarázata | KERNAL alatt, mert lemezt nem használnak, és a szövegek után ott még van hely (2026-12-07: a ROM-ok alatt 1 203 bájt szabad, mind a KERNAL alatt, a fő régióban 456) |
 | szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
 | szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
-| indítókód | a programfájlban, a játékállapot-blokk címén ([10.2](#102-memória)) |
+| indítókód, a beállításfájl beolvasásával (csak induláskor olvasódik, [10.7](#107-lemezkezelés)) | a programfájlban, a játékállapot-blokk címén ([10.2](#102-memória)) |
 | címképernyő, sírkő, győzelmi képernyő, ranglista, és ha kell, az új játék előkészítése | képernyőmodul, a játékállapot-blokk helyén ([10.10](#1010-képernyőmodul)) |
 
 A szövegek a végére tömörítve kb. 8,1 KB-ot foglalnak. A `$D000–$DFFF` 4 KB-ja után a maradék a KERNAL alatt a szintgenerálással (a csapdák elhelyezésével kb. 4,8 KB) együtt kb. 8,9 KB lenne a 8 186 bájtos helyen, így kb. 0,7 KB szöveg a fő régióba kerül. A teljes `-Os` után a szintgenerálás kb. 0,7 KB-tal kisebb, és a szövegek éppen elférnek.
