@@ -465,6 +465,15 @@ int test_eat_taste(uint16_t i)
     ok = ok && are_food_tastes("Bummer, this food tastes awful.", "Oh, wow, that tasted good.");
     game.timers[TIMER_HALLUCINATION] = 0;
 
+    // a gyümölcs neve a fruit opcióé
+    char fruit_name[FRUIT_NAME_SIZE];
+    strcpy(fruit_name, options.fruit_name);
+    strcpy(options.fruit_name, "kiwi");
+    message_clear();
+    eat_food(add_food_to_pack(FOOD_FRUIT));
+    ok = ok && is_message_bar_text("My, that was a yummy kiwi.");
+    strcpy(options.fruit_name, fruit_name);
+
     // a rossz íz XP-je szintet léptethet, az üzenete az íz után
     uint8_t tries = 0;
     do {

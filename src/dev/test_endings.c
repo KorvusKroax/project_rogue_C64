@@ -566,6 +566,7 @@ static const char *const default_options_rows[OPTIONS_MENU_ROW_COUNT] = {
     "Tombstone at death: True",
     "Inventory style: Clear",
     "Name: rogue",
+    "Fruit: slime-mold",
     "Save file: rogue.sav",
     "Disk device: 8",
 };
@@ -577,6 +578,7 @@ static const char *const changed_options_rows[OPTIONS_MENU_ROW_COUNT] = {
     "Tombstone at death: False",
     "Inventory style: Slow",
     "Name: Bo",
+    "Fruit: kiwi",
     "Save file: ab",
     "Disk device: 8",
 };
@@ -585,10 +587,10 @@ static const char *const changed_options_rows[OPTIONS_MENU_ROW_COUNT] = {
 // - flush: `-` az első soron marad, `t`: True
 // - jump: más betű nem állít, `T`: True; a passgo sorában `-`: vissza, `f`: False
 // - passgo: RETURN: marad; tombstone: `f`: False; inven: `O`: Overwrite
-// - name: `-` első leütésként: vissza, az inven-nél `s`: Slow; utána a beírt név
+// - name: `-` első leütésként: vissza, az inven-nél `s`: Slow; utána a beírt név; fruit: a beírt név
 // - file: a `:` nem írható be
 // - device: a 12 nem egység, a régi marad
-#define OPTIONS_MENU_TEST_KEYS  "-txT-f\rfO-sBo\ra:b\r12\r "
+#define OPTIONS_MENU_TEST_KEYS  "-txT-f\rfO-sBo\rkiwi\ra:b\r12\r "
 
 int test_options_menu(uint16_t i)
 {
@@ -598,6 +600,7 @@ int test_options_menu(uint16_t i)
     options.flags = OPTION_TOMBSTONE;
     options.inventory_style = INVENTORY_CLEAR;
     strcpy(options.player_name, "rogue");
+    strcpy(options.fruit_name, "slime-mold");
     strcpy(options.save_file_name, "rogue.sav");
     options.disk_device = 8;
 
@@ -605,7 +608,7 @@ int test_options_menu(uint16_t i)
     bool ok = is_options_menu_shown("\x1b ", default_options_rows) && options.flags == OPTION_TOMBSTONE;
 
     ok = ok && is_options_menu_shown(OPTIONS_MENU_TEST_KEYS, changed_options_rows) && options.flags == OPTION_FLUSH &&
-        options.inventory_style == INVENTORY_SLOW && strcmp(options.player_name, "Bo") == 0 &&
+        options.inventory_style == INVENTORY_SLOW && strcmp(options.player_name, "Bo") == 0 && strcmp(options.fruit_name, "kiwi") == 0 &&
         strcmp(options.save_file_name, "ab") == 0 && options.disk_device == 8;
 
     // a mezőben ESC-re a név marad, és a menü véget ér; a device 10 lesz
@@ -613,7 +616,7 @@ int test_options_menu(uint16_t i)
     show_options_menu();
     set_test_keys(NULL);
     ok = ok && strcmp(options.player_name, "Bo") == 0;
-    set_test_keys("\r\r\r\r\r\r\r10\r ");
+    set_test_keys("\r\r\r\r\r\r\r\r10\r ");
     show_options_menu();
     set_test_keys(NULL);
     ok = ok && options.disk_device == 10 && is_screen_row(OPTIONS_MENU_ROW_COUNT - 1, "Disk device: 10");

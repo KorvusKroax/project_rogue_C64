@@ -256,6 +256,7 @@ const char *const text_option_names[OPTIONS_MENU_ROW_COUNT] = {
     "Tombstone at death",
     "Inventory style",
     "Name",
+    "Fruit",
     "Save file",
     "Disk device",
 };
@@ -443,7 +444,6 @@ const char text_charges[] = " charges";
 const char text_protection[] = "protection ";
 const char text_some_food[] = "some food";
 const char text_rations_of_food[] = " rations of food";
-const char text_fruit_name[] = "slime-mold";
 const char text_gold_pieces[] = " Gold pieces";
 const char text_amulet_name[] = "the Amulet of Yendor";
 const char text_weapon_in_hand[] = " (weapon in hand)";

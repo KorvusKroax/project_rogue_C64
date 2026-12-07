@@ -8,7 +8,7 @@ struct GameState game;
 
 // a név alapértéke a „rogue”, a címképernyő névbekérése írja át
 struct Options options = {
-    OPTION_TOMBSTONE, INVENTORY_CLEAR, "rogue",
+    OPTION_TOMBSTONE, INVENTORY_CLEAR, "rogue", "slime-mold",
     #ifdef HAS_SAVE_AND_RESTORE
         "rogue.sav"
     #endif

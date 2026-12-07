@@ -3,7 +3,7 @@
 
 #include "state.h"
 
-#define OPTIONS_MENU_ROW_COUNT  8               // a menü sorai, soronként egy opció (4.2.5)
+#define OPTIONS_MENU_ROW_COUNT  9               // a menü sorai, soronként egy opció (4.2.5)
 
 #ifdef HAS_OPTIONS_MENU
     // a beállítások menüje (4.2.5) a teljes képernyőn, a 0. sortól soronként „<név>: <érték>”; a sorokon a 0.-tól lépked: a logikai

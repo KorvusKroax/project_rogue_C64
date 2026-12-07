@@ -20,8 +20,9 @@
 // a menü sorai: a logikai opcióé az OPTION_ bitje, a többié egy saját kód
 #define ROW_INVENTORY  0x10                     // inven: választás betűvel
 #define ROW_NAME       0x11                     // a szöveges opciók és a device: mező
-#define ROW_FILE       0x12
-#define ROW_DEVICE     0x13
+#define ROW_FRUIT      0x12
+#define ROW_FILE       0x13
+#define ROW_DEVICE     0x14
 
 #if (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END | OPTION_TOMBSTONE | OPTION_FLUSH) >= ROW_INVENTORY
     #error "egy logikai opció bitje ütközik a menü saját sorkódjaival"
@@ -35,6 +36,7 @@ static const uint8_t option_rows[] = {
     OPTION_TOMBSTONE,
     ROW_INVENTORY,
     ROW_NAME,
+    ROW_FRUIT,
     ROW_FILE,
     ROW_DEVICE,
 };
@@ -85,10 +87,20 @@ static void copy_choice_value(uint8_t row)
     }
 }
 
-// a szöveges sor (name, file) opciója
+// a szöveges sor (name, fruit, file) opciója
 static char *get_option_text(uint8_t row)
 {
-    return row == ROW_NAME ? options.player_name : options.save_file_name;
+    if (row == ROW_NAME) return options.player_name;
+    if (row == ROW_FRUIT) return options.fruit_name;
+    return options.save_file_name;
+}
+
+// a szöveges sor (name, fruit, file) mezőjének hossza
+static uint8_t get_option_text_length_max(uint8_t row)
+{
+    if (row == ROW_NAME) return PLAYER_NAME_LENGTH_MAX;
+    if (row == ROW_FRUIT) return FRUIT_NAME_LENGTH_MAX;
+    return MAX_FILE_NAME_LENGTH;
 }
 
 // az index. sor a 0. oszloptól: „<név>: <érték>”, a sor többi része üres; beállítja a value_column-t és a value_end_column-t
@@ -162,7 +174,7 @@ static uint8_t parse_device(const char *text)
     return device;
 }
 
-// a mezős sor (name, file, device) bekérése a kirajzolt sorban (draw_option_row), az érték helyén; FIELD_
+// a mezős sor (name, fruit, file, device) bekérése a kirajzolt sorban (draw_option_row), az érték helyén; FIELD_
 static uint8_t edit_field_row(uint8_t index)
 {
     uint8_t row = option_rows[index];
@@ -181,8 +193,7 @@ static uint8_t edit_field_row(uint8_t index)
     }
 
     char *text = get_option_text(row);
-    uint8_t length_max = row == ROW_NAME ? PLAYER_NAME_LENGTH_MAX : MAX_FILE_NAME_LENGTH;
-    uint8_t result = input_option_text(row_text, length_max, text, row == ROW_FILE);
+    uint8_t result = input_option_text(row_text, get_option_text_length_max(row), text, row == ROW_FILE);
     if (result == FIELD_ACCEPTED) {
         strcpy(text, row_text);
     }

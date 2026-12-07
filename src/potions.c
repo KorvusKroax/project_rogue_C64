@@ -177,7 +177,7 @@ static void apply_potion_effect(uint8_t which)
             if (!could_see_invisible) {
                 show_invisible_monsters();
             }
-            message_format(text_tastes_like_juice, text_fruit_name, NULL, 0);
+            message_format(text_tastes_like_juice, options.fruit_name, NULL, 0);
             end_timer_early(TIMER_BLINDNESS);
             break;
         }

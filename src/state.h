@@ -210,7 +210,7 @@ struct Exit {
 // - egy mező értékeinek jelentése (pl. a flagbitek, a típus- és altípuskódok, az időzítők és a táblák sorrendje), akkor is, ha a
 //   méret nem változik;
 // - a mentésfájl saját formátuma (a fejléc, az elrejtés, az összeg, save.c)
-#define SAVE_FORMAT_VERSION  1
+#define SAVE_FORMAT_VERSION  2
 
 struct GameState {
     uint32_t seed;
@@ -290,6 +290,9 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 #define PLAYER_NAME_LENGTH_MAX  15             // a játékos neve legfeljebb ennyi karakter (a sírkőre és a ranglistára)
 #define PLAYER_NAME_SIZE        (PLAYER_NAME_LENGTH_MAX + 1)
 
+#define FRUIT_NAME_LENGTH_MAX   15             // a gyümölcs neve legfeljebb ennyi karakter (fruit)
+#define FRUIT_NAME_SIZE         (FRUIT_NAME_LENGTH_MAX + 1)
+
 #define SAVE_FILE_NAME_SIZE     (MAX_FILE_NAME_LENGTH + 1)
 
 // a mentés és a betöltés a fejlesztői buildben nincs benne (10.9), a játékban és a tesztprogramokban igen
@@ -312,6 +315,7 @@ struct Options {
     uint8_t flags;                              // OPTION_ bitek
     uint8_t inventory_style;                    // INVENTORY_
     char    player_name[PLAYER_NAME_SIZE];      // nullával lezárva
+    char    fruit_name[FRUIT_NAME_SIZE];        // a gyümölcs neve (fruit), nullával lezárva; csak 128 alatti kódok (copy_text)
     #ifdef HAS_SAVE_AND_RESTORE
         char    save_file_name[SAVE_FILE_NAME_SIZE];    // a mentésfájl neve (file), nullával lezárva
         uint8_t disk_device;                    // a SEQ fájlok lemezegysége (device)

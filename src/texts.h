@@ -95,7 +95,7 @@ extern const char text_item_purpose_read[];
 extern const char text_unreadable[];
 extern const char text_item_purpose_eat[];
 extern const char text_inedible[];
-extern const char text_yummy_fruit[];               // \1: a gyümölcs neve (text_fruit_name)
+extern const char text_yummy_fruit[];               // \1: a gyümölcs neve (options.fruit_name)
 extern const char text_food_tastes_awful[];         // \1: text_yuk, hallucinálva text_bummer
 extern const char text_food_tasted_good[];          // \1: text_yum, hallucinálva text_oh_wow
 extern const char text_yuk[];
@@ -301,7 +301,6 @@ extern const char text_charges[];                   // "[5 charges]"
 extern const char text_protection[];                // "[protection 4]"
 extern const char text_some_food[];
 extern const char text_rations_of_food[];           // "3 rations of food"
-extern const char text_fruit_name[];                // a gyümölcs neve; amíg nincs beállítása, rögzített
 extern const char text_gold_pieces[];               // "25 Gold pieces"
 extern const char text_amulet_name[];
 extern const char text_weapon_in_hand[];            // a használatban lévő tárgy utótagja: a kézben tartott tárgyé

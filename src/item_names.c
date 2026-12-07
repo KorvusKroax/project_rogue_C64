@@ -445,7 +445,7 @@ static void add_food_name(const struct Item *item)
 {
     if (item->which == FOOD_FRUIT) {
         add_count_or_article(item->count);
-        add_counted_word(text_fruit_name, item->count);
+        add_counted_word(options.fruit_name, item->count);
     } else if (item->count == 1) {
         add_text(text_some_food);
     } else {

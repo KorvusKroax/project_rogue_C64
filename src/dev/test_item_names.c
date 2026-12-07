@@ -261,7 +261,17 @@ static bool are_food_names_valid(void)
     set_example(ITEM_TYPE_FOOD, FOOD_FRUIT, 1, 0);
     if (!is_example_named("a slime-mold")) return false;
     example.count = 2;
-    return is_example_named("2 slime-molds");
+    if (!is_example_named("2 slime-molds")) return false;
+
+    // a fruit opció neve, magánhangzó előtt "an"
+    char fruit_name[FRUIT_NAME_SIZE];
+    strcpy(fruit_name, options.fruit_name);
+    strcpy(options.fruit_name, "apple");
+    bool ok = is_example_named("2 apples");
+    example.count = 1;
+    ok = ok && is_example_named("an apple");
+    strcpy(options.fruit_name, fruit_name);
+    return ok;
 }
 
 static void set_weapon_bonuses(int8_t hit_bonus, int8_t damage_bonus)

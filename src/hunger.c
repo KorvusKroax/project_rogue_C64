@@ -133,7 +133,7 @@ void eat_food(uint8_t index)
 
     // a gyümölcs dicsérete, vagy az ételadag íze, a szavával
     const char *text = text_yummy_fruit;
-    const char *word = text_fruit_name;
+    const char *word = options.fruit_name;
     bool is_awful = false;
     if (which != FOOD_FRUIT) {
         is_awful = rnd(100) > AWFUL_TASTE_LIMIT;

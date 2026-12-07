@@ -344,7 +344,8 @@ Tömörítve a nyers méret kb. 65%-a.
 **A beállítások menüjének mérése** (2026-12-07, [M10-06](https://github.com/KorvusKroax/project_rogue_C64/issues/62)):
 - A menü, a `flush` és a bekötésük a fő régióban 864 bájt lett volna, a ROM-ok alatt 143 bájt szöveg; a fő régióban 456 bájt volt szabad, így 408 hiányzott. Ezért a menü kódja (kb. 650 bájt) a KERNAL alá került; a fő régióban a mezőbevitel bővítése, a `flush` és a bekötés maradt.
 - Utána a játékban a fő régióban 248, a ROM-ok alatt 406 bájt szabad (mind a KERNAL alatt); a fejlesztői buildben, amelyben a menü nincs benne, 520 / 560, illetve 127 / 126. A szövegfájl a KERNAL alatti kóddal 11 081 helyett 11 878 bájt, a betöltése a mért kb. 418 bájt/s-mal kb. 1,9 másodperccel hosszabb.
-- A hátralévő rész (a súgó, a jel magyarázata, a beállításfájl, a gyümölcs) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
+- A `fruit` opció (a beállításblokkban, a menü 9. soraként) után a játékban 224 / 385, a fejlesztői buildben 504 / 544, illetve 135 / 134 bájt szabad.
+- A hátralévő rész (a súgó, a jel magyarázata, a beállításfájl) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
