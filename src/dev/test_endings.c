@@ -11,6 +11,7 @@
 #include "../platform/screen_module.h"
 #include "../death_screen.h"
 #include "../game.h"
+#include "../help.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../level.h"
@@ -147,6 +148,7 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
 #define TITLE_SCREEN_OPTIONS_TEXT   "         O  options"
+#define TITLE_SCREEN_HELP_TEXT      "         ?  help"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
 
@@ -495,7 +497,8 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 3, "");
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "");
 
     // más leütés nem választ, a nagybetű is jó; a választás után a képernyő üres
     set_test_keys("xR");
@@ -505,6 +508,9 @@ int test_title_menu(uint16_t i)
     ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
     set_test_keys("O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && is_screen_row(TITLE_SCREEN_MENU_ROW, "");
+    // a `?` a súgó (egy billentyű, utána szóköz), és utána újra a címképernyő
+    set_test_keys("?h O");
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     set_test_keys(NULL);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
@@ -622,6 +628,59 @@ int test_options_menu(uint16_t i)
     ok = ok && options.disk_device == 10 && is_screen_row(OPTIONS_MENU_ROW_COUNT - 1, "Disk device: 10");
 
     memcpy(&options, &saved_options, sizeof(options));
+    restore_test_program_screen();
+    return ok;
+}
+
+// a súgó az üres sávval (mint a címképernyőn) és a keys leütéseivel
+static void show_help_with_keys(const char *keys)
+{
+    message_clear();
+    set_test_keys(keys);
+    show_help();
+}
+
+// a súgó a keys leütéseivel (a billentyű, utána szóköz), utána az üzenetsávban a text, a 24. sorban TEXT_PRESS_SPACE
+static bool is_key_help_shown(const char *keys, const char *text)
+{
+    show_help_with_keys(keys);
+    bool is_space_waited = read_key() == 0;
+    set_test_keys(NULL);
+    return is_space_waited && is_message_bar_text(text) && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+}
+
+int test_help(uint16_t i)
+{
+    save_test_program_screen();
+    screen_clear();
+
+    bool ok = is_key_help_shown("h ", "h       left");
+    ok = is_key_help_shown("f ", "f<dir>  fight till death or near death") && ok;
+    ok = is_key_help_shown("\x10 ", "^P      repeat last message") && ok;
+    ok = is_key_help_shown("\x1b ", "STOP    cancel command") && ok;
+    ok = is_key_help_shown("H ", "H       run left") && ok;
+    ok = is_key_help_shown("\x0e ", "^N      run down & right until adjacent") && ok;
+    ok = is_key_help_shown("x ", "Unknown character 'x'.") && ok;
+    ok = is_key_help_shown("X ", "Unknown character 'X'.") && ok;
+    ok = is_key_help_shown("\x01 ", "Unknown character '^A'.") && ok;
+
+    // a teljes súgó: ESC-re az első oldal után vége
+    show_help_with_keys("*\x1b");
+    bool is_escaped = read_key() == 0;
+    set_test_keys(NULL);
+    ok = ok && is_escaped && is_screen_row(0, "?       prints help") && is_screen_row(10, "        <SHIFT><dir>: run that way") &&
+        is_screen_row(12, "f<dir>  fight till death or near death") && is_screen_row(22, "i       inventory") &&
+        is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+
+    // szóközre a második oldal, az utolsó szóközre vége
+    show_help_with_keys("*  ");
+    bool is_ended = read_key() == 0;
+    set_test_keys(NULL);
+    ok = ok && is_ended && is_screen_row(0, "q       quaff potion") && is_screen_row(15, "o       examine/set options") &&
+        is_screen_row(16, "^P      repeat last message") && is_screen_row(17, "STOP    cancel command") &&
+        is_screen_row(20, "F<dir>  fight till either of you dies") && is_screen_row(21, "") &&
+        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+
     restore_test_program_screen();
     return ok;
 }

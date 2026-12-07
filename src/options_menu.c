@@ -10,12 +10,23 @@
 #include "platform/disk.h"
 #include "platform/key.h"
 #include "platform/code_under_kernal.h"
-#include "platform/platform.h"
 #include "platform/screen.h"
+#include "platform/screen_module.h"
 #include "input.h"
 #include "num.h"
 #include "text_list.h"
-#include "texts.h"
+
+// a játékban a menü csak a címképernyőről indul, ezért a title fájlban van (a kódja, a táblái és a szövegei is); a tesztprogramokban
+// nincs képernyőmodul, ott a kód és a szövegek a KERNAL ROM alatt, a táblák a fő régióban; lemezműveletet nem hív
+#ifdef DEVMODE
+    #define OPTIONS_MENU_CODE  code_under_kernal
+    #define OPTIONS_MENU_DATA  data
+    #define OPTIONS_MENU_BSS   bss
+#else
+    #define OPTIONS_MENU_CODE  title_code
+    #define OPTIONS_MENU_DATA  title_data
+    #define OPTIONS_MENU_BSS   title_bss
+#endif
 
 // a menü sorai: a logikai opcióé az OPTION_ bitje, a többié egy saját kód
 #define ROW_INVENTORY  0x10                     // inven: választás betűvel
@@ -24,11 +35,38 @@
 #define ROW_FILE       0x13
 #define ROW_DEVICE     0x14
 
+#pragma code(OPTIONS_MENU_CODE)
+#pragma data(OPTIONS_MENU_DATA)
+#pragma bss(OPTIONS_MENU_BSS)
+
 #if (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END | OPTION_TOMBSTONE | OPTION_FLUSH) >= ROW_INVENTORY
     #error "egy logikai opció bitje ütközik a menü saját sorkódjaival"
 #endif
 
-// a text_option_names sorrendjében
+// a menü sorainak neve, az option_rows sorrendjében
+static const char *const option_names[] = {
+    "Flush typeahead",
+    "Jump to end of run",
+    "Follow corridors",
+    "Tombstone at death",
+    "Inventory style",
+    "Name",
+    "Fruit",
+    "Save file",
+    "Disk device",
+};
+
+// a logikai opció értéke: hamis, igaz
+static const char *const flag_value_names[2] = { "False", "True" };
+
+// az inven opció értékei, az INVENTORY_ sorrendjében
+static const char *const inventory_style_names[INVENTORY_STYLE_COUNT] = { "Clear", "Overwrite", "Slow" };
+
+// a választós sorok bekérésekor a sor végén
+#define TRUE_OR_FALSE_TEXT            "(T or F)"
+#define OVERWRITE_SLOW_OR_CLEAR_TEXT  "(O, S, or C)"
+
+// az option_names sorrendjében
 static const uint8_t option_rows[] = {
     OPTION_FLUSH,
     OPTION_JUMP_TO_RUN_END,
@@ -42,6 +80,7 @@ static const uint8_t option_rows[] = {
 };
 
 static_assert(sizeof(option_rows) == OPTIONS_MENU_ROW_COUNT, "a menü sorai nem egyeznek az OPTIONS_MENU_ROW_COUNT-tal");
+static_assert(sizeof(option_names) / sizeof(option_names[0]) == OPTIONS_MENU_ROW_COUNT, "a menü sorainak neve nem egyezik az OPTIONS_MENU_ROW_COUNT-tal");
 
 #if OPTIONS_MENU_ROW_COUNT > SCREEN_HEIGHT - 1
     #error "a beállítások menüje nem fér el a képernyőn a TEXT_PRESS_SPACE sora fölött"
@@ -60,31 +99,19 @@ static_assert(sizeof(INVENTORY_STYLE_KEYS) - 1 == INVENTORY_STYLE_COUNT, "az inv
 #endif
 
 #pragma bss(buffers)
-static char row_text[SCREEN_WIDTH + 1];         // a texts szakasz szövege kimásolva, és a mező bekérése
+static char row_text[SCREEN_WIDTH + 1];         // a mező bekérése
 static char device_text[FORMAT_BUFFER_SIZE];    // a device mezőjében látszó érték
-#pragma bss(bss)
-
-// a menü kódja a KERNAL ROM alatt van, mert a fő régióban nem fér el (10.8); lemezműveletet nem hív
-#pragma code(code_under_kernal)
+#pragma bss(OPTIONS_MENU_BSS)
 
 // a legutóbb kirajzolt sor értékének első oszlopa, és az utána következő oszlop
 static uint8_t value_column;
 static uint8_t value_end_column;
 
-static void put_copied_text(const char *text)
+// a választós sor (logikai, inven) értékének szövege
+static const char *get_choice_value(uint8_t row)
 {
-    copy_text(row_text, text, SCREEN_WIDTH);
-    put_text(row_text);
-}
-
-// a választós sor (logikai, inven) értékének szövege a row_text-be
-static void copy_choice_value(uint8_t row)
-{
-    if (row == ROW_INVENTORY) {
-        copy_text_from_table(row_text, text_inventory_styles, options.inventory_style, SCREEN_WIDTH);
-    } else {
-        copy_text_from_table(row_text, text_flag_values, (options.flags & row) != 0, SCREEN_WIDTH);
-    }
+    if (row == ROW_INVENTORY) return inventory_style_names[options.inventory_style];
+    return flag_value_names[(options.flags & row) != 0];
 }
 
 // a szöveges sor (name, fruit, file) opciója
@@ -108,14 +135,12 @@ static void draw_option_row(uint8_t index)
 {
     uint8_t row = option_rows[index];
     set_screen_cursor(0, index);
-    copy_text_from_table(row_text, text_option_names, index, SCREEN_WIDTH);
-    put_text(row_text);
+    put_text(option_names[index]);
     put_text(": ");
     value_column = get_screen_cursor_x();
 
     if (row <= ROW_INVENTORY) {
-        copy_choice_value(row);
-        put_text(row_text);
+        put_text(get_choice_value(row));
     } else if (row == ROW_DEVICE) {
         put_int(options.disk_device, 0);
     } else {
@@ -131,11 +156,10 @@ static uint8_t edit_choice_row(uint8_t index)
 {
     uint8_t row = option_rows[index];
     set_screen_cursor(value_end_column + 1, index);
-    put_copied_text(row == ROW_INVENTORY ? text_overwrite_slow_or_clear : text_true_or_false);
+    put_text(row == ROW_INVENTORY ? OVERWRITE_SLOW_OR_CLEAR_TEXT : TRUE_OR_FALSE_TEXT);
 
     while (true) {
-        copy_choice_value(row);
-        put_screen_character(value_column, index, row_text[0] + INVERSE_OFFSET);
+        put_screen_character(value_column, index, get_choice_value(row)[0] + INVERSE_OFFSET);
 
         uint8_t code = wait_for_key();
         if (code == KEY_RETURN) return FIELD_ACCEPTED;
@@ -226,5 +250,7 @@ void show_options_menu(void)
 }
 
 #pragma code(code)
+#pragma data(data)
+#pragma bss(bss)
 
 #endif

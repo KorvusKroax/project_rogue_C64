@@ -5,6 +5,7 @@
 #include "platform/key.h"
 #include "platform/screen.h"
 #include "platform/screen_module.h"
+#include "help.h"
 #include "input.h"
 #include "message.h"
 #include "state.h"
@@ -24,7 +25,7 @@
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
 #define MENU_LONGEST_TEXT  "R  restore saved game"
 #define MENU_COLUMN        ((SCREEN_WIDTH - (sizeof(MENU_LONGEST_TEXT) - 1)) / 2)
-#define MENU_ROW_COUNT     3
+#define MENU_ROW_COUNT     4
 
 #if MENU_FIRST_ROW + MENU_ROW_COUNT > SCREEN_HEIGHT
     #error "a címképernyő menüje nem fér el a képernyőn"
@@ -34,6 +35,7 @@ static const char *const menu_rows[MENU_ROW_COUNT] = {
     "N  new game",
     MENU_LONGEST_TEXT,
     "O  options",
+    "?  help",
 };
 
 static void put_centered_text(uint8_t row, const char *text)
@@ -75,7 +77,7 @@ uint8_t show_title_menu(void)
         draw_title_screen();
 
         uint8_t code = 0;
-        while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE && code != TITLE_CHOICE_OPTIONS) {
+        while (code != TITLE_CHOICE_NEW_GAME && code != TITLE_CHOICE_RESTORE && code != TITLE_CHOICE_OPTIONS && code != '?') {
             code = wait_for_key();
             if (code == 'N' || code == 'R' || code == 'O') {
                 code += 'a' - 'A';
@@ -85,6 +87,13 @@ uint8_t show_title_menu(void)
         // a sávban az előző játék szövege is lehet: a bekérések előtt üres
         screen_clear();
         message_clear();
+        // a súgó a title fájlban van, utána újra a címképernyő; a fejlesztői buildben nincs (ott a címképernyő sem fut)
+        #ifdef HAS_HELP
+            if (code == '?') {
+                show_help();
+                continue;
+            }
+        #endif
         if (code != TITLE_CHOICE_NEW_GAME || ask_player_name()) return code;
     }
 }

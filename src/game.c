@@ -23,7 +23,6 @@
 #include "message.h"
 #include "monsters.h"
 #include "move.h"
-#include "options_menu.h"
 #include "pack.h"
 #include "potions.h"
 #include "rng.h"
@@ -562,13 +561,6 @@ static bool execute_command(uint8_t code)
         #ifdef HAS_SAVE_AND_RESTORE
             case 'S':
                 save_game();
-                return false;
-        #endif
-        #ifdef HAS_OPTIONS_MENU
-            case 'o':
-                open_temporary_window();
-                show_options_menu();
-                close_temporary_window();
                 return false;
         #endif
         case KEY_ESCAPE:

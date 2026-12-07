@@ -8,6 +8,7 @@
 
 #include "platform/disk.h"
 #include "platform/key.h"
+#include "platform/screen_module.h"
 #include "platform/startup_code.h"
 #include "input.h"
 #include "message.h"
@@ -72,12 +73,26 @@ void load_options_file(void)
 #pragma code(code)
 #pragma data(data)
 
+// a mentés csak a címképernyőről indított menü után fut, ezért a játékban a title fájlban van; a tesztprogramokban a fő régióban
+#ifdef DEVMODE
+    #define SAVE_OPTIONS_FILE_CODE  code
+    #define SAVE_OPTIONS_FILE_DATA  data
+#else
+    #define SAVE_OPTIONS_FILE_CODE  title_code
+    #define SAVE_OPTIONS_FILE_DATA  title_data
+#endif
+
+#pragma code(SAVE_OPTIONS_FILE_CODE)
+#pragma data(SAVE_OPTIONS_FILE_DATA)
+
+#define SAVE_OPTIONS_TEXT  "save options to disk? "
+
 // tömbként, mert az egyszerű állandónak az Oscar64 nem ad címet
 static const uint8_t options_file_format_version[1] = { OPTIONS_FILE_FORMAT_VERSION };
 
 void ask_to_save_options_file(void)
 {
-    if (ask_yes_or_no(text_save_options, NULL) != 'y') return;
+    if (ask_yes_or_no(SAVE_OPTIONS_TEXT, NULL) != 'y') return;
 
     // a felülírás előtt a régi fájl törlése (10.7); a hiányzó fájl nem hiba; a megnyitás és az írás hibája a lezáráskor derül ki
     uint8_t device = get_game_device();
@@ -100,5 +115,8 @@ void ask_to_save_options_file(void)
     wait_for_space_on_bottom_row();
     message_clear();
 }
+
+#pragma code(code)
+#pragma data(data)
 
 #endif

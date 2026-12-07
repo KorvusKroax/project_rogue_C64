@@ -218,7 +218,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version of rogue 5.4.4) / N  new game / R  restore saved game / S  top ten scores / O  options ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version of rogue 5.4.4) / N  new game / R  restore saved game / S  top ten scores / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |
@@ -281,6 +281,6 @@ A ranglista fejléce „Top Ten Rogueists:” (az eredeti „minden pontszámot�
 - Súgó sorai és a `/` jelleírásai: [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok).
 - Tárgynevek, színek, kövek, anyagok, tekercsfeliratok: [8.8](08_targyak.md#88-azonosítás-és-nevek).
 - Halálokok a sírkövön és a ranglistán: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége).
-- Az opciók menüje (`o`): soronként „<sor a menüben>: <érték>” a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) táblázata szerint (logikai: True/False, bekéréskor „(T or F)”; inven: Overwrite/Slow/Clear, bekéréskor „(O, S, or C)”), a végén „--Press space to continue--”.
+- Az opciók menüje (a címképernyő `O` pontja): soronként „<sor a menüben>: <érték>” a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) táblázata szerint (logikai: True/False, bekéréskor „(T or F)”; inven: Overwrite/Slow/Clear, bekéréskor „(O, S, or C)”), a végén „--Press space to continue--”.
 
 *Nem része a játéknak:* a varázsló mód üzenetei, a belső hibaüzenetek („in some bizarre place (…)”, „warning, connectivity problem on this level”), a rendszerterhelést figyelő fordítási változatok (MAXLOAD, MAXUSERS, CHECKTIME) üzenetei (pl. „Sorry, <név>, but the system is too loaded now.” / „Try again later. Meanwhile, why not enjoy a <gyümölcs>?”), valamint az alshell (`!`) üzenetei.

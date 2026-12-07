@@ -249,22 +249,6 @@ const char text_saved_game_out_of_date[] = "Sorry, saved game is out of date.";
 const char text_hes_dead_jim[] = "\"He's dead, Jim\"";
 const char text_restored_file_name[] = "file name: \1";
 const char text_hello[] = "Hello \1, just a moment while I dig the dungeon...";
-const char text_save_options[] = "save options to disk? ";
-const char *const text_option_names[OPTIONS_MENU_ROW_COUNT] = {
-    "Flush typeahead",
-    "Jump to end of run",
-    "Follow corridors",
-    "Tombstone at death",
-    "Inventory style",
-    "Name",
-    "Fruit",
-    "Save file",
-    "Disk device",
-};
-const char *const text_flag_values[2] = { "False", "True" };
-const char *const text_inventory_styles[INVENTORY_STYLE_COUNT] = { "Clear", "Overwrite", "Slow" };
-const char text_true_or_false[] = "(T or F)";
-const char text_overwrite_slow_or_clear[] = "(O, S, or C)";
 
 const char *const text_monster_names[MONSTER_TYPE_COUNT] = {
     "aquator",

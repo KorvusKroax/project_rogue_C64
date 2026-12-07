@@ -309,6 +309,11 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
     #define HAS_OPTIONS_MENU
 #endif
 
+// a súgó (`?`) és a jel magyarázata (`/`) sincs a fejlesztői buildben (10.9)
+#if !defined(DEVMODE) || defined(TEST_PROGRAM)
+    #define HAS_HELP
+#endif
+
 #if defined(HAS_OPTIONS_MENU) && !defined(HAS_SAVE_AND_RESTORE)
     #error "a beállítások menüje a mentés mezőit (file, device) is állítja"
 #endif

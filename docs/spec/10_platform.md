@@ -292,8 +292,8 @@ Csak akkor jön szóba, ha a fentiek nem elegendők:
 |---|---|
 | körönként futó játékmenet (felderítés, mozgás, szörnyek, harc, időzítők, a csapdák hatása, éhség, regeneráció, vándorlók), tárgyak, megjelenítés, bevitel, platform | fő régió |
 | lemezréteg, mentés, betöltés, a beállításfájl írása, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
-| a beállítások menüje | KERNAL alatt, mert lemezt nem használ: a beállításfájl írását a menü után a hívója indítja, az a fő régióban van; a fő régióban nem fért el (lent, a menü mérése) |
-| súgó, jel magyarázata | KERNAL alatt, mert lemezt nem használnak, és a szövegek után ott még van hely (2026-12-07: a ROM-ok alatt 1 203 bájt szabad, mind a KERNAL alatt, a fő régióban 456) |
+| a beállítások menüje, a beállításfájl írása, a súgó | képernyőmodul (`title`), mert csak a címképernyőről hívhatók; a súgó átmenetileg, mert a játékban nem fért el (lent, a menü mérése) |
+| jel magyarázata | még nincs elhelyezve: a játékban nem fért el (lent, a menü mérése) |
 | szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
 | szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
 | indítókód, a beállításfájl beolvasásával (csak induláskor olvasódik, [10.7](#107-lemezkezelés)) | a programfájlban, a játékállapot-blokk címén ([10.2](#102-memória)) |
@@ -346,7 +346,8 @@ Tömörítve a nyers méret kb. 65%-a.
 - Utána a játékban a fő régióban 248, a ROM-ok alatt 406 bájt szabad (mind a KERNAL alatt); a fejlesztői buildben, amelyben a menü nincs benne, 520 / 560, illetve 127 / 126. A szövegfájl a KERNAL alatti kóddal 11 081 helyett 11 878 bájt, a betöltése a mért kb. 418 bájt/s-mal kb. 1,9 másodperccel hosszabb.
 - A `fruit` opció (a beállításblokkban, a menü 9. soraként) után a játékban 224 / 385, a fejlesztői buildben 504 / 544, illetve 135 / 134 bájt szabad.
 - A beállításfájl után (a beolvasás az indítókódban, az írás és a kérdése a fő régióban) a játékban a fő régióban 80, a KERNAL alatt 373 bájt szabad; az írás a kérdéssel 144 bájt. A program 179 bájttal hosszabb (39 994 bájt), a betöltése kb. 0,4 másodperccel.
-- A hátralévő rész (a súgó, a jel magyarázata) a becslés szerint kb. 0,5–0,7 KB-tal több, mint a két helyen együtt maradt szabad hely; ezt a kód átnézése vagy az egyszerűsítés fedezi (fent, a döntés 3. lépése).
+- A súgó (kód kb. 613 bájt, a 44 sor szövege tömörítve kb. 680 bájt) a KERNAL alatt 923 bájttal nem fért el; a jel magyarázata becslés szerint további kb. 300–400 bájt. Ezért a beállítások menüje (a kódja, a táblái és a szövegei), a beállításfájl írása és a súgó a `title`-be került, a játékban nincs `o`, és a `?` és a `/` átmenetileg kimarad.
+- Utána a játékban a fő régióban 248, a ROM-ok alatt 1 212 bájt szabad (1 211 a KERNAL alatt); a fejlesztői buildben 504 / 544, illetve 134 / 133. A szövegfájl a KERNAL alatti kóddal 11 878 helyett 11 073 bájt, a `title` 1 129 helyett 3 659 bájt. A kb. 418 bájt/s-mal az indulás kb. 4,1 másodperccel, a `title` betöltése minden játék végén kb. 6 másodperccel hosszabb.
 
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
@@ -403,8 +404,9 @@ A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-me
 - **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése; a seedet utána a játék állítja elő ([10.6](#106-időzítés)).
 - **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. A saját szövegeik a fájlban vannak, nem a játék szövegei között. Később grafika is kerülhet beléjük, például a címképernyőre.
 - **Halálokok:** a halálokok és a szörnyek neve a játék szövegei között van ([10.2](#102-memória)), a modul onnan olvassa őket, a sírkőhöz és a ranglista bejegyzéseihez is.
-- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja.
-  - A betöltést, a beállítások menüjét és az új játék indítását (a seedtől és a „Hello…” üzenettől) a játék végzi.
+- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja. A súgót (`?`) maga hívja, utána újra a címképernyő jön.
+  - A betöltést és az új játék indítását (a seedtől és a „Hello…” üzenettől) a játék végzi.
+  - A beállítások menüje, a beállításfájl írása és a súgó a `title`-ben van, mert csak a címképernyőről hívhatók; a menüt és a fájl írását a játék az `O` választás után hívja, amíg a fájl a memóriában van. A tesztprogramokban a menü és a súgó a KERNAL alatt, a fájl írása a fő régióban van, mert ott nincs címképernyő.
   - Az új játék előkészítése (a blokk térképrétegek előtti részének nullázása, a játékos, az álnevek, a szintszámlálók, a kezdőfelszerelés) a `title`-ben van, mert a fő régióban nem fér el ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Ezért a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül. A fejlesztői buildben és a tesztprogramokban az előkészítés a fő régióban van, mert ott nincs címképernyő ([10.9](#109-fejlesztői-build-és-determinizmus)), a tesztek pedig a modul betöltése nélkül hívják.
 - **Átadott adatok:** a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja: a hívás paraméterei, vagy a fő régió közönséges változói.
   - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa. A `victory` a csomagot és az aranyat a játékállapot-blokkból olvassa (fent, a kivétel).

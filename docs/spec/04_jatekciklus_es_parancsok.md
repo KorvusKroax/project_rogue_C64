@@ -216,10 +216,10 @@ waste_time():
 | i | teljes csomag listája ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) |
 | `)` `]` `=` | kézben lévő fegyver / viselt páncél / gyűrűk, a név utótag nélkül ([8.8](08_targyak.md#88-azonosítás-és-nevek)); „you are wielding nothing” / „wearing nothing” |
 | SHIFT-d | felfedezett típusok listája ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) |
-| `/` | jel magyarázata ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) |
+| `/` | jel magyarázata ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); átmenetileg nincs: „illegal command” |
 | `^` + irány | csapda azonosítása a szomszéd mezőn („You have found <csapda>”), rejtettnél vagy ha nincs: „You have found no trap there”. ISHUH-nál 20% eséllyel más irány (mint minden irányos parancsnál, `get_dir`); ISHALU alatt véletlen csapdanév |
 | CTRL-p | utolsó üzenet |
-| `?` | súgó ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) |
+| `?` | súgó ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); átmenetileg csak a címképernyőről, játék közben „illegal command” |
 
 ### 4.2.5 Rendszer
 | parancs | leírás |
@@ -229,7 +229,6 @@ waste_time():
 | a | utolsó parancs ismétlése, ugyanazzal az iránnyal és tárggyal, újrakérdezés nélkül; ha az irány vagy a tárgy bekérése ESC-vel elmaradt, az előző parancsé; „you haven't typed a command yet” |
 | szám + parancs | ismétlés ≤ 255-ször. Megmarad: `.` `a` `s` `t` `q` `r` `z` `m`, a mozgások (kis- és nagybetű, CTRL); minden másnál a szám elvész. Futásnál a szám a futások száma: futás közben nem fogy, és egy futás végén a következő ugyanabba az irányba indul (`5H` ötször fut). Megszakítja (a futással azonos esetek): a játékos támadása, ha szörnyhöz ér (közelharc, dobott tárgy; a varázslövedék és a sugár csak akkor, ha a szörny nem áll ellen, [8.7](08_targyak.md#87-pálcákbotok-z), [7.6](07_harc.md#76-elemi-sugár-lightning--fire--cold-pálca-sárkánytűz)), szörnytámadás, sárkánytűz, éhség-állapotváltás, „you are being held” (J25), csapda, teleport, sikeres keresés, illegális parancs; ezen felül az irány vagy a tárgy bekérésénél leütött ESC (J27) |
 | ESC * | megszakít |
-| o * | beállítások (lásd lent) |
 | SHIFT-s * | mentés (lásd lent); sikeres mentés után vissza a címképernyőre |
 | SHIFT-q * | kilépés: „really quit?” – `y`-ra „You quit with <n> gold pieces”, pontszám = arany (levonás nélkül) |
 | szóköz * | nem csinál semmit |
@@ -237,9 +236,9 @@ waste_time():
 
 > **C64-eltérés (E9):** az eredeti `!` (alshell indítása) és `CTRL-r` (a terminál képernyőjének újrarajzolása) nincs. Nincs `I` (egy tárgy kiírása) és `v` (verziószám) sem, mert a csomaglista és a címképernyő ugyanezt megmutatja. Mind a négy billentyű „illegal command”.
 
-**Beállítások (`o`):**
+**Beállítások:**
 
-> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről és a játékból (`o`) érhetők el, és a lemezre menthetők (`rogue.cfg`). Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak. A menü sorai az eredeti idézőjeles opciónév (pl. `("flush")`, a `ROGUEOPTS` kulcsa) nélkül állnak, mert ilyen változó nincs, és így a sor a bekérés jeleivel együtt is elfér 40 oszlopon. A szöveges mezőben leütött ESC után a régi érték marad; az eredetiben a már beírt szöveg lett az érték.
+> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről érhetők el (`O`), és a lemezre menthetők (`rogue.cfg`). Játék közben nincs beállítás: az `o` „illegal command”, mert a menü a címképernyő fájljában van ([10.10](10_platform.md#1010-képernyőmodul)), így nem foglal helyet a játék memóriájában. Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak. A menü sorai az eredeti idézőjeles opciónév (pl. `("flush")`, a `ROGUEOPTS` kulcsa) nélkül állnak, mert ilyen változó nincs, és így a sor a bekérés jeleivel együtt is elfér 40 oszlopon. A szöveges mezőben leütött ESC után a régi érték marad; az eredetiben a már beírt szöveg lett az érték.
 
 | opció | alapérték | sor a menüben | jelentés |
 |---|---|---|---|
@@ -254,7 +253,7 @@ waste_time():
 | device | 8 (ha a program más egységről töltődött be, az) | Disk device | a lemezegység száma, 8..11 |
 
 - A menü egy teljes képernyő, a 0. sortól soronként `<sor a menüben>: <érték>` (logikai: True/False, inven: Overwrite / Slow / Clear). A kurzor sorról sorra lép, a bekért sor értékének első betűje inverz: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c` (nagybetűvel is; más billentyű nem csinál semmit), és bekéréskor az érték után „(T or F)”, illetve „(O, S, or C)” áll. A szöveges opció és a device mezőben szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel, mint a névbekérésnél: a mezőben a mostani érték, az első leütés letörli, üres RETURN-re az érték marad); a fájlnévbe a [10.7](10_platform.md#107-lemezkezelés) tiltott jelei nem írhatók be. A device mezője legfeljebb 2 jegyű, és csak a 8..11 fogadható el; más szám vagy szöveg után a régi érték marad. RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza (a mezőben csak üres mezőn, első leütésként vagy miután mindent kitöröltek; az első soron marad), ESC befejezi (a mezőben az érték nem változik). Az utolsó sor után és ESC-re a 24. sorban „--Press space to continue--”, és szóközre vár. A menü nem visz időt.
-- A címképernyőről indított menü elhagyásakor (a szóköz után): „save options to disk? ” – `y`-ra a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van ([10.7](10_platform.md#107-lemezkezelés)); `n`-re és ESC-re nincs mentés, más billentyűre „please answer Y or N”, és újra a kérdés (a nagybetű is jó). Lemezhiba esetén „disk error: <kód>,<szöveg>”, a 24. sorban „--Press space to continue--”, és szóközre a címképernyő jön. A játék közbeni `o` után nincs kérdés: a változások a memóriában maradnak, és mentéskor a mentésfájlba kerülnek, a `rogue.cfg`-be nem.
+- A menü elhagyásakor (a szóköz után): „save options to disk? ” – `y`-ra a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van ([10.7](10_platform.md#107-lemezkezelés)); `n`-re és ESC-re nincs mentés, más billentyűre „please answer Y or N”, és újra a kérdés (a nagybetű is jó). Lemezhiba esetén „disk error: <kód>,<szöveg>”, a 24. sorban „--Press space to continue--”, és szóközre a címképernyő jön.
 - A `rogue.cfg` induláskor betöltődik, szintén a játék saját egységéről ([0.1](00_attekintes.md#01-indítás)); hiányzó, hibás vagy ismeretlen verziójú fájlnál az alapértékek maradnak ([10.7](10_platform.md#107-lemezkezelés)). A név is csak a beállításokkal együtt kerül a fájlba, a címképernyő névbekérése után nem.
 
 **Mentésfájl:**
@@ -351,9 +350,11 @@ A típus csak a `*` listát szűri – bármelyik betű elfogadott; a hibás tí
 **Felfedezések (`D`):** „for what type of object do you want a list? (* for all)” – `!` `?` `=` `/` vagy `*` (ESC kilép; más billentyűre: „Please type one of !?=/ (ESCAPE to quit)”, és újra a kérdés). Az ismert vagy elnevezett típusok listája minden hívásnál **véletlen sorrendben** (különben egy elnevezett, de nem azonosított típus helye elárulná, melyik az), a tárgynév-formátummal ([8.8](08_targyak.md#88-azonosítás-és-nevek)), egy darabra, mod és töltés nélkül; `*`-nál a négy lista üres sorral elválasztva (az oldal elején az üres sor elmarad, *slow* módban mind). Ha nincs semmi: „Haven't discovered anything about any potions” (scrolls / rings / sticks). A sorok listasorok ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor)): nem fűződnek össze, és nem kapnak pontot.
 A keverés saját álvéletlen-generátorral készül, mint a tekercsfelirat ([8.8](08_targyak.md#88-azonosítás-és-nevek)), nem az RN-nel: a `D` nem visz időt, és így a dobássorozatot sem változtatja meg ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)). Az állapota az első híváskor az RN állapotából indul (az RN-t ez sem hívja), utána hívásról hívásra megy tovább, és nem kerül a mentésbe. *Eredetileg* az RN keverte.
 
-**Jel magyarázata (`/`):** „what do you want identified? ” → „'<jel>': <leírás>” (ESC-re az üzenetsáv törlődik, nincs válasz). Nagybetű → a szörny neve. Ismert jelek: `|` `-` wall of a room, `*` gold, `%` a staircase, `+` door, `.` room floor, `@` you, `#` passage, `^` trap, `!` potion, `?` scroll, `:` food, `)` weapon, ` ` solid rock, `]` armor, `,` the Amulet of Yendor, `=` ring, `/` wand or staff. Minden más (a `$` is): „unknown character”.
+**Jel magyarázata (`/`):** átmenetileg nincs a játékban, mert nem fér el; az alábbiak szerint készül el. „what do you want identified? ” → „'<jel>': <leírás>” (ESC-re az üzenetsáv törlődik, nincs válasz). Nagybetű → a szörny neve. Ismert jelek: `|` `-` wall of a room, `*` gold, `%` a staircase, `+` door, `.` room floor, `@` you, `#` passage, `^` trap, `!` potion, `?` scroll, `:` food, `)` weapon, ` ` solid rock, `]` armor, `,` the Amulet of Yendor, `=` ring, `/` wand or staff. Minden más (a `$` is): „unknown character”.
 
 **Súgó (`?`):** „character you want help for (* for all): ” – egy billentyűre az ahhoz tartozó sor („<jel>	<leírás>”, ismeretlenre „unknown character '<x>'”); `*`-ra a teljes lista egy oszlopban, oldalanként.
+
+Átmenetileg a súgó csak a címképernyőről (`?`) hívható, mert a játék memóriájában nem fér el; a címképernyő fájljában van ([10.10](10_platform.md#1010-képernyőmodul)). Ott az egy billentyűs válasz után (a sor az üzenetsávban, az üres képernyőn) a 24. sorban „--Press space to continue--”, és szóközre, illetve a teljes lista végén vagy ESC-re a címképernyő jön.
 
 > **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel.
 
