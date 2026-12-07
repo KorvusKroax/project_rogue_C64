@@ -259,6 +259,9 @@ int test_quit(uint16_t i);
 // a ranglistához átadott adatok: halálnál a levonás utáni arany, az aktuális szint és a halálok, amulettel a „killed with Amulet” ok;
 // kilépésnél az arany levonás nélkül és az aktuális szint (amulettel is quit); győzelemnél az arany és a legmélyebb szint
 int test_game_result(uint16_t i);
+// a képernyőmodul betöltése utáni állapot: két soros üzenet után a message_forget_bar a képernyőt nem változtatja, utána a sáv
+// törlése és egy új üzenet a látott térkép első sorát nem rajzolja vissza
+int test_forget_message_bar(uint16_t i);
 // az új játék előkészítése bármilyen előző tartalom után ugyanazt adja a térkép előtti részben, a térképrétegeket és ami utánuk van,
 // nem írja (ott fut a title); az 1. szint, a kezdő hp, a kezdőfelszerelés 5 tárgya, nincs szörny, padlótárgy, arany és halál
 int test_new_game_preparation(uint16_t i);
@@ -290,6 +293,10 @@ int test_score_insertion(uint16_t i);
 // a sor többi része normál), a 2 soros, a pontosan 40 karakteres, a halálok névelővel, „an”-nal és névelő nélkül, a 24. sorban
 // TEXT_PRESS_SPACE; 10 db 3 soros bejegyzés két oldalon: a 8. nem törik ketté, a második oldal a 0. sortól, a kiemelés ott is
 int test_score_list(uint16_t i);
+// a ranglista a játék vége után: fájl nélkül a bejegyzés kiemelve, a fájl létrejön; meglévő fájlnál az új a régi mögé, a fájl
+// visszaíródik; a 0 pontszám nem kerül fel, a fájl nem íródik; a SCORE_MAX fölötti pontszám SCORE_MAX; sérült fájlnál az üzenet,
+// utána szóközre a lista a bejegyzéssel, és a fájl nem íródik vissza
+int test_scores_after_game(uint16_t i);
 // a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya
 int test_options_menu(uint16_t i);
 // a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat

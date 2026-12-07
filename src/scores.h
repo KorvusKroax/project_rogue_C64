@@ -5,7 +5,7 @@
 
 #include "score_file.h"
 
-// a ranglista szabályai (4.3); a játékban a title fájlban van (screen_module.h), a tesztprogramokban a fő régióban
+// a ranglista szabályai (4.3); a játékban a scores fájlban van (screen_module.h), a tesztprogramokban a fő régióban
 #ifdef HAS_SCORES
 
 #define NO_SCORE_ENTRY  UINT8_MAX               // az insert_score_entry eredménye, ha a bejegyzés nem került fel
@@ -26,6 +26,12 @@ uint8_t insert_score_entry(const struct ScoreEntry *entry);
 // végéig, a behúzás nélkül; a végén is a 24. sorban TEXT_PRESS_SPACE, és szóközre tér vissza
 #define SCORE_CONTINUATION_INDENT  9
 void show_scores(uint8_t highlighted_index);
+
+// a játék vége után, a TEXT_PRESS_SPACE-re várás után (4.3, 10.10): a ranglista beolvasása, a game_result bejegyzése a játékos
+// nevével (a pontszám legfeljebb SCORE_MAX), és ha felkerült, a visszaírás, de csak ha a beolvasás sikerült vagy a fájl hiányzott;
+// a beolvasás vagy az írás hibájánál az üzenet a sávban marad, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár; utána a lista,
+// az új bejegyzés kiemelve (show_scores)
+void show_scores_after_game(void);
 
 #endif
 

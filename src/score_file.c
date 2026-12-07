@@ -18,16 +18,16 @@
 // a fájl eleje: a formátumverzió és a bejegyzések száma
 #define SCORE_FILE_HEADER_SIZE  offsetof(struct ScoreFile, entries)
 
-// a ranglista csak a címképernyőről és a játék vége után kell, ezért a játékban a title fájlban van; a tesztprogramokban a fő
-// régióban
+// a ranglista csak a címképernyőről és a játék vége után kell, ezért a játékban a scores fájlban van (screen_module.h); a
+// tesztprogramokban a fő régióban
 #ifdef DEVMODE
     #define SCORE_FILE_CODE  code
     #define SCORE_FILE_DATA  data
     #define SCORE_FILE_BSS   bss
 #else
-    #define SCORE_FILE_CODE  title_code
-    #define SCORE_FILE_DATA  title_data
-    #define SCORE_FILE_BSS   title_bss
+    #define SCORE_FILE_CODE  scores_code
+    #define SCORE_FILE_DATA  scores_data
+    #define SCORE_FILE_BSS   scores_bss
 #endif
 
 #pragma code(SCORE_FILE_CODE)

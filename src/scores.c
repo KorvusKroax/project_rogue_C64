@@ -9,22 +9,23 @@
 #include "platform/screen.h"
 #include "platform/screen_module.h"
 #include "combat.h"
+#include "game.h"
 #include "message.h"
 #include "num.h"
 #include "player.h"
 #include "text_list.h"
 #include "texts.h"
 
-// a ranglista csak a címképernyőről és a játék vége után kell, ezért a játékban a title fájlban van; a tesztprogramokban a fő
-// régióban
+// a ranglista csak a címképernyőről és a játék vége után kell, ezért a játékban a scores fájlban van (screen_module.h); a
+// tesztprogramokban a fő régióban
 #ifdef DEVMODE
     #define SCORES_CODE  code
     #define SCORES_DATA  data
     #define SCORES_BSS   bss
 #else
-    #define SCORES_CODE  title_code
-    #define SCORES_DATA  title_data
-    #define SCORES_BSS   title_bss
+    #define SCORES_CODE  scores_code
+    #define SCORES_DATA  scores_data
+    #define SCORES_BSS   scores_bss
 #endif
 
 #pragma code(SCORES_CODE)
@@ -67,10 +68,22 @@ static const char *const score_reason_texts[SCORE_REASON_COUNT] = {
 
 static char score_row[SCORE_ROW_SIZE];
 static char killer_name[KILLER_NAME_SIZE];
+static struct ScoreEntry new_entry;
 
 uint32_t get_score_entry_score(const struct ScoreEntry *entry)
 {
     return entry->score[0] | ((uint32_t)entry->score[1] << 8) | ((uint32_t)entry->score[2] << 16);
+}
+
+// a két név azonos; saját ciklussal, mert a könyvtári strcmp a fő régióba kerülne (screen_module.h)
+static bool is_same_name(const char *name, const char *other_name)
+{
+    while (*name == *other_name) {
+        if (*name == 0) return true;
+        name++;
+        other_name++;
+    }
+    return false;
 }
 
 // a név nem-győztes bejegyzésének indexe, vagy NO_SCORE_ENTRY
@@ -79,12 +92,7 @@ static uint8_t find_non_winner_entry(const char *name)
     // mutatóval, mert a bejegyzés indexelése szorzórutint hívna
     const struct ScoreEntry *entry = scores.entries;
     for (uint8_t index = 0; index < scores.count; index++) {
-        if (entry->reason != SCORE_REASON_WINNER) {
-            // külön utasításban, mert a beépített memcmp egy feltételláncban az Oscar64-gyel hibás kódot adott (README,
-            // Oscar64-hibák), és a strcmp is beépített
-            bool is_same_name = strcmp(entry->name, name) == 0;
-            if (is_same_name) return index;
-        }
+        if (entry->reason != SCORE_REASON_WINNER && is_same_name(entry->name, name)) return index;
         entry++;
     }
     return NO_SCORE_ENTRY;
@@ -228,6 +236,32 @@ void show_scores(uint8_t highlighted_index)
         entry++;
     }
     wait_for_space_on_bottom_row();
+}
+
+void show_scores_after_game(void)
+{
+    uint8_t result = read_score_file();
+    // a hiányzó fájl nem hiba: a visszaírás létrehozza (10.7)
+    bool has_error = result == SCORE_FILE_DAMAGED || result == SCORE_FILE_DISK_ERROR;
+
+    uint32_t score = game_result.score < SCORE_MAX ? game_result.score : SCORE_MAX;
+    new_entry.score[0] = (uint8_t)score;
+    new_entry.score[1] = (uint8_t)(score >> 8);
+    new_entry.score[2] = (uint8_t)(score >> 16);
+    strcpy(new_entry.name, options.player_name);
+    new_entry.reason = game_result.reason;
+    new_entry.level = game_result.level;
+    new_entry.death_cause = game_result.death_cause;
+    uint8_t index = insert_score_entry(&new_entry);
+
+    // hibás beolvasás után a lemezen lévő régi lista nem vész el
+    if (index != NO_SCORE_ENTRY && !has_error) {
+        has_error = !write_score_file();
+    }
+    if (has_error) {
+        wait_for_space_on_bottom_row();
+    }
+    show_scores(index);
 }
 
 #pragma code(code)

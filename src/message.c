@@ -397,6 +397,13 @@ void message_reserve_input_space(uint8_t length)
     set_screen_cursor(x, y);
 }
 
+void message_forget_bar(void)
+{
+    message_bar_length = 0;
+    message_bar_rows_in_use = 1;
+    forget_hidden_map_rows();
+}
+
 void message_clear(void)
 {
     message_bar_length = 0;

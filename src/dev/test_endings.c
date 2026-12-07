@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/disk.h"
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
@@ -27,6 +28,7 @@
 #include "../texts.h"
 #include "../title_screen.h"
 #include "../victory_screen.h"
+#include "../view.h"
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
 
@@ -948,6 +950,117 @@ int test_score_list(uint16_t i)
     ok = ok && is_screen_row(8, "         flytrap.") && is_screen_row(9, "") && is_screen_row(SCREEN_HEIGHT - 2, "");
     ok = ok && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_forget_message_bar(uint16_t i)
+{
+    save_test_program_screen();
+    screen_clear();
+    message_clear();
+
+    // két soros üzenet után a térkép első sora a sáv alatt van; a látott térkép helyén most más adat
+    message("this message is long enough to take the second row of the message bar");
+    bool ok = get_screen_character(0, 1) != ' ';
+    memset(game.seen_map, 'X', sizeof(game.seen_map[0]));
+    message_forget_bar();
+    ok = ok && get_screen_character(0, 1) != ' ';
+    // a törlés és a következő üzenet nem rajzolja vissza a térképet
+    screen_clear();
+    message_clear();
+    message("short");
+    ok = ok && is_screen_row(0, "Short.") && is_screen_row(1, "");
+
+    message_clear();
+    restore_test_program_screen();
+    return ok;
+}
+
+// a ranglista a játék vége után
+#define AFTER_GAME_TEST_FILE_NAME  "rogue.scr"
+#define AFTER_GAME_TEST_PLAYER     "tester"
+
+static void set_test_game_result(uint32_t score, uint8_t reason, uint8_t level, uint8_t death_cause)
+{
+    game_result.score = score;
+    game_result.reason = reason;
+    game_result.level = level;
+    game_result.death_cause = death_cause;
+}
+
+// a show_scores_after_game a keys leütéseivel; igaz, ha mindet elhasználta
+static bool show_scores_after_game_with_keys(const char *keys)
+{
+    set_test_keys(keys);
+    show_scores_after_game();
+    bool are_keys_used = read_key() == 0;
+    set_test_keys(NULL);
+    return are_keys_used;
+}
+
+int test_scores_after_game(uint16_t i)
+{
+    save_test_program_screen();
+    struct Options saved_options = options;
+    strcpy(options.player_name, AFTER_GAME_TEST_PLAYER);
+    options.disk_device = get_game_device();
+    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
+    message_clear();
+
+    // fájl nélkül: a bejegyzés kiemelve, a fájl létrejön
+    set_test_game_result(1234, SCORE_REASON_KILLED, 7, 'T');
+    bool ok = show_scores_after_game_with_keys(" ");
+    ok = ok && is_screen_row(0, "Top Ten Rogueists:");
+    ok = ok && is_score_screen_row(2, " 1  1234 tester: killed on level 7 by a", true, 0);
+    ok = ok && is_score_screen_row(3, "         troll.", true, SCORE_CONTINUATION_INDENT);
+    ok = ok && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    ok = read_score_file() == SCORE_FILE_READ && scores.count == 1 && ok;
+
+    // meglévő fájl: az új bejegyzés a régi mögé, kiemelve, a fájl két bejegyzéssel íródik vissza
+    scores.count = 0;
+    set_test_score_entry(0, 5000, "al", SCORE_REASON_WINNER, 26, 0);
+    scores.count = 1;
+    write_score_file();
+    set_test_game_result(100, SCORE_REASON_QUIT, 3, 0);
+    ok = show_scores_after_game_with_keys(" ") && ok;
+    ok = ok && is_score_screen_row(2, " 1  5000 al: A total winner on level 26.", false, 0);
+    ok = ok && is_score_screen_row(3, " 2   100 tester: quit on level 3.", true, 0);
+    ok = read_score_file() == SCORE_FILE_READ && scores.count == 2 && ok;
+
+    // a 0 pontszám nem kerül fel, és a fájl nem íródik
+    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
+    set_test_game_result(0, SCORE_REASON_QUIT, 1, 0);
+    ok = show_scores_after_game_with_keys(" ") && ok;
+    ok = ok && is_screen_row(1, "   Score Name") && is_screen_row(2, "");
+    message_clear();
+    ok = read_score_file() == SCORE_FILE_MISSING && ok;
+
+    // a legnagyobb pontszám fölött a SCORE_MAX
+    set_test_game_result(SCORE_MAX + 6, SCORE_REASON_WINNER, 26, 0);
+    ok = show_scores_after_game_with_keys(" ") && ok;
+    ok = read_score_file() == SCORE_FILE_READ && get_score_entry_score(&scores.entries[0]) == SCORE_MAX && ok;
+
+    // sérült fájl: az üzenet után szóközre vár, utána a lista a bejegyzéssel; a fájl nem íródik vissza
+    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
+    open_sequential_file_for_writing(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
+    static const char damaged[] = { SCORE_FILE_FORMAT_VERSION + 1, 0 };
+    write_file(damaged, sizeof(damaged));
+    close_sequential_file();
+    message_clear();
+    clear_last_message();
+    set_test_game_result(100, SCORE_REASON_QUIT, 3, 0);
+    ok = show_scores_after_game_with_keys("  ") && ok;
+    ok = ok && is_score_screen_row(2, " 1   100 tester: quit on level 3.", true, 0);
+    message_clear();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("Score file is damaged.");
+    message_clear();
+    ok = read_score_file() == SCORE_FILE_DAMAGED && ok;
+
+    message_clear();
+    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
+    options = saved_options;
     restore_test_program_screen();
     return ok;
 }

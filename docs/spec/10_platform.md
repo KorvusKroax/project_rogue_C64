@@ -5,12 +5,12 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 ## 10.1 Célgép
 - Commodore 64 vagy 64C, PAL és NTSC; bővítés (REU, gyorstöltő, SuperCPU) nem szükséges, de nem is zavarhat.
 - Lemezegység: 1541 / 1571 / 1581 vagy kompatibilis (SD2IEC, emulátor), 8–11. eszközszám.
-- A program öt PRG fájl:
+- A program hat PRG fájl:
   - a `rogue` maga a játék;
   - a `texts` a játék szövegei és a KERNAL alatti kód ([10.2](#102-memória)). A fordító ugyanabban a menetben írja ki, mint a játékot, és a nevét a szövegek régiójának nevéből adja, amely nem tartalmazhat pontot, ezért nincs `rogue.` előtagja;
-  - a `title`, a `death` és a `victory` a képernyőmodul ([10.10](#1010-képernyőmodul)). Ezeket is a játékkal egy menetben írja ki a fordító, a régiójuk nevével, ezért ezeknek sincs `rogue.` előtagja.
+  - a `title`, a `scores`, a `death` és a `victory` a képernyőmodul ([10.10](#1010-képernyőmodul)). Ezeket is a játékkal egy menetben írja ki a fordító, a régiójuk nevével, ezért ezeknek sincs `rogue.` előtagja.
 
-  A játék `LOAD"ROGUE",8,1` (vagy `,8` + `RUN`) után indul, egy BASIC-indítósorral (`SYS`). A szövegeket és a modul fájljait a játék tölti be. A kiadás egy lemezkép, amelyen mind az öt fájl rajta van.
+  A játék `LOAD"ROGUE",8,1` (vagy `,8` + `RUN`) után indul, egy BASIC-indítósorral (`SYS`). A szövegeket és a modul fájljait a játék tölti be. A kiadás egy lemezkép, amelyen mind a hat fájl rajta van.
 - A programból nincs kilépés a BASIC-be: a játék vége után a címképernyő jön ([0.1](00_attekintes.md#01-indítás)), a gépet újraindítással lehet elhagyni. Így a kilépéskor semmit nem kell visszaállítani (megszakításvektorok, ROM-lapozás, a BASIC zero page-e).
 - Fejlesztéshez és teszteléshez: VICE (x64sc) emulátor, a kiadás előtt valódi gépen is ki kell próbálni.
 
@@ -127,7 +127,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 | fájl | tartalom |
 |---|---|
 | `texts` | a játék szövegei és a KERNAL alatti kód ([10.2](#102-memória)) |
-| `title`, `death`, `victory` | képernyőmodul ([10.10](#1010-képernyőmodul)) |
+| `title`, `scores`, `death`, `victory` | képernyőmodul ([10.10](#1010-képernyőmodul)) |
 | a `file` opció neve (alapból `rogue.sav`) | mentett játék |
 | `rogue.scr` | ranglista (legfeljebb 10 bejegyzés) |
 | `rogue.cfg` | beállítások és a velük mentett név |
@@ -140,7 +140,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 - **A játék lemeze:** a szövegeket és a képernyőmodult a játék arról az egységről tölti be, amelyről ő maga betöltődött. Ha valamelyik nem tölthető be, mert nincs a lemezen, csonka, vagy az egység nem válaszol, a 0. sorban „insert the game disk and press space” jelenik meg. Szóközre a játék újra próbálkozik, amíg sikerül.
 - **Hiányzó fájlok:** a `rogue.cfg` és a `rogue.scr` hiánya nem hiba: ilyenkor az alapértékek, illetve üres ranglista jön. Mindkettő olyankor olvasódik, amikor a játék lemeze bizonyosan bent van:
   - a `rogue.cfg` induláskor, közvetlenül azután, hogy a játék onnan betöltődött;
-  - a ranglista a `title`-ban, közvetlenül a fájl betöltése után.
+  - a ranglista a `scores`-ban, közvetlenül a fájl betöltése után (a játék vége után és a címképernyő `S` pontjára).
 
 **Mentésfájl formátuma:**
 | eltolás | méret | tartalom |
@@ -166,7 +166,7 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (kb. 0,7 KB) a fő régión kívül vannak ([10.2](#102-memória)). Mérve (2026-11-27): az áthelyezésük a szabad helyet a játékban 4 264-ről 5 984, a fejlesztői buildben 0-ról 1 744 bájtra növelte. A fejlesztői buildben a térképírás ellenőrzésének kivétele és a fejlesztői fájlok méretre fordítása ([10.9](#109-fejlesztői-build-és-determinizmus)) után 2 672 bájt szabad. A nem időkritikus játékfájlok méretre fordítása után (lent, a hely tervénél) a játékban 7 416, a fejlesztői buildben 4 048 bájt szabad. Az M7 végén 280 / 208, a szintgenerálás KERNAL alá kerülése után (2026-12-01) 4 048 / 3 344 bájt szabad. Az M08-03 után (2026-12-03) 792 / 1 976, az elhelyezési terv első lépése után 2 040 / 2 480 bájt szabad. Az M09-02 után 248 / 240, a játék teljes `-Os -Oo` fordítása után (2026-12-04) 2 432 / 240 bájt szabad. |
 | kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941 (ebből 2026-12-01 óta 3 817 bájt a KERNAL alatt, [10.2](#102-memória)); 2026-12-03-án, az M08-03 után a fő régióban 36 202, a KERNAL alatt 4 663, az elhelyezési terv első lépése után 34 963, illetve 4 658; a hátralévő részre a becslés kód és szöveg együtt kb. 8,5–11,5 KB (lásd lent, az elhelyezési tervnél), mérföldkövenként mérni kell |
 | szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, a KERNAL alatti kóddal közösen, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. Mérve (2026-11-30, a specből): a még hiányzó, a ROM-ok alá kerülő szövegek tömörítés nélkül kb. 3,6 KB (súgó és jelleírások 0,8 KB, csapdák 0,8 KB, beállítások 0,2 KB, a többi üzenet), tömörítve a mutatókkal együtt kb. 2,4–2,6 KB; így a játék végén a ROM-ok alatt kb. 4,5 KB marad kódra; ebből 2026-12-01 óta 3 817 bájtot a szintgenerálás foglal, kb. 0,6–0,7 KB marad. |
-| képernyőmodul | három fájl, a legnagyobb (`title`) kb. 3–4,5 KB kód és szöveg; egyszerre egy töltődik a játékállapot-blokk helyére, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
+| képernyőmodul | négy fájl, a legnagyobb (`title`) kb. 3,7 KB kód és szöveg; egyszerre egy töltődik a játékállapot-blokk helyére, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
 | állandó táblák (szörnyek, tárgyak, erő, xp) | kb. 1,5 KB |
 | játékállapot (perzisztens blokk) | kb. 8,5 KB |
 | képernyő + karakterkészlet | 3 KB |
@@ -369,47 +369,49 @@ Tömörítve a nyers méret kb. 65%-a.
 - A cél az eredeti játékszabályok követése, nem az eredeti program dobássorozatának bájtra pontos utánzása: kódváltozás után ugyanaz a seed más játékot adhat.
 
 ## 10.10 Képernyőmodul
-A címképernyő, a sírkő, a győzelmi képernyő és a ranglista három külön fájlban van, mert ezekre csak a játékon kívül van szükség. A modul a három fájl közös neve.
+A címképernyő, a ranglista, a sírkő és a győzelmi képernyő négy külön fájlban van, mert ezekre csak a játékon kívül van szükség. A modul a négy fájl közös neve.
 
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
-| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, és a ranglista (beolvasás, frissítés, kiírás, visszaírás) | 1 122 bájt a ranglista nélkül (mérve, 2026-12-06); a ranglistával becsülve kb. 3–4,5 KB | 2,6 s a ranglista nélkül (mérve, 2026-12-06); a ranglistával becsülve kb. 8–12 s |
+| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása, a súgó | 3 657 bájt (mérve, 2026-12-07) | kb. 8,7 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
+| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 847 bájt (mérve, 2026-12-07) | kb. 4,4 s (a mért 418 bájt/s-mal számolva, 2026-12-07) |
 | `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 3 s (mérve, 2026-12-05) |
 | `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6 s (mérve, 2026-12-05) |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
 
-A ranglista azért a címképernyőhöz tartozik, mert a menü `S` pontjához úgyis kell. Így a kódja csak egy fájlban van, és a halál- és a győzelmi fájl kicsi marad.
+A ranglista külön fájl, mert a `title`-ben nem fért el (2026-12-07: 562 bájt hiányzott, és a `title` betöltése kb. 14 s lett volna, induláskor és minden játék után). A kódja így is csak egy fájlban van, a játék vége után és a címképernyő `S` pontjára is ez töltődik be, és a halál- és a győzelmi fájl kicsi marad.
 
-A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-memória)), egyszerre mindig csak egyet. Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön. Kivétel a `victory` és a `title`: ezek csak a térképrétegek helyére töltődnek, mert az eladáshoz a csomag és a tárgyak ismerete még kell, a `title` pedig az új játékhoz a térképrétegek előtti részt tölti ki (lent).
+A játék a fájlokat a játékállapot-blokk helyére tölti be ([10.2](#102-memória)), egyszerre egyet, kivéve a `title`-t és a `scores`-t: ezek együtt is a memóriában lehetnek. Ekkor a blokk tartalmára már nincs szükség: új játéknál újra kitöltődik, betöltésnél a mentésből jön. Kivétel a `victory` és a `title`: ezek csak a térképrétegek helyére töltődnek, mert az eladáshoz a csomag és a tárgyak ismerete még kell, a `title` pedig az új játékhoz a térképrétegek előtti részt tölti ki (lent). A `scores` éppen a térképrétegek előtti részre töltődik, így a `title` mellett lehet: a címképernyő `S` pontja után a `title`-t nem kell újratölteni.
 
-- **Fordítás:** a fájlok a játékkal egy menetben fordulnak, overlayként, mint a `texts` ([10.2](#102-memória)). Mindegyiknek saját régiója van a játékállapot-blokkban, a 2-es banktól kezdve: a `death`-é a blokk elején, a `victory`-é és a `title`-é a térképrétegek elején (a `map_characters`-től a blokk végéig, kb. 5,3 KB). A fordító a régiót külön fájlba írja a lemezre, a régió nevével, ezért a fájlok neve `rogue.` előtag nélküli. A fájl a betöltési címmel kezdődik. Ha egy fájl nem fér el a régiójában, a fordítás hibával leáll.
+- **Fordítás:** a fájlok a játékkal egy menetben fordulnak, overlayként, mint a `texts` ([10.2](#102-memória)). Mindegyiknek saját régiója van a játékállapot-blokkban, a 2-es banktól kezdve: a `death`-é a blokk elején, a `scores`-é a blokk elejétől a térképrétegekig (kb. 2,8 KB), a `victory`-é és a `title`-é a térképrétegek elején (a `map_characters`-től a blokk végéig, kb. 5,3 KB). A fordító a régiót külön fájlba írja a lemezre, a régió nevével, ezért a fájlok neve `rogue.` előtag nélküli. A fájl a betöltési címmel kezdődik. Ha egy fájl nem fér el a régiójában, a fordítás hibával leáll.
   - A modul függvényei a játék részei: a játék közvetlenül hívja őket, és ők is hívják a játék függvényeit (képernyő, billentyűzet, lemez, szövegek), és látják a változóit. Ezért nem kell saját képernyő- és lemezrutin, közös fejlécfájl rögzített címekkel, és a zero page mentése sem.
-  - A játékállapot-blokkot a modul nem használhatja, mert a betöltés felülírja. Amire a modulnak szüksége van belőle, azt a játék a betöltés előtt a blokkon kívülre másolja (lent, átadott adatok). A betöltés után a játék sem olvashat semmit a blokkból, ami belőle rajzol (térkép, státuszsor, az üzenetsáv törlése), amíg egy új játék vagy egy mentés betöltése újra ki nem tölti.
+  - A játékállapot-blokkot a modul nem használhatja, mert a betöltés felülírja. Amire a modulnak szüksége van belőle, azt a játék a betöltés előtt a blokkon kívülre másolja (lent, átadott adatok). A betöltés után a játék sem olvashat semmit a blokkból, ami belőle rajzol (térkép, státuszsor, az üzenetsáv törlése), amíg egy új játék vagy egy mentés betöltése újra ki nem tölti. Ezért a játék vége után, a `title` betöltése után az üzenetsáv rajzolás nélkül alaphelyzetbe áll: üres és egysoros, így a törlése és a következő üzenet nem rajzolja vissza a térkép sorát a két soros sáv alól.
   - Kivétel a `victory` és a `title`: a blokk térképrétegek előtti részét (a csomag, a tárgytábla, a tárgyak ismerete, a névkészlet, az arany) olvashatják és írhatják, mert a betöltésük azt nem írja felül; a `title` az új játékhoz nullázza és kitölti. Ezért a térképrétegeknek a blokk végén kell maradniuk.
   - A modul a `$C400–$C7FF` puffereit használhatja, mert a játék ezekbe olvasás előtt mindig ír, az előző üzenetet (CTRL-P) pedig új játéknál és betöltés után üríti ([10.2](#102-memória)).
 - **A játék vége:**
   - **Halál:** a játék betölti a `death`-et. Közben nincs állapotjelzés: a térkép és a halált okozó üzenet látszik. A fájl kirajzolja a sírkövet (`tombstone` opció nélkül a „Killed by…” sort, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és visszatér.
   - **Győzelem:** a játék betölti a `victory`-t, közben a térkép látszik. A fájl kirajzolja a győzelmi képernyőt, szóközre eladja a csomag tárgyait, és kiírja az eladási listát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
-  - **Utána a `title`:** a játék akkor tölti be, amikor a sírkő vagy az eladási lista már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
-  - **A ranglista:** a `title` eldobja a betöltés alatt leütött billentyűket, a 24. sorba kiírja a „--Press space to continue--”-t, és szóközre beolvassa, frissíti és kiírja a ranglistát. A betöltés alatt a 24. sor üres; az eladási lista utolsó oldala ezért nem vár külön ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
+  - **Utána a `title` és a `scores`:** a játék akkor tölti be őket, amikor a sírkő vagy az eladási lista már a képernyőn van. A hosszabb betöltés alatt a játékos azt olvassa.
+  - **A ranglista:** a `title` eldobja a betöltés alatt leütött billentyűket, a 24. sorba kiírja a „--Press space to continue--”-t, és szóközre a `scores` beolvassa, frissíti, szükség esetén visszaírja (lent), majd kiírja a ranglistát. Ha a beolvasás vagy az írás nem sikerül, az üzenet a 0. sorban marad, a 24. sorban „--Press space to continue--”, és szóközre jön a lista. A betöltés alatt a 24. sor üres; az eladási lista utolsó oldala ezért nem vár külön ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)).
   - **Visszaírás:** a ranglista csak akkor íródik vissza a lemezre, ha az új pontszám bekerült (a beszúrás szabályai: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és a beolvasás sikerült vagy a fájl hiányzott; lemezhiba vagy sérült fájl után nem. Így a kb. 2–4 másodperces írás a játékok többségénél elmarad.
-  - **Kilépés:** nincs sírkő; a játék törli a képernyőt, kiírja a kilépés sorát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és rögtön a `title`-t tölti be, közben a sor látszik; a ranglista ugyanígy jön.
+  - **Kilépés:** nincs sírkő; a játék törli a képernyőt, kiírja a kilépés sorát ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)), és rögtön a `title`-t és a `scores`-t tölti be, közben a sor látszik; a ranglista ugyanígy jön.
   - **Sikeres mentés:** a ranglista elmarad, a címképernyő következik.
 - **A `title` máskor is betöltődik:**
   - induláskor;
   - ha a címképernyő `R` pontja után a betöltés nem sikerül, mert a mentés olvasása a fájlt felülírhatta.
 
-  A címképernyő `O` pontja után a fájl még a memóriában van, nem töltődik újra.
+  A címképernyő `O` és `S` pontja után a fájl még a memóriában van, nem töltődik újra.
+- **A `scores` betöltődik:** a játék vége után a `title` után (fent), és a címképernyő `S` pontjára.
 - **A címképernyő:** a cím a 7., a verzió a 9. sorban, mindkettő középre igazítva; a menü a 13. sortól, soronként egy pont, egy közös oszlopban, amely a leghosszabb pontot igazítja középre. A menüpont betűje kis- és nagybetűvel is jó, más billentyű nem csinál semmit. A menüben `S`-re a ranglista jön, `N`-re a név bekérése; a seedet utána a játék állítja elő ([10.6](#106-időzítés)).
 - **Rajzolás:** a fájlok a képernyőket a saját szövegeikből rajzolják ki, nem kész képernyőképként, így kicsik maradnak és gyorsan töltődnek. A saját szövegeik a fájlban vannak, nem a játék szövegei között. Később grafika is kerülhet beléjük, például a címképernyőre.
 - **Halálokok:** a halálokok és a szörnyek neve a játék szövegei között van ([10.2](#102-memória)), a modul onnan olvassa őket, a sírkőhöz és a ranglista bejegyzéseihez is.
-- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja. A súgót (`?`) maga hívja, utána újra a címképernyő jön.
+- **Visszatérés a játékba:** a `death` és a `victory` csak visszatér. A `title` visszaadja a választást (`N`, `R` vagy `O`); új játéknál a nevet a beállításblokkba írja. A súgót (`?`) és a ranglistát (`S`, a `scores` betöltésével) maga hívja, utána újra a címképernyő jön.
   - A betöltést és az új játék indítását (a seedtől és a „Hello…” üzenettől) a játék végzi.
   - A beállítások menüje, a beállításfájl írása és a súgó a `title`-ben van, mert csak a címképernyőről hívhatók; a menüt és a fájl írását a játék az `O` választás után hívja, amíg a fájl a memóriában van. A tesztprogramokban a menü és a súgó a KERNAL alatt, a fájl írása a fő régióban van, mert ott nincs címképernyő.
   - Az új játék előkészítése (a blokk térképrétegek előtti részének nullázása, a játékos, az álnevek, a szintszámlálók, a kezdőfelszerelés) a `title`-ben van, mert a fő régióban nem fér el ([10.8](#108-erőforrás-keretek), az elhelyezési terv). Ezért a fájl a játékállapot-blokk térképrétegeire töltődik, mert azokat csak az első szintgenerálás írja felül. A fejlesztői buildben és a tesztprogramokban az előkészítés a fő régióban van, mert ott nincs címképernyő ([10.9](#109-fejlesztői-build-és-determinizmus)), a tesztek pedig a modul betöltése nélkül hívják.
 - **Átadott adatok:** a játékállapot-blokkon kívül, mert a betöltés a blokkot felülírja: a hívás paraméterei, vagy a fő régió közönséges változói.
-  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)). A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa. A `victory` a csomagot és az aranyat a játékállapot-blokkból olvassa (fent, a kivétel).
+  - A játéktól a modulnak: a végkimenetel, a pontszám, a szint és a halálok kódja (szörnybetű vagy kód, mint a ranglistafájlban, [10.7](#107-lemezkezelés)); a `scores` ezeket a fő régióból olvassa, ahová a játék a halál- és a kilépés-ágon a modul betöltése előtt, győzelemnél az eladás után írja őket. A `death` a halálok kódját és a levonás utáni aranyat a hívás paramétereként kapja, a nevet és a `tombstone` opciót a beállításblokkból olvassa. A `victory` a csomagot és az aranyat a játékállapot-blokkból olvassa (fent, a kivétel).
   - A `title`-tól a játéknak: a választás, új játéknál a név a beállításblokkban.
 - **Beállításblokk:** a beállítások ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) és a név a játékállapot-blokkon kívül vannak, mert a modul is használja őket: a nevet, a `tombstone` és a `device` opciót. A mentés az állapotblokk előtt ezt is kiírja ([10.7](#107-lemezkezelés)).
 - **Betöltés:** a játék lemezéről, arról az egységről, amelyről a játék betöltődött, közvetlenül a helyére (a blokk a fő régióban van, a KERNAL elérheti). Sikeres, ha a fájl a blokkon belüli címmel (a régiója elejével) kezdődik, belefér, és hiba nélkül véget ér. Ha nem sikerül, „insert the game disk and press space”, és szóközre újra ([10.7](#107-lemezkezelés)); utána a sor üres marad.

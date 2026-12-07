@@ -59,6 +59,9 @@
 // első szint generálása írja felül
 #pragma region(title, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 4, {title_code, title_data, title_bss})
 #pragma overlay(title, 4)
+// a ranglista a térképrétegek elé, így a title mellett is a memóriában lehet: a játék vége után és a címképernyő `S` pontjára
+#pragma region(scores, GAME_STATE_ADDRESS, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), , 5, {scores_code, scores_data, scores_bss})
+#pragma overlay(scores, 5)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
 #pragma section(rng_tables, 0, , , bss)

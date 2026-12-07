@@ -13,6 +13,7 @@
 #include "player.h"
 #include "rng.h"
 #include "save.h"
+#include "scores.h"
 #include "state.h"
 #include "text_list.h"
 #include "texts.h"
@@ -85,8 +86,12 @@ int main(void)
             }
             // a betöltés alatt a sírkő, az eladási lista vagy a kilépés sora látszik
             load_screen_module(TITLE_MODULE_FILE_NAME);
+            message_forget_bar();
             if (!has_player_saved()) {
+                // a térképrétegek elé, a title mellé
+                load_screen_module(SCORES_MODULE_FILE_NAME);
                 wait_after_game();
+                show_scores_after_game();
             }
         #endif
     }

@@ -11,6 +11,7 @@ static const struct DevTest endings_tests[] = {
     { "END-WIN AT FIRST LEVEL", test_win_at_first_level, 1 },
     { "END-QUIT", test_quit, 1 },
     { "END-GAME RESULT", test_game_result, 1 },
+    { "END-MESSAGE BAR", test_forget_message_bar, 1 },
     // a victory előtt: a térképrétegeket kitölti
     { "END-NEW GAME", test_new_game_preparation, 1 },
     // a victory betöltése után: a következők a modult használják
@@ -26,6 +27,7 @@ static const struct DevTest endings_tests[] = {
     { "HELP", test_help, 1 },
     { "SCORES-INSERTION", test_score_insertion, SCORE_INSERTION_CASE_COUNT },
     { "SCORES-LIST", test_score_list, 1 },
+    { "SCORES-AFTER GAME", test_scores_after_game, 1 },
 };
 
 int main(void)

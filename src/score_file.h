@@ -14,6 +14,7 @@
 #define SCORE_FILE_FORMAT_VERSION  1
 
 #define SCORE_ENTRY_COUNT_MAX  10               // top 10
+#define SCORE_MAX              0xffffffUL       // a 3 bájtos pontszám legnagyobb értéke
 
 // a bejegyzés oka
 #define SCORE_REASON_KILLED              0
@@ -38,7 +39,7 @@ struct ScoreFile {
     struct ScoreEntry entries[SCORE_ENTRY_COUNT_MAX];
 };
 
-// a ranglista; a játékban a title fájlban van (screen_module.h), a tesztprogramokban a fő régióban
+// a ranglista; a játékban a scores fájlban van (screen_module.h), a tesztprogramokban a fő régióban
 extern struct ScoreFile scores;
 
 // a beolvasás eredménye

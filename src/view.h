@@ -35,6 +35,8 @@ bool draw_animation_tile(uint8_t map_x, uint8_t y, uint8_t ch);
 void show_map_changes(void);
 
 void set_map_first_visible_row(uint8_t row);            // a térkép csak a row. képernyősortól rajzol, a fölötte lévőket az üzenetsáv foglalja; a felszabaduló sorokat visszarajzolja; MAP_TOP_ROW vagy kisebb: semmi nincs takarva
+// a képernyőmodul betöltése után (message_forget_bar): semmi nincs takarva, rajzolás nélkül, mert a látott térkép már nem érvényes
+void forget_hidden_map_rows(void);
 
 // ideiglenes ablak (lista, észlelés-képernyő, súgó, beállítások): a megnyitás törli az üzenetsávot, utána az ablak közvetlenül
 // a képernyőre rajzol, a látott térkép nem változik; a bezárás visszaállítja a képernyőt: üres üzenetsáv, a térkép a látott

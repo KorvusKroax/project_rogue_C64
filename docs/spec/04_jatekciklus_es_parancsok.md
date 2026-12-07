@@ -481,7 +481,7 @@ A negatív érték 0-nak számít.
 
 > **C64-eltérés (E8):** a ranglista a `rogue.scr` fájlban van a `device` egységen. Felhasználóazonosító nincs, a „felhasználónként egy bejegyzés” szabály a **név** (pontos egyezés) szerint működik. Fájlzárolás nincs („The score file is very busy…” üzenet sincs).
 
-Halál, kilépés és győzelem után a képernyőmodul `title` fájlja töltődik be; közben a sírkő, a kilépés sora vagy az eladási lista látszik, a 24. sor üres. A betöltés után a közben leütött billentyűk elvesznek, a 24. sorban „--Press space to continue--”, és szóközre jön a ranglista beolvasása, frissítése, kiírása, és ha az új pontszám bekerült, visszaírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre.
+Halál, kilépés és győzelem után a képernyőmodul `title` és `scores` fájlja töltődik be; közben a sírkő, a kilépés sora vagy az eladási lista látszik, a 24. sor üres. A betöltés után a közben leütött billentyűk elvesznek, a 24. sorban „--Press space to continue--”, és szóközre jön a ranglista beolvasása, frissítése, és ha az új pontszám bekerült, visszaírása, majd kiírása ([10.10](10_platform.md#1010-képernyőmodul)); utána szóközre vissza a címképernyőre. A visszaírás azért előzi meg a kiírást, hogy a hibaüzenet ne a kiírt listára kerüljön: ha a beolvasás vagy az írás nem sikerül, az üzenet a 0. sorban marad, a 24. sorban „--Press space to continue--”, és szóközre jön a lista.
 
 > **C64-eltérés (E11):** az eredeti „[Press return to continue]” (a terminálról egy sort olvasott, ezért RETURN-re várt) helyett „--Press space to continue--”, szóközre, mint a többi teljes képernyős várakozás. Az eredetiben az eladási lista után rögtön ez a kérdés jött; itt a lista utolsó oldala nem vár külön, hogy a `title` betöltése alatt a játékos a listát olvassa, és ne kelljen kétszer továbblépnie.
 ```
@@ -500,5 +500,5 @@ Top Ten Rogueists:
 - Az új bejegyzés kiemelve (inverz) jelenik meg: az első sora a 0. oszloptól, a folytatósorai a behúzás utáni első karaktertől inverzek (a 9 szóközös behúzás normál), mindegyik a sor szövegének végéig; a sor utáni üres rész normál.
 - Ha a fájl nem létezik, üres ranglistával indul, és a játék végén a fájl létrejön.
 - Ha a beolvasás más okból nem sikerül, a ranglista üres listából indul, és nem íródik vissza, hogy a lemezen lévő régi lista ne vesszen el; az új bejegyzés így is felkerülhet, és kiemelve látszik. Lemezhibánál „disk error: <kód>,<szöveg>”, sérült fájlnál (ismeretlen formátumverzió vagy érvénytelen tartalom, [10.7](10_platform.md#107-lemezkezelés)) „score file is damaged”.
-- Ha az írás nem sikerül, „disk error: <kód>,<szöveg>”; a ranglista ettől még látszik.
+- Ha az írás nem sikerül, „disk error: <kód>,<szöveg>”, és a félig írt fájl törlődik; a ranglista ettől még látszik.
 - A címképernyő `S` menüpontja csak beolvassa és kiírja a ranglistát.

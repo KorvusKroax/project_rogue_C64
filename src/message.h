@@ -27,6 +27,9 @@ void message_reserve_input_space(uint8_t length);   // a kurzortól length karak
 // különben --More-- után a sáv elején kezdődik
 void message_prompt_with_input_space(const char *text, uint8_t input_length);
 void message_clear(void);                       // a sáv törlése; a második sortól visszajön a térkép
+// a képernyőmodul betöltése után: a sáv üres és egysoros, rajzolás nélkül, mert a térkép a játékállapot-blokkból jönne vissza, és
+// az már nem érvényes (10.10); a képernyőn semmi nem változik
+void message_forget_bar(void);
 uint8_t wait_for_key_and_clear_message(void);   // vár egy leütésre, törli a sávot, és a leütés kódját adja
 
 const char *prepare_message_text(const char *text, const char *first_text, const char *second_text, int16_t number, bool add_end_character);    // helyőrzők kitöltése, nagybetűs kezdés és igény szerint záró pont; az eredmény a következő hívásig él

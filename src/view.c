@@ -137,6 +137,11 @@ void set_map_first_visible_row(uint8_t row)
     map_first_visible_row = row;
 }
 
+void forget_hidden_map_rows(void)
+{
+    map_first_visible_row = MAP_TOP_ROW;
+}
+
 void open_temporary_window(void)
 {
     message_clear();
