@@ -123,7 +123,9 @@ Mindkét sor a végéig törlődik. A legszélesebb reális értékekkel (254. s
 |---|---|---|
 | `MESSAGE_ROW` | 0: az üzenetsáv első sora | 0 |
 | `MESSAGE_ROW_COUNT` | 2: a sáv sorai; két 40 karakteres sor annyi, mint az eredeti 80 karakteres üzenetsor | 1 |
-| `TEXT_MORE` | `--More--`: a sáv utolsó sorában mindig marad neki hely | `--More--` |
+| `TEXT_MORE` | ` --More--` (előtte szóköz): a sáv utolsó sorában mindig marad neki hely | `--More--` |
+
+> **C64-eltérés (E2):** a `--More--` előtt mindig egy szóköz áll, akkor is, ha a sor elejére kerül: „…in your gut. --More--”. *Eredetileg* közvetlenül az üzenet után állt („…gut.--More--”); ott ez mindig egy pont után volt, itt viszont egy üzenet a közepén is megtörhet, és a 8×8-as betűkkel a szóköz nélküli alak zsúfolt („called--More--”).
 
 Fordítási feltételek: a sáv legalább egy sor, és nem érhet a státuszsorig. A sáv hossza 16 bites, így a sorainak számát csak a képernyő korlátozza.
 
@@ -132,7 +134,7 @@ Fordítási feltételek: a sáv legalább egy sor, és nem érhet a státuszsori
 - **Automatikus pont:** az üzenet lezárásakor, ha az utolsó karaktere nem `.`, `!` vagy `?`, pont kerül a végére. Nem kap pontot a listasor és a kérdés.
 - Az egy körben keletkező üzenetek egy szóközzel összefűződnek. Ha az új üzenettel együtt a szöveg a tördelés után a `--More--`-val már nem férne el a sávban, az eddigi szöveg után `--More--` jelenik meg, és a játék szóközre vár; utána a sáv törlődik, és az új üzenet a 0. sor elején kezdődik. A listasor (a csomaglista „a) …” sora és a `D` sora) semmivel nem fűződik össze: ha a sávban már van szöveg, előtte, és ha utána üzenet vagy kérdés jön, utána is `--More--` jelenik meg, mint az eredetiben minden üzenetnél. A *slow* lista tételei előtti `--More--`-nál ESC is leüthető: a lista véget ér ([4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)).
 - Ha egyetlen üzenet a `--More--`-val együtt nem fér el a sávban, az utolsó kiférő szó után jelenik meg a `--More--`, és szóközre a folytatás a törölt sáv elején kezdődik.
-- **Hosszkorlát:** egy üzenet egy 128 bájtos pufferben készül el (`MESSAGE_TEXT_SIZE`), ebből a záró pontnak és a lezáró nullának 2 bájt jár, így legfeljebb 126 karakteres lehet; a hosszabb szöveg vége levágódik. A méret a leghosszabb valódi üzenet ismeretében csökkenthető.
+- **Hosszkorlát:** egy üzenet egy 120 bájtos pufferben készül el (`MESSAGE_TEXT_SIZE`), ebből a záró pontnak és a lezáró nullának 2 bájt jár, így legfeljebb 118 karakteres lehet; a hosszabb szöveg vége levágódik. A méret a kód korlátaiból jön: a leghosszabb tárgynevet befogadó sablon, a „you are wearing (<b>) <név> on right hand” 33 karaktere, a betű és a tárgynév pufferének korlátja (`ITEM_NAME_LENGTH_MAX`, 84 karakter; a név formája: [8.8](08_targyak.md#88-azonosítás-és-nevek)). A játékszabályok szerint ennél rövidebb a leghosszabb valódi üzenet: a `T` üzenete a legfeljebb kétjegyű értékű, 20 karakteres címkéjű páncéllal, pl. „you used to be wearing a) +10 studded leather armor [protection 17] called <címke>”, 95 karakter, a záró ponttal 96, így ténylegesen legfeljebb 97 bájt használt. (A gyűrűn és a pálcán a „called” név és az azonosított mod, illetve töltés nem lehet egyszerre, mert az azonosítás a típust is ismertté teszi.)
 - A következő billentyűleütéskor az üzenetsáv törlődik. `CTRL-P` az utolsó üzenetet ismétli; az „illegal command” és a kérdések nem számítanak bele (E20).
 
   > **C64-eltérés (E20):** a kérdések (pl. „which direction?”) nem számítanak utolsó üzenetnek, és az utolsó üzenet nem kerül a mentésbe. *Eredetileg* a kérdés is felülírta, így ESC után a `CTRL-P` a kérdést ismételte válaszmező nélkül; a mentésbe pedig bekerült, de betöltés után a „file name: <fájl>” üzenet azonnal felülírta, így sosem lehetett visszahozni. Az „illegal command” az eredetiben sem számított bele, így egy elütött billentyű nem takarja el a visszahívandó üzenetet.

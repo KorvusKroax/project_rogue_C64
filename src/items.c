@@ -77,7 +77,7 @@ static const uint8_t weapon_chances[WEAPON_SUBTYPE_COUNT] = {
 static const uint8_t armor_chances[ARMOR_SUBTYPE_COUNT] = {
     20,     // leather armor
     15,     // ring mail
-    15,     // studded leather
+    15,     // studded leather armor
     13,     // scale mail
     12,     // chain mail
     10,     // splint mail
@@ -89,7 +89,7 @@ static const uint8_t armor_chances[ARMOR_SUBTYPE_COUNT] = {
 static const int8_t armor_base_classes[ARMOR_SUBTYPE_COUNT] = {
      8,     // leather armor
      7,     // ring mail
-     7,     // studded leather
+     7,     // studded leather armor
      6,     // scale mail
      5,     // chain mail
      4,     // splint mail

@@ -130,7 +130,7 @@ A páncéltípusok:
 |---|---|---|---|---|
 | 0 | leather armor | 20 | 20 | 8 |
 | 1 | ring mail | 15 | 25 | 7 |
-| 2 | studded leather | 15 | 20 | 7 |
+| 2 | studded leather armor | 15 | 20 | 7 |
 | 3 | scale mail | 13 | 30 | 6 |
 | 4 | chain mail | 12 | 75 | 5 |
 | 5 | splint mail | 10 | 80 | 4 |

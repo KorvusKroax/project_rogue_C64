@@ -7,6 +7,7 @@
 #include "platform/key.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
+#include "item_names.h"
 #include "num.h"
 #include "status.h"
 #include "texts.h"
@@ -17,8 +18,12 @@
     #error "az üzenetsáv nem fér el a képernyőn"
 #endif
 
-#define MESSAGE_TEXT_SIZE       128
-#define MESSAGE_TEXT_LENGTH_MAX (MESSAGE_TEXT_SIZE - 2)     // a kitöltött szöveg után a záró pontnak és a nullának hely kell
+// a leghosszabb kitöltött szöveg a kód korlátai szerint: a „you are wearing (<b>) <név> on right hand” sablon 33 karaktere, a betű
+// és a leghosszabb tárgynév; a játékszabályok szerint a leghosszabb valódi üzenet csak 95 karakter (a záró ponttal 96), a `T` üzenete
+// a kétjegyű értékű, 20 karakteres címkéjű páncéllal (3.4)
+#define MESSAGE_LONGEST_TEMPLATE_LENGTH  33
+#define MESSAGE_TEXT_LENGTH_MAX (MESSAGE_LONGEST_TEMPLATE_LENGTH + 1 + ITEM_NAME_LENGTH_MAX)
+#define MESSAGE_TEXT_SIZE       (MESSAGE_TEXT_LENGTH_MAX + 2)   // a kitöltött szöveg után a záró pontnak és a nullának hely kell
 #define MESSAGE_END_CHARACTER   '.'
 
 #define PLACEHOLDER_FIRST_TEXT  '\1'

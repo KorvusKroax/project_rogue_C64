@@ -332,7 +332,7 @@ const char *const text_weapon_names[WEAPON_SUBTYPE_COUNT] = {
 const char *const text_armor_names[ARMOR_SUBTYPE_COUNT] = {
     "leather armor",
     "ring mail",
-    "studded leather",
+    "studded leather armor",
     "scale mail",
     "chain mail",
     "splint mail",

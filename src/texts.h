@@ -8,8 +8,9 @@
 #include "player.h"
 #include "traps.h"
 
-// a hossza fordításkor kell (a sáv utolsó sorában mindig marad neki hely), ezért makró
-#define TEXT_MORE         "--More--"
+// a hossza fordításkor kell (a sáv utolsó sorában mindig marad neki hely), ezért makró; az előtte álló szóköz is a része, így a sor
+// elején is ott van
+#define TEXT_MORE         " --More--"
 #define TEXT_MORE_LENGTH  (sizeof(TEXT_MORE) - 1)
 
 // a lista végén és oldalanként; a hossza fordításkor kell (az overwrite ablak legalább ilyen széles), ezért makró

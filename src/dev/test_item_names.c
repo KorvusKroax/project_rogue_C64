@@ -489,8 +489,8 @@ int test_longest_item_name(uint16_t i)
     long_name[NAME_LENGTH_MAX] = 0;
     uint8_t long_name_index = store_name(long_name);
 
-    // a leghosszabb név (item_names.h): a leghosszabb nevű, elnevezett típusú bot a legtöbb töltéssel, a kézben; az utótag miatt
-    // a tárgytábla rekordja
+    // a második leghosszabb név (item_names.h): a leghosszabb nevű, elnevezett típusú bot a legtöbb töltéssel, a kézben; az utótag
+    // miatt a tárgytábla rekordja
     uint8_t teleport_away = find_text(text_stick_names, STICK_SUBTYPE_COUNT, "teleport away");
     game.stick_materials[teleport_away] = find_text(text_stick_materials, STICK_MATERIAL_COUNT, "persimmon wood");
     game.stick_knowledge[teleport_away] = long_name_index;
@@ -507,6 +507,24 @@ int test_longest_item_name(uint16_t i)
     game.wielded_item = staff;
     bool ok = long_name_index != NO_NAME && strcmp(format_item_name(get_item(staff)), expected) == 0;
     ok = ok && strlen(expected) <= ITEM_NAME_LENGTH_MAX;
+
+    // a leghosszabb név (item_names.h): a -128-as védelmű, címkés, viselt páncél; pontosan kitölti a puffert, a levágás a vége
+    // elmaradásán látszana
+    strcpy(expected, "+135 studded leather armor [protection 138] called ");
+    strcat(expected, long_name);
+    strcat(expected, " (being worn)");
+
+    clear_item_table();
+    uint8_t armor = create_item(ITEM_TYPE_ARMOR, find_text(text_armor_names, ARMOR_SUBTYPE_COUNT, "studded leather armor"));
+    struct Item *armor_item = get_item(armor);
+    armor_item->flags = ITEM_KNOWN;
+    armor_item->properties.armor_class = -128;
+    armor_item->label = long_name_index;
+    game.wielded_item = NO_ITEM;
+    game.worn_armor = armor;
+    ok = ok && strcmp(format_item_name(armor_item), expected) == 0;
+    ok = ok && strlen(expected) == ITEM_NAME_LENGTH_MAX;
+    game.worn_armor = NO_ITEM;
 
     ok = ok && do_all_names_fit(long_name_index);
     free_name(long_name_index);
