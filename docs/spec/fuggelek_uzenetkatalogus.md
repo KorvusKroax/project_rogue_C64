@@ -101,7 +101,7 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | `z` nem pálcára | you can't zap with that! | |
 | azonosító tekercs: üres csomag | you don't have anything in your pack to identify | |
 | azonosító tekercs: nem választott | you must identify something | |
-| azonosító tekercs: rossz típus | you must identify a <potion/scroll/weapon/armor/ring, wand or staff> | |
+| azonosító tekercs: rossz típus | you must identify a <potion/scroll/weapon/suit of armor/ring, wand or staff> | |
 
 ## Bájitalok
 | bájital | normál | hallucinálva |
@@ -231,6 +231,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | betöltés – más verzió vagy hibás fájl | Sorry, saved game is out of date. |
 | betöltés – halott játékos | "He's dead, Jim" |
 | lemezhiba (mentés, betöltés, ranglista, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
+| szövegek betöltése, ranglista olvasása, írása közben | loading... / reading scores... / saving scores... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
 | hiányzó játéklemez (a szövegek vagy a képernyőmodul nem tölthető be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
 | beállítások mentése | save options to disk? |
 | kilépés kérdése | really quit? |
