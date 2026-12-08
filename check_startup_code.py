@@ -5,7 +5,8 @@ Használat: python check_startup_code.py <program.asm> <program.map>
 - a szakasz a játékállapot-blokk helyén van, és az első játék előkészítése felülírja; ha a játék később hívna bele (pl. egy -Oo
   által kiemelt, közös kódrészbe), a program összeomlana
 - a szakasz határai a .map szakaszsorából ("a060 - a0f5 : DATA, startup_code"), a függvényeinek kezdőcíme a szimbólumsoraiból
-  (a kiemelt kódrészek, $outline#N, nem függvények)
+  (a kiemelt kódrészek, $outline#N, nem függvények); a szimbólumsorok előtt "--:" áll, ha a programnak vannak overlay-fájljai,
+  különben semmi
 - hiba: a szakaszon kívüli ugró utasítás (JSR, JMP, feltételes ugrás), amelynek a célja a szakaszban van, kivéve, ha a main vagy a
   tesztprogramok init_test_program-ja egy szakaszbeli függvény elejét hívja; az adatolvasás és -írás a szakasz címein a
   játékállapot, az nem hiba
@@ -24,7 +25,7 @@ import re
 import sys
 
 SECTION_LINE = re.compile(r"^([0-9a-f]{4}) - ([0-9a-f]{4}) : DATA, startup_code$")
-SYMBOL_LINE = re.compile(r"^--:([0-9a-f]{4}) - [0-9a-f]{4} : ([^,]+), NATIVE_CODE:startup_code$")
+SYMBOL_LINE = re.compile(r"^(?:--:)?([0-9a-f]{4}) - [0-9a-f]{4} : ([^,]+), NATIVE_CODE:startup_code$")
 MODULE_SYMBOL_LINE = re.compile(r"^[0-9a-f]{2}:([0-9a-f]{4}) - [0-9a-f]{4} : ([^,]+), NATIVE_CODE:")
 FUNCTION_LABEL = re.compile(r"^([A-Za-z_$][\w@#$]*): ;")
 INSTRUCTION_LINE = re.compile(r"^([0-9a-f]{4}) : (?:[0-9a-f_]{2} ){3}([A-Z]{3}) \$([0-9a-f]{4})")

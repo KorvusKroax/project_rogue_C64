@@ -5,6 +5,10 @@
 #include "key_codes.h"
 #include "startup_code.h"
 
+#ifdef ROBOT_PROGRAM
+    #include "../dev/robot.h"
+#endif
+
 #define CIA1_PORT_A  (*(volatile uint8_t *)0xdc00)  // mátrix: oszlopkiválasztás (0 = kiválasztva)
 #define CIA1_PORT_B  (*(volatile uint8_t *)0xdc01)  // mátrix: sorolvasás (0 = lenyomva)
 
@@ -199,10 +203,15 @@ uint8_t read_key(void)
 
 uint8_t wait_for_key(void)
 {
-    uint8_t code;
-    do {
-        code = read_key();
-    } while (!code);
+    // a robotprogramban a játék leütéseit a robot adja; a billentyűzetet a robot olvassa (read_key), az ESC-re leáll
+    #ifdef ROBOT_PROGRAM
+        return choose_robot_key();
+    #else
+        uint8_t code;
+        do {
+            code = read_key();
+        } while (!code);
 
-    return code;
+        return code;
+    #endif
 }

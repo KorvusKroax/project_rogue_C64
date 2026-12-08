@@ -6,7 +6,7 @@
 
 // ideiglenes: amíg a térképre író kód (szörnyek, tárgyak, varázslatok) el nem készül
 // a térképen kívüli írás a játékállapot más részét rontaná el; az olvasás nincs ellenőrizve, az csak rossz értéket ad
-// csak a tesztprogramokban: a fejlesztői buildben nincs rá hely
+// csak a tesztprogramokban: a fejlesztői buildben és a robotprogramban nincs rá hely
 #ifdef TEST_PROGRAM
     #include "dev/dev.h"
 

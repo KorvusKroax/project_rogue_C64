@@ -8,6 +8,9 @@ rem   build\rogue_dev_items.prg es build\rogue_dev_items.d64
 rem "build.bat dev monsters 12345": ugyanez rogzitett seeddel (DEV_SEED)
 rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM, a fejlesztoi parancsok mindket
 rem csoportjaval), build\test_core.prg es build\test_core.d64
+rem "build.bat test robot": a robotprogram (src\dev\main_test_robot.c) kivetel, mert a tesztprogramok beallitasaval nem fer el: csak a
+rem jatek es a robot van benne (DEVMODE es ROBOT_PROGRAM: a fejlesztoi parancsok csoportjai, a mentes, a beallitasok, a sugo es a
+rem ranglista nelkul), build\test_robot.prg es build\test_robot.d64
 rem A vegen kiirja a szabad helyet a fo regioban es a ROM-ok alatt, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
 rem Barhonnan indithato, mert a sajat mappajaba (a projekt gyokerebe) lep.
 rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreolvassa)
@@ -30,7 +33,7 @@ rem --- a tesztek; mindegyik tesztprogram az egeszet kapja, a nem hivott reszeke
 set TEST_SOURCES=src\dev\test_runner.c src\dev\test_rng.c src\dev\test_num.c src\dev\test_key.c src\dev\test_view.c src\dev\test_message.c src\dev\test_map.c src\dev\test_explore.c src\dev\test_chase.c src\dev\test_level.c src\dev\test_monsters.c src\dev\test_combat.c src\dev\test_items.c src\dev\test_item_names.c src\dev\test_pack.c src\dev\test_equipment.c src\dev\test_text_list.c src\dev\test_screens.c src\dev\test_platform.c src\dev\test_timers.c src\dev\test_potions.c src\dev\test_scrolls.c src\dev\test_sticks.c src\dev\test_traps.c src\dev\test_hunger.c src\dev\test_endings.c src\dev\test_save.c
 
 rem --- a dinamikus verem legnagyobb igenye bajtban: a listak visszahivasai (show_text_list es draw_list_entries 3-3 bajt),
-rem a tesztprogramokban a tesztfuttato is (run_test_table 4 bajt); ha ennel kevesebb marad, a forditas figyelmeztet ---
+rem a tesztprogramokban a tesztfuttato is (run_test_table 4 bajt), a robotprogramban nem; ha ennel kevesebb marad, a forditas figyelmeztet ---
 set STACK_NEED=6
 if /i "%~1"=="test" set STACK_NEED=10
 
@@ -52,6 +55,12 @@ if /i "%~1"=="test" (
     set NAME=test_%~2
     set DEFS=-dDEVMODE -dTEST_PROGRAM -dDEV_MONSTER_TOOLS -dDEV_ITEM_TOOLS
     set SOURCES=src\dev\main_test_%~2.c %GAME_SOURCES% %DEV_SOURCES% %TEST_SOURCES%
+)
+rem a robotprogram a tesztek kozul csak a tesztprogram elejet es veget hivja (test_runner.c), a tesztfuttatot nem
+if /i "%~1"=="test" if /i "%~2"=="robot" (
+    set DEFS=-dDEVMODE -dROBOT_PROGRAM
+    set SOURCES=src\dev\main_test_robot.c %GAME_SOURCES% %DEV_SOURCES% src\dev\robot.c src\dev\test_runner.c
+    set STACK_NEED=6
 )
 
 pushd "%~dp0"
