@@ -203,9 +203,10 @@ uint8_t read_key(void)
 
 uint8_t wait_for_key(void)
 {
-    // a robotprogramban a játék leütéseit a robot adja; a billentyűzetet a robot olvassa (read_key), az ESC-re leáll
+    // a robotprogramban a játék leütéseit a robot adja; a billentyűzetet a robot olvassa (read_key), az ESC-re leáll; az ismétlés
+    // csak a parancsra várakozás idejére van bekapcsolva (set_key_repeat), így ebből tudja, hogy a játék parancsot olvas
     #ifdef ROBOT_PROGRAM
-        return choose_robot_key();
+        return choose_robot_key(key_repeat_enabled);
     #else
         uint8_t code;
         do {
