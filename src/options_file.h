@@ -11,8 +11,9 @@
     // volt, csendben az eddigiek maradnak; a játékban az indítókódban van (startup_code.h), a tesztprogramokban a fő régióban
     void load_options_file(void);
 
-    // a címképernyőről indított menü után: „save options to disk? ”; `y`-ra a fájl a lemezre (a régi előbb törlődik), lemezhiba után
-    // „disk error: …”, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár; `n`-re és ESC-re nincs mentés; utána a sáv üres
+    // a címképernyőről indított menü után: a képernyő törlése, és „save options to disk? ”; `y`-ra a fájl a lemezre (a régi előbb
+    // törlődik), lemezhiba után „disk error: …”, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár; `n`-re és ESC-re nincs mentés;
+    // utána a sáv üres
     void ask_to_save_options_file(void);
 #endif
 

@@ -8,6 +8,7 @@
 
 #include "platform/disk.h"
 #include "platform/key.h"
+#include "platform/screen.h"
 #include "platform/screen_module.h"
 #include "platform/startup_code.h"
 #include "input.h"
@@ -92,6 +93,8 @@ static const uint8_t options_file_format_version[1] = { OPTIONS_FILE_FORMAT_VERS
 
 void ask_to_save_options_file(void)
 {
+    // a kérdés ne a menü sorai fölé kerüljön
+    screen_clear();
     if (ask_yes_or_no(SAVE_OPTIONS_TEXT, NULL) != 'y') return;
 
     // a felülírás előtt a régi fájl törlése (10.7); a hiányzó fájl nem hiba; a megnyitás és az írás hibája a lezáráskor derül ki
