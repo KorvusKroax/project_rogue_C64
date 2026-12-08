@@ -43,6 +43,9 @@
 #ifdef DEVMODE
     #include "dev/dev.h"
 #endif
+#ifdef ROBOT_PROGRAM
+    #include "dev/robot.h"
+#endif
 
 #define REPEAT_COUNT_MAX  255
 
@@ -742,6 +745,9 @@ void continue_game(void)
 {
     while (!is_player_dead() && !has_game_ended_by_command()) {
         play_turn();
+        #ifdef ROBOT_PROGRAM
+            finish_robot_turn();
+        #endif
     }
 
     #ifdef HAS_SAVE_AND_RESTORE

@@ -1,7 +1,5 @@
 #include "robot.h"
 
-#include "test_runner.h"
-
 #include "../platform/key.h"
 #include "../hunger.h"
 #include "../items.h"
@@ -34,8 +32,9 @@ static uint8_t target_steps;
 static uint8_t previous_x;
 static uint8_t previous_y;
 
-uint16_t robot_command_count;
+uint16_t robot_turn_count;
 uint8_t robot_deepest_level;
+bool is_robot_stopped;
 
 // a nyolc irány betűje és lépése, mint a játékban (4.2.1)
 static const uint8_t robot_direction_letters[8] = { 'h', 'j', 'k', 'l', 'y', 'u', 'b', 'n' };
@@ -64,9 +63,17 @@ void start_robot(uint32_t seed)
     pending_command_key = 0;
     answer_count = 0;
     target_steps = ROBOT_TARGET_STEP_LIMIT;
-    robot_command_count = 0;
+    robot_turn_count = 0;
     robot_deepest_level = 0;
     options.flags |= OPTION_FOLLOW_PASSAGES;
+}
+
+void finish_robot_turn(void)
+{
+    robot_turn_count++;
+    if (game.max_level > robot_deepest_level) {
+        robot_deepest_level = game.max_level;
+    }
 }
 
 static void queue_answer(uint8_t code)
@@ -253,7 +260,7 @@ static uint8_t choose_robot_command(void)
 uint8_t choose_robot_key(bool is_command)
 {
     if (read_key() == KEY_ESCAPE) {
-        end_test_program(true);
+        is_robot_stopped = true;
     }
 
     if (is_command) {
@@ -264,9 +271,10 @@ uint8_t choose_robot_key(bool is_command)
         }
         answer_count = 0;
         answer_next = 0;
-        robot_command_count++;
-        if (game.max_level > robot_deepest_level) {
-            robot_deepest_level = game.max_level;
+        // a kör- vagy az ESC-re a játék a kilépéssel ér véget: ez nem tölt be képernyőmodult
+        if (is_robot_stopped || robot_turn_count >= ROBOT_TURN_LIMIT) {
+            queue_answer('y');
+            return 'Q';
         }
         return choose_robot_command();
     }
