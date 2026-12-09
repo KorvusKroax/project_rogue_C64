@@ -206,7 +206,8 @@ static uint8_t read_command(void)
     set_key_repeat(false);
 
     if (code == 'a' || code == KEY_ESCAPE || is_view_window_key(code)) return code;
-    #ifdef DEVMODE
+    // a robotprogramban nincsenek fejlesztői parancsok, mert nem férnének el, és a robot nem üti őket
+    #if defined(DEVMODE) && !defined(ROBOT_PROGRAM)
         if (is_function_key(code)) return code;
     #endif
     previous_last_code = last_code;
@@ -583,7 +584,7 @@ static bool execute_command(uint8_t code)
             center_view_window(game.player.x);
             return false;
         default:
-            #ifdef DEVMODE
+            #if defined(DEVMODE) && !defined(ROBOT_PROGRAM)
                 if (is_function_key(code)) {
                     return dev_execute_command(code);
                 }

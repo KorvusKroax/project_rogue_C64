@@ -9,8 +9,8 @@ rem "build.bat dev monsters 12345": ugyanez rogzitett seeddel (DEV_SEED)
 rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM, a fejlesztoi parancsok mindket
 rem csoportjaval), build\test_core.prg es build\test_core.d64
 rem "build.bat test robot": a robotprogram (src\dev\main_test_robot.c) kivetel, mert a tesztprogramok beallitasaval nem fer el: csak a
-rem jatek es a robot van benne (DEVMODE es ROBOT_PROGRAM: a fejlesztoi parancsok csoportjai, a mentes, a beallitasok, a sugo es a
-rem ranglista nelkul), build\test_robot.prg es build\test_robot.d64
+rem jatek es a robot van benne (DEVMODE es ROBOT_PROGRAM: a fejlesztoi parancsok, a mentes, a beallitasok, a sugo es a ranglista
+rem nelkul), build\test_robot.prg es build\test_robot.d64
 rem A vegen kiirja a szabad helyet a fo regioban es a ROM-ok alatt, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
 rem Barhonnan indithato, mert a sajat mappajaba (a projekt gyokerebe) lep.
 rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreolvassa)

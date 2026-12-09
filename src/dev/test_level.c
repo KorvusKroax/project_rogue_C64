@@ -482,39 +482,6 @@ static bool are_initial_monsters_valid(void)
     return crowded_room_count <= 1;
 }
 
-// a lista hossza; ha a lista szabálytalan (MAX_ITEMS-nál hosszabb, vagyis kör van benne, vagy érvénytelen indexre mutat), MAX_ITEMS + 1
-static uint8_t count_list_items(uint8_t list_first)
-{
-    uint8_t count = 0;
-    for (uint8_t index = list_first; index != NO_ITEM; index = get_item(index)->next) {
-        if (index > MAX_ITEMS || count == MAX_ITEMS) return MAX_ITEMS + 1;
-        count++;
-    }
-    return count;
-}
-
-// a szörnyek csomagjainak tárgyai összesen
-static uint16_t count_monster_pack_items(void)
-{
-    uint16_t count = 0;
-    for (uint8_t index = 1; index <= game.monster_count; index++) {
-        count += count_list_items(get_monster(index)->first_pack_item);
-    }
-    return count;
-}
-
-// a tárgytábla foglalt helyei
-static uint8_t count_occupied_items(void)
-{
-    uint8_t count = 0;
-    for (uint8_t slot = 0; slot < MAX_ITEMS; slot++) {
-        if (game.items[slot].type != ITEM_TYPE_FREE) {
-            count++;
-        }
-    }
-    return count;
-}
-
 // a szintteszt eddigi szintjein a szörnyek kezdő tárgyai összesen: a teszt végére legalább egynek lennie kell
 static uint16_t level_starting_item_count;
 
@@ -998,47 +965,6 @@ static uint16_t take_timed_turn(void)
     read_raster_time(&end);
 
     return calculate_elapsed_lines(&start, &end);
-}
-
-// minden szörny járható mezőn áll, nem a játékos mezőjén, és a room mezője a mezőjének szobája
-static bool are_monster_positions_valid(void)
-{
-    for (uint8_t index = 1; index <= game.monster_count; index++) {
-        const struct Monster *monster = get_monster(index);
-        uint8_t x = monster->x;
-        uint8_t y = monster->y;
-
-        if (!is_walkable_character(get_map_character(x, y))) return false;
-        if (x == game.player.x && y == game.player.y) return false;
-        if (monster->room != get_room_at(x, y)) return false;
-    }
-    return true;
-}
-
-// minden foglalt tárgy egy listában van: a padlón, a játékos vagy egy szörny csomagjában; a padló tárgyainak mezőjén a jelük áll;
-// szörny csomagjában nincs a szoba aranya (a felvételkor a jelzője törlődik)
-static bool are_item_lists_valid(void)
-{
-    uint8_t floor_count = count_list_items(game.first_floor_item);
-    uint8_t pack_count = count_list_items(game.first_pack_item);
-    if (floor_count > MAX_ITEMS || pack_count > MAX_ITEMS) return false;
-
-    uint16_t listed_count = floor_count + pack_count + count_monster_pack_items();
-    if (count_occupied_items() != listed_count || game.item_count != listed_count) return false;
-
-    for (uint8_t monster_index = 1; monster_index <= game.monster_count; monster_index++) {
-        for (uint8_t index = get_monster(monster_index)->first_pack_item; index != NO_ITEM; index = get_item(index)->next) {
-            if (get_item(index)->flags & ITEM_ROOM_GOLD) return false;
-        }
-    }
-
-    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
-        const struct Item *item = get_item(index);
-        uint8_t x = item->location.floor_position.x;
-        uint8_t y = item->location.floor_position.y;
-        if (get_map_character(x, y) != get_item_character(item->type)) return false;
-    }
-    return true;
 }
 
 // MONSTER_MOVE_TEST_TURNS kör; mindegyik után a szörnymezők és a tárgylisták ellenőrzése, az idők a mélység számlálóiba

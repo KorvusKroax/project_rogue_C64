@@ -15,7 +15,8 @@ void start_robot(uint32_t seed);
 // kör után, és ha a billentyűzeten ESC-et ütöttek (is_robot_stopped), a következő parancs a kilépés
 uint8_t choose_robot_key(bool is_command);
 
-// minden kör végén (continue_game): a kör számlálása és a legnagyobb mélység
+// minden kör végén (continue_game): a kör számlálása, a legnagyobb mélység, és az invariánsok ellenőrzése (checks.h); ha valamelyik
+// nem teljesül, kiírja a nevét, a seedet, a mélységet és a kört, és a robotprogram hibával véget ér
 void finish_robot_turn(void);
 
 // a játék eddigi köreinek száma és a legnagyobb mélység, ahová a játékos eljutott; a játék vége után is olvasható, amikor a

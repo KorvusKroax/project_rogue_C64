@@ -1,5 +1,11 @@
 #include "robot.h"
 
+#include <stddef.h>
+
+#include "checks.h"
+#include "test_runner.h"
+
+#include "../platform/screen.h"
 #include "../platform/key.h"
 #include "../hunger.h"
 #include "../items.h"
@@ -68,11 +74,38 @@ void start_robot(uint32_t seed)
     options.flags |= OPTION_FOLLOW_PASSAGES;
 }
 
+// az első invariáns, amely nem teljesül (checks.h), a nevével; NULL, ha mind teljesül
+static const char *find_broken_invariant(void)
+{
+    if (!are_monster_tiles_valid()) return "monster tiles";
+    if (!are_monster_positions_valid()) return "monster positions";
+    if (!are_item_lists_valid()) return "item lists";
+    return NULL;
+}
+
 void finish_robot_turn(void)
 {
     robot_turn_count++;
     if (game.max_level > robot_deepest_level) {
         robot_deepest_level = game.max_level;
+    }
+
+    // sérült invariánsnál a neve, és amivel a játék megismételhető: a seed (a robotprogram a kezdő mélységet is ebből adja), a mélység
+    // és a kör; a képernyő és a memória marad
+    const char *broken_invariant = find_broken_invariant();
+    if (broken_invariant) {
+        screen_clear();
+        set_screen_cursor(0, 0);
+        put_text("INVARIANT: ");
+        put_text(broken_invariant);
+        move_screen_cursor_to_next_row();
+        put_text("seed ");
+        put_int(game.seed, 0);
+        put_text(", level ");
+        put_int(game.dungeon_level, 0);
+        put_text(", turn ");
+        put_int(robot_turn_count, 0);
+        end_test_program(false);
     }
 }
 
