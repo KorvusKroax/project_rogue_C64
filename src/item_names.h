@@ -36,7 +36,7 @@ void identify_item_type(uint8_t type, uint8_t which);
 
 // a leghosszabb név a címkével és a használatban lévő tárgy utótagjával együtt, a -128-as védelmű, viselt páncélé:
 // "+135 " (5) + "studded leather armor" (21) + " [protection 138]" (17) + " called " (8) + a 20 karakteres címke + " (being worn)" (13);
-// a kézben tartott, elnevezett típusú bot csak 82: "a staff called " (15) + a név + " [255 charges]" (14) + "(persimmon wood)" (16) +
+// a kézben tartott, elnevezett típusú bot csak 83: "a staff called " (15) + a név + " [255 charges]" (14) + " (persimmon wood)" (17) +
 // " (weapon in hand)" (17)
 #define ITEM_NAME_LENGTH_MAX  84
 #define ITEM_NAME_SIZE        (ITEM_NAME_LENGTH_MAX + 1)

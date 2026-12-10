@@ -112,7 +112,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E21 | nincs `seefloor` opció: sötét szobában a lámpafény (a 3×3 padlója) mindig látszik | [3.1](03_latoter_es_megjelenites.md#31-felderítés) |
 | E22 | a nézőablak kézzel is görgethető (CRSR ⇔), a CLR/HOME a játékosra állítja | [3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés) |
 | E23 | a szoba aranya a tárgyon jelölve (ROOMGOLD), nem a szobarekordban; a szörny célja mindig tárgy vagy a játékos | [6.5](06_szornyek.md#65-célpont) |
-| E24 | a tárgynév mindig kisbetűvel kezdődik, a listákban is | [8.8](08_targyak.md#88-azonosítás-és-nevek) |
+| E24 | a tárgynév mindig kisbetűvel kezdődik, a listákban is, és az álnév zárójele előtt szóköz áll | [8.8](08_targyak.md#88-azonosítás-és-nevek) |
 
 ### C64-javítások (az eredeti hibái)
 | # | röviden | hol |

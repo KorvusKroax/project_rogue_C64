@@ -398,15 +398,15 @@ static void add_unknown_kind_name(uint8_t count, const char *pseudonym, const ch
     add_counted_word(kind, count);
 }
 
-// az ismert vagy elnevezett típus neve után: "(blue)"
+// az ismert vagy elnevezett típus neve után: " (blue)"
 static void add_pseudonym_in_parentheses(const char *pseudonym)
 {
-    add_character('(');
+    add_text(" (");
     add_text(pseudonym);
     add_character(')');
 }
 
-// "a blue potion", elnevezve "a potion called <név>(blue)", ismert típusnál "a potion of healing(blue)"
+// "a blue potion", elnevezve "a potion called <név> (blue)", ismert típusnál "a potion of healing (blue)"
 static void add_potion_name(const struct Item *item)
 {
     uint8_t which = item->which;
@@ -498,8 +498,8 @@ static void add_armor_name(const struct Item *item)
     add_label(item->label);
 }
 
-// "a ruby ring", elnevezve "a ring called <név>(ruby)", ismert típusnál "a ring of protection(ruby)"; azonosítva a modos gyűrű
-// modjával: "a ring of protection [+1](ruby)"
+// "a ruby ring", elnevezve "a ring called <név> (ruby)", ismert típusnál "a ring of protection (ruby)"; azonosítva a modos
+// gyűrű modjával: "a ring of protection [+1] (ruby)"
 static void add_ring_name(const struct Item *item)
 {
     uint8_t which = item->which;
@@ -519,8 +519,8 @@ static void add_ring_name(const struct Item *item)
     }
 }
 
-// fémből pálca, fából bot: "an iron wand", elnevezve "a wand called <név>(iron)", ismert típusnál "a wand of light(iron)"; azonosítva
-// a töltéssel: "a wand of light [5 charges](iron)"
+// fémből pálca, fából bot: "an iron wand", elnevezve "a wand called <név> (iron)", ismert típusnál "a wand of light (iron)";
+// azonosítva a töltéssel: "a wand of light [5 charges] (iron)"
 static void add_stick_name(const struct Item *item)
 {
     uint8_t which = item->which;

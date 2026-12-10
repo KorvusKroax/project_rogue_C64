@@ -275,7 +275,7 @@ int test_list_row_not_joined(uint16_t i)
 
     // a betű nélküli listasor (a felfedezések listája) sem fűződik a következő listasorhoz, és a CTRL-P is változatlanul hozza vissza
     message_clear();
-    message_list_row("a potion of healing(blue)", false);
+    message_list_row("a potion of healing (blue)", false);
     message_list_row("a scroll called mine", false);
     ok = ok && does_message_bar_start_with("a scroll called mine ");
     message_clear();

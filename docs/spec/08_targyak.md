@@ -262,8 +262,8 @@ A feliratok nem tárolódnak, csak a `scroll_title_seed`; ugyanabból az érték
 **Tárgynevek** – a név mindig kisbetűvel kezdődik, a csomaglistában is („a) a blue potion”); üzenet elején a nagybetűt az üzenetsáv adja ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor)):
 | állapot | bájital / gyűrű / pálca | tekercs |
 |---|---|---|
-| ismert | `a potion of healing(blue)`, `2 potions of …`; gyűrűnél `a ring of protection [+1](ruby)`; pálcánál `a wand of light [5 charges](iron)` | `a scroll of identify potion` |
-| elnevezett (`c`) | `a potion called <név>(blue)`, `2 potions called <név>(blue)`; gyűrűnél `a ring called <név>(ruby)`, pálcánál `a wand called <név>(iron)`; az azonosított tárgy modja és töltése itt is a név után áll, mint az ismert típusnál | `a scroll called <név>` |
+| ismert | `a potion of healing (blue)`, `2 potions of …`; gyűrűnél `a ring of protection [+1] (ruby)`; pálcánál `a wand of light [5 charges] (iron)` | `a scroll of identify potion` |
+| elnevezett (`c`) | `a potion called <név> (blue)`, `2 potions called <név> (blue)`; gyűrűnél `a ring called <név> (ruby)`, pálcánál `a wand called <név> (iron)`; az azonosított tárgy modja és töltése itt is a név után áll, mint az ismert típusnál | `a scroll called <név>` |
 | ismeretlen | `a blue potion`, `an amber potion`, `2 blue potions` | `a scroll titled 'zok bie'` |
 
 Fegyver: `a mace`, `an arrow`, azonosítva `a +1,+1 mace`, `a +0,+0 arrow`, köteg: `25 +0,+0 arrows`; címkével (`c`) `a +1,+1 mace called <címke>`. Páncél: `ring mail`, azonosítva `+1 ring mail [protection 4]` (a szám `10 − arm`, az előjeles szám `alap − arm`); címkével `ring mail called <címke>`. Étel: `some food` / `3 rations of food`, gyümölcs (a `fruit` opció, [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) `a slime-mold` / `2 slime-molds`. Arany: `25 Gold pieces`. Amulett: `the Amulet of Yendor`. A használatban lévő tárgy neve után utótag áll: `(weapon in hand)`, `(being worn)`, `(on left hand)` / `(on right hand)`. A név része, így a listákban és az üzenetekben is látszik, kivéve a `)`, `]` és `=` üzenetét ([4.2.4](04_jatekciklus_es_parancsok.md#424-információ-mind-)). A `w` és a `W` üzenetében a név a felvétel előtt készül, a `T` és az `R` üzenetében a levétel után, így ezekben sincs utótag. A `P` üzenetében a felhúzás után, így abban van: „you are now wearing a ruby ring (on left hand) (f)”.
@@ -273,7 +273,7 @@ Fegyver: `a mace`, `an arrow`, azonosítva `a +1,+1 mace`, `a +0,+0 arrow`, köt
 
 > **C64-javítás (J17):** *eredetileg* a fegyver névelője a fegyver nevéből jött, akkor is, ha előtte a bónusz állt: „An +0,+0 arrow”.
 
-> **C64-eltérés (E24):** *eredetileg* a név a listákban és az üzenet elején nagybetűvel kezdődött („a) A blue potion”). Itt mindig kisbetűvel kezdődik: az üzenet elejét az üzenetsáv teszi nagybetűssé, a listasor a kisbetűs alakot mutatja.
+> **C64-eltérés (E24):** *eredetileg* a név a listákban és az üzenet elején nagybetűvel kezdődött („a) A blue potion”). Itt mindig kisbetűvel kezdődik: az üzenet elejét az üzenetsáv teszi nagybetűssé, a listasor a kisbetűs alakot mutatja. Az álnév zárójele előtt is szóköz áll („a potion of healing (blue)”); *eredetileg* szóköz nélkül következett („A potion of healing(blue)”).
 
 **Mágikus tárgy** (magic detection, nymph): potion, scroll, stick, ring, amulet mindig; páncél ha ISPROT vagy módosított (`arm != base`); fegyver ha `hplus != 0 or dplus != 0`.
 

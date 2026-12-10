@@ -204,14 +204,14 @@ static bool are_potion_names_valid(void)
     if (!is_example_named("2 blue potions")) return false;
 
     game.potion_knowledge[healing] = SUBTYPE_IDENTIFIED;
-    if (!is_example_named("2 potions of healing(blue)")) return false;
+    if (!is_example_named("2 potions of healing (blue)")) return false;
     example.count = 1;
-    if (!is_example_named("a potion of healing(blue)")) return false;
+    if (!is_example_named("a potion of healing (blue)")) return false;
 
     game.potion_knowledge[healing] = example_name;
-    if (!is_example_named("a potion called " EXAMPLE_NAME "(blue)")) return false;
+    if (!is_example_named("a potion called " EXAMPLE_NAME " (blue)")) return false;
     example.count = 2;
-    if (!is_example_named("2 potions called " EXAMPLE_NAME "(blue)")) return false;
+    if (!is_example_named("2 potions called " EXAMPLE_NAME " (blue)")) return false;
 
     set_example(ITEM_TYPE_POTION, confusion, 1, 0);
     return is_example_named("an amber potion");
@@ -337,21 +337,21 @@ static bool are_ring_names_valid(void)
     example.properties.ring_modifier = 1;
     if (!is_example_named("a ruby ring")) return false;
     game.ring_knowledge[RING_PROTECTION] = example_name;
-    if (!is_example_named("a ring called " EXAMPLE_NAME " [+1](ruby)")) return false;
+    if (!is_example_named("a ring called " EXAMPLE_NAME " [+1] (ruby)")) return false;
     game.ring_knowledge[RING_PROTECTION] = SUBTYPE_IDENTIFIED;
-    if (!is_example_named("a ring of protection [+1](ruby)")) return false;
+    if (!is_example_named("a ring of protection [+1] (ruby)")) return false;
     example.properties.ring_modifier = -1;
-    if (!is_example_named("a ring of protection [-1](ruby)")) return false;
+    if (!is_example_named("a ring of protection [-1] (ruby)")) return false;
     example.flags = 0;
-    if (!is_example_named("a ring of protection(ruby)")) return false;
+    if (!is_example_named("a ring of protection (ruby)")) return false;
     game.ring_knowledge[RING_PROTECTION] = example_name;
-    if (!is_example_named("a ring called " EXAMPLE_NAME "(ruby)")) return false;
+    if (!is_example_named("a ring called " EXAMPLE_NAME " (ruby)")) return false;
 
     // a mod nélküli gyűrűnek azonosítva sincs modja
     set_example(ITEM_TYPE_RING, stealth, 1, ITEM_KNOWN);
     if (!is_example_named("an agate ring")) return false;
     game.ring_knowledge[stealth] = SUBTYPE_IDENTIFIED;
-    return is_example_named("a ring of stealth(agate)");
+    return is_example_named("a ring of stealth (agate)");
 }
 
 static bool are_stick_names_valid(void)
@@ -366,13 +366,13 @@ static bool are_stick_names_valid(void)
     example.properties.charges = 5;
     if (!is_example_named("an iron wand")) return false;
     game.stick_knowledge[STICK_LIGHT] = example_name;
-    if (!is_example_named("a wand called " EXAMPLE_NAME " [5 charges](iron)")) return false;
+    if (!is_example_named("a wand called " EXAMPLE_NAME " [5 charges] (iron)")) return false;
     game.stick_knowledge[STICK_LIGHT] = SUBTYPE_IDENTIFIED;
-    if (!is_example_named("a wand of light [5 charges](iron)")) return false;
+    if (!is_example_named("a wand of light [5 charges] (iron)")) return false;
     example.flags = 0;
-    if (!is_example_named("a wand of light(iron)")) return false;
+    if (!is_example_named("a wand of light (iron)")) return false;
     game.stick_knowledge[STICK_LIGHT] = example_name;
-    if (!is_example_named("a wand called " EXAMPLE_NAME "(iron)")) return false;
+    if (!is_example_named("a wand called " EXAMPLE_NAME " (iron)")) return false;
 
     set_example(ITEM_TYPE_STICK, teleport_away, 1, 0);
     return is_example_named("a persimmon wood staff");
@@ -498,7 +498,7 @@ int test_longest_item_name(uint16_t i)
     char expected[ITEM_NAME_SIZE];
     strcpy(expected, "a staff called ");
     strcat(expected, long_name);
-    strcat(expected, " [255 charges](persimmon wood) (weapon in hand)");
+    strcat(expected, " [255 charges] (persimmon wood) (weapon in hand)");
 
     clear_item_table();
     uint8_t staff = create_item(ITEM_TYPE_STICK, teleport_away);
