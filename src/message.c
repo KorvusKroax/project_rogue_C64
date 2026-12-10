@@ -8,7 +8,9 @@
 #include "platform/platform.h"
 #include "platform/screen.h"
 #include "item_names.h"
+#include "map.h"
 #include "num.h"
+#include "state.h"
 #include "status.h"
 #include "texts.h"
 #include "view.h"
@@ -229,6 +231,13 @@ static bool show_more_and_wait(bool is_escape_allowed)
             return true;
         }
     #endif
+
+    // ha a játékos a kör közben lépett (pl. tárgyra, csapdára), a --More-- alatt már az új helyén látszik; az észlelés-képernyőknél
+    // a játékos nem lépett, így ott a térkép nem rajzolódik a jelek fölé
+    if (get_seen_character(game.player.x, game.player.y) != CHAR_PLAYER) {
+        draw_tile(game.player.x, game.player.y, CHAR_PLAYER);
+        show_map_changes();
+    }
 
     // az utolsó használt sor végére kerül, ha nincs ott helye, a következő sor elejére; a sáv utolsó sorában mindig van helye;
     // a kurzort mindig oda kell állítani, mert az üzenetek között máshová is kerülhetett (pl. két kör között a kirajzoláskor)

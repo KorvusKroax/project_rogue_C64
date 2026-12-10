@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../platform/key.h"
+#include "../platform/screen.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
@@ -15,6 +16,7 @@
 #include "../player.h"
 #include "../rooms.h"
 #include "../state.h"
+#include "../view.h"
 
 #define PACK_TEST_POTION_COUNT  3               // ennyi egyforma bájital egy tárgy a csomagban, és ennyi helyet foglal
 #define PACK_TEST_ARROW_COUNT   25              // egy ekkora nyílköteg egy helyet foglal
@@ -232,14 +234,32 @@ int test_pickup_full_pack(uint16_t i)
     put_item_on_floor(potion, PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y);
     uint8_t item_count = game.item_count;
 
+    // a sávban már álló hosszú üzenet mellé a „no room” nem fér: a --More-- alatt a játékos már az új mezőn látszik, a régi helyén
+    // a folyosó; a nézőablak a bal szélen, így a mezők oszlopa a képernyőn is az x
+    save_test_program_screen();
+    game.view_window_x = 0;
+    message_clear();
+    message("the quick brown fox jumps over the lazy dog and keeps running");
+    set_message_more_wait(true);
+    set_test_keys(" ");
     bool ok =
         move_player(1, 0) &&
+        read_key() == 0 &&
+        get_seen_character(PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y) == CHAR_PLAYER &&
+        get_screen_character(PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y) == CHAR_PLAYER &&
+        get_screen_character(PICKUP_PLAYER_X, PICKUP_PLAYER_Y) == CHAR_PASSAGE;
+    set_test_keys(NULL);
+    set_message_more_wait(false);
+    restore_test_program_screen();
+
+    ok = ok &&
         game.player.x == PICKUP_PLAYER_X + 1 &&
         find_floor_item_at(PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y) == potion &&
         get_map_character(PICKUP_PLAYER_X + 1, PICKUP_PLAYER_Y) == CHAR_POTION &&
         calculate_pack_slots_used() == MAX_PACK &&
         game.item_count == item_count;
 
+    message_clear();
     clear_pickup_scene();
     return ok;
 }
