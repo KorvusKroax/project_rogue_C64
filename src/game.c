@@ -14,6 +14,7 @@
 #include "discoveries.h"
 #include "equipment.h"
 #include "explore.h"
+#include "help.h"
 #include "hunger.h"
 #include "input.h"
 #include "item_names.h"
@@ -551,6 +552,11 @@ static bool execute_command(uint8_t code)
         case 'D':
             show_discoveries();
             return false;
+        #ifdef HAS_HELP
+            case '?':
+                execute_help_command();
+                return false;
+        #endif
         case '>':
             go_down_stairs();
             return false;

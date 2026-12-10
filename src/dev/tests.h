@@ -280,7 +280,8 @@ int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc,
 // a raszter-IRQ és a fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
 // a súgó (4.2.6): egy billentyűre a sora (az irányos, a CTRL-os és az ESC jele is), a futás összerakott sorai, ismeretlenre
-// „Unknown character”, utána TEXT_PRESS_SPACE; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége
+// „Unknown character”, és nem vár; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége; a játék `?`
+// parancsa után a teljes súgóból a képernyő visszaáll, egy billentyű sora a sávban marad
 int test_help(uint16_t i);
 // a ranglista beszúrása (4.3), szabályonként egy eset: üres listára; a 0 soha; csökkenő sorrend; a 3 bájtos pontszám; az
 // ugyanannyi pontosak mögé; nem tele listán a legkisebb is; tele listán a legkisebbnél kisebb és a vele egyenlő nem, a nagyobb igen,

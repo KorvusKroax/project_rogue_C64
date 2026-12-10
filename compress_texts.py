@@ -3,9 +3,10 @@
 Használat: python compress_texts.py <forrás> <kimenet>
 
 - csak akkor készül el újra a kimenet, ha a forrás vagy ez a program újabb nála
-- a leggyakoribb szomszédos betűpárok egy-egy kódot kapnak a 128-255 közül (legfeljebb 128 pár); a pár mindig két 128 alatti
-  bájt, egy pár tagja nem lehet pár; egyenlő gyakoriságnál a kisebb értékű pár kap előbb kódot, így a kimenet ugyanabból
-  a forrásból mindig ugyanaz
+- a leggyakoribb szomszédos bájtpárok egy-egy kódot kapnak a 128-255 közül (legfeljebb 128 pár); a pár tagja betű vagy egy
+  korábban kiosztott pár kódja lehet (egymásba ágyazott párok), legfeljebb PAIR_DEPTH_MAX mélységig, mert a kibontó ennyi
+  félretett bájtot tud tárolni; egyenlő gyakoriságnál a kisebb értékű pár kap előbb kódot, így a kimenet ugyanabból a forrásból
+  mindig ugyanaz
 - a párok táblája (text_pairs) a kimenet végén, a texts szakaszban; a kibontás a copy_text dolga (src/platform/platform.c)
 - hibával leáll, ha a forrásban valamit nem ismer fel, vagy ha egy szövegben 128-255 közötti (vagy 0) bájt van
 - a kiírt fájlt visszaolvasva és visszabontva ellenőrzi, és csak akkor marad meg, ha minden szöveg betűre egyezik
@@ -21,6 +22,7 @@ from dataclasses import dataclass
 PAIR_FIRST_CODE = 128
 PAIR_COUNT_MAX = 128
 PAIRS_PER_ROW = 16
+PAIR_DEPTH_MAX = 5         # a pár legnagyobb mélysége; a TEXT_PAIR_DEPTH_MAX-szal (src/texts.h) egyezik
 PLACEHOLDER = "@"           # a szövegliterál helye a sor kódrészében (C-kódban nem fordul elő)
 SOURCE_INCLUDE = '#include "texts.h"'
 OUTPUT_INCLUDE = '#include "../src/texts.h"'
@@ -120,14 +122,20 @@ def format_literal(data):
     return '"' + "".join(characters) + '"'
 
 
-def count_pairs(texts):
-    """A 128 alatti bájtokból álló szomszédos párok előfordulása átfedés nélkül: az "aaa"-ban az "aa" csak egyszer számít."""
+def get_depth(byte, depths):
+    """A bájt mélysége: a betűé 0, a páré a depths-ben (a kód - PAIR_FIRST_CODE sorrendjében)."""
+    return depths[byte - PAIR_FIRST_CODE] if byte >= PAIR_FIRST_CODE else 0
+
+
+def count_pairs(texts, depths):
+    """A szomszédos párok előfordulása átfedés nélkül (az "aaa"-ban az "aa" csak egyszer számít); a PAIR_DEPTH_MAX-nál mélyebb
+    pár nem számít."""
     counts = {}
     for text in texts:
         last_counted = None
         for i in range(len(text) - 1):
             pair = (text[i], text[i + 1])
-            if pair[0] >= PAIR_FIRST_CODE or pair[1] >= PAIR_FIRST_CODE:
+            if 1 + max(get_depth(pair[0], depths), get_depth(pair[1], depths)) > PAIR_DEPTH_MAX:
                 continue
             if last_counted == (pair, i - 1):
                 continue
@@ -148,8 +156,9 @@ def replace_pair(text, pair, code):
 def assign_pairs(texts):
     """A párok kiosztása: a texts a szövegek bájtjainak listái, ezeket helyben tömöríti; a párok listáját adja vissza."""
     pairs = []
+    depths = []
     while len(pairs) < PAIR_COUNT_MAX:
-        counts = count_pairs(texts)
+        counts = count_pairs(texts, depths)
         if not counts:
             break
         best_pair = min(counts, key=lambda pair: (-counts[pair], pair))
@@ -160,6 +169,7 @@ def assign_pairs(texts):
         for text in texts:
             replace_pair(text, best_pair, code)
         pairs.append(best_pair)
+        depths.append(1 + max(get_depth(best_pair[0], depths), get_depth(best_pair[1], depths)))
     return pairs
 
 
@@ -186,9 +196,21 @@ def check_output(path, source_texts):
             else:
                 texts.extend(parts.literals)
 
-    for pair in pairs:
-        if len(pair) != 2 or pair[0] >= PAIR_FIRST_CODE or pair[1] >= PAIR_FIRST_CODE:
+    # a pár tagja betű vagy egy korábbi pár; a mélysége legfeljebb PAIR_DEPTH_MAX
+    depths = []
+    for index, pair in enumerate(pairs):
+        if len(pair) != 2 or pair[0] >= PAIR_FIRST_CODE + index or pair[1] >= PAIR_FIRST_CODE + index:
             raise CompressionError(f"{path}: hibas par a tablaban")
+        depths.append(1 + max(get_depth(pair[0], depths), get_depth(pair[1], depths)))
+        if depths[-1] > PAIR_DEPTH_MAX:
+            raise CompressionError(f"{path}: tul mely par a tablaban")
+
+    def expand(byte):
+        if byte < PAIR_FIRST_CODE:
+            return [byte]
+        first, second = pairs[byte - PAIR_FIRST_CODE]
+        return expand(first) + expand(second)
+
     if len(texts) != len(source_texts):
         raise CompressionError(f"{path}: {len(texts)} szoveg a forras {len(source_texts)} szovege helyett")
     for number, (text, source) in enumerate(zip(texts, source_texts), 1):
@@ -200,7 +222,7 @@ def check_output(path, source_texts):
             index = byte - PAIR_FIRST_CODE
             if index >= len(pairs):
                 raise CompressionError(f"{path}: a {number}. szovegben nem letezo par: {byte}")
-            expanded.extend(pairs[index])
+            expanded.extend(expand(byte))
         if expanded != source:
             raise CompressionError(f"{path}: a {number}. szoveg visszabontva nem egyezik a forrassal")
 

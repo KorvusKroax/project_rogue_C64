@@ -7,6 +7,7 @@
 #include "monsters.h"
 #include "player.h"
 #include "traps.h"
+#include "help.h"
 
 // a hossza fordításkor kell (a sáv utolsó sorában mindig marad neki hely), ezért makró; az előtte álló szóköz is a része, így a sor
 // elején is ott van
@@ -18,9 +19,11 @@
 #define TEXT_PRESS_SPACE_LENGTH  (sizeof(TEXT_PRESS_SPACE) - 1)
 
 // a játékba ennek a fájlnak a tömörített változata kerül (compress_texts.py): a szövegekben a TEXT_PAIR_FIRST_CODE-tól kezdődő
-// bájtok egy-egy betűpárt jelentenek, a kiolvasás (copy_text) bontja ki őket; a párok táblája a tömörített változat végén van,
-// a kód - TEXT_PAIR_FIRST_CODE sorrendjében
+// bájtok egy-egy párt jelentenek, a kiolvasás (copy_text) bontja ki őket; a pár tagja betű vagy egy korábbi pár, legfeljebb
+// TEXT_PAIR_DEPTH_MAX mélységig (a compress_texts.py PAIR_DEPTH_MAX-a ugyanennyi); a párok táblája a tömörített változat végén
+// van, a kód - TEXT_PAIR_FIRST_CODE sorrendjében
 #define TEXT_PAIR_FIRST_CODE  128
+#define TEXT_PAIR_DEPTH_MAX   5
 extern const char text_pairs[][2];
 
 extern const char text_illegal_command[];
@@ -302,5 +305,14 @@ extern const char text_weapon_in_hand[];            // a használatban lévő t�
 extern const char text_being_worn[];                // a viselt páncélé
 extern const char text_on_left_hand[];              // a felhúzott gyűrűé
 extern const char text_on_right_hand[];
+
+// a súgó (help.c)
+extern const char text_help_prompt[];
+extern const char text_help_unknown_character[];    // \1: a billentyű neve
+extern const char text_help_direction[];            // az irányos parancs jele után: "f<dir>"
+extern const char text_help_escape_key[];           // az ESC jele a súgó sorában
+extern const char text_help_run[];                  // a futás összerakott sora: "run " + az irány leírása
+extern const char text_help_until_adjacent[];       // a CTRL-os futás sorának vége
+extern const char *const text_help_descriptions[HELP_ROW_COUNT];   // a súgó sorainak leírása, a help_keys (help.c) sorrendjében
 
 #endif

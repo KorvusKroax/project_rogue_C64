@@ -565,6 +565,9 @@ int test_title_menu(uint16_t i)
     // a `?` a súgó (egy billentyű, utána szóköz), és utána újra a címképernyő
     set_test_keys("?h O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
+    // a teljes súgó után ESC-re nincs várakozás
+    set_test_keys("?*\x1bO");
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     // az `S` a ranglista: sérült fájlnál az üzenet után szóköz, a lista után szóköz, és utána újra a címképernyő
     uint8_t device = options.disk_device;
     options.disk_device = get_game_device();
@@ -703,54 +706,95 @@ int test_options_menu(uint16_t i)
     return ok;
 }
 
-// a súgó az üres sávval (mint a címképernyőn) és a keys leütéseivel
-static void show_help_with_keys(const char *keys)
+// a súgó az üres sávval (mint a címképernyőn) és a keys leütéseivel; igaz, ha a teljes súgó jött
+static bool show_help_with_keys(const char *keys)
 {
     message_clear();
     set_test_keys(keys);
-    show_help();
+    return show_help();
 }
 
-// a súgó a keys leütéseivel (a billentyű, utána szóköz), utána az üzenetsávban a text, a 24. sorban TEXT_PRESS_SPACE
-static bool is_key_help_shown(const char *keys, const char *text)
+// a súgó a key leütésével: utána az üzenetsávban a text, és nem vár (a 24. sor üres, nincs több leütés)
+static bool is_key_help_shown(const char *key, const char *text)
 {
-    show_help_with_keys(keys);
-    bool is_space_waited = read_key() == 0;
+    bool is_full_help = show_help_with_keys(key);
+    bool is_nothing_waited = read_key() == 0;
     set_test_keys(NULL);
-    return is_space_waited && is_message_bar_text(text) && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    return !is_full_help && is_nothing_waited && is_message_bar_text(text) && is_screen_row(SCREEN_HEIGHT - 1, "");
+}
+
+#define HELP_SCREEN_SIZE  (SCREEN_WIDTH * SCREEN_HEIGHT)
+
+// a képernyő a copy-ba, illetve egyezik-e vele
+static void copy_help_test_screen(uint8_t *copy)
+{
+    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
+        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+            copy[y * SCREEN_WIDTH + x] = get_screen_character(x, y);
+        }
+    }
+}
+
+static bool is_help_test_screen_equal(const uint8_t *copy)
+{
+    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
+        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+            if (copy[y * SCREEN_WIDTH + x] != get_screen_character(x, y)) return false;
+        }
+    }
+    return true;
 }
 
 int test_help(uint16_t i)
 {
+    static uint8_t game_screen[HELP_SCREEN_SIZE];
+
     save_test_program_screen();
     screen_clear();
 
-    bool ok = is_key_help_shown("h ", "h       left");
-    ok = is_key_help_shown("f ", "f<dir>  fight till death or near death") && ok;
-    ok = is_key_help_shown("\x10 ", "^P      repeat last message") && ok;
-    ok = is_key_help_shown("\x1b ", "STOP    cancel command") && ok;
-    ok = is_key_help_shown("H ", "H       run left") && ok;
-    ok = is_key_help_shown("\x0e ", "^N      run down & right until adjacent") && ok;
-    ok = is_key_help_shown("x ", "Unknown character 'x'.") && ok;
-    ok = is_key_help_shown("X ", "Unknown character 'X'.") && ok;
-    ok = is_key_help_shown("\x01 ", "Unknown character '^A'.") && ok;
+    bool ok = is_key_help_shown("h", "h       left");
+    ok = is_key_help_shown("f", "f<dir>  fight till death or near death") && ok;
+    ok = is_key_help_shown("\x10", "^P      repeat last message") && ok;
+    ok = is_key_help_shown("\x1b", "STOP    cancel command") && ok;
+    ok = is_key_help_shown("H", "H       run left") && ok;
+    ok = is_key_help_shown("\x0e", "^N      run down & right until adjacent") && ok;
+    ok = is_key_help_shown("x", "Unknown character 'x'.") && ok;
+    ok = is_key_help_shown("X", "Unknown character 'X'.") && ok;
+    ok = is_key_help_shown("D", "D       recall what's been discovered") && ok;
+    ok = is_key_help_shown("\x01", "Unknown character '^A'.") && ok;
 
     // a teljes súgó: ESC-re az első oldal után vége
-    show_help_with_keys("*\x1b");
+    bool is_full_help = show_help_with_keys("*\x1b");
     bool is_escaped = read_key() == 0;
     set_test_keys(NULL);
-    ok = ok && is_escaped && is_screen_row(0, "?       prints help") && is_screen_row(10, "        <SHIFT><dir>: run that way") &&
-        is_screen_row(12, "f<dir>  fight till death or near death") && is_screen_row(22, "i       inventory") &&
-        is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    ok = ok && is_full_help && is_escaped && is_screen_row(0, "?       prints help") &&
+        is_screen_row(10, "        <SHIFT><dir>: run that way") && is_screen_row(12, "f<dir>  fight till death or near death") &&
+        is_screen_row(22, "i       inventory") && is_screen_row(SCREEN_HEIGHT - 2, "") &&
+        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
     // szóközre a második oldal, az utolsó szóközre vége
-    show_help_with_keys("*  ");
+    is_full_help = show_help_with_keys("*  ");
     bool is_ended = read_key() == 0;
     set_test_keys(NULL);
-    ok = ok && is_ended && is_screen_row(0, "q       quaff potion") && is_screen_row(15, "o       examine/set options") &&
-        is_screen_row(16, "^P      repeat last message") && is_screen_row(17, "STOP    cancel command") &&
-        is_screen_row(20, "F<dir>  fight till either of you dies") && is_screen_row(21, "") &&
-        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    ok = ok && is_full_help && is_ended && is_screen_row(0, "q       quaff potion") &&
+        is_screen_row(15, "o       examine/set options") && is_screen_row(16, "^P      repeat last message") &&
+        is_screen_row(17, "STOP    cancel command") && is_screen_row(20, "F<dir>  fight till either of you dies") &&
+        is_screen_row(21, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+
+    // a játék `?` parancsa: a teljes súgó után a játék képernyője visszaáll (a térkép a látott térképből, a státuszsor), egy billentyű
+    // sora után a sávban marad
+    close_temporary_window();
+    copy_help_test_screen(game_screen);
+    set_test_keys("*\x1b");
+    execute_help_command();
+    bool is_escaped_in_game = read_key() == 0;
+    set_test_keys(NULL);
+    ok = ok && is_escaped_in_game && is_help_test_screen_equal(game_screen);
+    set_test_keys("l");
+    execute_help_command();
+    set_test_keys(NULL);
+    ok = ok && is_message_bar_text("l       right");
+    message_clear();
 
     restore_test_program_screen();
     return ok;

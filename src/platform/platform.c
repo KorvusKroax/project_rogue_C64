@@ -359,18 +359,30 @@ void wait_for_next_frame(void)
     while (frame_count == start_frame) {}
 }
 
-// a hívó lapozza ki a ROM-okat; a párkódokat (TEXT_PAIR_FIRST_CODE-tól) a text_pairs két betűjére bontja, a max_length egy pár
-// közepén is vághat
+// a kibontás alatt félretett második tagok, a legutóbb félretett a végén; egy pár mélységenként legfeljebb egyet tesz félre
+#pragma bss(buffers)
+static uint8_t pending_pair_members[TEXT_PAIR_DEPTH_MAX];
+#pragma bss(bss)
+
+// a hívó lapozza ki a ROM-okat; a párkódokat (TEXT_PAIR_FIRST_CODE-tól) a text_pairs két tagjára bontja, a tagot is, ha az is pár;
+// a max_length egy pár közepén is vághat
 static char *copy_characters(char *destination, const char *text, uint8_t max_length)
 {
+    uint8_t pending_count = 0;
     uint8_t length = 0;
-    while (length < max_length && *text) {
-        uint8_t character = *text++;
-        if (character >= TEXT_PAIR_FIRST_CODE) {
+    while (length < max_length) {
+        uint8_t character;
+        if (pending_count) {
+            character = pending_pair_members[--pending_count];
+        } else {
+            character = *text++;
+            if (!character) break;
+        }
+        // az első tag felé bontva, a második félre
+        while (character >= TEXT_PAIR_FIRST_CODE) {
             uint8_t pair_index = character - TEXT_PAIR_FIRST_CODE;
-            destination[length++] = text_pairs[pair_index][0];
-            if (length == max_length) break;
-            character = text_pairs[pair_index][1];
+            pending_pair_members[pending_count++] = text_pairs[pair_index][1];
+            character = text_pairs[pair_index][0];
         }
         destination[length++] = character;
     }

@@ -132,8 +132,8 @@ int test_copy_text(uint16_t i)
         MEMORY_CONFIGURATION == memory_configuration;
 }
 
-// van-e a szövegben párkód (TEXT_PAIR_FIRST_CODE-tól); a ROM-ok alól is olvas, mint a copy_text
-static bool has_pair_code(const char *text)
+// van-e a szövegben olyan párkód (TEXT_PAIR_FIRST_CODE-tól), amelynek egyik tagja is pár; a ROM-ok alól is olvas, mint a copy_text
+static bool has_nested_pair_code(const char *text)
 {
     __asm {
         php
@@ -144,8 +144,12 @@ static bool has_pair_code(const char *text)
 
     bool has_code = false;
     while (*text) {
-        if ((uint8_t)*text >= TEXT_PAIR_FIRST_CODE) {
-            has_code = true;
+        uint8_t character = *text;
+        if (character >= TEXT_PAIR_FIRST_CODE) {
+            const char *pair = text_pairs[character - TEXT_PAIR_FIRST_CODE];
+            if ((uint8_t)pair[0] >= TEXT_PAIR_FIRST_CODE || (uint8_t)pair[1] >= TEXT_PAIR_FIRST_CODE) {
+                has_code = true;
+            }
         }
         text++;
     }
@@ -157,13 +161,14 @@ static bool has_pair_code(const char *text)
     return has_code;
 }
 
-// a párok helyét nem kell tudni: minden hosszal kimásolva a teljes másolat elejét kell kapni, így a vágás egy pár közepére is esik
+// a párok helyét nem kell tudni: minden hosszal kimásolva a teljes másolat elejét kell kapni, így a vágás egy pár közepére is esik,
+// az egymásba ágyazott párokéra is
 int test_copy_text_pairs(uint16_t i)
 {
     static char full_text[PAIR_TEST_BUFFER_SIZE];
     static char part_text[PAIR_TEST_BUFFER_SIZE];
 
-    if (!has_pair_code(PAIR_TEST_TEXT)) return false;
+    if (!has_nested_pair_code(PAIR_TEST_TEXT)) return false;
 
     // ha a szöveg nem fért el a pufferben, a teszt nem a teljes szöveget nézné
     uint8_t full_length = copy_text(full_text, PAIR_TEST_TEXT, PAIR_TEST_BUFFER_SIZE - 1) - full_text;

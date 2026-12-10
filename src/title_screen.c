@@ -102,10 +102,13 @@ uint8_t show_title_menu(void)
         // a sávban az előző játék szövege is lehet: a bekérések előtt üres
         screen_clear();
         message_clear();
-        // a súgó a title fájlban van, utána újra a címképernyő; a fejlesztői buildben nincs (ott a címképernyő sem fut)
+        // a súgó (a KERNAL alatt), egy billentyű sora után szóközre vár, utána újra a címképernyő; a fejlesztői buildben nincs (ott a
+        // címképernyő sem fut)
         #ifdef HAS_HELP
             if (code == '?') {
-                show_help();
+                if (!show_help()) {
+                    wait_for_space_on_bottom_row();
+                }
                 continue;
             }
         #endif

@@ -10,41 +10,24 @@
 #include "platform/key.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
-#include "platform/screen_module.h"
 #include "input.h"
 #include "message.h"
 #include "text_list.h"
 #include "texts.h"
+#include "view.h"
 
-// a játékban a súgó csak a címképernyőről indul, ezért a title fájlban van (a kódja, a táblái és a szövegei is); a
-// tesztprogramokban nincs képernyőmodul, ott a kód és a szövegek a KERNAL ROM alatt, a táblák a fő régióban; lemezműveletet nem hív
-#ifdef DEVMODE
-    #define HELP_CODE  code_under_kernal
-    #define HELP_DATA  data
-    #define HELP_BSS   bss
-#else
-    #define HELP_CODE  title_code
-    #define HELP_DATA  title_data
-    #define HELP_BSS   title_bss
-#endif
-
-#pragma code(HELP_CODE)
-#pragma data(HELP_DATA)
-#pragma bss(HELP_BSS)
+// a kód és a billentyűk táblája a KERNAL ROM alatt, a szövegek a játék szövegei között: a játékból és a címképernyőről is hívható;
+// lemezműveletet nem hív. A billentyűk táblája nem kerülhet a texts szakaszba, mert annak eleje a $D000-$DFFF alatt van, ahol a kód
+// futása közben ($01 = $35) az I/O látszik
+#pragma code(code_under_kernal)
+#pragma data(code_under_kernal)
 
 #define HELP_PAGE_ROW_COUNT      (SCREEN_HEIGHT - 2)  // egy oldal sorai (0..22. sor); a 24. sor a TEXT_PRESS_SPACE-é (E11)
 #define HELP_DESCRIPTION_COLUMN  8              // a leírás tabulálva, a 8. oszloptól
 #define HELP_DIRECTION           0x80           // a jel után "<dir>" (irányos parancs); a kód a többi bit
 #define HELP_NO_KEY              0              // a két futássor jele: nincs (leütés sosem ad 0-t)
 
-#define HELP_PROMPT_TEXT        "character you want help for (* for all): "
-#define UNKNOWN_CHARACTER_TEXT  "unknown character '\1'"
-#define DIRECTION_TEXT          "<dir>"
-#define ESCAPE_KEY_TEXT         "STOP"
-#define RUN_TEXT                "run "
-#define UNTIL_ADJACENT_TEXT     " until adjacent"
-
-// a sorok jele a help_descriptions sorrendjében
+// a sorok jele a text_help_descriptions sorrendjében
 static const uint8_t help_keys[] = {
     '?', '/', 'h', 'j', 'k', 'l', 'y', 'u', 'b', 'n', HELP_NO_KEY, HELP_NO_KEY,
     'f' | HELP_DIRECTION, 't' | HELP_DIRECTION, 'm' | HELP_DIRECTION, 'z' | HELP_DIRECTION, '^' | HELP_DIRECTION,
@@ -53,69 +36,21 @@ static const uint8_t help_keys[] = {
     'F' | HELP_DIRECTION,
 };
 
-// a sorok leírása
-static const char *const help_descriptions[] = {
-    "prints help",
-    "identify object",
-    "left",
-    "down",
-    "up",
-    "right",
-    "up & left",
-    "up & right",
-    "down & left",
-    "down & right",
-    "<SHIFT><dir>: run that way",
-    "<CTRL><dir>: run till adjacent",
-    "fight till death or near death",
-    "throw something",
-    "move onto without picking up",
-    "zap a wand in a direction",
-    "identify trap type",
-    "search for trap/secret door",
-    "go down a staircase",
-    "go up a staircase",
-    "rest for a turn",
-    "pick something up",
-    "inventory",
-    "quaff potion",
-    "read scroll",
-    "eat food",
-    "wield a weapon",
-    "wear armor",
-    "take armor off",
-    "put on ring",
-    "remove ring",
-    "drop object",
-    "call object",
-    "repeat last command",
-    "print current weapon",
-    "print current armor",
-    "print current rings",
-    "recall what's been discovered",
-    "examine/set options",
-    "repeat last message",
-    "cancel command",
-    "save game",
-    "quit",
-    "fight till either of you dies",
-};
-
 static_assert(sizeof(help_keys) == HELP_ROW_COUNT, "a súgó jelei nem egyeznek a HELP_ROW_COUNT-tal");
-static_assert(sizeof(help_descriptions) / sizeof(help_descriptions[0]) == HELP_ROW_COUNT, "a súgó leírásai nem egyeznek a HELP_ROW_COUNT-tal");
 
 #if HELP_DESCRIPTION_COLUMN >= SCREEN_WIDTH
     #error "a súgó leírása nem fér el a sorban"
 #endif
 
-// az irányok betűi; a futás sorai ezek nagybetűjére és CTRL-os betűjére állnak össze
-#define HELP_DIRECTION_LETTERS  "hjklyubn"
+// az irányok sorai (h, j, k, l, y, u, b, n) a help_keys-ben; a futás sorai ezek nagybetűjére és CTRL-os betűjére állnak össze
+#define HELP_FIRST_DIRECTION_ROW  2
+#define HELP_DIRECTION_ROW_COUNT  8
 
+// a kiírandó sor és a hossza; a pufferekben, mert a fő régióban nincs hely, és olvasás előtt mindig írás történik
 #pragma bss(buffers)
-static char help_row[SCREEN_WIDTH + 1];         // a kiírandó sor
-#pragma bss(HELP_BSS)
-
+static char help_row[SCREEN_WIDTH + 1];
 static uint8_t help_row_length;
+#pragma bss(bss)
 
 static void add_help_text(const char *text)
 {
@@ -127,7 +62,7 @@ static void start_help_row(uint8_t code, bool is_direction)
 {
     help_row_length = 0;
     if (code == KEY_ESCAPE) {
-        add_help_text(ESCAPE_KEY_TEXT);
+        add_help_text(text_help_escape_key);
     } else if (code != HELP_NO_KEY) {
         write_key_name(help_row, code);
         while (help_row[help_row_length]) {
@@ -135,7 +70,7 @@ static void start_help_row(uint8_t code, bool is_direction)
         }
     }
     if (is_direction) {
-        add_help_text(DIRECTION_TEXT);
+        add_help_text(text_help_direction);
     }
     // a tabulálás: legalább egy szóköz, a 8. oszlopig
     do {
@@ -144,12 +79,19 @@ static void start_help_row(uint8_t code, bool is_direction)
     help_row[help_row_length] = 0;
 }
 
+// a súgó index. sorának leírása a help_row-ba
+static void add_help_description(uint8_t index)
+{
+    help_row_length = copy_text_from_table(help_row + help_row_length, text_help_descriptions, index,
+                                           SCREEN_WIDTH - help_row_length) - help_row;
+}
+
 // a súgó index. sora a help_row-ba
 static void compose_help_row(uint8_t index)
 {
     uint8_t key = help_keys[index];
     start_help_row(key & ~HELP_DIRECTION, (key & HELP_DIRECTION) != 0);
-    add_help_text(help_descriptions[index]);
+    add_help_description(index);
 }
 
 // a code billentyű sorának indexe; HELP_ROW_COUNT, ha nincs ilyen
@@ -171,21 +113,16 @@ static bool compose_key_help_row(uint8_t code)
         return true;
     }
 
-    // "run left", CTRL-lal "run left until adjacent"
+    // "run left", CTRL-lal "run left until adjacent"; a kisbetűre alakított kód csak a nagybetűé irány betűje
     bool is_ctrl = code >= KEY_CTRL('a') && code <= KEY_CTRL('z');
-    uint8_t letter = is_ctrl ? code - KEY_CTRL('a') + 'a' : code + ('a' - 'A');
-    if (!is_ctrl && (code < 'A' || code > 'Z')) return false;
-    const char *direction = HELP_DIRECTION_LETTERS;
-    while (*direction && *direction != letter) {
-        direction++;
-    }
-    if (!*direction) return false;
+    index = find_help_row(is_ctrl ? code - KEY_CTRL('a') + 'a' : code + ('a' - 'A'));
+    if (index < HELP_FIRST_DIRECTION_ROW || index >= HELP_FIRST_DIRECTION_ROW + HELP_DIRECTION_ROW_COUNT) return false;
 
     start_help_row(code, false);
-    add_help_text(RUN_TEXT);
-    add_help_text(help_descriptions[find_help_row(letter)]);
+    add_help_text(text_help_run);
+    add_help_description(index);
     if (is_ctrl) {
-        add_help_text(UNTIL_ADJACENT_TEXT);
+        add_help_text(text_help_until_adjacent);
     }
     return true;
 }
@@ -213,24 +150,31 @@ static void show_full_help(void)
     }
 }
 
-void show_help(void)
+bool show_help(void)
 {
-    message_prompt(HELP_PROMPT_TEXT);
+    message_prompt(text_help_prompt);
     uint8_t code = wait_for_key();
     message_clear();
 
     if (code == '*') {
         show_full_help();
-        return;
+        return true;
     }
     if (compose_key_help_row(code)) {
         message_list_row(help_row, false);
     } else {
         // a billentyű neve a sor pufferében
         write_key_name(help_row, code);
-        message_format(UNKNOWN_CHARACTER_TEXT, help_row, NULL, 0);
+        message_format(text_help_unknown_character, help_row, NULL, 0);
     }
-    wait_for_space_on_bottom_row();
+    return false;
+}
+
+void execute_help_command(void)
+{
+    if (show_help()) {
+        close_temporary_window();
+    }
 }
 
 #pragma code(code)

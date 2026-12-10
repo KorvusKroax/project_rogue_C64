@@ -435,3 +435,56 @@ const char text_weapon_in_hand[] = " (weapon in hand)";
 const char text_being_worn[] = " (being worn)";
 const char text_on_left_hand[] = " (on left hand)";
 const char text_on_right_hand[] = " (on right hand)";
+
+const char text_help_prompt[] = "character you want help for (* for all): ";
+const char text_help_unknown_character[] = "unknown character '\1'";
+const char text_help_direction[] = "<dir>";
+const char text_help_escape_key[] = "STOP";
+const char text_help_run[] = "run ";
+const char text_help_until_adjacent[] = " until adjacent";
+const char *const text_help_descriptions[HELP_ROW_COUNT] = {
+    "prints help",
+    "identify object",
+    "left",
+    "down",
+    "up",
+    "right",
+    "up & left",
+    "up & right",
+    "down & left",
+    "down & right",
+    "<SHIFT><dir>: run that way",
+    "<CTRL><dir>: run till adjacent",
+    "fight till death or near death",
+    "throw something",
+    "move onto without picking up",
+    "zap a wand in a direction",
+    "identify trap type",
+    "search for trap/secret door",
+    "go down a staircase",
+    "go up a staircase",
+    "rest for a turn",
+    "pick something up",
+    "inventory",
+    "quaff potion",
+    "read scroll",
+    "eat food",
+    "wield a weapon",
+    "wear armor",
+    "take armor off",
+    "put on ring",
+    "remove ring",
+    "drop object",
+    "call object",
+    "repeat last command",
+    "print current weapon",
+    "print current armor",
+    "print current rings",
+    "recall what's been discovered",
+    "examine/set options",
+    "repeat last message",
+    "cancel command",
+    "save game",
+    "quit",
+    "fight till either of you dies",
+};

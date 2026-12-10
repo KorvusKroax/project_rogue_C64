@@ -219,7 +219,7 @@ waste_time():
 | `/` | jel magyarázata ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); átmenetileg nincs: „illegal command” |
 | `^` + irány | csapda azonosítása a szomszéd mezőn („You have found <csapda>”), rejtettnél vagy ha nincs: „You have found no trap there”. ISHUH-nál 20% eséllyel más irány (mint minden irányos parancsnál, `get_dir`); ISHALU alatt véletlen csapdanév |
 | CTRL-p | utolsó üzenet |
-| `?` | súgó ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); átmenetileg csak a címképernyőről, játék közben „illegal command” |
+| `?` | súgó ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); a címképernyőről is |
 
 ### 4.2.5 Rendszer
 | parancs | leírás |
@@ -350,11 +350,11 @@ A típus csak a `*` listát szűri – bármelyik betű elfogadott; a hibás tí
 **Felfedezések (`D`):** „for what type of object do you want a list? (* for all)” – `!` `?` `=` `/` vagy `*` (ESC kilép; más billentyűre: „Please type one of !?=/ (ESCAPE to quit)”, és újra a kérdés). Az ismert vagy elnevezett típusok listája minden hívásnál **véletlen sorrendben** (különben egy elnevezett, de nem azonosított típus helye elárulná, melyik az), a tárgynév-formátummal ([8.8](08_targyak.md#88-azonosítás-és-nevek)), egy darabra, mod és töltés nélkül; `*`-nál a négy lista üres sorral elválasztva (az oldal elején az üres sor elmarad, *slow* módban mind). Ha nincs semmi: „Haven't discovered anything about any potions” (scrolls / rings / sticks). A sorok listasorok ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor)): nem fűződnek össze, és nem kapnak pontot.
 A keverés saját álvéletlen-generátorral készül, mint a tekercsfelirat ([8.8](08_targyak.md#88-azonosítás-és-nevek)), nem az RN-nel: a `D` nem visz időt, és így a dobássorozatot sem változtatja meg ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)). Az állapota az első híváskor az RN állapotából indul (az RN-t ez sem hívja), utána hívásról hívásra megy tovább, és nem kerül a mentésbe. *Eredetileg* az RN keverte.
 
-**Jel magyarázata (`/`):** átmenetileg nincs a játékban, mert nem fér el; az alábbiak szerint készül el. „what do you want identified? ” → „'<jel>': <leírás>” (ESC-re az üzenetsáv törlődik, nincs válasz). Nagybetű → a szörny neve. Ismert jelek: `|` `-` wall of a room, `*` gold, `%` a staircase, `+` door, `.` room floor, `@` you, `#` passage, `^` trap, `!` potion, `?` scroll, `:` food, `)` weapon, ` ` solid rock, `]` armor, `,` the Amulet of Yendor, `=` ring, `/` wand or staff. Minden más (a `$` is): „unknown character”.
+**Jel magyarázata (`/`):** átmenetileg nincs a játékban, mert nem fér el; ha később lesz rá hely, az alábbiak szerint készül el ([M12-06](https://github.com/KorvusKroax/project_rogue_C64/issues/64)). „what do you want identified? ” → „'<jel>': <leírás>” (ESC-re az üzenetsáv törlődik, nincs válasz). Nagybetű → a szörny neve. Ismert jelek: `|` `-` wall of a room, `*` gold, `%` a staircase, `+` door, `.` room floor, `@` you, `#` passage, `^` trap, `!` potion, `?` scroll, `:` food, `)` weapon, ` ` solid rock, `]` armor, `,` the Amulet of Yendor, `=` ring, `/` wand or staff. Minden más (a `$` is): „unknown character”.
 
 **Súgó (`?`):** „character you want help for (* for all): ” – egy billentyűre az ahhoz tartozó sor („<jel>	<leírás>”, ismeretlenre „unknown character '<x>'”); `*`-ra a teljes lista egy oszlopban, oldalanként.
 
-Átmenetileg a súgó csak a címképernyőről (`?`) hívható, mert a játék memóriájában nem fér el; a címképernyő fájljában van ([10.10](10_platform.md#1010-képernyőmodul)). Ott az egy billentyűs válasz után (a sor az üzenetsávban, az üres képernyőn) a 24. sorban „--Press space to continue--”, és szóközre, illetve a teljes lista végén vagy ESC-re a címképernyő jön.
+Játék közben az egy billentyűs válasz az üzenetsávban marad, mint egy üzenet, és nem visz időt; a teljes lista után a játék képernyője visszaáll (térkép, státuszsor). A súgó a címképernyőről (`?`) is hívható ([10.10](10_platform.md#1010-képernyőmodul)): ott az egy billentyűs válasz után (a sor az üzenetsávban, az üres képernyőn) a 24. sorban „--Press space to continue--”, és szóközre, illetve a teljes lista végén vagy ESC-re a címképernyő jön.
 
 > **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel.
 
