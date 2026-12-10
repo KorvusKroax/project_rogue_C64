@@ -1,5 +1,6 @@
 #include "checks.h"
 
+#include <stddef.h>
 #include <string.h>
 
 #include "../item_names.h"
@@ -145,6 +146,18 @@ bool are_name_references_valid(void)
         if (name_reference_counts[name] != (is_occupied ? 1 : 0)) return false;
     }
     return true;
+}
+
+const char *find_broken_invariant(void)
+{
+    if (!are_monster_tiles_valid()) return "monster tiles";
+    if (!are_monster_positions_valid()) return "monster positions";
+    if (!are_item_lists_valid()) return "item lists";
+    if (!are_player_values_valid()) return "player values";
+    if (!are_monster_values_valid()) return "monster values";
+    if (!are_equipped_items_valid()) return "equipped items";
+    if (!are_name_references_valid()) return "name references";
+    return NULL;
 }
 
 uint8_t count_list_items(uint8_t list_first)

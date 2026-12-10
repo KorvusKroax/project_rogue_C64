@@ -30,6 +30,9 @@ bool are_equipped_items_valid(void);
 // egy sem
 bool are_name_references_valid(void);
 
+// az első invariáns a fentiek közül, amely nem teljesül, a nevével; NULL, ha mind teljesül
+const char *find_broken_invariant(void);
+
 // a lista hossza; ha a lista szabálytalan (MAX_ITEMS-nál hosszabb, vagyis kör van benne, vagy érvénytelen indexre mutat), MAX_ITEMS + 1
 uint8_t count_list_items(uint8_t list_first);
 // a szörnyek csomagjainak tárgyai összesen

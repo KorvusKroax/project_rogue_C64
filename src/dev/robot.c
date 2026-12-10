@@ -1,7 +1,5 @@
 #include "robot.h"
 
-#include <stddef.h>
-
 #include "checks.h"
 #include "test_runner.h"
 
@@ -76,19 +74,6 @@ void start_robot(uint32_t seed)
     robot_turn_count = 0;
     robot_deepest_level = 0;
     options.flags |= OPTION_FOLLOW_PASSAGES;
-}
-
-// az első invariáns, amely nem teljesül (checks.h), a nevével; NULL, ha mind teljesül
-static const char *find_broken_invariant(void)
-{
-    if (!are_monster_tiles_valid()) return "monster tiles";
-    if (!are_monster_positions_valid()) return "monster positions";
-    if (!are_item_lists_valid()) return "item lists";
-    if (!are_player_values_valid()) return "player values";
-    if (!are_monster_values_valid()) return "monster values";
-    if (!are_equipped_items_valid()) return "equipped items";
-    if (!are_name_references_valid()) return "name references";
-    return NULL;
 }
 
 void finish_robot_turn(void)
