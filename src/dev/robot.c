@@ -23,6 +23,9 @@
 // a robot véletlenszámai: 16 bites xorshift (7, 9, 8); a 0 állapot nem fordulhat elő, mert abból nem jön ki
 static uint16_t robot_random_state;
 
+// a játék seedje a kezdéskor; a game.seed játék közben a véletlenszámok állapota
+static uint32_t robot_game_seed;
+
 // a következő parancs a számprefix után; 0: nincs
 static uint8_t pending_command_key;
 // a parancs kérdéseire szánt válaszok sorban; a következő parancsnál a maradék elvész
@@ -62,6 +65,7 @@ static uint8_t choose_robot_number(uint8_t range)
 
 void start_robot(uint32_t seed)
 {
+    robot_game_seed = seed;
     robot_random_state = (uint16_t)seed ^ (uint16_t)(seed >> 16);
     if (robot_random_state == 0) {
         robot_random_state = 1;
@@ -80,6 +84,10 @@ static const char *find_broken_invariant(void)
     if (!are_monster_tiles_valid()) return "monster tiles";
     if (!are_monster_positions_valid()) return "monster positions";
     if (!are_item_lists_valid()) return "item lists";
+    if (!are_player_values_valid()) return "player values";
+    if (!are_monster_values_valid()) return "monster values";
+    if (!are_equipped_items_valid()) return "equipped items";
+    if (!are_name_references_valid()) return "name references";
     return NULL;
 }
 
@@ -100,7 +108,7 @@ void finish_robot_turn(void)
         put_text(broken_invariant);
         move_screen_cursor_to_next_row();
         put_text("seed ");
-        put_int(game.seed, 0);
+        put_int(robot_game_seed, 0);
         put_text(", level ");
         put_int(game.dungeon_level, 0);
         put_text(", turn ");

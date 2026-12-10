@@ -1,8 +1,13 @@
 #include "checks.h"
 
+#include <string.h>
+
+#include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
 #include "../monsters.h"
+#include "../pack.h"
+#include "../player.h"
 #include "../rooms.h"
 #include "../state.h"
 
@@ -61,6 +66,83 @@ bool are_item_lists_valid(void)
         uint8_t x = item->location.floor_position.x;
         uint8_t y = item->location.floor_position.y;
         if (get_map_character(x, y) != get_item_character(item->type)) return false;
+    }
+    return true;
+}
+
+bool are_player_values_valid(void)
+{
+    const struct Player *player = &game.player;
+    if (player->hit_points > player->max_hit_points) return false;
+    if (player->strength < STRENGTH_MIN || player->strength > STRENGTH_MAX) return false;
+    if (calculate_pack_slots_used() > MAX_PACK) return false;
+    if (!is_walkable_character(get_map_character(player->x, player->y))) return false;
+    return player->room == get_room_at(player->x, player->y);
+}
+
+// a tárgy a padló listájában van
+static bool is_item_on_floor(uint8_t item_index)
+{
+    for (uint8_t index = game.first_floor_item; index != NO_ITEM; index = get_item(index)->next) {
+        if (index == item_index) return true;
+    }
+    return false;
+}
+
+bool are_monster_values_valid(void)
+{
+    for (uint8_t index = 1; index <= game.monster_count; index++) {
+        const struct Monster *monster = get_monster(index);
+        if (monster->hit_points > monster->max_hit_points) return false;
+        if (monster->destination_item != DESTINATION_PLAYER && !is_item_on_floor(monster->destination_item)) return false;
+    }
+    return true;
+}
+
+// a tárgy üres (NO_ITEM), vagy a csomag listájában van
+static bool is_empty_or_in_pack(uint8_t item_index)
+{
+    return item_index == NO_ITEM || is_item_in_pack(item_index);
+}
+
+bool are_equipped_items_valid(void)
+{
+    return is_empty_or_in_pack(game.wielded_item) && is_empty_or_in_pack(game.worn_armor)
+        && is_empty_or_in_pack(game.worn_rings[HAND_LEFT]) && is_empty_or_in_pack(game.worn_rings[HAND_RIGHT]);
+}
+
+// a névkészlet helyeire mutató hivatkozások száma, helyenként (a 0. elem az 1-es névé)
+static uint8_t name_reference_counts[MAX_NAMES];
+
+// egy típusismeret-tömb hivatkozásai: az 1..MAX_NAMES érték név, a SUBTYPE_UNKNOWN és a SUBTYPE_IDENTIFIED nem
+static void count_knowledge_name_references(const uint8_t *knowledge, uint8_t subtype_count)
+{
+    for (uint8_t which = 0; which < subtype_count; which++) {
+        uint8_t name_index = knowledge[which];
+        if (name_index != SUBTYPE_UNKNOWN && name_index != SUBTYPE_IDENTIFIED) {
+            name_reference_counts[name_index - 1]++;
+        }
+    }
+}
+
+bool are_name_references_valid(void)
+{
+    memset(name_reference_counts, 0, sizeof(name_reference_counts));
+    count_knowledge_name_references(game.potion_knowledge, POTION_SUBTYPE_COUNT);
+    count_knowledge_name_references(game.scroll_knowledge, SCROLL_SUBTYPE_COUNT);
+    count_knowledge_name_references(game.ring_knowledge, RING_SUBTYPE_COUNT);
+    count_knowledge_name_references(game.stick_knowledge, STICK_SUBTYPE_COUNT);
+    for (uint8_t slot = 0; slot < MAX_ITEMS; slot++) {
+        const struct Item *item = &game.items[slot];
+        if (item->type != ITEM_TYPE_FREE && item->label != NO_NAME) {
+            name_reference_counts[item->label - 1]++;
+        }
+    }
+
+    // a szabad hely üres szöveg (item_names.h)
+    for (uint8_t name = 0; name < MAX_NAMES; name++) {
+        bool is_occupied = game.name_pool[name][0] != 0;
+        if (name_reference_counts[name] != (is_occupied ? 1 : 0)) return false;
     }
     return true;
 }

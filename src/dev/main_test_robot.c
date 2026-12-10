@@ -9,6 +9,11 @@
 #define ROBOT_GAME_COUNT  50                    // ennyi játék, mindegyik a saját seedjével
 #define ROBOT_FIRST_SEED  1UL                   // az első játék seedje; a többié eggyel-eggyel nagyobb
 
+// a robot az invariáns-hibánál a seedet az előjeles put_int-tel írja ki
+#if ROBOT_FIRST_SEED + ROBOT_GAME_COUNT - 1 > 2147483647UL
+    #error "a seed túl nagy a kiíráshoz"
+#endif
+
 // a kezdő mélységek körbe, a játék sorszáma szerint, és mindegyikhez a játékos kezdő tapasztalati szintje: a mélyebb szinteken a
 // játékos erősebben indul, hogy ne haljon meg rögtön (a HP-t a szintlépés dobja hozzá, mint a játékban)
 static const uint8_t start_levels[] = { 1, 1, 10, 26, 40 };

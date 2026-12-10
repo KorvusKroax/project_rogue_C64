@@ -16,6 +16,20 @@ bool are_monster_positions_valid(void);
 // szörny csomagjában nincs a szoba aranya (a felvételkor a jelzője törlődik)
 bool are_item_lists_valid(void);
 
+// a játékos HP-ja legfeljebb a maxhp, az ereje STRENGTH_MIN..STRENGTH_MAX, a csomagja legfeljebb MAX_PACK helyet foglal, járható mezőn
+// áll, és a room mezője a mezőjének szobája
+bool are_player_values_valid(void);
+
+// minden szörny HP-ja legfeljebb a maxhp, és a célja a játékos vagy egy padlón fekvő tárgy
+bool are_monster_values_valid(void);
+
+// a kézben tartott tárgy, a viselt páncél és a két gyűrű üres, vagy a csomag listájában van
+bool are_equipped_items_valid(void);
+
+// a névkészlet minden foglalt helyére pontosan egy hivatkozás jut (egy típusismeret vagy egy foglalt tárgy címkéje), szabad helyre
+// egy sem
+bool are_name_references_valid(void);
+
 // a lista hossza; ha a lista szabálytalan (MAX_ITEMS-nál hosszabb, vagyis kör van benne, vagy érvénytelen indexre mutat), MAX_ITEMS + 1
 uint8_t count_list_items(uint8_t list_first);
 // a szörnyek csomagjainak tárgyai összesen
