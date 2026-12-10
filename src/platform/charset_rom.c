@@ -13,6 +13,17 @@
 
 // a ROM-ból hiányzó jelek képe, kódsorrendben, jelenként 8 sor
 static const uint8_t own_glyphs[] = {
+
+    // '#' (35)
+    0b01101100,
+    0b01101100,
+    0b11111110,
+    0b01101100,
+    0b11111110,
+    0b01101100,
+    0b01101100,
+    0b00000000,
+
     // '\' (92)
     0b01000000,
     0b01100000,
@@ -100,6 +111,7 @@ static uint8_t rom_index(uint8_t ch)
     if (ch == '@') return 0;
     if (ch == '[') return 27;
     if (ch == ']') return 29;
+    if (ch == '#') return NOT_IN_ROM;
     if (ch >= 'a' && ch <= 'z') return ch - 96;
     if (ch <= 'Z') return ch;
     return NOT_IN_ROM;
