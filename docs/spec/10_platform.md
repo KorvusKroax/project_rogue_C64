@@ -115,7 +115,7 @@ Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fá
 
 ## 10.6 Időzítés
 - **Raszter-IRQ** képkockánként egyszer (PAL 50 Hz, NTSC 60 Hz): billentyűolvasás, képkocka-számláló, jiffy óra (`$A0–$A2`, a kezelő maga lépteti, a KERNAL nélkül, [10.2](#102-memória)).
-- **Futás üteme:** futás közben (`jump_to_run_end` nélkül) minden lépés után a játék a következő ütem elejéig vár, így minden lépés ugyanannyi képkockáig tart (3 vagy 4, [10.8](#108-erőforrás-keretek)), akár van szörny a közelben, akár nincs. Ha egy lépés ennél tovább tart (pl. szobába lépés, sok gyorsított vagy repülő szörny), a következő ütemig vár, így az ütem egyszer csúszik. `jump_to_run_end` mellett nincs várakozás, mert a futás közben nincs rajzolás.
+- **Futás:** nincs állandó ütem, mint az eredetiben sem: egy futólépés annyi ideig tart, mint egy kör ([10.8](#108-erőforrás-keretek)). A lépések ideje ezért kicsit egyenetlen (a szobába lépés vagy sok ébren lévő szörny lassítja). Döntés (2026-12-11, [M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48)): a korábban tervezett 3–4 képkockás ütem akkor született, amikor egy kör átlag 3–5 képkocka volt; ma kb. 1, így az ütem a futást a harmadára lassítaná, a ritka hosszú lépéseket pedig rövidebb ütem sem egyenlítené ki.
 - **Animációs késleltetés:** a dobott tárgy és a lövedék lépésenként 2 képkockát vár, a sugár (7.6) lépésenként 2-t, és a teljes sugár a visszarajzolás előtt még 10 képkockáig látszik. Csak a kirajzolt lépések várnak: a nézőablakon kívüliek, az üzenetsáv által takartak és a dobott tárgy nem látható lépései nem ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés), [7.4](07_harc.md#74-hajítás-t)).
 - **Seed:** új játéknál, a név bekérése után (a RETURN leütésekor) a 32 bites seed bájtjai: CIA1 A időzítő alsó bájtja, felső bájtja, a raszter-sor (`$D012`) és a jiffy-számláló alsó bájtja, mindegyik XOR-olva a jiffy-számláló többi bájtjával ([0.2](00_attekintes.md#02-alapprimitívek)). Ha az eredmény 0, a seed 1.
 - A játéklogika soha nem függ az időtől: az időzítés csak a megjelenítést és a seed kezdőértékét érinti.
@@ -158,7 +158,23 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 
 **Beállításfájl:** a játék saját egységén (amelyről a játék betöltődött), nem a `device` egységen; csak a címképernyőről indított beállítások menüje után íródik, a régi fájl előbb törlődik ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)). Az elején egy formátumverzió-bájt (minden olyan változtatásnál nő, amely után egy régi fájlból hibás beállítások lennének; a szabály a kódban: `OPTIONS_FILE_FORMAT_VERSION`, `state.h`), utána a beállításblokk ([10.10](#1010-képernyőmodul)) a mezői sorrendjében: a logikai opciók bitjei egy bájtban, az `inven`, a név, a gyümölcs és a mentésfájl neve rögzített hosszú, nullával lezárt mezőkben, végül a `device`. A fájl figyelmen kívül marad, ha ismeretlen a verziója, rövidebb vagy hosszabb a vártnál, egy szöveg nincs nullával lezárva, vagy az `inven`, illetve a `device` érvénytelen; ilyenkor, és lemezhibánál is, csendben az alapértékek maradnak.
 
-**Sebesség:** a KERNAL soros átvitele kb. 400 bájt/s, így egy kb. 8,5 KB-os mentés kb. 21 másodperc. Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a ranglista olvasása közben „reading scores...”, írása közben „saving scores...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
+**Sebesség:** a KERNAL soros átvitele 1541-gyel kb. 360–400 bájt/s olvasásra, kb. 330 bájt/s írásra; ehhez jön fájlonként a megnyitás és a lezárás (kb. 1–2 s), felülírásnál a régi fájl törlése (a mentésfájlé 6 s). Mérve 2026-12-10-én a kiadási buildben, VICE-ban, 1541-es meghajtó-emulációval, PAL-on ([M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48)):
+
+| művelet | idő |
+|---|---|
+| indulás: a `LOAD"*",8,1`-től a címképernyőig | 141,4 s (beállításfájllal 141,8 s) |
+| – a `rogue` program (40 006 bájt) | 100,9 s |
+| – a szövegfájl (11 811 bájt) | 33,0 s |
+| – a beállításfájl beolvasása | 0,8 s, ha nincs; 1,2 s, ha van |
+| – a `title` (2 263 bájt) | 6,5 s |
+| a képernyőmodulok betöltése | [10.10](#1010-képernyőmodul) |
+| mentés (8 161 bájt) | 29,5 s: a létező fájl keresése 1,6, a megnyitás 1,1, az írás 25,1, a lezárás 2,1; utána a `title` betöltése |
+| betöltés | 30,8 s: a megnyitás 1,8, az olvasás 22,8, a mentésfájl törlése 6,1 |
+| a ranglista beolvasása és visszaírása a játék végén | 4,8 s, ha még nincs fájl; 7,0 s, ha van (a beolvasás 1,8, a törlés 2,2, az írás a megnyitással és a lezárással 3,0) |
+| a ranglista beolvasása a címképernyő `S` pontjára | 1,0 s (a `scores` betöltése után) |
+| a beállításfájl írása | 4,0 s |
+
+A játék vége után a szóközre várások között így kb. 25 s a lemezes várakozás (halálnál a `death`, a `title`, a `scores` és a ranglista). Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a ranglista olvasása közben „reading scores...”, írása közben „saving scores...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
 
 ## 10.8 Erőforrás-keretek
 | tétel | becslés / cél |
@@ -171,9 +187,11 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | játékállapot (perzisztens blokk) | kb. 8,5 KB |
 | képernyő + karakterkészlet | 3 KB |
 | **szintgenerálás** | legfeljebb 3,5 másodperc (175 képkocka), 2026-12-04 óta, amióta a játék egészében `-Os -Oo`-val fordul (lent, az elhelyezési tervnél); előtte 3 másodperc (150 képkocka) |
-| **egy kör** (szörnymozgással, rajzolással, görgetés nélkül) | átlagban legfeljebb a futás lépésideje (lásd lent), a szokásos 3–5 ébren lévő szörnnyel; egy-egy kör tovább tarthat (szobába lépés, sok gyorsított vagy repülő szörny). Az alvó szörny nem mozog, nem számít bele. A körök öntesztje (`turns`) minden futáskor méri ([10.9](#109-fejlesztői-build-és-determinizmus)); a szörnymozgás elkészültekor, gyorsítás előtt mélységtől függően átlagosan 2,6–5,3 képkocka volt, nagy részét a szörnyek lépése vitte el (a következő mező és a cél választása), a többit a körülnézés |
-| **futás** | lépésenként mindig ugyanannyi képkocka (3 vagy 4, a gyorsítás utáni mérés alapján rögzítve, [10.6](#106-időzítés)) |
+| **egy kör** (szörnymozgással, rajzolással, görgetés nélkül) | átlagban legfeljebb 3 képkocka, a szokásos 3–5 ébren lévő szörnnyel; egy-egy kör tovább tarthat (szobába lépés, sok gyorsított vagy repülő szörny). Az alvó szörny nem mozog, nem számít bele. A körök öntesztje (`turns`) minden futáskor méri ([10.9](#109-fejlesztői-build-és-determinizmus)); a szörnymozgás elkészültekor, gyorsítás előtt mélységtől függően átlagosan 2,6–5,3 képkocka volt, nagy részét a szörnyek lépése vitte el (a következő mező és a cél választása), a többit a körülnézés |
+| **futás** | egy lépés annyi, mint egy kör; állandó ütem nincs ([10.6](#106-időzítés)) |
 | **görgetés** | legfeljebb 2 képkocka |
+
+Mérve (2026-12-10, [M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48), a `level` és a `turns` tesztprogrammal, amelyek a játékkal azonos `-Os -Oo` kódot futtatják; az 1., 10., 26. és 40. mélységen): a szintgenerálás leglassabb szintje 70 / 146 / 172 / 142 képkocka; a kör átlaga 0,93 / 0,87 / 0,99 / 1,30 képkocka, a leghosszabb kör 3,2 / 2,9 / 3,0 / 4,5, minden szörny ébren 2,0 / 1,3 / 2,5 / 2,6. A görgetés teljes újrarajzolása kb. 18 300 ciklus, kb. 0,93 képkocka ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)). Mind a kereten belül van.
 
 A képkockában megadott keretek PAL-ra értendők (50 Hz, képkockánként kb. 19 700 ciklus), és a tesztprogramok is PAL-on mérik őket. NTSC-n (60 Hz) egy képkocka kb. 13%-kal kevesebb ciklus, így ugyanaz a munka több képkocka, de másodpercben ugyanannyi.
 
@@ -396,10 +414,10 @@ A címképernyő, a ranglista, a sírkő és a győzelmi képernyő négy külö
 
 | fájl | tartalma | méret (becslés) | betöltés |
 |---|---|---|---|
-| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása | 2 263 bájt (mérve, 2026-12-10) | kb. 6,4 s (becslés, 2026-12-10; a súgóval 10,4 s volt) |
-| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 1 879 bájt (mérve, 2026-12-07) | kb. 6,6 s (mérve, 2026-12-07) |
-| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 205 bájt (mérve, 2026-12-05) | kb. 4,0 s (mérve, 2026-12-07) |
-| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 1 880 bájt (mérve, 2026-12-05) | kb. 6,1 s (mérve, 2026-12-07) |
+| `title` | címképernyő és menü, a név bekérése, az új játék előkészítése, a beállítások menüje, a beállításfájl írása | 2 263 bájt (mérve, 2026-12-10) | 6,4–7,7 s (mérve, 2026-12-10; a súgóval 10,4 s volt) |
+| `scores` | a ranglista: beolvasás, frissítés, visszaírás, kiírás | 2 243 bájt (mérve, 2026-12-10) | 6,8–7,3 s (mérve, 2026-12-10) |
+| `death` | a sírkő, vagy a sírkő nélküli „Killed by…” sor | 1 270 bájt (mérve, 2026-12-10) | 4,8–5,2 s (mérve, 2026-12-10) |
+| `victory` | a győzelmi képernyő, az eladás és az eladási lista | 2 068 bájt (mérve, 2026-12-10) | 6,9 s (mérve, 2026-12-10) |
 
 A méretek becslése még abból indult ki, hogy minden fájlba saját képernyő-, billentyű- és lemezrutinok kerülnek; a fájlok a játék rutinjait hívják (lent), így kisebbek lesznek.
 
