@@ -12,7 +12,8 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 
   A játék `LOAD"ROGUE",8,1` (vagy `,8` + `RUN`) után indul, egy BASIC-indítósorral (`SYS`). A szövegeket és a modul fájljait a játék tölti be. A kiadás egy lemezkép, amelyen mind a hat fájl rajta van.
 - A programból nincs kilépés a BASIC-be: a játék vége után a címképernyő jön ([0.1](00_attekintes.md#01-indítás)), a gépet újraindítással lehet elhagyni. Így a kilépéskor semmit nem kell visszaállítani (megszakításvektorok, ROM-lapozás, a BASIC zero page-e).
-- Fejlesztéshez és teszteléshez: VICE (x64sc) emulátor, a kiadás előtt valódi gépen is ki kell próbálni.
+- Fejlesztéshez és teszteléshez: VICE (x64sc) emulátor. **A játékot csak VICE-ban próbáltuk ki**, valódi gépen nem, mert nincs hozzá gép. A kiadás előtt (2026-12-11, [M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48)) a kiadási build valódi meghajtó-emulációval futott: 1541-gyel a 8. és a 11., 1571-gyel a 9., 1581-gyel a 10. egységről indítva. Mindegyiken lefutott az indulás, a négy modul betöltése, a mentés, a betöltés, a ranglista olvasása és írása, a beállításfájl írása, és újraindításkor a beolvasása. A `device` opciót a menüben 9-re állítva a mentés, a betöltés és a ranglista egy 1581-esre ment a 9. egységen, a beállításfájl a játék lemezére. JiffyDOS, gyorstöltő cartridge és SD2IEC nincs kipróbálva (JiffyDOS-ROM nem volt).
+- Az 1581 az írást a sávgyorsítótárából csak később viszi ki a lemezre: ha a lemezt közvetlenül a lezárás után kiveszik (vagy a gépet kikapcsolják), a fájl félbemaradhat. Ez a meghajtó tulajdonsága, minden programnál így van; a próbán néhány másodperc futás elég volt.
 
 ## 10.2 Memória
 **Konfiguráció:** játék közben a BASIC és a KERNAL ROM is ki van lapozva (`$01 = $35`), így a `$A000–$BFFF` és a `$E000–$FFF9` RAM is használható; csak az I/O van bent. A KERNAL csak lemezművelet idejére lapozódik be (`$01 = $36`, [10.7](#107-lemezkezelés)), induláskor a szövegek betöltésére is. Egy szöveg kiolvasásának idejére minden ROM és az I/O is kilapozódik (`$01 = $30`), mert a szövegek a `$D000–$FFF9` alatti RAM-ban vannak (lásd lent).
@@ -177,7 +178,9 @@ Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a
 | a ranglista beolvasása a címképernyő `S` pontjára | 1,0 s (a `scores` betöltése után) |
 | a beállításfájl írása | 4,0 s |
 
-A játék vége után a szóközre várások között így kb. 25 s a lemezes várakozás (halálnál a `death`, a `title`, a `scores` és a ranglista). Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a ranglista olvasása közben „reading scores...”, írása közben „saving scores...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
+Más meghajtóval (ugyanígy mérve): az 1571 (a C64 módjában) az 1541 sebességével olvas és ír: az indulás 141,1 s, a mentés 26,5 s, a betöltés 34,3 s (ebből a mentésfájl törlése 10,7 s). Az 1581 gyorsabb: az indulás 112,9 s, a mentés 16,4 s, a betöltés 22,3 s.
+
+A játék vége után a szóközre várások között 1541-gyel kb. 25 s a lemezes várakozás (halálnál a `death`, a `title`, a `scores` és a ranglista). Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a ranglista olvasása közben „reading scores...”, írása közben „saving scores...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
 
 ## 10.8 Erőforrás-keretek
 | tétel | becslés / cél |

@@ -25,7 +25,7 @@ Szükséges: **Oscar64** (`C:\oscar64`), **Python 3** (`C:\Python312`, a szöveg
 | `test.bat help` | a használat és a tesztprogramok nevei |
 | `build.bat test core` | csak lefordít egy tesztprogramot: `build\test_core.prg` és `build\test_core.d64` |
 
-Mindegyik bárhonnan indítható (PowerShellben `.\build.bat`, `.\run.bat`, `.\test.bat`). A C64-en (vagy VICE-ban a lemezkép csatolása után) kézzel: `LOAD"ROGUE",8` vagy `LOAD"ROGUE",8,1`, majd `RUN`.
+Mindegyik bárhonnan indítható (PowerShellben `.\build.bat`, `.\run.bat`, `.\test.bat`). A C64-en (vagy VICE-ban a lemezkép csatolása után) kézzel: `LOAD"ROGUE",8` vagy `LOAD"ROGUE",8,1`, majd `RUN`. A játékot csak VICE-ban próbáltuk ki, valódi gépen nem: 1541-es, 1571-es és 1581-es meghajtó-emulációval, a 8–11. egységről ([spec 10.1](docs/spec/10_platform.md#101-célgép)).
 
 **A lemezkép tartalma:**
 
