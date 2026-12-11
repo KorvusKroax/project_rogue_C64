@@ -29,7 +29,7 @@ bekapcsolás / betöltés után:
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő:
      Rogue: Exploring the Dungeons of Doom
-     (c64 version of rogue 5.4.4)
+     (c64 version 1.0 of rogue 5.4.4)
      N  new game
      R  restore saved game
      S  top ten scores

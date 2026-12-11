@@ -218,7 +218,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version of rogue 5.4.4) / N  new game / R  restore saved game / S  top ten scores / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version 1.0 of rogue 5.4.4) / N  new game / R  restore saved game / S  top ten scores / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |

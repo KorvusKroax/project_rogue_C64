@@ -17,7 +17,7 @@
 #pragma bss(title_bss)
 
 #define TITLE_TEXT         "Rogue: Exploring the Dungeons of Doom"
-#define VERSION_TEXT       "(c64 version of rogue 5.4.4)"
+#define VERSION_TEXT       "(c64 version 1.0 of rogue 5.4.4)"
 #define TITLE_ROW          7
 #define VERSION_ROW        9
 #define MENU_FIRST_ROW     13

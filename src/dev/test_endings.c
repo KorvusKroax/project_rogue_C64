@@ -147,7 +147,7 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_TITLE_ROW      7
 #define TITLE_SCREEN_TITLE_TEXT     " Rogue: Exploring the Dungeons of Doom"
 #define TITLE_SCREEN_VERSION_ROW    9
-#define TITLE_SCREEN_VERSION_TEXT   "      (c64 version of rogue 5.4.4)"
+#define TITLE_SCREEN_VERSION_TEXT   "    (c64 version 1.0 of rogue 5.4.4)"
 #define TITLE_SCREEN_MENU_ROW       13
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
