@@ -490,6 +490,10 @@ return 0;                           // a BASIC-ben néhány parancs után ?FORMU
 - [docs/spec/](docs/spec/) – a C64-es változat specifikációja: a Rogue 5.4.4 minden szabálya, képlete, táblája és üzenete, a C64 képernyőjére, billentyűzetére, memóriájára és lemezkezelésére átdolgozva. A platform miatti eltérések (E1–E24) és az eredeti hibáinak javításai (J1–J48) jegyzéke: [0.3](docs/spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke); a hardverközeli részletek: [10. Platform](docs/spec/10_platform.md).
 - [Mérföldkövek](https://github.com/KorvusKroax/project_rogue_C64/milestones) és [issue-k](https://github.com/KorvusKroax/project_rogue_C64/issues) – a megvalósítás mérföldkövenként (M0–M12), issue-nként tartalommal és „Kész, ha” feltételekkel (áttekintés lent).
 
+## Forrás és licenc
+
+A játék a *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának (Michael Toy, Ken Arnold és Glenn Wichman) újraírása; a szabályok, a képletek, a táblák és az üzenetek az eredeti forrásból valók (mi a [Davidslv/rogue](https://github.com/Davidslv/rogue) tárolóban lévő példányát használtuk). A kód teljes egészében új, de az eredetiből származik, ezért az eredeti BSD-stílusú licence alatt terjeszthető, és a saját kód is ugyanezekkel a feltételekkel: a [LICENSE](LICENSE) elején a saját kód közleménye, utána az eredeti Rogue 5.4.4 közleménye és feltételei szó szerint. Az eredeti forrás további két közleménye (Nicholas J. Kisseberth: `state.c`, `mdport.c`; David Burren: `xcrypt.c`) nem szerepel benne, mert ezekből semmi nem került át: az eredeti mentésformátuma, PC-s platformrétege és titkosítása helyett a C64-es változatnak saját van (a `src/state.c` is saját kód, a játékállapoté).
+
 ## Mérföldkövek és issue-k
 
 Az issue-k GitHubon vannak, mindegyikben: „Függ” (előfeltételek), „Spec” (a vonatkozó fejezetek), „Tartalom” és „Kész, ha” (elfogadási feltételek). Az M4-től kezdve minden mérföldkő végén a program elindul, és az addig kész rész kipróbálható. A belső ellenőrzések a fejlesztői buildben (M00-04), az öntesztek a tesztprogramokban futnak (M05-05).
