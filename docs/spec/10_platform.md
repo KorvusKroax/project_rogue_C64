@@ -36,37 +36,40 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 | `$E000–$FFF9` | KERNAL ROM, játék közben kilapozva; alatta RAM: a KERNAL alatti kód és a `$D000–$DFFF` alá nem fért szövegek (lásd lent) |
 | `$FFFA–$FFFF` | KERNAL ROM; alatta RAM: az NMI-, RESET- és IRQ-vektor, játék közben ezek érvényesek |
 
-**A mért kiosztás** (2026-12-03, kiadási build, az M08-03 után, az elhelyezési terv ([10.8](#108-erőforrás-keretek)) kiinduló állapota; a `.map` fájlból):
+**A mért kiosztás** (2026-12-11, kiadási build, a `.map` fájlból):
 
 | terület | méret | tartalom | szabad |
 |---|---|---|---|
 | `$0400–$07FF` | 1 024 | az RNG szorzótáblái | 0 |
-| `$0801–$087F` | 127 | BASIC-indítósor | – |
-| `$0880–$BFFF` fő régió | 46 976 | kód 36 202, állandó adatok 1 060, a kódszakasz táblái 181 (és 13 bájt igazítás), változók 8 216 (ebből a játékállapot-blokk 8 090), verem 512 | 792 |
+| `$0801–$087F` | 127 | BASIC-indítósor (82) | – |
+| `$0880–$BFFF` fő régió | 46 976 | kód 36 737, a kódszakasz táblái 227 (és 3 bájt igazítás), kezdőértékes adatok (főleg állandó táblák, a beállításblokk) 1 117, változók 144, igazítás 4, verem 512 (ebből a függvények keretei 434, a dinamikus veremből 76 bájt használható), a játékállapot-blokk 8 096 | 136 |
 | `$C000–$C3FF` | 1 024 | képernyő | – |
-| `$C400–$C7FF` | 1 024 | pufferek 744 | 280 |
+| `$C400–$C7FF` | 1 024 | pufferek 1 010 | 14 |
 | `$C800–$CFFF` | 2 048 | karakterkészlet | – |
 | `$D000–$DFFF` | 4 096 | szövegek (tömörítve) | 0 |
-| `$E000–$FFF9` | 8 186 | a szövegek maradéka 1 818, a KERNAL alatti kód 4 663 | 1 705 |
+| `$E000–$FFF9` | 8 186 | a KERNAL alatti kód 4 809 és táblái 72, a szövegek maradéka 2 832 | 473 |
 
-A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hívott függvényeket beolvasztja a hívóba, ezért a függvények méretét a köztes kód (`.int`) forrásfájl-arányai szerint osztottuk szét; fájlonként kb. ±10%. A kiemelt kódrészek (`outline`, 2026-12-02 óta, [10.8](#108-erőforrás-keretek)) a méretre fordított fájlok közös alprogramjai, ezért külön sorban vannak. A státuszsor kódját (278 bájt) a köztes kód a `screen` fájlnak tulajdonítja; itt a megjelenítéshez számít.
+A játékállapot-blokk címén (`$A060`) a programfájlban az indítókód (997 bájt, ebből 897 kód) van, a játék közben pedig a képernyőmodulok ([10.10](#1010-képernyőmodul)); ezek nem foglalnak külön helyet.
+
+A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hívott függvényeket beolvasztja a hívóba, ezért a függvények méretét a köztes kód (`.int`) forrásfájl-arányai szerint osztottuk szét; fájlonként kb. ±10%. A kiemelt kódrészek (`outline`, [10.8](#108-erőforrás-keretek)) és a paramétereket előkészítő belépők (`@proxy`) a köztes kódban nem szerepelnek, ezért külön sorban vannak. A státuszsor kódját (278 bájt) a köztes kód a `screen` fájlnak tulajdonítja; itt a megjelenítéshez számít.
 
 | csoport | fájlok | kód |
 |---|---|---|
-| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `discoveries`, `potions`, `scrolls`, `sticks` | 10 149 |
-| megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input`, `status` | 4 663 |
-| harc | `combat` (a hajítással és a sugarak találataival) | 4 486 |
-| felderítés, mozgás | `explore`, `move`, `detection` | 4 245 |
-| platform és alap | `screen`, `platform`, `key`, `disk`, `rng`, `num`, a fordító könyvtára | 4 076 |
-| szörnyek | `monsters`, `chase` | 3 832 |
-| játékciklus, parancsok | `game`, `timers` | 2 200 |
-| kiemelt kódrészek | (117 alprogram) | 1 453 |
-| szint: lépcsők, szintváltás | `level` | 690 |
-| játékos | `player` | 408 |
+| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `discoveries`, `potions`, `scrolls`, `sticks` | 10 080 |
+| harc | `combat` (a hajítással és a sugarak találataival) | 4 308 |
+| megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input`, `status` | 3 719 |
+| szörnyek | `monsters`, `chase` | 3 577 |
+| platform és alap | `screen`, `platform`, `key`, `key_codes`, `disk`, `rng`, `num`, a fordító könyvtára (371: szorzás, osztás, a megszakítás belépői) | 3 460 |
+| felderítés, mozgás | `explore`, `move` | 3 120 |
+| játékciklus, parancsok | `main`, `game`, `timers` | 2 557 |
+| kiemelt kódrészek | (137 alprogram) | 1 388 |
+| csapdák, éhség | `traps`, `hunger` | 1 158 |
+| `@proxy` belépők | | 1 019 |
+| mentés és betöltés | `save` | 940 |
+| játékos | `player` | 725 |
+| szint: lépcsők, szintváltás | `level` | 686 |
 
-A KERNAL alatt a szintgenerálás és a szint benépesítése van: `corridors` 2 209, `rooms` 1 102, a `level` generáló és benépesítő része 1 099, a beolvasztott térképelérők 214, egyéb 39, összesen 4 663 bájt. A hátralévő részek becslése és az elhelyezési terv: [10.8](#108-erőforrás-keretek).
-
-Az elhelyezési terv első lépése után (2026-12-03, a fő régió `-O2`-s fájljai a `map` kivételével méretre, [10.8](#108-erőforrás-keretek)) a fő régióban a kód 34 963 bájt (ebből a kiemelt kódrészek 1 758, 145 alprogram), a KERNAL alatt 4 658; szabad a fő régióban 2 040, a KERNAL alatt 1 714 bájt. A 3. lépés első pontja után (2026-12-04, az M09-02 után, a játék egészében `-Os -Oo`-val) szabad a fő régióban 2 432, a KERNAL alatt 1 424 bájt (előtte 248, illetve 703).
+A KERNAL alatt: a szintgenerálás és a szint benépesítése (`corridors` 1 952, a `level` generáló és benépesítő része 1 044, `rooms` 960), a súgó (`help` 499, és a billentyűtáblája 44 bájt), az észlelés-képernyő (`detection` 113), a beolvasztott képernyő-, térkép- és szörnyelérők 83, kiemelt kódrészek és belépők 158 (15 alprogram), egyéb táblák 28; összesen 4 881 bájt. A képernyőmodulok kódja: [10.10](#1010-képernyőmodul).
 
 **Verem:** a fordító szoftveres vermének 512 bájtja (a fejlesztői buildben és a tesztprogramokban 2026-12-02 óta nagyobb, 2026-12-03 óta 576) a régió végén van. A teteje a függvények rögzített helyű keretei a helyi változóiknak, alattuk a dinamikus verem. A `.map` fájl STACK sora a megmaradt dinamikus verem, a keretek a sor vége (`StackEnd`) és a régió vége között vannak. A dinamikus verem 2 bájttal a `StackEnd` alatt indul, ezért a STACK sornál 2 bájttal kevesebb használható. A dinamikus vermet csak a listák visszahívásai használják (`show_text_list` és `draw_list_entries` 3–3 bájt), legfeljebb 6 bájtot; a tesztprogramokban a tesztfuttató (`run_test_table`) még 4-et, összesen legfeljebb 10-et. A `build.bat` figyelmeztet, ha ennél kevesebb használható. 2026-11-28-án, az M07-01 végén a keretek a fejlesztői buildben 474, a játékban 360 bájtot foglalnak (a nem időkritikus fájlok méretre fordítása előtt 383, illetve 293 bájtot); a dinamikus veremből a fejlesztői buildben 36, a játékban 150, a tesztprogramokban legalább 143 bájt (`monsters`) használható. Ha a keretek tovább nőnek, a verem mérete (`#pragma stacksize`, `platform.c`) növelhető, a szabad hely rovására. 2026-12-02-én, a játékos sugara után a keretek a fejlesztői buildben 516 bájtot foglaltak, ezért ott a verem 544 bájt lett; 2026-12-03-án, a sárkánytűz után (a szörnyek köréből a láng, a találat, a halál és az üzenet lánca) 556 bájtot, ezért 576; a dinamikus veremből a játékban 70, a fejlesztői buildben 18 bájt használható. Az elhelyezési terv első lépése után ([10.8](#108-erőforrás-keretek)) a keretek a játékban 457 bájtot foglalnak, a dinamikus veremből 53 bájt használható; a fejlesztői buildben (`-Os -Oo`) változatlanul 556, illetve 18. A játék teljes `-Os -Oo` fordítása után (2026-12-04) a játékban 66 bájt használható.
 
@@ -179,8 +182,8 @@ A játék vége után a szóközre várások között így kb. 25 s a lemezes v�
 ## 10.8 Erőforrás-keretek
 | tétel | becslés / cél |
 |---|---|
-| fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (kb. 0,7 KB) a fő régión kívül vannak ([10.2](#102-memória)). Mérve (2026-11-27): az áthelyezésük a szabad helyet a játékban 4 264-ről 5 984, a fejlesztői buildben 0-ról 1 744 bájtra növelte. A fejlesztői buildben a térképírás ellenőrzésének kivétele és a fejlesztői fájlok méretre fordítása ([10.9](#109-fejlesztői-build-és-determinizmus)) után 2 672 bájt szabad. A nem időkritikus játékfájlok méretre fordítása után (lent, a hely tervénél) a játékban 7 416, a fejlesztői buildben 4 048 bájt szabad. Az M7 végén 280 / 208, a szintgenerálás KERNAL alá kerülése után (2026-12-01) 4 048 / 3 344 bájt szabad. Az M08-03 után (2026-12-03) 792 / 1 976, az elhelyezési terv első lépése után 2 040 / 2 480 bájt szabad. Az M09-02 után 248 / 240, a játék teljes `-Os -Oo` fordítása után (2026-12-04) 2 432 / 240 bájt szabad. |
-| kód | 2026-11-27-én a `.map` `code` szakasza 29 834 bájt (a nem időkritikus fájlok méretre fordítása előtt 31 268), 2026-11-30-án, az M7 végén 36 941 (ebből 2026-12-01 óta 3 817 bájt a KERNAL alatt, [10.2](#102-memória)); 2026-12-03-án, az M08-03 után a fő régióban 36 202, a KERNAL alatt 4 663, az elhelyezési terv első lépése után 34 963, illetve 4 658; a hátralévő részre a becslés kód és szöveg együtt kb. 8,5–11,5 KB (lásd lent, az elhelyezési tervnél), mérföldkövenként mérni kell |
+| fő régió (`$0880–$BFFF`) | 46 976 bájt; ebbe kell beférnie a kódnak, az állandó tábláknak és a játékállapotnak. Az RNG szorzótáblái (1 KB) és a pufferek (1 KB) a fő régión kívül vannak ([10.2](#102-memória)). A kiadási buildben 136, a fejlesztői buildben 616 (`dev monsters`), illetve 648 bájt (`dev items`) szabad (2026-12-11). |
+| kód | a kiadási buildben (2026-12-11) a fő régióban 36 737 bájt, a KERNAL alatt 4 809 (és 72 bájt tábla), az indítókódban 897, a képernyőmodulokban 5 120 ([10.2](#102-memória), [10.10](#1010-képernyőmodul)) |
 | szövegek (üzenetek, nevek, súgó, szótagok) | kb. 11,5 KB tömörítés nélkül, a specifikációból mérve: üzenetek 6,5 KB, nevek és szótagok 2,8 KB, súgó és jelleírások 1,0 KB (a súgósorok jel + leírás formában, a futássorok kiíráskor összerakva), győzelmi képernyő és sírkő 1,1 KB. A fő régión kívül vannak, a `$D000–$FFF9` alatti RAM-ban (12 282 bájt, a KERNAL alatti kóddal közösen, [10.2](#102-memória)). A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei (kb. 1,3 KB) a képernyőmodulban vannak, így a ROM-ok alatt kb. 10,2 KB foglalt. Mérve (2026-11-24): a szövegek és a tábláik 4 825 bájtot foglalnak a ROM-ok alatt. Az áthelyezésük a betöltővel együtt a szabad helyet a játékban 4 376-ról 8 216, a fejlesztői buildben 192-ről 3 944 bájtra növelte. Mérve (2026-11-30): a szövegek 6 504 bájtja tömörítve 4 285 bájt és a párok táblája 256 (30%-kal kevesebb, [1.4.4](01_adatmodell_es_flagek.md#144-szövegek)); a szakasz a mutatótáblákkal 5 306 bájt, tömörítés nélkül 7 291 volt. Mérve (2026-11-30, a specből): a még hiányzó, a ROM-ok alá kerülő szövegek tömörítés nélkül kb. 3,6 KB (súgó és jelleírások 0,8 KB, csapdák 0,8 KB, beállítások 0,2 KB, a többi üzenet), tömörítve a mutatókkal együtt kb. 2,4–2,6 KB; így a játék végén a ROM-ok alatt kb. 4,5 KB marad kódra; ebből 2026-12-01 óta 3 817 bájtot a szintgenerálás foglal, kb. 0,6–0,7 KB marad. |
 | képernyőmodul | négy fájl, a legnagyobb (`title`) kb. 3,7 KB kód és szöveg; egyszerre egy töltődik a játékállapot-blokk helyére, így nem foglal külön helyet ([10.10](#1010-képernyőmodul)) |
 | állandó táblák (szörnyek, tárgyak, erő, xp) | kb. 1,5 KB |
