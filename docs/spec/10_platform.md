@@ -302,9 +302,9 @@ Mindegyik változatban csak a szint- és a körteszt futott, és mindkettő átm
    - az új játék előkészítése (a játékos, az álnevek, a kezdő felszerelés) a képernyőmodulba ([10.10](#1010-képernyőmodul)): kb. 0,5 KB, a modul betöltése kb. 1,5 másodperccel hosszabb. 2026-12-06-án, a címképernyő elején elkészült ([M10-05](https://github.com/KorvusKroax/project_rogue_C64/issues/44)): a `title` kódja ebből 651 bájt, a játékban a fő régióban 1 328 bájt szabad (előtte 632); a fejlesztői buildben és a tesztprogramokban az előkészítés a fő régióban marad, ott 32 bájttal kevesebb szabad (672 / 712), mert külön függvény lett; a tesztek átmennek;
    - a meglévő kód átnézése méretre (ismétlődések, közös segédfüggvények); a nyereség előre nem becsülhető;
    - végső esetben egyszerűsítés a specben (pl. kevesebb beállítás, rövidebb súgósorok és üzenetek), pontonként döntve.
-4. A betöltési idő rövidítése (tömörített programfájl vagy gyorstöltő, [M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)) külön pont: a végére a program kb. 6, a szövegfájl kb. 2 KB-tal nő, így a mostani kb. 112 másodperc ([10.2](#102-memória), Betöltés) kb. 135-re nőne. 2026-12-06-án, az indítókód után már kb. 131 másodperc (a program 100,4, a szövegfájl 30,5).
 
 Elvetve:
+- **Az indulási idő rövidítése** (tömörített programfájl vagy gyorstöltő): az indulási idő nem cél, csak a játék közbeni mentés és betöltés ideje ([M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)). Az indulás 1541-gyel 141,4 s ([10.7](#107-lemezkezelés), Sebesség).
 - **Játék közbeni lemezes modul:** a súgóra vagy a beállításokra nem lehet másodperceket várni, a mentés és a betöltés egyedül pedig nem ad helyet, mert ahhoz több modulnak kellene egy betöltési területen osztoznia.
 - **A karakterkészlet közvetlenül a ROM-ból:** a VIC 0. bankjával kb. 2 KB-ot adna, de a ROM-ból hiányzó `\` `^` `_` `` ` `` `{` `|` `}` `~` jelek helyére nincs jó jel, és a saját karakterkészlet lehetősége elveszne.
 
