@@ -490,6 +490,7 @@ return 0;                           // a BASIC-ben néhány parancs után ?FORMU
 ## Dokumentáció
 
 - [docs/manual.md](docs/manual.md) – a használati útmutató a játékosoknak, angolul.
+- [docs/release_notes_v1.0.md](docs/release_notes_v1.0.md) – a v1.0 kiadási megjegyzése (a GitHub Release leírása), angolul.
 - [docs/spec/](docs/spec/) – a C64-es változat specifikációja: a Rogue 5.4.4 minden szabálya, képlete, táblája és üzenete, a C64 képernyőjére, billentyűzetére, memóriájára és lemezkezelésére átdolgozva. A platform miatti eltérések (E1–E24) és az eredeti hibáinak javításai (J1–J48) jegyzéke: [0.3](docs/spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke); a hardverközeli részletek: [10. Platform](docs/spec/10_platform.md).
 - [Mérföldkövek](https://github.com/KorvusKroax/project_rogue_C64/milestones) és [issue-k](https://github.com/KorvusKroax/project_rogue_C64/issues) – a megvalósítás mérföldkövenként (M0–M12), issue-nként tartalommal és „Kész, ha” feltételekkel (áttekintés lent).
 

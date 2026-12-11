@@ -1,0 +1,38 @@
+# Rogue for the Commodore 64 – v1.0
+
+A rewrite of *Rogue: Exploring the Dungeons of Doom* 5.4.4 for the Commodore 64: the rules, monsters, items and messages of the original, on the C64's screen, keyboard and disk drive.
+
+## Download and start
+
+Download `rogue.d64` below, attach it or write it to a disk, then:
+
+```
+LOAD"ROGUE",8,1
+RUN
+```
+
+Loading takes about 2 minutes 20 seconds on a 1541 (about 1 minute 55 seconds on a 1581). Keep the disk in the drive while you play: the game loads the title screen and the score list again at the end of every game.
+
+How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob/v1.0/docs/manual.md).
+
+## What's in it
+
+- The whole game of Rogue 5.4.4: all 26 monsters, all potions, scrolls, rings, wands and staffs, weapons and armour, traps, dark rooms and mazes, the Amulet of Yendor and the way back up.
+- A 40-column view that follows you over the 80-column level, and can be scrolled with the cursor keys.
+- A title screen with options (saved to disk), help, saving and restoring on disk, and a top ten list.
+- Devices 8–11, and an option to keep saved games and scores on a second drive.
+- Fixes for a number of bugs of the original.
+
+## Not in this version
+
+- `/` (identify a symbol on the screen): it does not fit into memory yet.
+- Colours, sound, joystick and cursor-key movement.
+- A fast loader: the game uses the standard KERNAL routines, so loading and saving are slow on a stock drive (saving takes about 30 seconds on a 1541).
+
+## Testing
+
+This version has only been tested in the VICE emulator (x64sc 3.10, PAL), with 1541, 1571 and 1581 drive emulation on devices 8 to 11. It has not been tried on a real C64, on NTSC, or with JiffyDOS, fast-loader cartridges or SD2IEC. The rules are checked by built-in test programs and by a robot player; a complete game played through by hand is still to come. Bug reports are welcome in the [issues](https://github.com/KorvusKroax/project_rogue_C64/issues).
+
+## License
+
+Distributed under the BSD-style license of the original Rogue 5.4.4; the new code is under the same terms. See [LICENSE](https://github.com/KorvusKroax/project_rogue_C64/blob/v1.0/LICENSE).
