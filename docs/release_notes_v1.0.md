@@ -27,7 +27,7 @@ How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob
 
 - `/` (identify a symbol on the screen): it does not fit into memory yet.
 - Colours, sound, joystick and cursor-key movement.
-- A fast loader: the game uses the standard KERNAL routines, so loading and saving are slow on a stock drive (saving takes about 30 seconds on a 1541).
+- A fast loader: the game uses the standard KERNAL routines, so loading and saving are slow on a stock drive (on a 1541 saving takes about 10 seconds, restoring about 8).
 
 ## Testing
 
