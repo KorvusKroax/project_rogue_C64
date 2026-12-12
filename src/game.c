@@ -667,6 +667,10 @@ static void play_turn(void)
             repeat_count--;
             took_time = execute_command(repeat_code);
         } else {
+            #ifdef HAS_SAVE_AND_RESTORE
+                // a betöltés után az első akció mindig ez: a mentés is parancs volt, és a betöltés a parancsállapotot üríti
+                if (!finish_restore()) return;
+            #endif
             took_time = execute_command(read_command());
         }
         // a csapóajtón át a következő akció és a szörnyek lépése már az új szinten történik

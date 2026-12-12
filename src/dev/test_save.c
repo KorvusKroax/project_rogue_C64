@@ -432,6 +432,10 @@ int test_restore(uint16_t i)
             are_rolls_same = false;
         }
     }
+    // az első parancs előtt a törlés eredménye: a parancs leütése megmarad, és a második hívás már nem vár
+    set_test_keys("x");
+    bool is_restore_finished = finish_restore() && !has_game_ended_by_command() && read_key() == 'x' && finish_restore();
+    set_test_keys(NULL);
     bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
     bool is_platform_running = is_platform_running_after_disk();
     message_clear();
@@ -441,7 +445,7 @@ int test_restore(uint16_t i)
     restore_test_program_screen();
     return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_outside_state_reset &&
         are_rolls_same &&
-        is_deleted && is_platform_running;
+        is_restore_finished && is_deleted && is_platform_running;
 }
 
 int test_restore_out_of_date(uint16_t i)
@@ -498,6 +502,34 @@ int test_restore_dead_player(uint16_t i)
     init_player();
     restore_test_program_screen();
     return is_saved && is_refused && is_deleted;
+}
+
+int test_restore_delete_failed(uint16_t i)
+{
+    save_test_program_screen();
+    strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
+    delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
+
+    prepare_save_test_game(5);
+    bool is_saved = save_game_with_keys("y");
+    bool is_restored = restore_game_with_keys("y");
+
+    // a hibás törlés: a betöltés függő törlését egy hiányzó egységen kezdett törlés váltja fel (a függő előbb befejeződik); utána az
+    // első parancs leütése, és a hiba után a szóköz
+    start_deleting_file(SAVE_TEST_FILE_NAME, SAVE_TEST_ABSENT_DEVICE);
+    clear_bottom_row();
+    set_test_keys("x ");
+    bool is_refused = !finish_restore() && has_player_saved() && has_game_ended_by_command() &&
+        is_message_bar_text("File name: savetest. Disk error: device not present.") && read_key() == 0 && is_bottom_row_text("");
+    set_test_keys(NULL);
+    message_clear();
+    bool is_finished = finish_restore();
+    bool is_platform_running = is_platform_running_after_disk();
+
+    reset_game_state(0);
+    init_player();
+    restore_test_program_screen();
+    return is_saved && is_restored && is_refused && is_finished && is_platform_running;
 }
 
 int test_restore_device_not_present(uint16_t i)

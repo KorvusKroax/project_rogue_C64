@@ -33,6 +33,7 @@ static_assert(sizeof(WRITE_SUFFIX) <= sizeof(READ_SUFFIX) && sizeof(DELETE_COMMA
 
 static uint8_t game_device;     // remember_game_device tölti
 static uint8_t disk_status;     // a megnyitás vagy a törlés óta az első hiba kódja; 0, ha nem volt hiba
+static bool is_delete_pending;  // a törlés parancsa elment, a hibacsatorna nyitva: a meghajtó még dolgozhat rajta
 
 // a buffers szakaszban ($C400-$C7FF, platform.c)
 #pragma bss(buffers)
@@ -90,8 +91,11 @@ static void prepare_file_name(const char *prefix, const char *name, const char *
     *destination = 0;
 }
 
+static void complete_pending_delete(void);
+
 static void start_disk_operation(void)
 {
+    complete_pending_delete();
     disk_status = 0;
     disk_error_text[0] = 0;
     mmap_set(DISK_MEMORY_CONFIGURATION);
@@ -196,21 +200,45 @@ bool is_file_end_reached(void)
     return krnio_pstatus[DATA_FILE_NUMBER] == KRNIO_EOF;
 }
 
-// a parancs a hibacsatorna neve; a hiányzó fájl törlése sem hiba (01, FILES SCRATCHED)
-bool delete_file(const char *name, uint8_t device)
+// a parancs a hibacsatorna neve: a megnyitás csak elküldi, a meghajtó utána dolgozik rajta; a csatorna kiolvasása, de a lezárása
+// is megvárja, ezért a csatorna nyitva marad, amíg a finish_deleting_file vagy a következő SEQ-művelet le nem zárja
+void start_deleting_file(const char *name, uint8_t device)
 {
     prepare_file_name(DELETE_COMMAND, name, "");
     start_disk_operation();
 
     krnio_setnam(petscii_file_name);
     if (krnio_open(COMMAND_FILE_NUMBER, device, COMMAND_CHANNEL)) {
-        read_disk_status();
+        is_delete_pending = true;
     } else {
         record_device_not_present();
+        krnio_close(COMMAND_FILE_NUMBER);
     }
+    mmap_set(GAME_MEMORY_CONFIGURATION);
+}
+
+// a hiányzó fájl törlése sem hiba (01, FILES SCRATCHED)
+static void complete_pending_delete(void)
+{
+    if (!is_delete_pending) return;
+
+    is_delete_pending = false;
+    mmap_set(DISK_MEMORY_CONFIGURATION);
+    read_disk_status();
     krnio_close(COMMAND_FILE_NUMBER);
     mmap_set(GAME_MEMORY_CONFIGURATION);
+}
+
+bool finish_deleting_file(void)
+{
+    complete_pending_delete();
     return disk_status == 0;
+}
+
+bool delete_file(const char *name, uint8_t device)
+{
+    start_deleting_file(name, device);
+    return finish_deleting_file();
 }
 
 const char *get_disk_error_text(void)

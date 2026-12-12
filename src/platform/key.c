@@ -201,6 +201,15 @@ uint8_t read_key(void)
     return code;
 }
 
+void wait_for_key_press(void)
+{
+    #ifdef DEVMODE
+        if (test_keys && *test_keys) return;
+    #endif
+
+    while (key_buffer_read == key_buffer_write) {}
+}
+
 uint8_t wait_for_key(void)
 {
     // a robotprogramban a játék leütéseit a robot adja; a billentyűzetet a robot olvassa (read_key), az ESC-re leáll; az ismétlés

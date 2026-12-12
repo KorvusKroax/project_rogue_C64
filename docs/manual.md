@@ -153,7 +153,7 @@ On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `
 
 Saved games go to the drive set in the Disk device option. To keep them on a separate disk, put that disk into another drive and set Disk device to that drive's number.
 
-On a 1541 saving takes about 10 seconds, restoring about 10 seconds, up to about 14 seconds when there is much on the level and in the pack (on a 1581 about 6 and 8 seconds). If the disk reports an error, the game shows it (for example `disk error: 62, FILE NOT FOUND`); after a failed save the game goes on.
+On a 1541 saving takes about 10 seconds, restoring about 8 seconds, up to about 11 seconds when there is much on the level and in the pack (on a 1581 saving takes about 6 seconds, restoring up to about 9). The drive deletes the save file while you already see the level, so if you press a key at once, your first command may wait a few more seconds. If the disk reports an error, the game shows it (for example `disk error: 62, FILE NOT FOUND`); after a failed save the game goes on. If the save file cannot be deleted after restoring (for example because the disk is write-protected), the game tells you after your first key press, and the restored game ends: press space for the title screen.
 
 ## The end of the game and the top ten
 

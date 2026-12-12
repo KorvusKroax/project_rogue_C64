@@ -37,7 +37,8 @@ int test_copy_text_pairs(uint16_t i);           // egy hosszú, párkódot tarta
 int test_raster_interrupt(uint16_t i);          // játék közben $01 = $35 (KERNAL ki), egy nem létező fájl megnyitása és lezárása után is; a STOP-jelző $FF; a raszter-IRQ kilapozott és belapozott KERNAL mellett is megtartja az A, X és Y regisztert, és a jiffy óra egyet lép
 int test_nmi_during_copy(uint16_t i);          // a RAM-beli NMI-vektor ugyanoda mutat, mint a $0318; a CIA2 időzítőjének NMI-je a kilapozott ROM melletti másolás közben visszatér, és a másolás hibátlan
 int test_disk_file(uint16_t i);                 // SEQ fájl a játék lemezén: a hiányzó fájl „62, FILE NOT FOUND”, írás egy blokknál hosszabban, a meglévő fájl írása „63, FILE EXISTS” és nem rontja el, visszaolvasás a fájl végéig, a név a könyvtárban PETSCII-ben, törlés; utána $01 = $35
-int test_disk_device_not_present(uint16_t i);   // hiányzó egységnél a megnyitás, a lezárás és a törlés hamis, „device not present”; utána $01 = $35, és a raszter-IRQ fut
+int test_disk_pending_delete(uint16_t i);       // a két részben végzett törlés: a hiányzó fájlé sem hiba, a meglévő fájl törlődik, közben a hibacsatorna nyitva, a KERNAL kilapozva; a befejezetlen törlést a SEQ fájl megnyitása előbb befejezi
+int test_disk_device_not_present(uint16_t i);   // hiányzó egységnél a megnyitás, a lezárás és a törlés (a két részben végzett is) hamis, „device not present”, és nem marad nyitott fájl; utána $01 = $35, és a raszter-IRQ fut
 int test_diagonal_step(uint16_t i);
 int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);
@@ -335,13 +336,18 @@ int test_restore_escape_and_missing(uint16_t i);
 // mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
 // opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
 // állapot alaphelyzetben: a játék vége (győzelem, mentés, halál) törölve, a futás leállt, a CTRL-P a „File name: savetest.”-et hozza
-// vissza, nem a betöltés előtti üzenetet; utána $01 = $35, és a raszter-IRQ fut
+// vissza, nem a betöltés előtti üzenetet; az első parancs előtt (finish_restore) a törlés sikerült, a parancs leütése megmarad, a
+// második hívás nem vár; utána $01 = $35, és a raszter-IRQ fut
 int test_restore(uint16_t i);
 // az egy bájtjában megváltoztatott és a csonka mentésfájl betöltése „Sorry, saved game is out of date.” üzenettel elmarad, a
 // beállítások nem változnak, a fájl megmarad
 int test_restore_out_of_date(uint16_t i);
 // a halott játékos mentése betöltéskor „"He's dead, Jim".”, a betöltés elmarad, a fájl törlődik
 int test_restore_dead_player(uint16_t i);
+// ha a betöltés után a mentésfájl nem törölhető (itt: hiányzó egység), az első parancs előtt „Disk error: device not present.” a
+// fájlnév után, a parancs leütése elvész, szóközre megy tovább, utána a 24. sor üres, és a játék véget ér, mint a mentés után;
+// utána $01 = $35, és a raszter-IRQ fut
+int test_restore_delete_failed(uint16_t i);
 // a hiányzó egységnél (9-es) nincs betöltés, „Disk error: device not present.”, a beállítások nem változnak; utána $01 = $35, és a
 // raszter-IRQ fut
 int test_restore_device_not_present(uint16_t i);

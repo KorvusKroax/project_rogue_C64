@@ -64,7 +64,8 @@ bool has_player_won(void);
 void ask_to_quit(void);
 bool has_player_quit(void);
 #ifdef HAS_SAVE_AND_RESTORE
-    // a sikeres mentés (save_game) után a játék azonnal véget ér, mint a kilépésnél, de a kilépés sora nélkül; nem telik idő
+    // a sikeres mentés (save_game) után a játék azonnal véget ér, mint a kilépésnél, de a kilépés sora nélkül; nem telik idő; a
+    // betöltés is ezzel ér véget, ha utólag kiderül, hogy a mentésfájl nem törölhető (finish_restore)
     void end_game_after_save(void);
     bool has_player_saved(void);
 #endif

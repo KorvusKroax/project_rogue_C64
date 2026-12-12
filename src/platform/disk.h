@@ -35,6 +35,14 @@ bool is_file_end_reached(void);                     // a legutóbbi read_file a 
 
 bool delete_file(const char *name, uint8_t device); // a név, mint a SEQ fájlé; a hiányzó fájl nem hiba
 
+// ugyanez két részben: a start_deleting_file csak elküldi a parancsot, és a meghajtó a háttérben töröl, a játék közben futhat (a
+// KERNAL kilapozva); az eredményét a finish_deleting_file adja, amely megvárja a meghajtót; ha előbb egy SEQ fájl megnyitása vagy
+// egy másik törlés jön, az előtte befejezi a törlést, és az eredménye elvész; a PRG fájl megnyitása nem, előtte a hívó fejezi be
+// (a mentésfájl betöltése az első parancs előtt és a „He's dead, Jim” ágon), mert a fejlesztői buildben, amelyben SEQ-kód nincs, a
+// befejezés kódja csak emiatt kerülne be
+void start_deleting_file(const char *name, uint8_t device);
+bool finish_deleting_file(void);    // igaz, ha a törlés sikerült; csak a start_deleting_file után, más lemezművelet előtt
+
 // a legutóbbi hiba szövege (pl. „62, FILE NOT FOUND” vagy „device not present”), hiba nélkül üres; a következő megnyitásig vagy
 // törlésig él
 const char *get_disk_error_text(void);

@@ -1,5 +1,6 @@
 #include "items.h"
 
+#include "platform/screen_module.h"
 #include "item_names.h"
 #include "map.h"
 #include "monsters.h"
@@ -182,6 +183,9 @@ struct Item *get_item(uint8_t index)
     return (struct Item *)((uint8_t *)game.items + offset);
 }
 
+// csak az új játék előkészítése hívja: a játékban a title fájlban van (screen_module.h)
+#pragma code(NEW_GAME_CODE)
+
 void clear_item_table(void)
 {
     for (uint8_t slot = 0; slot < MAX_ITEMS; slot++) {
@@ -195,6 +199,8 @@ void clear_item_table(void)
     game.worn_rings[HAND_LEFT] = NO_ITEM;
     game.worn_rings[HAND_RIGHT] = NO_ITEM;
 }
+
+#pragma code(code)
 
 uint8_t allocate_item(void)
 {

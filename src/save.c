@@ -53,6 +53,7 @@ static uint8_t key_position;
 static uint8_t chunk_position;                  // írásnál a disk_chunk foglalt bájtjainak száma, olvasásnál a következő bájt helye
 static uint8_t chunk_size;                      // olvasásnál a disk_chunk-ba utoljára beolvasott bájtok száma
 static bool is_file_short;                      // olvasásnál a fájl a vártnál korábban ért véget, vagy hiba volt
+static bool is_restore_unfinished;              // a betöltés után a mentésfájl törlésének eredménye még nincs kiolvasva
 
 static void report_disk_error(void)
 {
@@ -324,15 +325,18 @@ bool restore_game(void)
     strcpy(options.save_file_name, name);
     rebuild_monster_tile_flags();
 
-    // a „halott”-ellenőrzés előtt, mint az eredetiben; ha nem törölhető, a betöltés elmarad, mint az eredetiben
-    if (!delete_file(name, options.disk_device)) {
-        report_disk_error();
-        return stop_restore_after_error();
-    }
+    // a „halott”-ellenőrzés előtt, mint az eredetiben; ha nem törölhető, a betöltés elmarad, mint az eredetiben; a meghajtó a
+    // háttérben töröl, az eredménye halott játékosnál itt, egyébként az első parancs előtt (finish_restore) derül ki
+    start_deleting_file(name, options.disk_device);
     if (game.player.hit_points <= 0) {
-        message(text_hes_dead_jim);
+        if (finish_deleting_file()) {
+            message(text_hes_dead_jim);
+        } else {
+            report_disk_error();
+        }
         return stop_restore_after_error();
     }
+    is_restore_unfinished = true;
 
     // a játékállapot-blokkon kívüli állapot új
     clear_game_end();
@@ -346,6 +350,23 @@ bool restore_game(void)
     forget_previous_position();
     message_format(text_restored_file_name, name, NULL, 0);
     return true;
+}
+
+bool finish_restore(void)
+{
+    if (!is_restore_unfinished) return true;
+    is_restore_unfinished = false;
+
+    // addig a meghajtó a háttérben töröl; a leütés a parancsé marad
+    wait_for_key_press();
+    if (finish_deleting_file()) return true;
+
+    // a parancs leütése ne vegye el a szóközt
+    flush_key_buffer();
+    report_disk_error();
+    stop_restore_after_error();
+    end_game_after_save();
+    return false;
 }
 
 #endif

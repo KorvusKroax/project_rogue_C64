@@ -258,7 +258,7 @@ waste_time():
 
 **Mentésfájl:**
 
-> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött. Mentéskor a lemezhiba után a játék folytatódik (az eredetiben a megnyitás hibája után újra a „file name: ” jött), és az eredeti „Yes”, illetve felülíráskor „file name: <név>” sora helyett a „saving...” állapotjelzés látszik.
+> **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött. Mentéskor a lemezhiba után a játék folytatódik (az eredetiben a megnyitás hibája után újra a „file name: ” jött), és az eredeti „Yes”, illetve felülíráskor „file name: <név>” sora helyett a „saving...” állapotjelzés látszik. A betöltés utáni törlés a háttérben fut: a hibája (pl. írásvédett lemez) élő játékosnál csak a játék képernyője után, az első leütésre derül ki, és akkor a betöltés utólag elmarad; az eredetiben a törlés hibája a játék előtt leállította a betöltést.
 
 ```
 save_game():   // SHIFT-s
@@ -280,13 +280,16 @@ restore_game():   // címképernyő, R
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
   a beállításblokk és az állapotblokk beolvasása; a beállítások csak sikeres beolvasás után cserélődnek, a device a mostani marad
   a fájl neve a file opcióba kerül; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
-  a fájl törlése a lemezről                     // a "halott"-ellenőrzés ELŐTT, mint az eredetiben
-     lemezhiba (pl. írásvédett lemez): "disk error: <kód>,<szöveg>", vissza a címképernyőre (az eredetiben is elmarad)
-  ha hpt <= 0: "\"He's dead, Jim\"", vissza a címképernyőre
+  a fájl törlésének elindítása                  // a "halott"-ellenőrzés ELŐTT, mint az eredetiben; a meghajtó a háttérben töröl (10.7)
+  ha hpt <= 0: a törlés eredményének kiolvasása (megvárja a meghajtót)
+     siker: "\"He's dead, Jim\""; lemezhiba (pl. írásvédett lemez): "disk error: <kód>,<szöveg>"; vissza a címképernyőre
   a hibák után (ESC után nem) az üzenet a sávban marad, a 24. sorban "--Press space to continue--", szóközre a sor törlődik, és a
   title újratöltése után (10.10) jön a címképernyő; a --More-- nem jó, mert az a státuszsort is kirajzolná a talán érvénytelen állapotból
   a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
   center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik
+  az első parancs előtt (finish_restore): az első leütés után a törlés eredményének kiolvasása; a leütés a parancsé marad
+     lemezhiba (pl. írásvédett lemez): a leütés elvész, "disk error: <kód>,<szöveg>", a 24. sorban "--Press space to continue--",
+     szóközre a játék véget ér, mint a mentés után: a title újratöltése után a címképernyő (az eredetiben is elmarad)
 ```
 - Tartalom: a teljes perzisztens játékállapot ([1.4.5](01_adatmodell_es_flagek.md#145-térképrétegek)): minden globális változó és flag, az opciók, a tárgytípusok neve/ismertsége/elnevezése, a szintek számlálói (`level`, `max_level`, `no_food`, `food_left`, `gold`, `flytrap_grip`, `seed` …), a térképrétegek, a szobák, a folyosórendszerek és az ajtótábla ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)), a szörny- és tárgytáblák a listákkal, a futó időzítők. A formátumot a [10.7](10_platform.md#107-lemezkezelés) írja le.
 - A bájtok XOR-ral el vannak rejtve (egyszerű elrejtés, nem biztonsági titkosítás), [10.7](10_platform.md#107-lemezkezelés).

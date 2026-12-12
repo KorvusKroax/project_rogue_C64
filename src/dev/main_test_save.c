@@ -17,6 +17,7 @@ static const struct DevTest save_tests[] = {
     { "RESTORE", test_restore, 1 },
     { "RESTORE-OUT OF DATE", test_restore_out_of_date, 1 },
     { "RESTORE-DEAD PLAYER", test_restore_dead_player, 1 },
+    { "RESTORE-NOT DELETED", test_restore_delete_failed, 1 },
     { "RESTORE-NO DEVICE", test_restore_device_not_present, 1 },
     { "OPTIONS-FILE", test_options_file, 1 },
     { "OPTIONS-FILE INVALID", test_options_file_invalid, OPTIONS_FILE_INVALID_CASE_COUNT },

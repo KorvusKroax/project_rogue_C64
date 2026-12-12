@@ -45,6 +45,7 @@
 #define DISK_TEST_DATA_SIZE    300                      // egy blokknál (254 bájt) hosszabb
 #define DIRECTORY_FILE_NAME    "$"                      // a könyvtár, PRG fájlként olvasva
 #define ABSENT_DEVICE          9                        // a VICE alapbeállításában (-default) itt nincs lemezegység
+#define OPEN_FILE_COUNT        (*(volatile uint8_t *)0x0098)    // a KERNAL nyitott fájljainak száma
 #define STOP_KEY_FLAG          (*(volatile uint8_t *)0x0091)
 #define STOP_KEY_RELEASED      0xff
 #define HELD_REGISTER_A        0x5a                     // a raszter-IRQ alatt megtartandó értékek
@@ -412,6 +413,47 @@ int test_disk_file(uint16_t i)
         MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
 }
 
+static bool write_disk_test_file(uint8_t device)
+{
+    static const char data[] = "x";
+    bool is_written = open_sequential_file_for_writing(DISK_TEST_FILE_NAME, device);
+    write_file(data, 1);
+    return close_sequential_file() && is_written;
+}
+
+static bool is_disk_test_file_missing(uint8_t device)
+{
+    bool is_missing = !open_sequential_file_for_reading(DISK_TEST_FILE_NAME, device);
+    return !close_sequential_file() && is_missing && is_file_not_found();
+}
+
+int test_disk_pending_delete(uint16_t i)
+{
+    uint8_t device = get_game_device();
+
+    // a hiányzó fájl függő törlése sem hiba; közben a hibacsatorna nyitva, a KERNAL kilapozva
+    start_deleting_file(DISK_TEST_FILE_NAME, device);
+    bool is_pending = OPEN_FILE_COUNT == 1 && MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+    bool is_missing_deleted = finish_deleting_file() && is_disk_error("") && OPEN_FILE_COUNT == 0;
+
+    bool is_deleted = write_disk_test_file(device);
+    start_deleting_file(DISK_TEST_FILE_NAME, device);
+    is_deleted = finish_deleting_file() && is_deleted && is_disk_error("") && is_disk_test_file_missing(device);
+
+    // a befejezetlen törlést a következő megnyitás előbb befejezi: a fájl már nincs, és a csatornák nem ütköznek
+    bool is_completed_by_open = write_disk_test_file(device);
+    start_deleting_file(DISK_TEST_FILE_NAME, device);
+    is_completed_by_open = is_disk_test_file_missing(device) && is_completed_by_open && is_disk_error("62, FILE NOT FOUND") &&
+        OPEN_FILE_COUNT == 0;
+
+    return
+        is_pending &&
+        is_missing_deleted &&
+        is_deleted &&
+        is_completed_by_open &&
+        MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
+}
+
 int test_disk_device_not_present(uint16_t i)
 {
     static const char data[] = "x";
@@ -425,6 +467,10 @@ int test_disk_device_not_present(uint16_t i)
     is_read_refused = !close_sequential_file() && is_read_refused && !is_file_not_found() && is_disk_error("device not present");
 
     bool is_delete_refused = !delete_file(DISK_TEST_FILE_NAME, ABSENT_DEVICE) && is_disk_error("device not present");
+
+    // a függő törlés sem marad nyitva
+    start_deleting_file(DISK_TEST_FILE_NAME, ABSENT_DEVICE);
+    is_delete_refused = OPEN_FILE_COUNT == 0 && !finish_deleting_file() && is_delete_refused && is_disk_error("device not present");
 
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     bool is_game_device_kept = get_game_device() == game_device;   // a KERNAL legutóbbi egysége közben a hiányzó lett
