@@ -164,7 +164,7 @@ Elrejtés: a tömörített bájtokon, `c[i] = b[i] XOR key[i mod len(key)] XOR c
 
 **Beállításfájl:** a játék saját egységén (amelyről a játék betöltődött), nem a `device` egységen; csak a címképernyőről indított beállítások menüje után íródik, a régi fájl előbb törlődik ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)). Az elején egy formátumverzió-bájt (minden olyan változtatásnál nő, amely után egy régi fájlból hibás beállítások lennének; a szabály a kódban: `OPTIONS_FILE_FORMAT_VERSION`, `state.h`), utána a beállításblokk ([10.10](#1010-képernyőmodul)) a mezői sorrendjében: a logikai opciók bitjei egy bájtban, az `inven`, a név, a gyümölcs és a mentésfájl neve rögzített hosszú, nullával lezárt mezőkben, végül a `device`. A fájl figyelmen kívül marad, ha ismeretlen a verziója, rövidebb vagy hosszabb a vártnál, egy szöveg nincs nullával lezárva, vagy az `inven`, illetve a `device` érvénytelen; ilyenkor, és lemezhibánál is, csendben az alapértékek maradnak.
 
-**Sebesség:** a KERNAL soros átvitele 1541-gyel kb. 360–400 bájt/s olvasásra, kb. 330 bájt/s írásra; ehhez jön fájlonként a megnyitás és a lezárás (kb. 1–2 s), felülírásnál a régi fájl törlése (a mentésfájlé 6 s). Mérve 2026-12-10-én a kiadási buildben, VICE-ban, 1541-es meghajtó-emulációval, PAL-on ([M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48)):
+**Sebesség:** a KERNAL soros átvitele 1541-gyel kb. 360–400 bájt/s olvasásra, kb. 330 bájt/s írásra; ehhez jön fájlonként a megnyitás és a lezárás (kb. 1–2 s), felülírásnál a régi fájl törlése (a mentésfájlé kb. 3 s). Mérve 2026-12-10-én (a mentés és a betöltés 2026-12-12-én, [M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)) a kiadási buildben, VICE-ban, 1541-es meghajtó-emulációval, PAL-on ([M11-04](https://github.com/KorvusKroax/project_rogue_C64/issues/48)):
 
 | művelet | idő |
 |---|---|
@@ -174,13 +174,13 @@ Elrejtés: a tömörített bájtokon, `c[i] = b[i] XOR key[i mod len(key)] XOR c
 | – a beállításfájl beolvasása | 0,8 s, ha nincs; 1,2 s, ha van |
 | – a `title` (2 263 bájt) | 6,5 s |
 | a képernyőmodulok betöltése | [10.10](#1010-képernyőmodul) |
-| mentés (8 161 bájt) | 29,5 s: a létező fájl keresése 1,6, a megnyitás 1,1, az írás 25,1, a lezárás 2,1; utána a `title` betöltése |
-| betöltés | 30,8 s: a megnyitás 1,8, az olvasás 22,8, a mentésfájl törlése 6,1 |
+| mentés (a `saves` program hat mentése, 1 431–2 816 bájt) | átlagosan 9,6 s, a leghosszabb 13,1 s (2 816 bájt): a fájl keresése 1,2, a megnyitás 1,1, az írás 4,6–8,9, a lezárás 1,5–2,1; felülírásnál ehhez jön a régi fájl törlése; utána a `title` betöltése. A tömörítés előtt (8 161 bájt) 29,5 s volt |
+| betöltés (ugyanezek) | átlagosan 10,3 s, a leghosszabb 13,6 s: a megnyitás 1,8, az olvasás a lezárással 4,5–8,4, a mentésfájl törlése 2,8–3,4. A tömörítés előtt 30,8 s volt |
 | a ranglista beolvasása és visszaírása a játék végén | 4,8 s, ha még nincs fájl; 7,0 s, ha van (a beolvasás 1,8, a törlés 2,2, az írás a megnyitással és a lezárással 3,0) |
 | a ranglista beolvasása a címképernyő `S` pontjára | 1,0 s (a `scores` betöltése után) |
 | a beállításfájl írása | 4,0 s |
 
-Más meghajtóval (ugyanígy mérve): az 1571 (a C64 módjában) az 1541 sebességével olvas és ír: az indulás 141,1 s, a mentés 26,5 s, a betöltés 34,3 s (ebből a mentésfájl törlése 10,7 s). Az 1581 gyorsabb: az indulás 112,9 s, a mentés 16,4 s, a betöltés 22,3 s.
+Más meghajtóval (ugyanígy mérve): az 1571 (a C64 módjában) az 1541 sebességével olvas és ír: az indulás 141,1 s; a mentés átlagosan 9,1 s (a leghosszabb 12,0 s), a betöltés átlagosan 11,2 s (a leghosszabb 15,5 s; a mentésfájl törlése 3,8–5,4 s). Az 1581 gyorsabb: az indulás 112,9 s; a mentés átlagosan 5,8 s (a leghosszabb 7,4 s), a betöltés átlagosan 7,7 s (a leghosszabb 10,2 s). A mentés és a betöltés 2026-12-12-én mérve, .d71, illetve .d81 lemezképpel. A tömörítés előtt az 1571-en 26,5 és 34,3 s, az 1581-en 16,4 és 22,3 s volt.
 
 A játék vége után a szóközre várások között 1541-gyel kb. 25 s a lemezes várakozás (halálnál a `death`, a `title`, a `scores` és a ranglista). Írás közben a képernyőn „saving...”, olvasás közben „restoring...”, a ranglista olvasása közben „reading scores...”, írása közben „saving scores...”, a szövegek betöltése alatt „loading...” felirat látszik a 0. sorban (ezek csak állapotjelzések, nem üzenetek).
 
