@@ -209,8 +209,8 @@ struct Exit {
 // - a GameState vagy az Options elrendezése (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is);
 // - egy mező értékeinek jelentése (pl. a flagbitek, a típus- és altípuskódok, az időzítők és a táblák sorrendje), akkor is, ha a
 //   méret nem változik;
-// - a mentésfájl saját formátuma (a fejléc, az elrejtés, az összeg, save.c)
-#define SAVE_FORMAT_VERSION  2
+// - a mentésfájl saját formátuma (a fejléc, a tömörítés, az elrejtés, az összeg, save.c)
+#define SAVE_FORMAT_VERSION  3
 
 // a beállításfájl (rogue.cfg) formátumverziója (10.7): eggyel nő az Options minden olyan változásánál, mint a SAVE_FORMAT_VERSION;
 // ismeretlen verziónál a fájl figyelmen kívül marad (options_file.c)
