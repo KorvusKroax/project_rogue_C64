@@ -25,20 +25,33 @@
 #define SAVE_TEST_FILE_NAME     "savetest"
 #define SAVE_TEST_TYPED_KEYS    "N\rsa:v*e,t?e=s@t\r"  // „n”, üres név, majd a név a tiltott jelekkel: ezek nem kerülnek bele
 #define SAVE_TEST_HEADER_SIZE   11
-#define SAVE_TEST_CHUNK_SIZE    64
 #define SAVE_TEST_ABSENT_DEVICE 9
 #define SAVE_TEST_MISSING_NAME  "nosuchsave"
 #define SAVE_TEST_FILE_SIZE     (SAVE_TEST_HEADER_SIZE + sizeof(options) + sizeof(game) + 2)
 #define SAVE_TEST_ROLL_COUNT    4
+#define SAVE_TEST_RUN_COUNT     9
 
 // a 10.7 szerint, a játék kódjától függetlenül
 static const char save_test_obscuring_key[] = "rogue 5.4.4 c64";
 
+// a futások hossza a fill_save_test_state-ben: egy bájt, pár, a darabszám határa (2 + 255) körül és több darabra osztva
+static const uint16_t save_test_run_lengths[SAVE_TEST_RUN_COUNT] = { 1, 2, 3, 4, 256, 257, 258, 259, 600 };
+
+// a játékállapot-blokk egyforma bájtok futásaiból, a save_test_run_lengths hosszaival körbe; a szomszédos futások értéke más
 static void fill_save_test_state(uint8_t seed)
 {
     uint8_t *bytes = (uint8_t *)&game;
+    uint8_t value = seed;
+    uint8_t run = 0;
+    uint16_t run_left = save_test_run_lengths[0];
     for (uint16_t position = 0; position < sizeof(game); position++) {
-        bytes[position] = (uint8_t)(position * 7) + seed;
+        bytes[position] = value;
+        run_left--;
+        if (run_left == 0) {
+            value++;
+            run = run == SAVE_TEST_RUN_COUNT - 1 ? 0 : run + 1;
+            run_left = save_test_run_lengths[run];
+        }
     }
 }
 
@@ -59,42 +72,79 @@ static bool is_test_file_missing(const char *name)
     return !is_opened && is_file_not_found();
 }
 
+// a játékállapot-blokk és a mentésfájl másolata az összevetéshez és a fájl módosításához; a teszt állapotaival a tömörített fájl
+// nem hosszabb a kibontottnál
+static uint8_t state_copy[sizeof(game)];
+static uint8_t file_copy[SAVE_TEST_FILE_SIZE];
+
+// a mentésfájl a file_copy-ba; a hossza, ha belefért, különben 0
+static uint16_t read_test_file(void)
+{
+    bool ok = open_sequential_file_for_reading(SAVE_TEST_FILE_NAME, options.disk_device);
+    uint16_t size = ok ? read_file((char *)file_copy, sizeof(file_copy)) : 0;
+    ok = ok && is_file_end_reached();
+    ok = close_sequential_file() && ok;
+    return ok ? size : 0;
+}
+
 // a visszafejtés és az összeg állása (10.7) a beállításblokk és a játékállapot-blokk között is folytatódik
 static uint16_t checked_sum;
 static uint8_t checked_previous_byte;
 static uint8_t checked_key_position;
-static char check_buffer[SAVE_TEST_CHUNK_SIZE];
+static uint16_t checked_position;               // a file_copy következő bájtja
+static uint16_t checked_file_size;              // az is_save_file_valid után: a fájl hossza
 
-// a nyitott mentésfájl következő size bájtja visszafejtve éppen az expected bájtjai; az elrejtett bájtok közben az összeghez adódnak
-// a két blokk külön hívással, mert egy közös, a helytől függő kifejezéssel (pozíció < sizeof(options) ? options : game) az Oscar64
-// hibás kódot fordított: a beállításblokk ágát elhagyta
-static bool is_obscured_block_in_file(const uint8_t *expected, uint16_t size)
+// a file_copy következő bájtja visszafejtve; az elrejtett bájt közben az összeghez adódik
+static uint8_t get_checked_byte(void)
 {
-    bool ok = true;
-    while (size > 0) {
-        uint8_t count = size < SAVE_TEST_CHUNK_SIZE ? size : SAVE_TEST_CHUNK_SIZE;
-        if (read_file(check_buffer, count) != count) return false;
-        for (uint8_t index = 0; index < count; index++) {
-            uint8_t byte = (uint8_t)check_buffer[index] ^ (uint8_t)save_test_obscuring_key[checked_key_position] ^ checked_previous_byte;
-            checked_previous_byte = check_buffer[index];
-            checked_key_position++;
-            if (checked_key_position == sizeof(save_test_obscuring_key) - 1) {
-                checked_key_position = 0;
-            }
-            if (byte != expected[index]) {
-                ok = false;
-            }
-            checked_sum += (uint8_t)check_buffer[index];
-        }
-        expected += count;
-        size -= count;
+    uint8_t obscured_byte = file_copy[checked_position];
+    checked_position++;
+    uint8_t byte = obscured_byte ^ (uint8_t)save_test_obscuring_key[checked_key_position] ^ checked_previous_byte;
+    checked_previous_byte = obscured_byte;
+    checked_key_position++;
+    if (checked_key_position == sizeof(save_test_obscuring_key) - 1) {
+        checked_key_position = 0;
     }
-    return ok;
+    checked_sum += obscured_byte;
+    return byte;
 }
 
-// a mentésfájl a 10.7 szerint: az azonosító, a formátumverzió és a hossz; visszafejtve éppen a beállításblokk és a játékállapot-blokk
-// bájtjai; az összeg; utána a fájl vége
-static bool is_save_file_valid(const char *name)
+// a file_copy következő része visszafejtve és kibontva (10.7: egy futás első bájtja után ugyanaz a bájt, utána a további egyforma
+// bájtok száma) éppen az expected size bájtja; a fájl végén túl nem olvas
+// a két blokk külön hívással, mert egy közös, a helytől függő kifejezéssel (pozíció < sizeof(options) ? options : game) az Oscar64
+// hibás kódot fordított: a beállításblokk ágát elhagyta
+static bool is_packed_block_in_file(const uint8_t *expected, uint16_t size)
+{
+    bool is_run_started = false;
+    uint8_t run_value = 0;
+    while (size > 0) {
+        if (checked_position >= checked_file_size) return false;
+        uint8_t value = get_checked_byte();
+        if (value != *expected) return false;
+        expected++;
+        size--;
+        if (is_run_started && value == run_value) {
+            if (checked_position >= checked_file_size) return false;
+            uint8_t count = get_checked_byte();
+            if (count > size) return false;
+            while (count > 0) {
+                if (*expected != value) return false;
+                expected++;
+                size--;
+                count--;
+            }
+            is_run_started = false;
+        } else {
+            is_run_started = true;
+            run_value = value;
+        }
+    }
+    return true;
+}
+
+// a mentésfájl a 10.7 szerint: az azonosító, a formátumverzió és a kibontott hossz; visszafejtve és kibontva éppen a beállításblokk
+// és a játékállapot-blokk bájtjai; az összeg; utána a fájl vége; a fájl hossza a checked_file_size-ba kerül
+static bool is_save_file_valid(void)
 {
     static const uint8_t expected_header[SAVE_TEST_HEADER_SIZE] = {
         'R', 'O', 'G', 'U', 'E', '6', '4', 0, SAVE_FORMAT_VERSION,
@@ -102,10 +152,10 @@ static bool is_save_file_valid(const char *name)
     };
 
     // bájtonként, mert a memcmp-pel itt az Oscar64 hibás kódot fordított: az egyező azonosító után az egész feltétel hamis lett
-    bool ok = open_sequential_file_for_reading(name, options.disk_device);
-    ok = ok && read_file(check_buffer, SAVE_TEST_HEADER_SIZE) == SAVE_TEST_HEADER_SIZE;
+    checked_file_size = read_test_file();
+    bool ok = checked_file_size >= SAVE_TEST_HEADER_SIZE;
     for (uint8_t position = 0; position < SAVE_TEST_HEADER_SIZE; position++) {
-        if ((uint8_t)check_buffer[position] != expected_header[position]) {
+        if (file_copy[position] != expected_header[position]) {
             ok = false;
         }
     }
@@ -113,17 +163,14 @@ static bool is_save_file_valid(const char *name)
     checked_sum = 0;
     checked_previous_byte = 0;
     checked_key_position = 0;
-    ok = ok && is_obscured_block_in_file((const uint8_t *)&options, sizeof(options));
-    ok = ok && is_obscured_block_in_file((const uint8_t *)&game, sizeof(game));
+    checked_position = SAVE_TEST_HEADER_SIZE;
+    ok = ok && is_packed_block_in_file((const uint8_t *)&options, sizeof(options));
+    ok = ok && is_packed_block_in_file((const uint8_t *)&game, sizeof(game));
 
-    ok = ok && read_file(check_buffer, 2) == 2 && is_file_end_reached() && (uint8_t)check_buffer[0] == (uint8_t)checked_sum &&
-        (uint8_t)check_buffer[1] == (uint8_t)(checked_sum >> 8);
-    return close_sequential_file() && ok;
+    ok = ok && checked_position + 2 == checked_file_size && file_copy[checked_position] == (uint8_t)checked_sum &&
+        file_copy[checked_position + 1] == (uint8_t)(checked_sum >> 8);
+    return ok;
 }
-
-// a játékállapot-blokk és a mentésfájl másolata az összevetéshez és a fájl módosításához
-static uint8_t state_copy[sizeof(game)];
-static uint8_t file_copy[SAVE_TEST_FILE_SIZE];
 
 // érvényes játékállapot két szörnnyel és mintával a térkép rétegeiben; a TILE_MONSTER bitet csak a szörnyek mezője kapja
 static void prepare_save_test_game(uint32_t seed)
@@ -191,14 +238,6 @@ static bool restore_game_with_keys(const char *keys)
     return is_restored;
 }
 
-// a mentésfájl első size bájtja a file_copy-ba; igaz, ha éppen ennyi volt
-static bool read_test_file(uint16_t size)
-{
-    bool ok = open_sequential_file_for_reading(SAVE_TEST_FILE_NAME, options.disk_device);
-    ok = ok && read_file((char *)file_copy, size) == size;
-    return close_sequential_file() && ok;
-}
-
 // a file_copy első size bájtja a mentésfájl helyére
 static bool write_test_file(uint16_t size)
 {
@@ -252,7 +291,8 @@ int test_save_new_file(uint16_t i)
     bool is_named = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
     bool is_status_cleared = is_message_bar_empty();
     bool is_platform_running = is_platform_running_after_disk();
-    bool is_valid = is_save_file_valid(SAVE_TEST_FILE_NAME);
+    // a futásokkal teli állapot tömörítve a kibontott hossz tizedénél is rövidebb
+    bool is_valid = is_save_file_valid() && checked_file_size < SAVE_TEST_FILE_SIZE / 10;
 
     reset_game_state(0);
     init_player();
@@ -273,7 +313,7 @@ int test_save_overwrite(uint16_t i)
     bool is_kept = !save_game_with_keys(escape_after_retry) && !is_test_file_missing(SAVE_TEST_FILE_NAME);
     is_kept = !save_game_with_keys(escape_at_overwrite) && is_kept && !is_test_file_missing(SAVE_TEST_FILE_NAME);
 
-    bool is_overwritten = save_game_with_keys("YY") && is_save_file_valid(SAVE_TEST_FILE_NAME);
+    bool is_overwritten = save_game_with_keys("YY") && is_save_file_valid();
 
     bool is_deleted = delete_file(SAVE_TEST_FILE_NAME, options.disk_device) && is_test_file_missing(SAVE_TEST_FILE_NAME);
 
@@ -412,19 +452,20 @@ int test_restore_out_of_date(uint16_t i)
     delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
 
     prepare_save_test_game(2);
-    bool is_prepared = save_game_with_keys("y") && read_test_file(SAVE_TEST_FILE_SIZE);
+    uint16_t size = save_game_with_keys("y") ? read_test_file() : 0;
+    bool is_prepared = size != 0;
     strcpy(options.player_name, "kept");
 
-    // egy bájt a játékállapot-blokk közepén
-    file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
-    is_prepared = write_test_file(SAVE_TEST_FILE_SIZE) && is_prepared;
+    // egy bájt a fájl közepén
+    file_copy[size / 2] ^= 0x01;
+    is_prepared = write_test_file(size) && is_prepared;
     bool is_changed_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
         are_test_keys_used && is_bottom_row_text("");
     message_clear();
 
     // a fájl fele
-    file_copy[SAVE_TEST_FILE_SIZE / 2] ^= 0x01;
-    is_prepared = write_test_file(SAVE_TEST_FILE_SIZE / 2) && is_prepared;
+    file_copy[size / 2] ^= 0x01;
+    is_prepared = write_test_file(size / 2) && is_prepared;
     bool is_short_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
         are_test_keys_used && is_bottom_row_text("");
     message_clear();

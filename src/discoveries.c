@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "platform/code_under_kernal.h"
 #include "platform/key.h"
 #include "item_names.h"
 #include "items.h"
@@ -16,6 +17,14 @@
 // a text_discovery_type_error ezeket a jeleket sorolja fel
 #if CHAR_POTION != '!' || CHAR_SCROLL != '?' || CHAR_RING != '=' || CHAR_STICK != '/'
     #error "a text_discovery_type_error a !?=/ jeleket sorolja fel"
+#endif
+
+// a játékban és a tesztprogramokban a fájl kódja és adata a KERNAL ROM alatt van, mert ritkán fut, és a mentés kódja miatt a fő
+// régióban nincs hely; lemezműveletet nem hív; a fejlesztői buildben (mentés nélkül) a fő régióban, mert ott a KERNAL alatt nincs
+// hely
+#ifdef HAS_SAVE_AND_RESTORE
+    #pragma code(code_under_kernal)
+    #pragma data(code_under_kernal)
 #endif
 
 #define DISCOVERY_TYPE_COUNT  4
@@ -146,3 +155,8 @@ void show_discoveries(void)
     }
     show_text_list(get_discovery_entry);
 }
+
+#ifdef HAS_SAVE_AND_RESTORE
+    #pragma code(code)
+    #pragma data(data)
+#endif

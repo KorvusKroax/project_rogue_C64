@@ -3,15 +3,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "platform/code_under_kernal.h"
 #include "platform/screen.h"
 #include "message.h"
 #include "state.h"
 #include "view.h"
-
-// a KERNAL ROM alatt, mert ritkán fut, és a fő régióban nincs hely; lemezműveletet nem hív
-#pragma code(code_under_kernal)
-#pragma data(code_under_kernal)
 
 // a most mutatott fél első oszlopa, és hány jel esett bele
 static uint8_t half_first_x;
@@ -53,6 +48,3 @@ void show_detection_screen(void (*draw_marks)(void), const char *text)
 
     close_temporary_window();
 }
-
-#pragma code(code)
-#pragma data(data)

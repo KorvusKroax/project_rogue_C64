@@ -312,8 +312,8 @@ int test_title_after_game(uint16_t i);
 // a fájl nem jön létre, a file opció nem változik
 int test_save_escape(uint16_t i);
 // „N”, üres fájlnév után újra a kérdés, a beírt névből a tiltott jelek kimaradnak; a mentés sikerül, a név a file opcióba kerül, az
-// állapotjelzés utána törlődik, utána $01 = $35, és a raszter-IRQ fut; a fájl a 10.7 szerint (fejléc, a visszafejtett
-// beállításblokk és játékállapot-blokk, összeg, vége)
+// állapotjelzés utána törlődik, utána $01 = $35, és a raszter-IRQ fut; a fájl a 10.7 szerint (fejléc, a visszafejtett és kibontott
+// beállításblokk és játékállapot-blokk, összeg, vége), és a futásokkal teli állapot fájlja a kibontott hossz tizedénél rövidebb
 int test_save_new_file(uint16_t i);
 // a létező fájlnál rossz billentyű, `n` után újra az első kérdés, ott ESC, illetve a felülírás kérdésénél ESC: nincs mentés, a fájl
 // megmarad; `Y`, `Y`-ra felülíródik az új állapottal; utána a fájl törölhető

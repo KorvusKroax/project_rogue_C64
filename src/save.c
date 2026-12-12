@@ -22,13 +22,13 @@
 
 #define SAVE_FILE_ID              "ROGUE64"     // a mentésfájl eleje, a lezáró nullával együtt (10.7)
 #define OBSCURING_KEY_LENGTH      (sizeof(obscuring_key) - 1)
-#define WRITE_CHUNK_SIZE          64            // ennyi bájt egy write_file-lal: bájtonként a kimenet kiválasztása lassú volna
+#define DISK_CHUNK_SIZE           64            // ennyi bájt egy write_file-lal, illetve read_file-lal: bájtonként a csatorna kiválasztása lassú volna
 #define DISK_STATUS_LENGTH_MAX    15            // a „saving...”, „restoring...” állapotjelzés legfeljebb ennyi karakter
 
 struct SaveFileHeader {
     char     id[sizeof(SAVE_FILE_ID)];
     uint8_t  format_version;                    // SAVE_FORMAT_VERSION
-    uint16_t data_size;                         // a beállításblokk és a játékállapot-blokk együtt, alacsony bájt előbb
+    uint16_t data_size;                         // a beállításblokk és a játékállapot-blokk együtt, kibontva, alacsony bájt előbb
 };
 
 // a mentésfájl fejléce, ahogy ez a verzió írja, és ahogy a betöltés elvárja
@@ -40,7 +40,7 @@ static const char obscuring_key[] = "rogue 5.4.4 c64";
 
 // a buffers szakaszban ($C400-$C7FF, platform.c)
 #pragma bss(buffers)
-static char write_chunk[WRITE_CHUNK_SIZE];
+static char disk_chunk[DISK_CHUNK_SIZE];
 // a betöltött beállításblokk; csak sikeres betöltés után kerül az options helyére, így hibánál a beállítások nem változnak
 static struct Options restored_options;
 #pragma bss(bss)
@@ -50,6 +50,9 @@ static struct Options restored_options;
 static uint16_t checksum;
 static uint8_t previous_obscured_byte;
 static uint8_t key_position;
+static uint8_t chunk_position;                  // írásnál a disk_chunk foglalt bájtjainak száma, olvasásnál a következő bájt helye
+static uint8_t chunk_size;                      // olvasásnál a disk_chunk-ba utoljára beolvasott bájtok száma
+static bool is_file_short;                      // olvasásnál a fájl a vártnál korábban ért véget, vagy hiba volt
 
 static void report_disk_error(void)
 {
@@ -121,6 +124,9 @@ static void start_obscuring(void)
     checksum = 0;
     previous_obscured_byte = 0;
     key_position = 0;
+    chunk_position = 0;
+    chunk_size = 0;
+    is_file_short = false;
 }
 
 // a kulcs következő bájtja (10.7: key[i mod hossz])
@@ -134,35 +140,96 @@ static uint8_t get_next_key_byte(void)
     return key_byte;
 }
 
-// elrejtve (10.7: c[i] = b[i] XOR key[i mod hossz] XOR c[i - 1]) a nyitott fájlba, az elrejtett bájtok közben az összeghez adva
-static void write_obscured(const char *data, uint16_t size)
+// elrejtve (10.7: c[i] = b[i] XOR key[i mod hossz] XOR c[i - 1]) a disk_chunk-ba, közben az összeghez adva; a megtelt disk_chunk a
+// nyitott fájlba íródik, a maradékát a mentés írja ki
+static void write_obscured_byte(uint8_t byte)
 {
-    while (size > 0) {
-        uint8_t count = size < WRITE_CHUNK_SIZE ? size : WRITE_CHUNK_SIZE;
-        for (uint8_t position = 0; position < count; position++) {
-            previous_obscured_byte ^= data[position] ^ get_next_key_byte();
-            write_chunk[position] = previous_obscured_byte;
-            checksum += previous_obscured_byte;
-        }
-        write_file(write_chunk, count);
-        data += count;
-        size -= count;
+    previous_obscured_byte ^= byte ^ get_next_key_byte();
+    disk_chunk[chunk_position] = previous_obscured_byte;
+    checksum += previous_obscured_byte;
+    chunk_position++;
+    if (chunk_position == DISK_CHUNK_SIZE) {
+        write_file(disk_chunk, DISK_CHUNK_SIZE);
+        chunk_position = 0;
     }
 }
 
-// a nyitott fájl következő size bájtja visszafejtve (b[i] = c[i] XOR key[i mod hossz] XOR c[i - 1]) a data helyére, az elrejtett
-// bájtok közben az összeghez adva; igaz, ha mind beolvasódott
-static bool read_obscured(char *data, uint16_t size)
+// futáshossz-kódolással (10.7): egyforma bájtok futásából legfeljebb 2 + UINT8_MAX egy darabban; az egy bájtos futás maga a bájt,
+// a hosszabb kétszer a bájt, utána a további egyforma bájtok száma; a futás nem nyúlik át a blokk végén
+static void write_packed(const uint8_t *data, uint16_t size)
 {
-    if (read_file(data, size) != size) return false;
-
-    for (uint16_t position = 0; position < size; position++) {
-        uint8_t obscured_byte = data[position];
-        data[position] = obscured_byte ^ get_next_key_byte() ^ previous_obscured_byte;
-        previous_obscured_byte = obscured_byte;
-        checksum += obscured_byte;
+    const uint8_t *end = data + size;
+    while (data != end) {
+        uint8_t value = *data;
+        data++;
+        write_obscured_byte(value);
+        if (data != end && *data == value) {
+            data++;
+            write_obscured_byte(value);
+            uint8_t count = 0;
+            while (data != end && *data == value && count != UINT8_MAX) {
+                data++;
+                count++;
+            }
+            write_obscured_byte(count);
+        }
     }
-    return true;
+}
+
+// a nyitott fájl következő bájtja a disk_chunk-on át, amely darabonként töltődik; ha a fájl véget ért, vagy hiba volt, 0, és az
+// is_file_short igaz
+static uint8_t read_file_byte(void)
+{
+    if (chunk_position == chunk_size) {
+        chunk_size = read_file(disk_chunk, DISK_CHUNK_SIZE);
+        chunk_position = 0;
+        if (chunk_size == 0) {
+            is_file_short = true;
+            return 0;
+        }
+    }
+    uint8_t byte = disk_chunk[chunk_position];
+    chunk_position++;
+    return byte;
+}
+
+// a nyitott fájl következő bájtja visszafejtve (b[i] = c[i] XOR key[i mod hossz] XOR c[i - 1]), az elrejtett bájt közben az
+// összeghez adva
+static uint8_t read_obscured_byte(void)
+{
+    uint8_t obscured_byte = read_file_byte();
+    uint8_t byte = obscured_byte ^ get_next_key_byte() ^ previous_obscured_byte;
+    previous_obscured_byte = obscured_byte;
+    checksum += obscured_byte;
+    return byte;
+}
+
+// a write_packed kódolásának kibontása a data size bájtjába: ha egy futás első bájtja után ugyanaz a bájt jön, utána a további
+// egyforma bájtok száma; hamis, ha a fájl rövidebb, vagy egy futás túlnyúlna a blokkon
+static bool read_packed(uint8_t *data, uint16_t size)
+{
+    const uint8_t *end = data + size;
+    bool is_run_started = false;                // az előző bájt egy futás első bájtja volt
+    uint8_t run_value = 0;
+    while (data != end) {
+        uint8_t value = read_obscured_byte();
+        *data = value;
+        data++;
+        if (is_run_started && value == run_value) {
+            uint8_t count = read_obscured_byte();
+            while (count > 0) {
+                if (data == end) return false;
+                *data = value;
+                data++;
+                count--;
+            }
+            is_run_started = false;
+        } else {
+            is_run_started = true;
+            run_value = value;
+        }
+    }
+    return !is_file_short;
 }
 
 void save_game(void)
@@ -175,8 +242,9 @@ void save_game(void)
     // a megnyitás és az írás hibája a lezáráskor derül ki; hiba után a write_file nem ír
     bool is_opened = open_sequential_file_for_writing(options.save_file_name, options.disk_device);
     write_file((const char *)&header, sizeof(header));
-    write_obscured((const char *)&options, sizeof(options));
-    write_obscured((const char *)&game, sizeof(game));
+    write_packed((const uint8_t *)&options, sizeof(options));
+    write_packed((const uint8_t *)&game, sizeof(game));
+    write_file(disk_chunk, chunk_position);
     write_file((const char *)&checksum, sizeof(checksum));
     bool is_saved = close_sequential_file();
     show_disk_status("");
@@ -193,7 +261,7 @@ void save_game(void)
     end_game_after_save();
 }
 
-// a nyitott mentésfájl a 10.7 szerint: a fejléc ennek a verziónak a fejléce, utána a két blokk (a beállításblokk a
+// a nyitott mentésfájl a 10.7 szerint: a fejléc ennek a verziónak a fejléce, utána a két blokk kibontva (a beállításblokk a
 // restored_options-be, a játékállapot-blokk a helyére), az összeg egyezik, és a fájl véget ér
 static bool read_save_file(void)
 {
@@ -208,12 +276,14 @@ static bool read_save_file(void)
     }
 
     start_obscuring();
-    if (!read_obscured((char *)&restored_options, sizeof(restored_options))) return false;
-    if (!read_obscured((char *)&game, sizeof(game))) return false;
+    if (!read_packed((uint8_t *)&restored_options, sizeof(restored_options))) return false;
+    if (!read_packed((uint8_t *)&game, sizeof(game))) return false;
 
-    uint16_t read_checksum;
-    if (read_file((char *)&read_checksum, sizeof(read_checksum)) != sizeof(read_checksum)) return false;
-    return read_checksum == checksum && is_file_end_reached();
+    // az összeg a disk_chunk-ban is lehet már
+    uint16_t read_checksum = read_file_byte();
+    read_checksum |= (uint16_t)read_file_byte() << 8;
+    if (is_file_short || read_checksum != checksum) return false;
+    return chunk_position == chunk_size && is_file_end_reached();
 }
 
 // a betöltés hibája után az üzenet a sávban marad, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár, mert utána a címképernyő jön;

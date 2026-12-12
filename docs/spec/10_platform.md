@@ -151,11 +151,13 @@ A KERNAL alatt: a szintgenerálás és a szint benépesítése (`corridors` 1 95
 |---|---|---|
 | 0 | 8 | `ROGUE64` + 0 |
 | 8 | 1 | formátumverzió – minden olyan változtatásnál nő, amely után egy régi mentés betöltése hibás állapotot adna: a beállításblokk vagy az állapotblokk elrendezése, egy mező értékeinek jelentése (pl. flagbitek, típuskódok, táblák sorrendje), vagy a mentésfájl saját formátuma (a szabály a kódban: `SAVE_FORMAT_VERSION`, `state.h`) |
-| 9 | 2 | a beállításblokk és az állapotblokk együttes hossza (alacsony bájt előbb) |
-| 11 | n | a beállításblokk, utána az állapotblokk, elrejtve (lent) |
+| 9 | 2 | a beállításblokk és az állapotblokk együttes hossza, kibontva (alacsony bájt előbb) |
+| 11 | n | a beállításblokk, utána az állapotblokk, futáshossz-kódolással tömörítve, majd elrejtve (lent); az n nincs a fájlban: a kibontás a két blokk hosszáig tart |
 | 11+n | 2 | 16 bites összeg a fájlba írt, elrejtett bájtokból (alacsony bájt előbb); így bármely egy bájtjuk megváltozása megváltoztatja |
 
-Elrejtés: `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a kulcs a `"rogue 5.4.4 c64"` szöveg ASCII-bájtjai. Ha az azonosító, a verzió, a hossz vagy az összeg nem egyezik, a betöltés „Sorry, saved game is out of date.” üzenettel leáll ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)).
+Futáshossz-kódolás: a két blokk külön, egy futás nem nyúlik át a blokk végén. Az egyforma bájtok egy futása legfeljebb 257 bájtonként egy darab: az egy bájtos futás maga a bájt, a hosszabb kétszer a bájt, utána a további egyforma bájtok száma (0–255). Kibontáskor ha egy futás első bájtja után ugyanaz a bájt jön, a következő bájt a darabszám. A `saves` program hat mentése ([10.9](#109-fejlesztői-build-és-determinizmus)) így 8 148 helyett 1 431–2 816 bájt (6–12 blokk a 33 helyett).
+
+Elrejtés: a tömörített bájtokon, `c[i] = b[i] XOR key[i mod len(key)] XOR c[i−1]` (`c[−1] = 0`), a kulcs a `"rogue 5.4.4 c64"` szöveg ASCII-bájtjai. Ha az azonosító, a verzió, a hossz vagy az összeg nem egyezik, a kibontásban egy futás túlnyúlna a blokkon, vagy a fájl nem ér véget az összeg után, a betöltés „Sorry, saved game is out of date.” üzenettel leáll ([4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)).
 
 **Ranglista-fájl:** az elején 1 bájt formátumverzió (minden olyan változtatásnál nő, amely után egy régi fájlból hibás lista lenne: a bejegyzés elrendezése vagy egy mező értékeinek jelentése), utána 1 bájt: a bejegyzések száma (0..10). Bejegyzésenként: pontszám (3 bájt, alacsony bájt előbb), név (16 bájt, nullával lezárva), ok (1 bájt: killed / quit / winner / killed with amulet), szint (1 bájt), halálok (1 bájt: szörnybetű, vagy kód az arrow / bolt / dart / hypothermia / starvation okokra; ha nem halál, 0). A formátumverzió a kódban: `SCORE_FILE_FORMAT_VERSION`, `score_file.h`.
 - A fájl sérült, ha ismeretlen a verziója, 10-nél több bejegyzést jelez, rövidebb a jelzett bejegyzésszámnál, vagy egy bejegyzésben érvénytelen érték van (nullával le nem zárt név, ismeretlen ok vagy halálok). Ilyenkor „score file is damaged”, és a ranglista úgy viselkedik, mint lemezhibánál ([4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)): üres listából indul, és nem íródik vissza.
@@ -319,7 +321,8 @@ Csak akkor jön szóba, ha a fentiek nem elegendők:
 | körönként futó játékmenet (felderítés, mozgás, szörnyek, harc, időzítők, a csapdák hatása, éhség, regeneráció, vándorlók), tárgyak, megjelenítés, bevitel, platform | fő régió |
 | lemezréteg, mentés, betöltés, a beállításfájl írása, a modul és a szövegek betöltése | fő régió, mert a KERNAL alatt lemezművelet nem lehet ([10.2](#102-memória)) |
 | a beállítások menüje, a beállításfájl írása | képernyőmodul (`title`), mert csak a címképernyőről hívhatók |
-| súgó, észlelés-képernyő | KERNAL alatt (lent, a súgó a játékban) |
+| súgó, felfedezések listája (`D`) | KERNAL alatt (lent, a súgó a játékban); a lista a fejlesztői buildben (mentés nélkül) a fő régióban, mert ott a KERNAL alatt nincs hely |
+| észlelés-képernyő | fő régió: 2026-12-11-én a felfedezések listájával helyet cserélt, mert a mentés tömörítése ([M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)) a fő régióban kb. 72 bájttal nem fért el, a lista pedig a KERNAL alatt 26 bájttal; a csere után a fő régióban 224, a KERNAL alatt 137 bájt szabad |
 | jel magyarázata | nincs a játékban: nem fér el ([M12-06](https://github.com/KorvusKroax/project_rogue_C64/issues/64)) |
 | szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
 | szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
