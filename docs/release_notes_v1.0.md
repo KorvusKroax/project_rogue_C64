@@ -31,7 +31,7 @@ How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob
 
 ## Testing
 
-This version has only been tested in the VICE emulator (x64sc 3.10, PAL), with 1541, 1571 and 1581 drive emulation on devices 8 to 11. It has not been tried on a real C64, on NTSC, or with JiffyDOS, fast-loader cartridges or SD2IEC. The rules are checked by built-in test programs and by a robot player; a complete game played through by hand is still to come. Bug reports are welcome in the [issues](https://github.com/KorvusKroax/project_rogue_C64/issues).
+This version has only been tested in the VICE emulator (x64sc 3.10), mainly on PAL, with 1541, 1571 and 1581 drive emulation on devices 8 to 11; on NTSC a shorter check covered loading, play, help, saving and a win. It has not been tried on a real C64, or with JiffyDOS, fast-loader cartridges or SD2IEC. The rules are checked by built-in test programs, by a robot player and by a complete game played through from level 26 to the win. Bug reports are welcome in the [issues](https://github.com/KorvusKroax/project_rogue_C64/issues).
 
 ## License
 
