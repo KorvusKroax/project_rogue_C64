@@ -93,7 +93,7 @@ Az ISHUH, ISHALU, ISBLIND, ISLEVIT, ISHASTE és SEEMONST pontosan akkor áll fen
 
 - **Kódok:** a betűk és az írásjelek ASCII-kódot adnak, az ESC 27, a RETURN 13, a törlés 127, a CTRL + betű 1..26. A RETURN nem 10 és a törlés nem 8, mert ezek a `CTRL-j` és a `CTRL-h` kódjai (óvatos futás). A `CTRL-m` kódja a RETURN-nel azonos, ilyen parancs nincs.
 - **Módosítók:** az ESC, a RETURN, a szóköz és a törlés SHIFT-tel (SHIFT LOCK mellett is) ugyanazt adja. A C= minden tekintetben azonos a CTRL-lel: CTRL + SHIFT + betű a CTRL-kódot adja, CTRL + nem betű nem ad kódot. A táblázatban nem szereplő SHIFT-kombináció nem ad kódot.
-- A CRSR ⇔ (SHIFT-tel is) és a CLR/HOME a nézőablakot görgeti, illetve a játékosra állítja ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)); a kódjuk a PETSCII-é (jobbra 29, balra 157), a HOME-é a CLR-é (147), mert a 19 a `CTRL-s` kódja. A függőleges kurzorbillentyű, a SHIFT + CLR/HOME, az F-billentyűk és a RESTORE nem csinál semmit (a RESTORE által kiváltott NMI nem szakítja meg a programot). A fejlesztői buildben az F-billentyűk a fejlesztői parancsok ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)).
+- A CRSR ⇔ (SHIFT-tel is) és a CLR/HOME a nézőablakot görgeti, illetve a játékosra állítja ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)); a kódjuk a PETSCII-é (jobbra 29, balra 157), a HOME-é a CLR-é (147), mert a 19 a `CTRL-s` kódja. A súgó, a jel magyarázata és a tárgybetű kérdése ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) nem veszi őket válasznak: a kérdés marad, és a következő leütésre vár. A függőleges kurzorbillentyű, a SHIFT + CLR/HOME, az F-billentyűk és a RESTORE nem csinál semmit (a RESTORE által kiváltott NMI nem szakítja meg a programot). A fejlesztői buildben az F-billentyűk a fejlesztői parancsok ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)).
 - **Ismétlés:** a parancsra váró állapotban egy nyomva tartott billentyű 16 képkocka után ismétel, utána 4 képkockánként. Az ismételt kód csak üres pufferbe kerül, így felengedés után nem fut tovább a parancs. A kérdéseknél (`--More--`, igen/nem, irány, tárgybetű, menük) csak új leütés számít.
 - **Előre leütött billentyűk:** legfeljebb 8 várakozik egy pufferben. A „billentyűpuffer ürítése” (teleport, csapda) és a `flush` opció ([4.2.5](#425-rendszer)) ezt üríti.
 - A beviteli mezőkben a fenti táblázat billentyűi gépelhetők.
@@ -301,6 +301,7 @@ if 'a' ismétlés: return az előző parancs tárgya, ha még a csomagban van (J
                  különben "you ran out", return null (mint az üres csomag)
 loop:
   "which object do you want to <cél>? (* for list): "
+  CRSR ⇔, CLR/HOME → nem válasz, a kérdés marad (4.2.0)
   ESC → "" (törlés), return null, nem visz időt; a számprefixes ismétlés is véget ér (J27, 4.2.2)
   '*' → a csomag szűrt listája (inventory, a típusnak megfelelők), utána újra kérdez;
         ha nincs megfelelő: "you don't have anything appropriate", return null (nem visz időt)

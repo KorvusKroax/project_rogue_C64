@@ -27,6 +27,7 @@ static const struct DevTest item_tests[] = {
     { "NAME-LABEL FREED", test_label_freed_with_item, 1 },
     { "NAME-LABEL MERGE", test_label_merge, 1 },
     { "NAME-PACK LIST", test_pack_nameable_list, 1 },
+    { "PACK-ASK ITEM", test_ask_pack_item, 1 },
     { "NAME-CALL ITEM", test_name_item, 1 },
     { "DISC-LIST", test_discovery_list, 1 },
 };

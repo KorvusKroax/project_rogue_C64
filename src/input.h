@@ -25,7 +25,8 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
 #endif
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
 #ifdef HAS_HELP
-    // a súgó és a jel magyarázatának kérdése a sávba: egy leütés kódját adja, utána a sáv üres
+    // a súgó és a jel magyarázatának kérdése a sávba: egy leütés kódját adja, utána a sáv üres; a nézőablak billentyűi nem válaszok,
+    // ezekre a kérdés marad
     uint8_t ask_symbol(const char *prompt);
 #endif
 #ifdef HAS_SAVE_AND_RESTORE
@@ -51,7 +52,8 @@ void write_key_name(char *name, uint8_t code);
 
 // a tárgy bekérése a csomagból (get_item): „which object do you want to <purpose>? (* for list): ”, a válasz a tárgy betűje; `*`-ra
 // a csomag filter szerinti listája, és utána újra a kérdés, de ha a listába nem kerülne semmi, „you don't have anything appropriate”
-// (ITEM_CHOICE_NOTHING_APPROPRIATE); hibás betűre „'<x>' is not a valid item”, és újra a kérdés; ESC-re ITEM_CHOICE_ESCAPED; a csomag nem üres
+// (ITEM_CHOICE_NOTHING_APPROPRIATE); hibás betűre „'<x>' is not a valid item”, és újra a kérdés; ESC-re ITEM_CHOICE_ESCAPED; a
+// nézőablak billentyűi nem válaszok, ezekre a kérdés marad; a csomag nem üres
 uint8_t ask_pack_item(const char *purpose, uint8_t filter);
 
 #endif

@@ -762,6 +762,8 @@ int test_help(uint16_t i)
     ok = is_key_help_shown("X", "Unknown character 'X'.") && ok;
     ok = is_key_help_shown("D", "D       recall what's been discovered") && ok;
     ok = is_key_help_shown("\x01", "Unknown character '^A'.") && ok;
+    // a nézőablak billentyűi (CRSR ⇔, CLR/HOME) nem válaszok, a kérdés a következő leütésre vár
+    ok = is_key_help_shown("\x1d\x9d\x93x", "Unknown character 'x'.") && ok;
 
     // a teljes súgó: ESC-re az első oldal után vége
     bool is_full_help = show_help_with_keys("*\x1b");

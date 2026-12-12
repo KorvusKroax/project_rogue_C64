@@ -6,6 +6,7 @@
 
 #include "../platform/key.h"
 #include "../platform/screen.h"
+#include "../input.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../map.h"
@@ -16,6 +17,7 @@
 #include "../player.h"
 #include "../rooms.h"
 #include "../state.h"
+#include "../texts.h"
 #include "../view.h"
 
 #define PACK_TEST_POTION_COUNT  3               // ennyi egyforma bájital egy tárgy a csomagban, és ennyi helyet foglal
@@ -460,6 +462,40 @@ int test_pack_nameable_list(uint16_t i)
     ok = ok && show_pack_list(PACK_FILTER_NAMEABLE) && does_message_bar_start_with(row_start);
 
     message_clear();
+    clear_pickup_scene();
+    return ok;
+}
+
+// a tárgy bekérése (ask_pack_item) a keys leütéseivel, egy előtte kiírt üzenet után; igaz, ha a potion jött, a leütések mind
+// elfogytak, és az utolsó üzenet a recalled_text
+static bool is_pack_item_asked(uint8_t potion, const char *keys, const char *recalled_text)
+{
+    message("test");
+    message_clear();
+    set_test_keys(keys);
+    uint8_t chosen = ask_pack_item(text_item_purpose_drop, PACK_FILTER_ALL);
+    bool ok = read_key() == 0;
+    set_test_keys(NULL);
+    repeat_last_message();
+    ok = ok && chosen == potion && is_message_bar_text(recalled_text);
+    message_clear();
+    return ok;
+}
+
+int test_ask_pack_item(uint16_t i)
+{
+    put_naming_scene();
+    uint8_t potion = add_item_to_pack(create_item(ITEM_TYPE_POTION, 0));
+    uint8_t letter = get_item(potion)->location.pack_letter;
+
+    // a nézőablak billentyűi nem válaszok: nincs „not a valid item”, az utolsó üzenet marad
+    char view_window_keys[] = { KEY_CURSOR_RIGHT, KEY_CURSOR_LEFT, KEY_HOME, letter, 0 };
+    bool ok = is_pack_item_asked(potion, view_window_keys, "Test.");
+
+    // a hibás betűre az üzenet, és újra a kérdés
+    char wrong_keys[] = { 'x', letter, 0 };
+    ok = is_pack_item_asked(potion, wrong_keys, "'x' is not a valid item.") && ok;
+
     clear_pickup_scene();
     return ok;
 }

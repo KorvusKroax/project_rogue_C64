@@ -174,12 +174,6 @@ static bool is_digit_key(uint8_t code)
     return code >= '0' && code <= '9';
 }
 
-// a nézőablak görgetése és a játékosra állítása nem parancs: az `a` nem ismétli
-static bool is_view_window_key(uint8_t code)
-{
-    return code == KEY_CURSOR_LEFT || code == KEY_CURSOR_RIGHT || code == KEY_HOME;
-}
-
 // a következő parancs a billentyűzetről, az esetleges számprefixszel együtt
 static uint8_t read_command(void)
 {
@@ -207,6 +201,7 @@ static uint8_t read_command(void)
     }
     set_key_repeat(false);
 
+    // a nézőablak görgetése és a játékosra állítása nem parancs: az `a` nem ismétli
     if (code == 'a' || code == KEY_ESCAPE || is_view_window_key(code)) return code;
     // a robotprogramban nincsenek fejlesztői parancsok, mert nem férnének el, és a robot nem üti őket
     #if defined(DEVMODE) && !defined(ROBOT_PROGRAM)

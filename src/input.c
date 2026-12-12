@@ -195,11 +195,22 @@ uint8_t ask_key(const char *prompt)
     return code;
 }
 
+// a kérdésre adott leütés; a nézőablak billentyűi nem válaszok, ezekre a kérdés marad; utána a sáv üres
+static uint8_t wait_for_answer_key(void)
+{
+    uint8_t code;
+    do {
+        code = wait_for_key();
+    } while (is_view_window_key(code));
+    message_clear();
+    return code;
+}
+
 #ifdef HAS_HELP
     uint8_t ask_symbol(const char *prompt)
     {
         message_prompt(prompt);
-        return wait_for_key_and_clear_message();
+        return wait_for_answer_key();
     }
 #endif
 
@@ -223,8 +234,7 @@ uint8_t ask_pack_item(const char *purpose, uint8_t filter)
 {
     while (true) {
         message_prompt_format(text_which_object, purpose);
-        uint8_t code = wait_for_key();
-        message_clear();
+        uint8_t code = wait_for_answer_key();
 
         if (code == KEY_ESCAPE) return ITEM_CHOICE_ESCAPED;
         if (code == '*') {

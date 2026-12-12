@@ -25,6 +25,8 @@
 #define KEY_CURSOR_RIGHT  29
 #define KEY_CURSOR_LEFT   157
 #define KEY_HOME          147
+// a parancsra váró állapotban görgetnek (3.5); a kérdések (a súgó, a jel magyarázata, a tárgybetű) nem veszik válasznak
+#define is_view_window_key(code)  ((code) == KEY_CURSOR_LEFT || (code) == KEY_CURSOR_RIGHT || (code) == KEY_HOME)
 
 #define KEY_COLUMNS    8            // a billentyűmátrix oszlopai
 #define KEY_ROWS       8            // és sorai: egy oszlop egy bájt

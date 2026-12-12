@@ -122,6 +122,7 @@ int test_name_pool(uint16_t i);                 // a névkészlet MAX_NAMES neve
 int test_label_freed_with_item(uint16_t i);     // az új tárgynak nincs címkéje; a tárgy felszabadítása a címkéjét is felszabadítja, a szintváltáskor a padlón maradtét is
 int test_label_merge(uint16_t i);               // a címke nélküli köteg átveszi a beolvadó tárgy címkéjét, a címkés kötegé marad, és a beolvadóé felszabadul
 int test_pack_nameable_list(uint16_t i);        // a `c` listájából az étel és az amulett kimarad; ha nincs más, „you don't have anything appropriate”
+int test_ask_pack_item(uint16_t i);             // a tárgy kérdése: a nézőablak billentyűi nem válaszok, a hibás betűre „not a valid item”, és újra a kérdés
 int test_name_item(uint16_t i);                 // a `c` menete leütésekkel: üres mező, átnevezés elírással, ESC, törlés, üres sáv, azonosított típus, címke, hosszkorlát, étel és amulett, betelt névkészlet
 int test_pack_slots(uint16_t i);                // a csomag helyei darabszám szerint, a kötegelt fegyver egy hely; betelt csomagba csak a meglévő köteghez csatolt fegyver fér
 int test_pack_letters(uint16_t i);              // egy tárgy kivétele után a többi betűje marad, az új tárgy a legkisebb szabad betűt kapja
