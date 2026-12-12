@@ -13,6 +13,7 @@
 #include "../death_screen.h"
 #include "../game.h"
 #include "../help.h"
+#include "../identify.h"
 #include "../item_names.h"
 #include "../items.h"
 #include "../level.h"
@@ -798,6 +799,61 @@ int test_help(uint16_t i)
     ok = ok && is_message_bar_text("l       right");
     message_clear();
 
+    restore_test_program_screen();
+    return ok;
+}
+
+// a jel magyarázata (`/`) a keys leütéseivel: igaz, ha a leütések mind elfogytak, és utána az üzenetsávban a text, NULL-ra üres a sáv
+static bool is_symbol_identified(const char *keys, const char *text)
+{
+    message_clear();
+    set_test_keys(keys);
+    execute_identify_symbol_command();
+    bool is_nothing_waited = read_key() == 0;
+    set_test_keys(NULL);
+    return is_nothing_waited && (text ? is_message_bar_text(text) : is_message_bar_empty());
+}
+
+// az ismert jelek (4.2.6) és a válaszuk, azonos sorrendben
+static const char identify_test_symbols[] = "|-*%+.@#^!?:) ],=/";
+static const char *const identify_test_answers[] = {
+    "'|': wall of a room.", "'-': wall of a room.", "'*': gold.", "'%': a staircase.", "'+': door.", "'.': room floor.", "'@': you.",
+    "'#': passage.", "'^': trap.", "'!': potion.", "'?': scroll.", "':': food.", "')': weapon.", "' ': solid rock.", "']': armor.",
+    "',': the Amulet of Yendor.", "'=': ring.", "'/': wand or staff.",
+};
+
+static_assert(sizeof(identify_test_symbols) - 1 == sizeof(identify_test_answers) / sizeof(identify_test_answers[0]),
+              "a jel magyarázatának tesztjében a jelek és a válaszok száma nem egyezik");
+
+int test_identify_symbol(uint16_t i)
+{
+    save_test_program_screen();
+    screen_clear();
+
+    bool ok = true;
+    for (uint8_t index = 0; index < sizeof(identify_test_symbols) - 1; index++) {
+        char keys[] = { identify_test_symbols[index], 0 };
+        ok = is_symbol_identified(keys, identify_test_answers[index]) && ok;
+    }
+
+    // a nagybetűre a szörny neve, a két szélén is; a szomszédos jel és a kisbetű ismeretlen
+    ok = is_symbol_identified("A", "'A': aquator.") && ok;
+    ok = is_symbol_identified("K", "'K': kestrel.") && ok;
+    ok = is_symbol_identified("Z", "'Z': zombie.") && ok;
+    ok = is_symbol_identified("[", "'[': unknown character.") && ok;
+    ok = is_symbol_identified("k", "'k': unknown character.") && ok;
+
+    // a mágia-észlelés jele is ismeretlen; a vezérlőkód ^ + betűként
+    ok = is_symbol_identified("$", "'$': unknown character.") && ok;
+    ok = is_symbol_identified("\r", "'^M': unknown character.") && ok;
+
+    // ESC-re nincs válasz, a sáv üres
+    ok = is_symbol_identified("\033", NULL) && ok;
+
+    // a nézőablak billentyűi (CRSR ⇔, CLR/HOME) nem válaszok, a kérdés a következő leütésre vár
+    ok = is_symbol_identified("\x1d\x9d\x93%", "'%': a staircase.") && ok;
+
+    message_clear();
     restore_test_program_screen();
     return ok;
 }

@@ -25,6 +25,7 @@ static const struct DevTest endings_tests[] = {
     { "TITLE-AFTER GAME", test_title_after_game, 1 },
     { "OPTIONS-MENU", test_options_menu, 1 },
     { "HELP", test_help, 1 },
+    { "IDENTIFY-SYMBOL", test_identify_symbol, 1 },
     { "SCORES-INSERTION", test_score_insertion, SCORE_INSERTION_CASE_COUNT },
     { "SCORES-LIST", test_score_list, 1 },
     { "SCORES-AFTER GAME", test_scores_after_game, 1 },

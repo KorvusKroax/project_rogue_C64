@@ -282,8 +282,13 @@ int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc,
 int test_title_menu(uint16_t i);
 // a súgó (4.2.6): egy billentyűre a sora (az irányos, a CTRL-os és az ESC jele is), a futás összerakott sorai, ismeretlenre
 // „Unknown character”, és nem vár; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége; a játék `?`
-// parancsa után a teljes súgóból a képernyő visszaáll, egy billentyű sora a sávban marad
+// parancsa után a teljes súgóból a képernyő visszaáll, egy billentyű sora a sávban marad; a nézőablak billentyűire a következő
+// leütésre vár
 int test_help(uint16_t i);
+// a jel magyarázata (`/`, 4.2.6): mind a 18 ismert jel leírása, a nagybetűre (a két szélén is) a szörny neve, a szomszédos jelre, a
+// kisbetűre, a `$`-ra és a vezérlőkódra „unknown character” (a vezérlőkód ^ + betűként); ESC-re üres sáv; a nézőablak billentyűire
+// a következő leütésre vár
+int test_identify_symbol(uint16_t i);
 // a ranglista beszúrása (4.3), szabályonként egy eset: üres listára; a 0 soha; csökkenő sorrend; a 3 bájtos pontszám; az
 // ugyanannyi pontosak mögé; nem tele listán a legkisebb is; tele listán a legkisebbnél kisebb és a vele egyenlő nem, a nagyobb igen,
 // az utolsó kiesik; a név legalább ugyanannyi pontos nem-győztese mellé nem (mindhárom nem-győztes ok); ha az új jobb, a név régi
