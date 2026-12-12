@@ -323,7 +323,7 @@ Csak akkor jön szóba, ha a fentiek nem elegendők:
 | a beállítások menüje, a beállításfájl írása | képernyőmodul (`title`), mert csak a címképernyőről hívhatók |
 | súgó, felfedezések listája (`D`) | KERNAL alatt (lent, a súgó a játékban); a lista a fejlesztői buildben (mentés nélkül) a fő régióban, mert ott a KERNAL alatt nincs hely |
 | észlelés-képernyő | fő régió: 2026-12-11-én a felfedezések listájával helyet cserélt, mert a mentés tömörítése ([M12-04](https://github.com/KorvusKroax/project_rogue_C64/issues/52)) a fő régióban kb. 72 bájttal nem fért el, a lista pedig a KERNAL alatt 26 bájttal; a csere után a fő régióban 224, a KERNAL alatt 137 bájt szabad |
-| jel magyarázata | nincs a játékban: nem fér el ([M12-06](https://github.com/KorvusKroax/project_rogue_C64/issues/64)) |
+| jel magyarázata | fő régió (`identify.c`, és a kérdése, az `ask_symbol` az `input.c`-ben, amelyet a súgó is hív), a szövegei a ROM-ok alatt: a súgóval együtt a KERNAL alatt nem fér el ([M12-06](https://github.com/KorvusKroax/project_rogue_C64/issues/64)) |
 | szintgenerálás és a szint benépesítése, a csapdák elhelyezésével | KERNAL alatt |
 | szövegek | ROM-ok alatt; ami nem fér oda, a fő régióba (a kiolvasás bármely címről működik, [10.2](#102-memória)) |
 | indítókód, a beállításfájl beolvasásával (csak induláskor olvasódik, [10.7](#107-lemezkezelés)) | a programfájlban, a játékállapot-blokk címén ([10.2](#102-memória)) |

@@ -195,6 +195,14 @@ uint8_t ask_key(const char *prompt)
     return code;
 }
 
+#ifdef HAS_HELP
+    uint8_t ask_symbol(const char *prompt)
+    {
+        message_prompt(prompt);
+        return wait_for_key_and_clear_message();
+    }
+#endif
+
 void write_key_name(char *name, uint8_t code)
 {
     if (code < ' ') {

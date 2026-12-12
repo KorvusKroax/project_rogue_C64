@@ -152,9 +152,7 @@ static void show_full_help(void)
 
 bool show_help(void)
 {
-    message_prompt(text_help_prompt);
-    uint8_t code = wait_for_key();
-    message_clear();
+    uint8_t code = ask_symbol(text_help_prompt);
 
     if (code == '*') {
         show_full_help();

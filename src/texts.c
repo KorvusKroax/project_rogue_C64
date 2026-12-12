@@ -94,6 +94,7 @@ const char text_you_missed[] = "you missed \2";
 const char text_vanishes_as_it_hits[] = "the \1 vanishes as it hits the ground";
 const char text_food_kind[] = "food";
 const char text_armor_kind[] = "armor";
+const char text_weapon_kind[] = "weapon";
 const char text_amulet_kind[] = "amulet";
 const char text_item_purpose_zap[] = "zap with";
 const char text_cant_zap[] = "you can't zap with that!";
@@ -189,7 +190,7 @@ const char text_nothing_to_identify[] = "you don't have anything in your pack to
 const char text_item_purpose_identify[] = "identify";
 const char text_must_identify_something[] = "you must identify something";
 const char text_must_identify_a[] = "you must identify a \1";
-const char *const text_identify_kinds[IDENTIFY_SCROLL_COUNT] = { "potion", "scroll", "weapon", "suit of armor", "ring, wand or staff" };
+const char *const text_identify_kinds[IDENTIFY_SCROLL_COUNT] = { text_potion_kind, text_scroll_kind, text_weapon_kind, "suit of armor", "ring, wand or staff" };
 const char text_hands_stop_glowing[] = "your hands stop glowing \1";
 const char text_appears_confused[] = "\1 appears confused";
 const char text_still_stuck_in_bear_trap[] = "you are still stuck in the bear trap";
@@ -488,3 +489,8 @@ const char *const text_help_descriptions[HELP_ROW_COUNT] = {
     "quit",
     "fight till either of you dies",
 };
+
+const char text_identify_symbol_prompt[] = "what do you want identified? ";
+const char text_identify_symbol_answer[] = "'\1': \2";
+const char text_wall_of_a_room[] = "wall of a room";
+const char *const text_symbol_descriptions[SYMBOL_DESCRIPTION_COUNT] = { text_wall_of_a_room, text_wall_of_a_room, "gold", "a staircase", "door", "room floor", text_you, "passage", "trap", text_potion_kind, text_scroll_kind, text_food_kind, text_weapon_kind, "solid rock", text_armor_kind, text_amulet_name, text_ring_kind, "wand or staff", "unknown character" };

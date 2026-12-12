@@ -8,6 +8,7 @@
 #include "player.h"
 #include "traps.h"
 #include "help.h"
+#include "identify.h"
 
 // a hossza fordításkor kell (a sáv utolsó sorában mindig marad neki hely), ezért makró; az előtte álló szóköz is a része, így a sor
 // elején is ott van
@@ -114,6 +115,7 @@ extern const char text_you_missed[];
 extern const char text_vanishes_as_it_hits[];       // \1: a tárgy szava: a fegyver típusneve, másnál a fajtája (pl. text_potion_kind)
 extern const char text_food_kind[];
 extern const char text_armor_kind[];
+extern const char text_weapon_kind[];
 extern const char text_amulet_kind[];
 extern const char text_item_purpose_zap[];
 extern const char text_cant_zap[];
@@ -314,5 +316,11 @@ extern const char text_help_escape_key[];           // az ESC jele a súgó sor�
 extern const char text_help_run[];                  // a futás összerakott sora: "run " + az irány leírása
 extern const char text_help_until_adjacent[];       // a CTRL-os futás sorának vége
 extern const char *const text_help_descriptions[HELP_ROW_COUNT];   // a súgó sorainak leírása, a help_keys (help.c) sorrendjében
+
+// a jel magyarázata (identify.c)
+extern const char text_identify_symbol_prompt[];
+extern const char text_identify_symbol_answer[];    // \1: a jel (a billentyű neve), \2: a leírása
+extern const char text_wall_of_a_room[];
+extern const char *const text_symbol_descriptions[SYMBOL_DESCRIPTION_COUNT];   // az identified_symbols (identify.c) sorrendjében, a végén az ismeretlen jelé
 
 #endif

@@ -24,6 +24,10 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
     uint8_t input_option_text(char *buffer, uint8_t max_length, const char *value, bool is_file_name);
 #endif
 uint8_t ask_key(const char *prompt);                                    // kérdés a sávba, egy leütés kódját adja, a válasz látszik; ESC-re törli a sávot
+#ifdef HAS_HELP
+    // a súgó és a jel magyarázatának kérdése a sávba: egy leütés kódját adja, utána a sáv üres
+    uint8_t ask_symbol(const char *prompt);
+#endif
 #ifdef HAS_SAVE_AND_RESTORE
     // a kérdés (message_prompt_format, a \1 helyén a first_text), amíg `y`, `n` (a nagybetű is jó) vagy ESC nem jön; más leütésre
     // „please answer Y or N”, és újra a kérdés; a válasz kisbetűvel vagy KEY_ESCAPE; utána a sáv üres

@@ -88,8 +88,8 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | `D` kérdés | for what type of object do you want a list? (* for all) | |
 | `D` rossz válasz | Please type one of !?=/ (ESCAPE to quit) | |
 | `D` semmi | Haven't discovered anything about any <potions/scrolls/rings/sticks> | |
-| `/` kérdés (átmenetileg nincs, [4.2.4](04_jatekciklus_es_parancsok.md#424-információ-mind-)) | what do you want identified? | |
-| `/` válasz (átmenetileg nincs) | '<jel>': <leírás> (leírások: [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)) | |
+| `/` kérdés ([4.2.4](04_jatekciklus_es_parancsok.md#424-információ-mind-)) | what do you want identified? | |
+| `/` válasz | '<jel>': <leírás> (leírások: [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok)) | |
 | `?` kérdés | character you want help for (* for all): | |
 | `?` ismeretlen | unknown character '<jel>' | |
 | `e` nem ételre | ugh, you would get ill if you ate that | |

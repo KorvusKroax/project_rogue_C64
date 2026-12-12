@@ -16,6 +16,7 @@
 #include "explore.h"
 #include "help.h"
 #include "hunger.h"
+#include "identify.h"
 #include "input.h"
 #include "item_names.h"
 #include "items.h"
@@ -555,6 +556,9 @@ static bool execute_command(uint8_t code)
         #ifdef HAS_HELP
             case '?':
                 execute_help_command();
+                return false;
+            case '/':
+                execute_identify_symbol_command();
                 return false;
         #endif
         case '>':

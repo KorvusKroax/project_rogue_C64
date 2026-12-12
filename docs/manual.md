@@ -117,6 +117,7 @@ A held key repeats while the game waits for a command. Keys you press while the 
 | `CTRL-p` | repeat the last message |
 | ESC | cancel a command |
 | `?` | help |
+| `/` | identify a symbol on the screen |
 | `S` | save the game |
 | `Q` | quit |
 
@@ -124,7 +125,7 @@ A held key repeats while the game waits for a command. Keys you press while the 
 
 **Choosing an item.** When a command asks for an item (`which object do you want to …? (* for list)`), type its letter, or `*` to see the items that fit, or ESC to cancel.
 
-**Not available.** `/` (identify a symbol on the screen) does not fit into the C64's memory in this version. `o` (options) works only from the title screen. The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
+**Not available.** `o` (options) works only from the title screen. The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
 
 ## Options
 
@@ -173,7 +174,7 @@ The most noticeable differences:
 - **Screen:** a 40-column view of the 80-column level, which scrolls with you and with the cursor keys; two message lines at the top and two status lines at the bottom; lists, the help, the tombstone and the score list are laid out for 40 columns.
 - **Start:** a title screen with a menu instead of command line options; options from a menu, saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; a new Disk device option; the Inventory style is Clear by default.
 - **Disk:** saved games and the top ten are files on disk; the top ten keeps one non-winning entry per name, not per user.
-- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`; `/` is not available in this version; `o` works only from the title screen. There is no `terse` and no `seefloor` option.
+- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`; `o` works only from the title screen. There is no `terse` and no `seefloor` option.
 - **Limits:** level 254 is the deepest; names and the fruit can have up to 15 characters, the names you give to items up to 20; the tombstone shows no year.
 - **Fixes:** several bugs of the original have been fixed (for example, monsters no longer get a permanent +4 to hit you, a Wraith's level drain is no longer undone by the next experience point, and some situations that hung the original no longer do).
 
