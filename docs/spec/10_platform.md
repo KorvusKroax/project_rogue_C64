@@ -37,13 +37,13 @@ Ez a fejezet a hardverközeli követelményeket írja le: memória, képernyő, 
 | `$E000–$FFF9` | KERNAL ROM, játék közben kilapozva; alatta RAM: a KERNAL alatti kód és a `$D000–$DFFF` alá nem fért szövegek (lásd lent) |
 | `$FFFA–$FFFF` | KERNAL ROM; alatta RAM: az NMI-, RESET- és IRQ-vektor, játék közben ezek érvényesek |
 
-**A mért kiosztás** (2026-12-12, a jel magyarázata után, kiadási build, a `.map` fájlból):
+**A mért kiosztás** (2026-12-12, a mentésfájl háttérbeli törlése után, kiadási build, a `.map` fájlból):
 
 | terület | méret | tartalom | szabad |
 |---|---|---|---|
 | `$0400–$07FF` | 1 024 | az RNG szorzótáblái | 0 |
 | `$0801–$087F` | 127 | BASIC-indítósor (82) | – |
-| `$0880–$BFFF` fő régió | 46 976 | kód 36 787, a kódszakasz táblái 227 (és 3 bájt igazítás), kezdőértékes adatok (főleg állandó táblák, a beállításblokk) 1 123, változók 147, igazítás 1, verem 512 (ebből a függvények keretei 436, a dinamikus veremből 74 bájt használható), a játékállapot-blokk 8 096 | 80 |
+| `$0880–$BFFF` fő régió | 46 976 | kód 36 828, a kódszakasz táblái 227 (és 3 bájt igazítás), kezdőértékes adatok (főleg állandó táblák, a beállításblokk) 1 122, változók 150, igazítás 6, verem 512 (ebből a függvények keretei 436, a dinamikus veremből 74 bájt használható), a játékállapot-blokk 8 096 | 32 |
 | `$C000–$C3FF` | 1 024 | képernyő | – |
 | `$C400–$C7FF` | 1 024 | pufferek 1 010 | 14 |
 | `$C800–$CFFF` | 2 048 | karakterkészlet | – |
@@ -56,16 +56,16 @@ A fő régió kódja funkciócsoportonként (bájt). A fordító az egyszer hív
 
 | csoport | fájlok | kód |
 |---|---|---|
-| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `potions`, `scrolls`, `sticks`, `detection` (az észlelés-képernyő) | 9 723 |
+| tárgyak | `items`, `item_names`, `pack`, `equipment` (a gyűrűkkel), `potions`, `scrolls`, `sticks`, `detection` (az észlelés-képernyő) | 9 666 |
 | harc | `combat` (a hajítással és a sugarak találataival) | 4 309 |
 | megjelenítés | `message`, `view`, `map` (a beépülő elérők), `text_list`, `input` (a súgó és a jel magyarázata közös kérdésével), `status` | 3 798 |
+| platform és alap | `screen`, `platform`, `key`, `key_codes`, `disk`, `rng`, `num`, a fordító könyvtára (371: szorzás, osztás, a megszakítás belépői) | 3 580 |
 | szörnyek | `monsters`, `chase` | 3 577 |
-| platform és alap | `screen`, `platform`, `key`, `key_codes`, `disk`, `rng`, `num`, a fordító könyvtára (371: szorzás, osztás, a megszakítás belépői) | 3 489 |
-| felderítés, mozgás | `explore`, `move` | 3 120 |
+| felderítés, mozgás | `explore`, `move` | 3 119 |
 | játékciklus, parancsok | `main`, `game`, `timers` | 2 566 |
-| kiemelt kódrészek | (134 alprogram) | 1 354 |
+| kiemelt kódrészek | (134 alprogram) | 1 351 |
+| mentés és betöltés | `save` (a futáshossz-kódolással) | 1 162 |
 | csapdák, éhség | `traps`, `hunger` | 1 158 |
-| mentés és betöltés | `save` (a futáshossz-kódolással) | 1 151 |
 | `@proxy` belépők | | 1 018 |
 | játékos | `player` | 725 |
 | szint: lépcsők, szintváltás | `level` | 686 |
