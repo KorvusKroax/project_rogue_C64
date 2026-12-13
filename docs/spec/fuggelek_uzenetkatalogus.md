@@ -218,7 +218,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version 1.0 of rogue 5.4.4) / N  new game / R  restore saved game / S  top ten scores / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version 1.0 of rogue 5.4.4) / N  new game / R  restore saved game / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |
@@ -230,21 +230,19 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | betöltés után | file name: <fájl> |
 | betöltés – más verzió vagy hibás fájl | Sorry, saved game is out of date. |
 | betöltés – halott játékos | "He's dead, Jim" |
-| lemezhiba (mentés, betöltés, ranglista, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
-| szövegek betöltése, ranglista olvasása, írása közben | loading... / reading scores... / saving scores... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
+| lemezhiba (mentés, betöltés, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
+| szövegek betöltése közben | loading... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
 | hiányzó játéklemez (a szövegek vagy a képernyőmodul nem tölthető be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
 | beállítások mentése | save options to disk? |
 | kilépés kérdése | really quit? |
 | kilépés | You quit with <n> gold pieces |
 | halál, sírkő nélkül | Killed by a(n) <ok> with <n> gold |
 | halál/kilépés/győzelem után, a `title` betöltése után | --Press space to continue-- (a 24. sorban; az eredeti „[Press return to continue]” helyett, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
-| ranglista fejléc | Top Ten Rogueists: / Score Name |
-| ranglista – sérült fájl | score file is damaged ([10.7](10_platform.md#107-lemezkezelés)) |
 | győzelem | a lenti felirat és szöveg, a végén --Press space to continue-- |
 | győzelem – eladás | Worth  Item, soronként „<b>) <érték>  <név>”, végül „<n>  Gold Pieces” |
 | betelt tárgytábla darabolásnál | there's no room for that ([1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)) |
 
-> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file” és a ranglista zárolásának üzenete („The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?”, a „score file is damaged” és a „there's no room for that”.
+> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file”, valamint a ranglista üzenetei (E8, pl. „The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”.
 
 **Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```
@@ -274,14 +272,13 @@ alive. You journey home and sell all
 your loot at a great profit and are
 admitted to the Fighters' Guild.
 ```
-A ranglista fejléce „Top Ten Rogueists:” (az eredeti „minden pontszámot” fordítási változata – „Top Ten Scores:” – nincs).
 
 ## Szövegtáblák máshol
 - Harci igék: [7.7](07_harc.md#77-harci-üzenetek) (`h_names`, `m_names`).
 - Rejtélyes csapda üzenetei: [9.1](09_csapdak.md#91-rálépés).
 - Súgó sorai és a `/` jelleírásai: [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok).
 - Tárgynevek, színek, kövek, anyagok, tekercsfeliratok: [8.8](08_targyak.md#88-azonosítás-és-nevek).
-- Halálokok a sírkövön és a ranglistán: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége).
+- Halálokok a sírkövön: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége).
 - Az opciók menüje (a címképernyő `O` pontja): soronként „<sor a menüben>: <érték>” a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) táblázata szerint (logikai: True/False, bekéréskor „(T or F)”; inven: Overwrite/Slow/Clear, bekéréskor „(O, S, or C)”), a végén „--Press space to continue--”.
 
 *Nem része a játéknak:* a varázsló mód üzenetei, a belső hibaüzenetek („in some bizarre place (…)”, „warning, connectivity problem on this level”), a rendszerterhelést figyelő fordítási változatok (MAXLOAD, MAXUSERS, CHECKTIME) üzenetei (pl. „Sorry, <név>, but the system is too loaded now.” / „Try again later. Meanwhile, why not enjoy a <gyümölcs>?”), valamint az alshell (`!`) üzenetei.

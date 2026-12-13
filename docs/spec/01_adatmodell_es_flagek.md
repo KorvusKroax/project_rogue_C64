@@ -228,7 +228,7 @@ A térkép két rétegű: a **MAP** a valódi szint (karakter és flagek mezőnk
 | 1..22. | a térkép nézőablaka: a logikai `y` sor a képernyő `y`. sorában, a logikai `x` oszlop a képernyő `x − view_window_x` oszlopában ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)); az 1. sort egy hosszú üzenet ideiglenesen eltakarhatja ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor)) |
 | 23..24. | státuszsor, két sorban ([3.3](03_latoter_es_megjelenites.md#33-státuszsor)) |
 
-A teljes képernyős megjelenítések (csomaglista *clear* módban, súgó, sírkő, ranglista, győzelem) a 0..24. sort használják.
+A teljes képernyős megjelenítések (csomaglista *clear* módban, súgó, sírkő, győzelem) a 0..24. sort használják.
 
 ### 1.3.3 Karakterek
 | konstans | jel | | konstans | jel |
@@ -291,7 +291,7 @@ Minden rekordfajta egy fix méretű táblában (pool) van; a rekordokra 1 bájto
 | mező | ábrázolás |
 |---|---|
 | `seed` | 32 bit előjel nélküli; a fejlesztői menüben is előjel nélkül jelenik meg és adható meg ([10.5](10_platform.md#105-aritmetika)) |
-| a játékos `exp`-je, `gold`, pontszám, tárgyérték | 32 bit előjel nélküli; telítődik 16 777 215-nél (így a ranglistafájlban 3 bájton elfér) és 0-nál |
+| a játékos `exp`-je, `gold`, pontszám, tárgyérték | 32 bit előjel nélküli; telítődik 16 777 215-nél (3 bájt) és 0-nál |
 | a szörny `exp`-je | 16 bit előjel nélküli; csak a generálás írja ([6.2](06_szornyek.md#62-generálás)), a legnagyobb értéke kb. 13 650 (dragon a 254. szint kincses szobájában, amelynek szörnyei a 255. szint szerint jönnek létre) |
 | `hpt`, `maxhp`, `food_left`, időzítők, az arany mennyisége (Item `arm`), `dist2`, `scroll_title_seed` | 16 bit (a `food_left`, a `hpt` és a `maxhp` előjeles) |
 | `str`, `str_max`, `lvl`, `level`, `max_level`, `count`, `group`, a pálca töltése (Item `arm`), `turns_unable_to_act`, `flytrap_grip`, `count_prefix`, `regen_counter`, `wander_timer`, `wander_check_tick`, `no_food`, `hungry_state` | 8 bit előjel nélküli (`flytrap_grip` és `no_food` 255-nél telítődik) |
@@ -313,7 +313,7 @@ Egy sebzés-string legfeljebb 3 szegmens; minden szegmens egy (N, M) bájtpár. 
 
 **Tömörítés:** a forrás a `texts.c`, kézzel szerkeszthető; a játékba a tömörített változata kerül. Fordításkor a `compress_texts.py` (a `build.bat` hívja) a leggyakoribb szomszédos bájtpárokat egy-egy 128–255 közötti kódra cseréli, egymás után, így egy pár tagja egy korábban kiosztott pár is lehet (egymásba ágyazott párok), legfeljebb 5 mélységig. Legfeljebb 128 pár van. Egyenlő gyakoriságnál a kisebb értékű pár kap előbb kódot, így ugyanabból a `texts.c`-ből mindig ugyanaz a kimenet. A párok táblája (`text_pairs`, legfeljebb 256 bájt) a szövegekkel együtt a ROM-ok alatt van. A kiolvasás másolás közben bontja ki a párokat (a beágyazottakat is: a második tagokat egy 5 bájtos tömbben teszi félre), pontosan a megadott hosszig, egy pár közepén is vágva ([10.2](10_platform.md#102-memória)). A program hibával leáll, ha a `texts.c`-ben valamit nem ismer fel, vagy ha egy szövegben 128–255 közötti bájt van. Mivel a kiolvasás minden 128–255 bájtot párként bont ki, a `texts.c`-n kívüli szövegben is csak 128 alatti bájt lehet, amely a kiolvasáson megy át: a beírt nevekben (a beviteli mező csak kiírható ASCII-t fogad el), az összerakott tárgynevekben és a fő régió literáljaiban is.
 
-**Elhelyezés:** a szövegek a fő régión kívül, a `$D000–$FFF9` alatti RAM-ban vannak (a KERNAL alatti kóddal közösen), és kiíráskor egy pufferbe másolódnak. A lemezen külön fájlban vannak (`texts`), a játék induláskor tölti be őket ([10.2](10_platform.md#102-memória)). A táblák is ott vannak, a névtelen elemeikkel együtt. A címképernyő, a győzelmi képernyő, a sírkő és a ranglista szövegei a képernyőmodulban vannak ([10.10](10_platform.md#1010-képernyőmodul)). Kivételek, ezek a fő régióban maradnak:
+**Elhelyezés:** a szövegek a fő régión kívül, a `$D000–$FFF9` alatti RAM-ban vannak (a KERNAL alatti kóddal közösen), és kiíráskor egy pufferbe másolódnak. A lemezen külön fájlban vannak (`texts`), a játék induláskor tölti be őket ([10.2](10_platform.md#102-memória)). A táblák is ott vannak, a névtelen elemeikkel együtt. A címképernyő, a győzelmi képernyő és a sírkő szövegei a képernyőmodulban vannak ([10.10](10_platform.md#1010-képernyőmodul)). Kivételek, ezek a fő régióban maradnak:
 - a státuszsor feliratai (`Level:`, `Gold:` stb., az éhségállapot szavai is) a kiírásuk helyén, mert kevés helyet foglalnak, és a státuszsor minden körben kirajzolódik, így nem kell érte lapozni;
 - a `--More--` és a `--Press space to continue--` makróként (`TEXT_MORE`, `TEXT_PRESS_SPACE`), mert a hosszuk fordításkor kell, a `--Press space to continue--`-é az *overwrite* ablak legkisebb szélességéhez ([4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok));
 - a „loading...” és az „insert the game disk and press space” a platformrétegben, mert a szövegek betöltése előtt és közben kellenek ([10.7](10_platform.md#107-lemezkezelés));

@@ -2,7 +2,7 @@
 
 A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának specifikációja **Commodore 64-re**: a játék minden szabálya, képlete, táblázata és üzenete, valamint mindaz, amit a C64 hardvere miatt másképp kell megoldani. A program ez alapján, az eredeti forrás nélkül megírható.
 
-**Futási környezet:** Commodore 64 (PAL vagy NTSC), 40×25 karakteres képernyő saját karakterkészlettel, a C64 billentyűzete (SHIFT, CTRL, RUN/STOP), 1541-kompatibilis lemezegység (8–11. eszköz) a mentéshez, a ranglistához és a beállításokhoz. A hardverközeli részletek: [10. Platform](10_platform.md).
+**Futási környezet:** Commodore 64 (PAL vagy NTSC), 40×25 karakteres képernyő saját karakterkészlettel, a C64 billentyűzete (SHIFT, CTRL, RUN/STOP), 1541-kompatibilis lemezegység (8–11. eszköz) a mentéshez és a beállításokhoz. A hardverközeli részletek: [10. Platform](10_platform.md).
 
 **Jelölések:**
 - A pszeudokód C-szerű, egész aritmetikával (osztás lefelé kerekít). „MUST”-szintű szabály minden, ami le van írva – a szokatlannak tűnő viselkedések is (ezeket *Megjegyzés* jelöli).
@@ -32,7 +32,6 @@ bekapcsolás / betöltés után:
      (c64 version 1.0 of rogue 5.4.4)
      N  new game
      R  restore saved game
-     S  top ten scores
      O  options
      ?  help
   N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
@@ -45,13 +44,12 @@ bekapcsolás / betöltés után:
      démonok indítása: szörnymozgás, regeneráció, éhség (AFTER); vándorló-szörny időzítő spread(70) (BEFORE, 6.2)
      főciklus (4.1)
   R: mentett játék betöltése (4.2.5), utána főciklus
-  S: ranglista (4.3), szóközre vissza a címképernyőre
   O: beállítások (4.2.5), utána "save options to disk? ", majd vissza a címképernyőre (a title még a memóriában van)
   ?: súgó (4.2.6), utána vissza a címképernyőre
 játék vége után (4.3, 10.10):
   halál: a death betöltése, a sírkő; győzelem: a victory betöltése, a győzelmi képernyő, az eladási lista
-  utána a title és a scores betöltése (a sírkő vagy az eladási lista közben látszik), a ranglista, majd a címképernyő
-  kilépésnél sírkő nélkül, rögtön a title és a scores; mentés után ranglista nélkül, rögtön a címképernyő
+  utána a title betöltése (a sírkő vagy az eladási lista közben látszik), "--Press space to continue--", szóközre a címképernyő
+  kilépésnél sírkő nélkül, rögtön a title; mentés után várakozás nélkül, rögtön a címképernyő
 ```
 A forrásban lévő „varázsló” (wizard) mód egy külön fordítási változat hibakereső eszköze, a játék része nem; helyette a fejlesztői mód szolgál ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)), amely csak külön fordítási beállítással kerül a programba.
 
@@ -69,7 +67,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 - Az `RN` a `seed` 16..31. bitjét adja, ezért mindig 0..65535, és az eredeti `abs()` elhagyható. A szorzó (11109 = $2B65) 16 bites, így a lépés egy 32×16 bites szorzás és egy összeadás (6502-n gyors rutinnal, [10.5](10_platform.md#105-aritmetika)).
 - Az `rnd` maradékos osztása 16 bites előjel nélküli osztás.
 
-> **C64-eltérés (E13):** **seed** – az eredeti `idő + folyamatazonosító` helyett: új játéknál, a név bekérése után a CIA1 A időzítőjének (16 bit), a raszter-sornak és a jiffy-órának (3 bájt) összekeverése 32 bitre ([10.6](10_platform.md#106-időzítés)). Fejlesztői módban a mag kézzel is megadható. A ranglistán az eredetiben szereplő játéksorszám (`dnum`) nincs.
+> **C64-eltérés (E13):** **seed** – az eredeti `idő + folyamatazonosító` helyett: új játéknál, a név bekérése után a CIA1 A időzítőjének (16 bit), a raszter-sornak és a jiffy-órának (3 bájt) összekeverése 32 bitre ([10.6](10_platform.md#106-időzítés)). Fejlesztői módban a mag kézzel is megadható.
 
 **Sebzés-string** (`"NxM"` vagy `"NxM/NxM/..."`): `/` mentén szegmensekre bontva, mindegyik szegmens egy önálló támadás `ROLL(N, M)` sebzéssel. `"0x0"` = nulla sebzés (a találat ettől még számít, pl. speciális hatásnál). C64-en nem szövegként, hanem bájtpárok listájaként tárolódik ([1.4](01_adatmodell_es_flagek.md#14-ábrázolás-c64-en)); a táblákban az olvashatóság kedvéért szövegként szerepel.
 
@@ -96,10 +94,10 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E5 | címképernyő-menü a parancssor helyett; nincs terminálméret-ellenőrzés | [0.1](#01-indítás) |
 | E6 | beállítások: menü + `rogue.cfg` a `ROGUEOPTS` helyett; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
 | E7 | mentés lemezre; nincs link-/jogosultság-ellenőrzés és szignálos mentés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer), [10.7](10_platform.md#107-lemezkezelés) |
-| E8 | ranglista lemezen, név szerinti egyediséggel, zárolás nélkül | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
+| E8 | nincs ranglista: a játék vége után a címképernyő jön, így rövidebb a lemezes várakozás | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
 | E9 | nincs alshell (`!`), képernyő-újrarajzolás (`CTRL-r`), egy tárgy kiírása (`I`) és verziószám (`v`) | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
 | E10 | fix méretű táblák (szörny, tárgy, név), betelt táblánál meghatározott viselkedés | [1.4](01_adatmodell_es_flagek.md#14-ábrázolás-c64-en) |
-| E11 | 40 oszlopra tervezett képernyők: csomaglista, súgó (lapozva), sírkő, győzelem, ranglista, észlelés-képernyők | [3.2](03_latoter_es_megjelenites.md#32-állapotok-hatása-a-kijelzésre), [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok), [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
+| E11 | 40 oszlopra tervezett képernyők: csomaglista, súgó (lapozva), sírkő, győzelem, észlelés-képernyők | [3.2](03_latoter_es_megjelenites.md#32-állapotok-hatása-a-kijelzésre), [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok), [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
 | E12 | szöveghosszak: név, gyümölcs ≤ 15, elnevezés ≤ 20, fájlnév ≤ 16 karakter | [1.4](01_adatmodell_es_flagek.md#14-ábrázolás-c64-en) |
 | E13 | seed a hardveres időzítőkből | [0.2](#02-alapprimitívek) |
 | E14 | a játékban hatástalan mezők (`turn`, csapdalista, `F_DROPPED`, `ISREGEN`) elhagyhatók | [1.1](01_adatmodell_es_flagek.md#11-rekordok) |

@@ -2,7 +2,7 @@
 
 #include <stdbool.h>
 
-#define CAPPED_BYTES 3                                  // a telített érték ennyi bájton elfér (pl. a ranglistafájlban)
+#define CAPPED_BYTES 3                                  // a telített érték ennyi bájton elfér
 #define CAPPED_MAX   ((1UL << (CAPPED_BYTES * 8)) - 1)  // 16777215
 
 uint16_t calculate_distance_squared(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)

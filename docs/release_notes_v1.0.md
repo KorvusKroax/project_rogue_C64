@@ -11,7 +11,7 @@ LOAD"ROGUE",8,1
 RUN
 ```
 
-Loading takes about 2 minutes 20 seconds on a 1541 (about 1 minute 55 seconds on a 1581). Keep the disk in the drive while you play: the game loads the title screen and the score list again at the end of every game.
+Loading takes about 2 minutes 20 seconds on a 1541 (about 1 minute 55 seconds on a 1581). Keep the disk in the drive while you play: the game loads the title screen again at the end of every game.
 
 How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob/v1.0/docs/manual.md).
 
@@ -19,13 +19,14 @@ How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob
 
 - The whole game of Rogue 5.4.4: all 26 monsters, all potions, scrolls, rings, wands and staffs, weapons and armour, traps, dark rooms and mazes, the Amulet of Yendor and the way back up.
 - A 40-column view that follows you over the 80-column level, and can be scrolled with the cursor keys.
-- A title screen with options (saved to disk), help, saving and restoring on disk, and a top ten list.
-- Devices 8–11, and an option to keep saved games and scores on a second drive.
+- A title screen with options (saved to disk), help, and saving and restoring on disk.
+- Devices 8–11, and an option to keep saved games on a second drive.
 - Fixes for a number of bugs of the original.
 
 ## Not in this version
 
 - Colours, sound, joystick and cursor-key movement.
+- A top ten list: on a stock drive it made the wait after every game about twice as long.
 - A fast loader: the game uses the standard KERNAL routines, so loading and saving are slow on a stock drive (on a 1541 saving takes about 10 seconds, restoring about 8).
 
 ## Testing
