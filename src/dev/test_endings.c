@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "../platform/disk.h"
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
@@ -23,8 +22,6 @@
 #include "../pack.h"
 #include "../player.h"
 #include "../sale.h"
-#include "../score_file.h"
-#include "../scores.h"
 #include "../state.h"
 #include "../texts.h"
 #include "../title_screen.h"
@@ -152,8 +149,6 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_MENU_ROW       13
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
-#define TITLE_SCREEN_SCORES_TEXT    "         S  top ten scores"
-#define TITLE_SCORES_TEST_FILE_NAME "rogue.scr"
 #define TITLE_SCREEN_OPTIONS_TEXT   "         O  options"
 #define TITLE_SCREEN_HELP_TEXT      "         ?  help"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
@@ -365,53 +360,6 @@ int test_quit(uint16_t i)
     return ok;
 }
 
-// a game_result a játékállapotból
-static bool is_game_result(uint8_t reason, uint32_t score, uint8_t level, uint8_t death_cause)
-{
-    record_game_result();
-    return game_result.reason == reason && game_result.score == score && game_result.level == level &&
-        game_result.death_cause == death_cause;
-}
-
-// a játék kezdőállapota a megadott mélységgel és arannyal, a legmélyebb szint ennél mélyebb
-static void prepare_game_result_test(uint32_t gold)
-{
-    reset_game_state(0);
-    init_player();
-    init_item_names();
-    clear_item_table();
-    game.dungeon_level = 7;
-    game.max_level = 26;
-    game.gold = gold;
-}
-
-int test_game_result(uint16_t i)
-{
-    save_test_program_screen();
-
-    // halál: a levonás utáni arany, az aktuális szint, a halálok; amulettel a „killed with Amulet” ok
-    prepare_game_result_test(1234);
-    kill_player('T');
-    bool ok = is_game_result(SCORE_REASON_KILLED, 1111, 7, 'T');
-    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
-    ok = ok && is_game_result(SCORE_REASON_KILLED_WITH_AMULET, 1111, 7, 'T');
-
-    // kilépés: az arany levonás nélkül, az aktuális szint, amulettel is
-    prepare_game_result_test(1234);
-    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
-    ok = ok && ask_to_quit_with_key("y") && is_game_result(SCORE_REASON_QUIT, 1234, 7, 0);
-
-    // győzelem: az arany, a legmélyebb szint
-    prepare_game_result_test(5000);
-    game.dungeon_level = 1;
-    win_game();
-    ok = ok && is_game_result(SCORE_REASON_WINNER, 5000, 26, 0);
-
-    init_player();
-    restore_test_program_screen();
-    return ok;
-}
-
 // a blokk fill-lel kitöltve, utána új játék; a térkép előtti rész bájtjainak összege, a nyílköteg kötegazonosítója nélkül, mert az
 // a blokkon kívüli számlálóból jön (items.c), így két új játékban más
 static uint16_t prepare_new_game_over(uint8_t fill)
@@ -551,12 +499,11 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_SCORES_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_OPTIONS_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 4, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 5, "");
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "");
 
-    // más leütés nem választ, a nagybetű is jó; a választás után a képernyő üres
-    set_test_keys("xR");
+    // más leütés (az `S` sem) nem választ, a nagybetű is jó; a választás után a képernyő üres
+    set_test_keys("xSsR");
     ok = ok && show_title_menu() == TITLE_CHOICE_RESTORE && is_screen_row(TITLE_SCREEN_TITLE_ROW, "") &&
         is_screen_row(TITLE_SCREEN_MENU_ROW, "");
     set_test_keys("an\r");                 // az `n` után a név bekérése: RETURN-re a név marad
@@ -569,24 +516,7 @@ int test_title_menu(uint16_t i)
     // a teljes súgó után ESC-re nincs várakozás
     set_test_keys("?*\x1bO");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
-    // az `S` a ranglista: sérült fájlnál az üzenet után szóköz, a lista után szóköz, és utána újra a címképernyő
-    uint8_t device = options.disk_device;
-    options.disk_device = get_game_device();
-    delete_file(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
-    open_sequential_file_for_writing(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
-    static const char damaged[] = { SCORE_FILE_FORMAT_VERSION + 1, 0 };
-    write_file(damaged, sizeof(damaged));
-    close_sequential_file();
-    clear_last_message();
-    set_test_keys("S  O");
-    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     set_test_keys(NULL);
-    message_clear();
-    repeat_last_message();
-    ok = ok && is_message_bar_text("Score file is damaged.");
-    message_clear();
-    delete_file(TITLE_SCORES_TEST_FILE_NAME, options.disk_device);
-    options.disk_device = device;
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
     wait_for_next_frame();
@@ -875,207 +805,6 @@ int test_title_after_game(uint16_t i)
     return ok;
 }
 
-
-// a ranglista szabályai (scores.c); a listák szövegként: bejegyzésenként „pontszám név ok”, vesszővel elválasztva; az ok K
-// (killed), Q (quit), W (winner) vagy A (killed with amulet)
-#define FULL_TEST_SCORES  "100 a K,90 b K,80 c K,70 d K,60 e K,50 f K,40 g K,30 h K,20 i K,10 j K"
-
-struct ScoreInsertionCase {
-    const char *before;                         // a lista a beszúrás előtt
-    const char *entry;                          // az új bejegyzés
-    const char *after;                          // a lista utána
-    uint8_t     index;                          // az insert_score_entry eredménye
-};
-
-static const struct ScoreInsertionCase score_insertion_cases[SCORE_INSERTION_CASE_COUNT] = {
-    // üres listára
-    { "", "50 a K", "50 a K", 0 },
-    // a 0 pontszám soha
-    { "", "0 a W", "", NO_SCORE_ENTRY },
-    // csökkenő sorrend, középre
-    { "90 a K,50 b K", "70 c K", "90 a K,70 c K,50 b K", 1 },
-    // a 3 bájtos pontszám minden bájtja számít
-    { "70000 a K,65536 b K", "65537 c K", "70000 a K,65537 c K,65536 b K", 1 },
-    // az ugyanannyi pontosak mögé
-    { "70 a K,70 b K,50 c K", "70 d K", "70 a K,70 b K,70 d K,50 c K", 2 },
-    // nem tele listán a legkisebb is felkerül, a végére
-    { "90 a K", "1 b K", "90 a K,1 b K", 1 },
-    // tele listán a legkisebbnél kisebb és a vele egyenlő nem
-    { FULL_TEST_SCORES, "5 z K", FULL_TEST_SCORES, NO_SCORE_ENTRY },
-    { FULL_TEST_SCORES, "10 z K", FULL_TEST_SCORES, NO_SCORE_ENTRY },
-    // tele listán a nagyobb felkerül, az utolsó kiesik
-    { FULL_TEST_SCORES, "55 z K", "100 a K,90 b K,80 c K,70 d K,60 e K,55 z K,50 f K,40 g K,30 h K,20 i K", 5 },
-    // a név legalább ugyanannyi pontos nem-győztese mellé az új nem-győztes nem kerül fel (mindhárom nem-győztes ok)
-    { "50 a Q", "50 a K", "50 a Q", NO_SCORE_ENTRY },
-    { "50 a A", "40 a Q", "50 a A", NO_SCORE_ENTRY },
-    // ha az új jobb, a név régi nem-győztese esik ki, a lista nem bővül
-    { "30 a Q,20 b K", "40 a A", "40 a A,20 b K", 0 },
-    // tele listán is a név régi bejegyzése esik ki, nem az utolsó
-    { FULL_TEST_SCORES, "95 e Q", "100 a K,95 e Q,90 b K,80 c K,70 d K,50 f K,40 g K,30 h K,20 i K,10 j K", 1 },
-    // győzelmek korlátlanul, a névtől függetlenül
-    { "100 a W,50 a W", "70 a W", "100 a W,70 a W,50 a W", 1 },
-    // győzelemnél a név nem-győztese megmarad
-    { "50 a K", "70 a W", "70 a W,50 a K", 0 },
-    // a név győzelme nem számít a nem-győztesnél
-    { "70 a W", "50 a Q", "70 a W,50 a Q", 1 },
-    // a név pontos egyezés: a kis- és nagybetű különbözik
-    { "50 bob K", "40 Bob K", "50 bob K,40 Bob K", 1 },
-};
-
-// egy bejegyzés a szövegből; a vessző utánra mutat, vagy a szöveg végére
-static const char *parse_test_score_entry(const char *text, struct ScoreEntry *entry)
-{
-    static const char reasons[SCORE_REASON_COUNT + 1] = "KQWA";
-
-    memset(entry, 0, sizeof(*entry));
-    uint32_t score = 0;
-    while (*text != ' ') {
-        score = score * 10 + (*text++ - '0');
-    }
-    entry->score[0] = (uint8_t)score;
-    entry->score[1] = (uint8_t)(score >> 8);
-    entry->score[2] = (uint8_t)(score >> 16);
-    text++;
-    uint8_t length = 0;
-    while (*text != ' ') {
-        entry->name[length++] = *text++;
-    }
-    text++;
-    entry->reason = strchr(reasons, *text++) - reasons;
-    if (*text == ',') {
-        text++;
-    }
-    return text;
-}
-
-static void set_test_scores(struct ScoreFile *list, const char *text)
-{
-    memset(list, 0, sizeof(*list));
-    while (*text != 0) {
-        text = parse_test_score_entry(text, &list->entries[list->count]);
-        list->count++;
-    }
-}
-
-static struct ScoreFile expected_scores;
-
-// bájtonként, mert a memcmp egy feltételben az Oscar64-gyel hibás kódot adott (README, Oscar64-hibák)
-static bool are_scores_expected(void)
-{
-    const uint8_t *actual = (const uint8_t *)scores.entries;
-    const uint8_t *expected = (const uint8_t *)expected_scores.entries;
-    for (uint16_t position = 0; position < expected_scores.count * sizeof(struct ScoreEntry); position++) {
-        if (actual[position] != expected[position]) return false;
-    }
-    return scores.count == expected_scores.count;
-}
-
-int test_score_insertion(uint16_t i)
-{
-    const struct ScoreInsertionCase *insertion = &score_insertion_cases[i];
-    struct ScoreEntry entry;
-
-    set_test_scores(&scores, insertion->before);
-    parse_test_score_entry(insertion->entry, &entry);
-    set_test_scores(&expected_scores, insertion->after);
-    uint8_t index = insert_score_entry(&entry);
-    return index == insertion->index && are_scores_expected();
-}
-
-// a ranglista kiírása (scores.c)
-#define SCORE_TEST_PAGE_BREAK_HIGHLIGHT  8      // a 2. oldal középső bejegyzése
-
-// a sor a text (az elején a folytatósor behúzásával), utána a sor végéig szóköz; kiemelve a szöveg a inverse_column. oszloptól
-// a végéig inverz, előtte és utána normál
-static bool is_score_screen_row(uint8_t row, const char *text, bool is_highlighted, uint8_t inverse_column)
-{
-    uint8_t length = strlen(text);
-    for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
-        uint8_t expected = x < length ? text[x] : ' ';
-        if (is_highlighted && x >= inverse_column && x < length) {
-            expected |= INVERSE;
-        }
-        if (get_screen_character(x, row) != expected) return false;
-    }
-    return true;
-}
-
-static void set_test_score_entry(uint8_t index, uint32_t score, const char *name, uint8_t reason, uint8_t level, uint8_t death_cause)
-{
-    struct ScoreEntry *entry = &scores.entries[index];
-    memset(entry, 0, sizeof(*entry));
-    entry->score[0] = (uint8_t)score;
-    entry->score[1] = (uint8_t)(score >> 8);
-    entry->score[2] = (uint8_t)(score >> 16);
-    strcpy(entry->name, name);
-    entry->reason = reason;
-    entry->level = level;
-    entry->death_cause = death_cause;
-}
-
-// a 3 soros bejegyzés: a leghosszabb név és ok, a legnagyobb pontszám és szint, hosszú szörnynév
-static void set_long_test_score_entry(uint8_t index, const char *name)
-{
-    set_test_score_entry(index, 0xffffffUL, name, SCORE_REASON_KILLED_WITH_AMULET, DUNGEON_LEVEL_MAX, 'F');
-}
-
-// a ranglista a keys leütéseivel; igaz, ha mindet elhasználta
-static bool show_scores_with_keys(const char *keys, uint8_t highlighted_index)
-{
-    set_test_keys(keys);
-    show_scores(highlighted_index);
-    bool are_keys_used = read_key() == 0;
-    set_test_keys(NULL);
-    return are_keys_used;
-}
-
-int test_score_list(uint16_t i)
-{
-    save_test_program_screen();
-
-    // egy oldal: a kiemelt 3 soros bejegyzés, a két soros halálok névelővel, a rövid sor, a pontosan 40 karakteres sor, névelő
-    // nélküli és „an” névelős halálok, a bolt
-    scores.count = 7;
-    set_long_test_score_entry(0, "abcdefghijklmno");
-    set_test_score_entry(1, 1210, "alice", SCORE_REASON_KILLED, 14, 'T');
-    set_test_score_entry(2, 302, "bob", SCORE_REASON_QUIT, 3, 0);
-    set_test_score_entry(3, 100, "cy", SCORE_REASON_WINNER, 26, 0);
-    set_test_score_entry(4, 50, "dave", SCORE_REASON_KILLED, 5, DEATH_CAUSE_STARVATION);
-    set_test_score_entry(5, 20, "eve", SCORE_REASON_KILLED, 2, 'O');
-    set_test_score_entry(6, 10, "f", SCORE_REASON_KILLED, 1, DEATH_CAUSE_BOLT);
-    bool ok = show_scores_with_keys(" ", 0);
-    ok = ok && is_screen_row(0, "Top Ten Rogueists:") && is_screen_row(1, "   Score Name");
-    ok = ok && is_score_screen_row(2, " 1 16777215 abcdefghijklmno: killed with", true, 0);
-    ok = ok && is_score_screen_row(3, "         Amulet on level 254 by a venus", true, SCORE_CONTINUATION_INDENT);
-    ok = ok && is_score_screen_row(4, "         flytrap.", true, SCORE_CONTINUATION_INDENT);
-    ok = ok && is_screen_row(5, " 2  1210 alice: killed on level 14 by a") && is_screen_row(6, "         troll.");
-    ok = ok && is_screen_row(7, " 3   302 bob: quit on level 3.");
-    ok = ok && is_screen_row(8, " 4   100 cy: A total winner on level 26.");
-    ok = ok && is_screen_row(9, " 5    50 dave: killed on level 5 by") && is_screen_row(10, "         starvation.");
-    ok = ok && is_screen_row(11, " 6    20 eve: killed on level 2 by an") && is_screen_row(12, "         orc.");
-    ok = ok && is_screen_row(13, " 7    10 f: killed on level 1 by a bolt.");
-    ok = ok && is_screen_row(14, "") && is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
-
-    // két oldal: 10 db 3 soros bejegyzés; az első oldalon a fejléc után 7 fér el, a 8. nem törik ketté, a második oldal a 0. sortól
-    static char name[] = "abcdefghijklmn0";
-    scores.count = SCORE_ENTRY_COUNT_MAX;
-    for (uint8_t index = 0; index < SCORE_ENTRY_COUNT_MAX; index++) {
-        name[PLAYER_NAME_LENGTH_MAX - 1] = '0' + index;
-        set_long_test_score_entry(index, name);
-    }
-    ok = show_scores_with_keys("  ", SCORE_TEST_PAGE_BREAK_HIGHLIGHT) && ok;
-    ok = ok && is_score_screen_row(0, " 8 16777215 abcdefghijklmn7: killed with", false, 0);
-    ok = ok && is_score_screen_row(2, "         flytrap.", false, 0);
-    ok = ok && is_score_screen_row(3, " 9 16777215 abcdefghijklmn8: killed with", true, 0);
-    ok = ok && is_score_screen_row(4, "         Amulet on level 254 by a venus", true, SCORE_CONTINUATION_INDENT);
-    ok = ok && is_score_screen_row(6, "10 16777215 abcdefghijklmn9: killed with", false, 0);
-    ok = ok && is_screen_row(8, "         flytrap.") && is_screen_row(9, "") && is_screen_row(SCREEN_HEIGHT - 2, "");
-    ok = ok && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
-
-    restore_test_program_screen();
-    return ok;
-}
-
 int test_forget_message_bar(uint16_t i)
 {
     save_test_program_screen();
@@ -1095,123 +824,6 @@ int test_forget_message_bar(uint16_t i)
     ok = ok && is_screen_row(0, "Short.") && is_screen_row(1, "");
 
     message_clear();
-    restore_test_program_screen();
-    return ok;
-}
-
-// a ranglista a játék vége után
-#define AFTER_GAME_TEST_FILE_NAME  "rogue.scr"
-#define AFTER_GAME_TEST_PLAYER     "tester"
-#define AFTER_GAME_TEST_ABSENT_DEVICE  9
-
-static void set_test_game_result(uint32_t score, uint8_t reason, uint8_t level, uint8_t death_cause)
-{
-    game_result.score = score;
-    game_result.reason = reason;
-    game_result.level = level;
-    game_result.death_cause = death_cause;
-}
-
-// a show_scores_after_game a keys leütéseivel; igaz, ha mindet elhasználta
-static bool show_scores_after_game_with_keys(const char *keys)
-{
-    set_test_keys(keys);
-    show_scores_after_game();
-    bool are_keys_used = read_key() == 0;
-    set_test_keys(NULL);
-    return are_keys_used;
-}
-
-int test_scores_after_game(uint16_t i)
-{
-    save_test_program_screen();
-    struct Options saved_options = options;
-    strcpy(options.player_name, AFTER_GAME_TEST_PLAYER);
-    options.disk_device = get_game_device();
-    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
-    message_clear();
-
-    // fájl nélkül: a bejegyzés kiemelve, a fájl létrejön
-    set_test_game_result(1234, SCORE_REASON_KILLED, 7, 'T');
-    bool ok = show_scores_after_game_with_keys(" ");
-    ok = ok && is_screen_row(0, "Top Ten Rogueists:");
-    ok = ok && is_score_screen_row(2, " 1  1234 tester: killed on level 7 by a", true, 0);
-    ok = ok && is_score_screen_row(3, "         troll.", true, SCORE_CONTINUATION_INDENT);
-    ok = ok && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
-    ok = read_score_file() == SCORE_FILE_READ && scores.count == 1 && ok;
-
-    // meglévő fájl: az új bejegyzés a régi mögé, kiemelve, a fájl két bejegyzéssel íródik vissza
-    scores.count = 0;
-    set_test_score_entry(0, 5000, "al", SCORE_REASON_WINNER, 26, 0);
-    scores.count = 1;
-    write_score_file();
-    set_test_game_result(100, SCORE_REASON_QUIT, 3, 0);
-    ok = show_scores_after_game_with_keys(" ") && ok;
-    ok = ok && is_score_screen_row(2, " 1  5000 al: A total winner on level 26.", false, 0);
-    ok = ok && is_score_screen_row(3, " 2   100 tester: quit on level 3.", true, 0);
-    ok = read_score_file() == SCORE_FILE_READ && scores.count == 2 && ok;
-
-    // a 0 pontszám nem kerül fel, és a fájl nem íródik
-    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
-    set_test_game_result(0, SCORE_REASON_QUIT, 1, 0);
-    ok = show_scores_after_game_with_keys(" ") && ok;
-    ok = ok && is_screen_row(1, "   Score Name") && is_screen_row(2, "");
-    message_clear();
-    ok = read_score_file() == SCORE_FILE_MISSING && ok;
-
-    // a legnagyobb pontszám fölött a SCORE_MAX
-    set_test_game_result(SCORE_MAX + 6, SCORE_REASON_WINNER, 26, 0);
-    ok = show_scores_after_game_with_keys(" ") && ok;
-    ok = read_score_file() == SCORE_FILE_READ && get_score_entry_score(&scores.entries[0]) == SCORE_MAX && ok;
-
-    // sérült fájl: az üzenet után szóközre vár, utána a lista a bejegyzéssel; a fájl nem íródik vissza
-    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
-    open_sequential_file_for_writing(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
-    static const char damaged[] = { SCORE_FILE_FORMAT_VERSION + 1, 0 };
-    write_file(damaged, sizeof(damaged));
-    close_sequential_file();
-    message_clear();
-    clear_last_message();
-    set_test_game_result(100, SCORE_REASON_QUIT, 3, 0);
-    ok = show_scores_after_game_with_keys("  ") && ok;
-    ok = ok && is_score_screen_row(2, " 1   100 tester: quit on level 3.", true, 0);
-    message_clear();
-    repeat_last_message();
-    ok = ok && is_message_bar_text("Score file is damaged.");
-    message_clear();
-    ok = read_score_file() == SCORE_FILE_DAMAGED && ok;
-
-    // kikapcsolt egység: a hiba után szóközre vár, utána a lista a bejegyzéssel
-    message_clear();
-    clear_last_message();
-    options.disk_device = AFTER_GAME_TEST_ABSENT_DEVICE;
-    ok = show_scores_after_game_with_keys("  ") && ok;
-    ok = ok && is_score_screen_row(2, " 1   100 tester: quit on level 3.", true, 0);
-    message_clear();
-    repeat_last_message();
-    ok = ok && is_message_bar_text("Disk error: device not present.");
-    options.disk_device = get_game_device();
-
-    // a beolvasás sikerül, az írás nem: a hiba után szóközre vár, utána a lista; a régi fájl megmarad
-    message_clear();
-    clear_last_message();
-    scores.count = 0;
-    set_test_score_entry(0, 5000, "al", SCORE_REASON_WINNER, 26, 0);
-    scores.count = 1;
-    write_score_file();
-    set_score_file_write_device(AFTER_GAME_TEST_ABSENT_DEVICE);
-    ok = show_scores_after_game_with_keys("  ") && ok;
-    set_score_file_write_device(0);
-    ok = ok && is_score_screen_row(3, " 2   100 tester: quit on level 3.", true, 0);
-    message_clear();
-    repeat_last_message();
-    ok = ok && is_message_bar_text("Disk error: device not present.");
-    message_clear();
-    ok = read_score_file() == SCORE_FILE_READ && scores.count == 1 && ok;
-
-    message_clear();
-    delete_file(AFTER_GAME_TEST_FILE_NAME, options.disk_device);
-    options = saved_options;
     restore_test_program_screen();
     return ok;
 }

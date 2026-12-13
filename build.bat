@@ -9,7 +9,7 @@ rem "build.bat dev monsters 12345": ugyanez rogzitett seeddel (DEV_SEED)
 rem "build.bat test core": a src\dev\main_test_core.c tesztprogram (DEVMODE es TEST_PROGRAM, a fejlesztoi parancsok mindket
 rem csoportjaval), build\test_core.prg es build\test_core.d64
 rem "build.bat test robot": a robotprogram (src\dev\main_test_robot.c) kivetel, mert a tesztprogramok beallitasaval nem fer el: csak a
-rem jatek es a robot van benne (DEVMODE es ROBOT_PROGRAM: a fejlesztoi parancsok, a mentes, a beallitasok, a sugo es a ranglista
+rem jatek es a robot van benne (DEVMODE es ROBOT_PROGRAM: a fejlesztoi parancsok, a mentes, a beallitasok es a sugo
 rem nelkul), build\test_robot.prg es build\test_robot.d64
 rem A vegen kiirja a szabad helyet a fo regioban es a ROM-ok alatt, es figyelmeztet, ha a dinamikus verembol kevesebb maradt a legnagyobb igenynel (STACK_NEED).
 rem Barhonnan indithato, mert a sajat mappajaba (a projekt gyokerebe) lep.
@@ -24,7 +24,7 @@ set CHARSET=src\platform\charset_rom.c
 
 rem --- a jatek forrasfajljai, a main.c nelkul (a tesztprogramoknak sajat main-juk van); a szovegek a src\texts.c helyett annak
 rem tomoritett valtozatabol (build\texts.c, a compress_texts.py kesziti el) ---
-set GAME_SOURCES=src\game.c build\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c src\sticks.c src\traps.c src\hunger.c src\death_screen.c src\sale.c src\save.c src\victory_screen.c src\title_screen.c src\options_menu.c src\options_file.c src\help.c src\identify.c src\score_file.c src\scores.c
+set GAME_SOURCES=src\game.c build\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c src\sticks.c src\traps.c src\hunger.c src\death_screen.c src\sale.c src\save.c src\victory_screen.c src\title_screen.c src\options_menu.c src\options_file.c src\help.c src\identify.c
 
 rem --- a fejlesztoi build fajljai; a tesztprogramokba is bekerulnek ---
 set DEV_SOURCES=src\dev\dev.c src\dev\dev_commands.c src\dev\start_screen.c src\dev\checks.c

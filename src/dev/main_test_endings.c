@@ -10,7 +10,6 @@ static const struct DevTest endings_tests[] = {
     { "END-KILLED BY LINE", test_killed_by_line, KILLED_BY_CASE_COUNT },
     { "END-WIN AT FIRST LEVEL", test_win_at_first_level, 1 },
     { "END-QUIT", test_quit, 1 },
-    { "END-GAME RESULT", test_game_result, 1 },
     { "END-MESSAGE BAR", test_forget_message_bar, 1 },
     // a victory előtt: a térképrétegeket kitölti
     { "END-NEW GAME", test_new_game_preparation, 1 },
@@ -26,9 +25,6 @@ static const struct DevTest endings_tests[] = {
     { "OPTIONS-MENU", test_options_menu, 1 },
     { "HELP", test_help, 1 },
     { "IDENTIFY-SYMBOL", test_identify_symbol, 1 },
-    { "SCORES-INSERTION", test_score_insertion, SCORE_INSERTION_CASE_COUNT },
-    { "SCORES-LIST", test_score_list, 1 },
-    { "SCORES-AFTER GAME", test_scores_after_game, 1 },
 };
 
 int main(void)

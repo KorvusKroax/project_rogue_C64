@@ -21,9 +21,6 @@ static const struct DevTest save_tests[] = {
     { "RESTORE-NO DEVICE", test_restore_device_not_present, 1 },
     { "OPTIONS-FILE", test_options_file, 1 },
     { "OPTIONS-FILE INVALID", test_options_file_invalid, OPTIONS_FILE_INVALID_CASE_COUNT },
-    { "SCORES-FILE", test_score_file, SCORE_FILE_CASE_COUNT },
-    { "SCORES-DAMAGED", test_score_file_damaged, SCORE_FILE_DAMAGED_CASE_COUNT },
-    { "SCORES-MISSING", test_score_file_missing_and_no_device, 1 },
 };
 
 int main(void)

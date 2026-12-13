@@ -258,9 +258,6 @@ int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett n
 // a „really quit?” után ESC-re, `n`-re és `Y`-ra nincs kilépés, `y`-ra van; utána üres képernyő, az utolsó előtti sorban a kilépés
 // sora az arannyal, levonás nélkül
 int test_quit(uint16_t i);
-// a ranglistához átadott adatok: halálnál a levonás utáni arany, az aktuális szint és a halálok, amulettel a „killed with Amulet” ok;
-// kilépésnél az arany levonás nélkül és az aktuális szint (amulettel is quit); győzelemnél az arany és a legmélyebb szint
-int test_game_result(uint16_t i);
 // a képernyőmodul betöltése utáni állapot: két soros üzenet után a message_forget_bar a képernyőt nem változtatja, utána a sáv
 // törlése és egy új üzenet a látott térkép első sorát nem rajzolja vissza
 int test_forget_message_bar(uint16_t i);
@@ -277,9 +274,8 @@ int test_victory_module(uint16_t i);
 int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany; a 24. sor üres (nem vár)
 // a title fájl a lemezről a térképrétegek helyére töltődik; a címképernyő sorai a helyükön; más leütésre nincs választás, az `R` a
-// betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; a `?` a
-// súgó után újra a címképernyőt adja; az `S` a ranglista (sérült fájlnál az üzenet és két szóköz) után szintén; a hívás után a $01,
-// a raszter-IRQ és a fő régió változói a játékbeliek
+// betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; az `S` nem
+// választ; a `?` a súgó után újra a címképernyőt adja; a hívás után a $01, a raszter-IRQ és a fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
 // a súgó (4.2.6): egy billentyűre a sora (az irányos, a CTRL-os és az ESC jele is), a futás összerakott sorai, ismeretlenre
 // „Unknown character”, és nem vár; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége; a játék `?`
@@ -290,21 +286,6 @@ int test_help(uint16_t i);
 // kisbetűre, a `$`-ra és a vezérlőkódra „unknown character” (a vezérlőkód ^ + betűként); ESC-re üres sáv; a nézőablak billentyűire
 // a következő leütésre vár
 int test_identify_symbol(uint16_t i);
-// a ranglista beszúrása (4.3), szabályonként egy eset: üres listára; a 0 soha; csökkenő sorrend; a 3 bájtos pontszám; az
-// ugyanannyi pontosak mögé; nem tele listán a legkisebb is; tele listán a legkisebbnél kisebb és a vele egyenlő nem, a nagyobb igen,
-// az utolsó kiesik; a név legalább ugyanannyi pontos nem-győztese mellé nem (mindhárom nem-győztes ok); ha az új jobb, a név régi
-// bejegyzése esik ki, tele listán is; győzelmek korlátlanul, a név nem-győztese megmarad, a név győzelme nem számít; pontos
-// névegyezés; az eredmény az új bejegyzés indexe
-#define SCORE_INSERTION_CASE_COUNT  17
-int test_score_insertion(uint16_t i);
-// a ranglista kiírása: a fejléc, a 3 soros bejegyzés kiemelve (az első sora a 0. oszloptól, a folytatósorai a behúzás után inverzek,
-// a sor többi része normál), a 2 soros, a pontosan 40 karakteres, a halálok névelővel, „an”-nal és névelő nélkül, a 24. sorban
-// TEXT_PRESS_SPACE; 10 db 3 soros bejegyzés két oldalon: a 8. nem törik ketté, a második oldal a 0. sortól, a kiemelés ott is
-int test_score_list(uint16_t i);
-// a ranglista a játék vége után: fájl nélkül a bejegyzés kiemelve, a fájl létrejön; meglévő fájlnál az új a régi mögé, a fájl
-// visszaíródik; a 0 pontszám nem kerül fel, a fájl nem íródik; a SCORE_MAX fölötti pontszám SCORE_MAX; sérült fájlnál az üzenet,
-// utána szóközre a lista a bejegyzéssel, és a fájl nem íródik vissza
-int test_scores_after_game(uint16_t i);
 // a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya
 int test_options_menu(uint16_t i);
 // a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat
@@ -358,19 +339,6 @@ int test_options_file(uint16_t i);
 // névnél, rossz inven-nél és device-nál és hiányzó fájlnál a beállítások nem változnak
 #define OPTIONS_FILE_INVALID_CASE_COUNT  8
 int test_options_file_invalid(uint16_t i);
-// a ranglista fájlja a device egységén, 10, 1 és 0 bejegyzéssel: az írás a régi fájlt felülírja, a fájl bájtjai a 10.7 szerint
-// (verzió, szám, bejegyzésenként a pontszám alacsony bájttal előbb, a név, az ok, a szint, a halálok, utána vége); a beolvasás
-// visszahozza a bejegyzéseket; mindkettő után üres a sáv, a KERNAL ki van lapozva, és a raszter-IRQ fut
-#define SCORE_FILE_CASE_COUNT  3
-int test_score_file(uint16_t i);
-// a sérült ranglistafájl (10.7): a hibátlan beolvasódik, üzenet nélkül; ismeretlen verziónál, 10-nél több bejegyzésnél, a jelzettnél
-// rövidebb és üres fájlnál, nullával le nem zárt névnél, ismeretlen oknál és halálok-kódnál (a kódok és a betűk között, a 'Z' után)
-// üres lista és „Score file is damaged.”; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
-#define SCORE_FILE_DAMAGED_CASE_COUNT  9
-int test_score_file_damaged(uint16_t i);
-// a hiányzó ranglistafájl: üres lista üzenet nélkül, az írás létrehozza; a kikapcsolt egységnél (9-es) üres lista, az olvasás és az
-// írás is „Disk error: device not present.”, utána a platform fut, és a meglévő fájl megmarad
-int test_score_file_missing_and_no_device(uint16_t i);
 
 // szint-önteszt: hosszú, VICE-ben warp módban
 #define LEVEL_TEST_LEVEL_COUNT  1000            // ennyi véletlen szint, rögzített magokkal

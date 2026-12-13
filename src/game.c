@@ -31,7 +31,6 @@
 #include "sale.h"
 #include "save.h"
 #include "scrolls.h"
-#include "score_file.h"
 #include "view.h"
 #include "victory_screen.h"
 #include "player.h"
@@ -730,27 +729,6 @@ void run_game(void)
     continue_game();
 }
 
-#ifdef HAS_SCORES
-    struct GameResult game_result;
-
-    void record_game_result(void)
-    {
-        game_result.score = game.gold;
-        game_result.level = game.dungeon_level;
-        game_result.death_cause = 0;
-        if (has_player_won()) {
-            game_result.reason = SCORE_REASON_WINNER;
-            game_result.level = game.max_level;
-        } else if (has_player_quit()) {
-            game_result.reason = SCORE_REASON_QUIT;
-        } else {
-            game_result.reason = is_carrying_amulet() ? SCORE_REASON_KILLED_WITH_AMULET : SCORE_REASON_KILLED;
-            game_result.score = calculate_gold_after_death();
-            game_result.death_cause = get_death_cause();
-        }
-    }
-#endif
-
 void continue_game(void)
 {
     while (!is_player_dead() && !has_game_ended_by_command()) {
@@ -772,15 +750,9 @@ void continue_game(void)
         show_victory_screen();
         sell_pack_items();
         show_sale_list();
-        #ifdef HAS_SCORES
-            record_game_result();
-        #endif
         return;
     }
 
-    #ifdef HAS_SCORES
-        record_game_result();
-    #endif
     if (has_player_quit()) {
         // sírkő nincs; a sor a title betöltése alatt is látszik majd (10.10)
         show_quit_line();

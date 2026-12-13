@@ -291,7 +291,7 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 #define INVENTORY_SLOW         2                // soronként az üzenetsávban
 #define INVENTORY_STYLE_COUNT  3
 
-#define PLAYER_NAME_LENGTH_MAX  15             // a játékos neve legfeljebb ennyi karakter (a sírkőre és a ranglistára)
+#define PLAYER_NAME_LENGTH_MAX  15             // a játékos neve legfeljebb ennyi karakter (a sírkőre)
 #define PLAYER_NAME_SIZE        (PLAYER_NAME_LENGTH_MAX + 1)
 
 #define FRUIT_NAME_LENGTH_MAX   15             // a gyümölcs neve legfeljebb ennyi karakter (fruit)
@@ -312,15 +312,6 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 // a súgó (`?`) és a jel magyarázata (`/`) sincs a fejlesztői buildben (10.9)
 #if !defined(DEVMODE) || defined(TEST_PROGRAM)
     #define HAS_HELP
-#endif
-
-// a ranglista sincs a fejlesztői buildben (10.9)
-#if !defined(DEVMODE) || defined(TEST_PROGRAM)
-    #define HAS_SCORES
-#endif
-
-#if defined(HAS_SCORES) && !defined(HAS_SAVE_AND_RESTORE)
-    #error "a ranglista a device opció egységén van, amely a mentés mezői között van"
 #endif
 
 #if defined(HAS_OPTIONS_MENU) && !defined(HAS_SAVE_AND_RESTORE)

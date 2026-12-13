@@ -59,9 +59,6 @@
 // első szint generálása írja felül
 #pragma region(title, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 4, {title_code, title_data, title_bss})
 #pragma overlay(title, 4)
-// a ranglista a térképrétegek elé, így a title mellett is a memóriában lehet: a játék vége után és a címképernyő `S` pontjára
-#pragma region(scores, GAME_STATE_ADDRESS, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), , 5, {scores_code, scores_data, scores_bss})
-#pragma overlay(scores, 5)
 
 // kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
 #pragma section(rng_tables, 0, , , bss)
@@ -87,7 +84,7 @@ extern void texts_section_start, texts_section_end;
 #define TEXTS_FILE_NAME       "TEXTS"               // a régió neve, PETSCII-ben nagybetűvel
 #define TEXT_LOAD_BUFFER      ((char *)0xc400)      // a buffers régió eleje
 #define TEXT_LOAD_CHUNK_SIZE  256
-// a lemezműveletek állapotsora: „loading...”, „saving...”, „restoring...”, „reading scores...”, „saving scores...” (10.7)
+// a lemezműveletek állapotsora: „loading...”, „saving...”, „restoring...” (10.7)
 #define DISK_STATUS_ROW       0
 
 #if TEXT_LOAD_CHUNK_SIZE > 0x400

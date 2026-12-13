@@ -25,19 +25,4 @@ void run_game(void);
 // a run_game hívja, vagy a sikeres betöltés (restore_game) után a hívó
 void continue_game(void);
 
-#ifdef HAS_SCORES
-    // a ranglistához átadott adatok (10.10): a fő régióban, mert a képernyőmodul betöltése a játékállapot-blokkot felülírja
-    struct GameResult {
-        uint32_t score;                         // halálnál a levonás utáni, kilépésnél az arany, győzelemnél az eladás utáni arany
-        uint8_t  reason;                        // SCORE_REASON_ (score_file.h)
-        uint8_t  level;                         // győzelemnél a max_level, egyébként az aktuális
-        uint8_t  death_cause;                   // mint a get_death_cause; ha nem halál, 0
-    };
-    extern struct GameResult game_result;
-
-    // a játék vége után (halál, kilépés, győzelem) a game_result kitöltése a játékállapotból; győzelemnél az eladás után, halálnál
-    // és kilépésnél a képernyőmodul betöltése előtt; a continue_game hívja
-    void record_game_result(void);
-#endif
-
 #endif
