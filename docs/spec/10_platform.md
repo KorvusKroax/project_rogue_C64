@@ -396,6 +396,35 @@ Tömörítve a nyers méret kb. 65%-a.
 - Ezért a tárgytábla ürítése (`clear_item_table`), amelyet csak az új játék előkészítése hív, a `title`-be került: a fő régióban 57 bájt.
 - Utána a játékban a fő régióban 32, a KERNAL alatt 21 bájt szabad; a fejlesztői buildben, amelyben a betöltés nincs benne, változatlanul 472 / 496 bájt. A `title` 2 267 helyett 2 318 bájt, a `scores` 6 bájttal nagyobb; a kb. 418 bájt/s-mal az indulás és a `title` betöltése minden játék végén kb. 0,1 másodperccel hosszabb.
 
+**Gyorstöltő az olvasásokhoz: felmérés** (2026-12-13, [M12-08](https://github.com/KorvusKroax/project_rogue_C64/issues/66)):
+- Jelöltek (nyílt forrású, meglévő):
+  - Krill loadere (v194, 2022, BSD-3, a „Loader by Krill” említését kéri): fájlnév szerint tölt a szabványos könyvtárból, SEQ-fájlt is; 1541, 1570/71, 1581, CMD FD; az IRQ és a képkirajzolás ciklusvesztései megengedettek; az NTSC, az uninstall és a KERNAL-os tartalék ág fordítási opció.
+  - A Covert Bitops loader (Cadaver, MIT): csak kétjegyű hexa nevű PRG-fájlokat tölt, a mentésfájlhoz nem jó.
+  - DreamLoad (WTFPL): csak blokkszintű olvasás, fájlnév nélkül.
+  - Mindhárom a meghajtóban hagyja a kódját, és amíg ott van, a meghajtó nem fogad DOS-parancsot. Ezért minden DOS-művelet (mentés, törlés, a ranglista és a beállításfájl írása) előtt le kell szedni (a meghajtó újraindul), utána újra telepíteni; a telepítőnek ehhez a gépben kell lennie. JiffyDOS-ról egyik sem ír; SD2IEC-en és meghajtó-emuláció nélkül a KERNAL-os olvasás marad.
+- Krill loadere a saját beállításainkkal (csak nyers töltés, címre töltés, uninstall, tömörítés nélkül; cc65 2.19-cel fordítva):
+  - a telepítő a meghajtókóddal minden meghajtóval 6 995 bájt (NTSC-vel 6 996), csak 1541-gyel 3 224 bájt;
+  - a rezidens rész 238–250 bájt (a címre töltés nélkül a legkisebb), a zero page 6 bájt;
+  - a csak 1541-es változat 1571-en is működött; 1581-en kiszámíthatatlan, ott a játéknak magának kell felismernie a meghajtót, és a KERNAL-nál maradnia;
+  - a gyári bináris rezidens része a `$0200–$0406`-on van, és felülírja a KERNAL vektorait (`$0300–$0333`), ezért mellette a KERNAL IRQ-ja nem futhat.
+- Mérve (VICE, 1541, PAL, egy külön próbaprogrammal a játék lemezének másolatán, a CIA2 két összekötött időzítőjével; a gyorsan betöltött adat bájtra egyezett a KERNAL-lal olvasottal):
+
+  | művelet | idő |
+  |---|---|
+  | KERNAL: a mentésfájl megnyitása, olvasása és lezárása, 2 816 / 1 431 bájt | 8,1 / 4,5 s |
+  | gyorstöltő: telepítés (minden meghajtóval / csak 1541) | 1,4–1,6 / 1,2 s |
+  | gyorstöltő: ugyanezek a fájlok (a könyvtár keresésével) | 1,9–2,2 / 1,6 s |
+  | gyorstöltő: a `death`, a `title`, a `victory`, a `scores` | 0,8–1,2 s (KERNAL-lal 4,8–7,7 s) |
+  | 5 500 bájt: gyorstöltővel / KERNAL LOAD-dal | 1,8 / 14,8 s |
+  | leszedés (a meghajtó újraindul) | 1,2–1,6 s |
+  | az első DOS-parancs (törlés) a leszedés után / máskor | 4,0 / 2,8 s |
+
+- Értékelés:
+  - A telepítő a `title`-ben, csak a betöltésre: a betöltés legfeljebb kb. 3 s-mal rövidül (a rövid mentésnél semennyivel), a `title` viszont a telepítővel minden KERNAL-os betöltéskor kb. 8 s-mal hosszabb.
+  - Tartósan telepítve (a telepítő a `title`-ben, a rezidens rész tartósan a gépben): a modulok betöltése kb. 4×-esére gyorsul, de minden DOS-művelet előtt leszedés, utána újratelepítés kell. A ranglista írása minden játék végén ilyen, ezért a játék vége kb. 25 s helyett csak kb. 16–18 s. Ranglista nélkül a gyorstöltő játékról játékra megmarad, és a játék vége kb. 3 s. A mentés viszont kb. 11 s-mal, egy betöltött játék vége kb. 9 s-mal, az indulás kb. 10 s-mal hosszabb, mert ezek után a kb. 5,5 KB-os `title` KERNAL-lal töltődik.
+  - A ranglista elhagyása magában (gyorstöltő nélkül): a játék vége kb. 11–13 s (a `death` és a `title`), és a fő régióban 32 helyett 232 bájt szabad (a forrás másolatán mérve).
+- Döntés (2026-12-13): előbb a ranglista elhagyása, gyorstöltő nélkül; a gyorstöltőről ennek mért eredménye után.
+
 ## 10.9 Fejlesztői build és determinizmus
 - A játéklogika (0–9. fejezet) csak a platformrétegen át éri el a hardvert, így a hardverközeli kód egy helyen van.
 - **Fejlesztői build:** külön fordítási beállítással készül. Benne van a játék, a fejlesztői parancsok játék közben, és azok a belső ellenőrzések (hamis feltételnél hibaüzenet a forrásbeli hellyel, majd leállás), amelyekre itt is van hely. A fejlesztői kód ritkán fut, ezért méretre fordul; a fejlesztői build egészében is méretre fordul, az ismétlődő kódrészek alprogramba kiemelésével (`-Os -Oo`), különben nem férne el ([10.8](#108-erőforrás-keretek)). Induláskor kiírja a seedet, amely itt kézzel is megadható; a RETURN indítja a játékot. Címképernyő nincs, így névbekérés és „Hello…” sincs (a név az alapérték), a betöltés pedig nincs benne. A játék vége után (halál, győzelem, kilépés) a 24. sorban „--Press space to continue--”, és szóközre új játék indul, a seed a hardveres időzítőkből ([10.6](#106-időzítés)). A kiadott változatban egyik sincs benne. 2026-12-04 óta a fejlesztői build kétféle, mert egyben nem fér el (lent, a fejlesztői parancsoknál): a szörnyes a szörnyek és a térkép parancsaival, a tárgyas a tárgyak parancsával és kimutatásaival; a játék, a seed, a közös parancsok és az ellenőrzések mindkettőben ugyanazok. A nem játékmechanikai egységek (a mentés és a betöltés, a beállítások, a súgó és a jel magyarázata, a képernyőmodul hívása) viszont a fejlesztői buildbe nem kerülnek bele, mert nem férnének el ([10.8](#108-erőforrás-keretek), az elhelyezési terv); ezeket a kiadási build és a tesztprogramok próbálják ki.
