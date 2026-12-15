@@ -1,5 +1,6 @@
 @echo off
-rem A jatek forditasa: build\rogue.prg es build\rogue.d64
+rem A jatek forditasa: build\rogue.prg (a program tomorites nelkul), build\rogue_sfx.prg (a program es a szovegek egy onkibonto
+rem fajlban) es build\rogue.d64 (a kiadasi lemezkep: az onkibonto fajl rogue neven, a title, a death es a victory)
 rem A fejlesztoi build ketfele, mert egyben nem fer el; a kozos parancsokon (F1, F3, F8) kivul:
 rem "build.bat dev monsters": a szornyek es a terkep parancsai (DEVMODE, DEV_MONSTER_TOOLS: F2, F4, F5, F6),
 rem   build\rogue_dev_monsters.prg es build\rogue_dev_monsters.d64
@@ -19,6 +20,8 @@ rem --- az eszkozok helye: masik gepen eleg itt atirni ---
 set OSCAR64=C:\oscar64\bin\oscar64.exe
 rem az Exomizer 3.1.2 (bitbucket.org/magli143/exomizer, zlib licenc): a kiadasi buildben a program es a szovegek egy onkibonto fajlba
 set EXOMIZER=C:\exomizer\exomizer.exe
+rem a VICE c1541-e: a kiadasi lemezkep
+set C1541=C:\GTK3VICE-3.10-win64\bin\c1541.exe
 set PYTHON=C:\Python312\python.exe
 
 rem --- a karakterkeszlet: src\platform\charset_custom.c (sajat) vagy src\platform\charset_rom.c (gyari, a ROM-bol) ---
@@ -43,10 +46,12 @@ rem --- kiadasi, fejlesztoi vagy teszt build ---
 set NAME=rogue
 set DEFS=
 set SOURCES=src\main.c %GAME_SOURCES%
+set IS_RELEASE=1
 set DEV_TOOLS=
 if /i "%~2"=="monsters" set DEV_TOOLS=-dDEV_MONSTER_TOOLS
 if /i "%~2"=="items" set DEV_TOOLS=-dDEV_ITEM_TOOLS
 if /i "%~1"=="dev" (
+    set IS_RELEASE=
     set NAME=rogue_dev_%~2
     set DEFS=-dDEVMODE %DEV_TOOLS%
     set SOURCES=src\main.c %GAME_SOURCES% %DEV_SOURCES%
@@ -54,6 +59,7 @@ if /i "%~1"=="dev" (
 rem "build.bat dev monsters 12345": fejlesztoi build rogzitett seeddel
 if /i "%~1"=="dev" if not "%~3"=="" set DEFS=%DEFS% -dDEV_SEED=%~3UL
 if /i "%~1"=="test" (
+    set IS_RELEASE=
     set NAME=test_%~2
     set DEFS=-dDEVMODE -dTEST_PROGRAM -dDEV_MONSTER_TOOLS -dDEV_ITEM_TOOLS
     set SOURCES=src\dev\main_test_%~2.c %GAME_SOURCES% %DEV_SOURCES% %TEST_SOURCES%
@@ -128,10 +134,27 @@ if %STACK_LEFT% LSS %STACK_NEED% (
 )
 :stack_checked
 
-echo Kesz: build\%NAME%.prg, build\%NAME%.d64
+rem a kiadasi build: a program es a szovegek (texts) egy onkibonto fajlba; a kibontas alatt minden ROM es az I/O is ki van lapozva,
+rem igy a $D000-$DFFF ala is kibonthat (a LOAD oda nem tud irni); -n: a kibontas kepernyoeffektje nelkul, mert az a $DBE7-re, a
+rem szovegek koze irna; az Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz, ugyanazzal a nevvel es
+rem azonositoval, es a fajlokat az Oscar64 sorrendjeben irja ra
+if not defined IS_RELEASE (
+    echo Kesz: build\%NAME%.prg, build\%NAME%.d64
+    goto done
+)
+"%EXOMIZER%" sfx sys -n -q -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
+if errorlevel 1 goto fail_disk_image
+del build\%NAME%.d64
+"%C1541%" -format "rogue,cn" d64 build\%NAME%.d64 -write build\%NAME%_sfx.prg rogue -write build\death.prg death -write build\victory.prg victory -write build\title.prg title >nul 2>&1
+if errorlevel 1 goto fail_disk_image
+echo Kesz: build\%NAME%.prg, build\%NAME%_sfx.prg, build\%NAME%.d64
+:done
 popd
 exit /b 0
 
+:fail_disk_image
+echo HIBA: a kiadasi lemezkep nem keszult el
+goto fail_no_message
 :fail
 echo HIBA: a forditas nem sikerult
 :fail_no_message
