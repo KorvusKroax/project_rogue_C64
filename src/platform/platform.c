@@ -24,7 +24,7 @@
 //              – a game_state régió, az indítókód régiója (startup_code) és a modul régiói (death, victory), lásd a #pragma
 //                region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
-// $C400-$C7FF  pufferek; induláskor előbb a szövegek betöltésének puffere
+// $C400-$C7FF  pufferek; a fejlesztői buildben és a tesztprogramokban induláskor előbb a szövegek betöltésének puffere
 //              – a buffers régió, lásd a #pragma region sort
 // $C800-$CFFF  saját karakterkészlet
 // $D000-$DFFF  I/O, alatta szövegek
@@ -64,32 +64,37 @@
 #pragma section(rng_tables, 0, , , bss)
 #pragma region(rng_tables, 0x0400, 0x0800, , , {rng_tables})
 
-// kezdőérték nélküli (bss) szakasz, amelynek elejét induláskor a szövegek betöltése is használja (TEXT_LOAD_BUFFER), és utána a
-// szövegfájl utolsó darabja marad benne: csak olyan puffer kerülhet ide, amely a betöltés közben nem kell, és amelybe olvasás
-// előtt mindig írás történik
+// kezdőérték nélküli (bss) szakasz, amelynek elejét a fejlesztői buildben és a tesztprogramokban induláskor a szövegek betöltése is
+// használja (TEXT_LOAD_BUFFER), és utána a szövegfájl utolsó darabja marad benne: csak olyan puffer kerülhet ide, amely a betöltés
+// közben nem kell, és amelybe olvasás előtt mindig írás történik
 #pragma section(buffers, 0, , , bss)
 #pragma region(buffers, 0xc400, 0xc800, , , {buffers})
 
-// a texts szakasz (texts.c) és a code_under_kernal szakasz (code_under_kernal.h) a lemezen egy külön fájl (az 1-es overlay), a neve
-// az overlay neve; induláskor a load_texts tölti be; a kód csak $E000-tól futhat, mert alatta $01 = $35 mellett az I/O látszik, ezért
-// a texts régió csak a $D000-$DFFF, és ami szöveg oda nem fér, az az under_kernal régióba kerül, a kód elé, mögé vagy közé
+// a texts szakasz (texts.c) és a code_under_kernal szakasz (code_under_kernal.h) a fordító kimenetében egy külön fájl (az 1-es
+// overlay), a neve az overlay neve; a kiadási buildben a build.bat a programmal együtt egy önkibontó fájlba teszi, amely a kibontáskor
+// a helyére írja; a fejlesztői buildben és a tesztprogramokban külön fájl a lemezen, és induláskor a load_texts tölti be; a kód csak
+// $E000-tól futhat, mert alatta $01 = $35 mellett az I/O látszik, ezért a texts régió csak a $D000-$DFFF, és ami szöveg oda nem fér,
+// az az under_kernal régióba kerül, a kód elé, mögé vagy közé
 #define UNDER_KERNAL_REGION_START  0xe000
 #define UNDER_KERNAL_REGION_END    0xfffa
 #pragma region(texts, 0xd000, UNDER_KERNAL_REGION_START, , 1, {texts})
 #pragma region(under_kernal, UNDER_KERNAL_REGION_START, UNDER_KERNAL_REGION_END, , 1, {code_under_kernal, texts})
 #pragma overlay(texts, 1)
 
-extern void texts_section_start, texts_section_end;
+#ifdef DEVMODE
+    extern void texts_section_start, texts_section_end;
 
-#define TEXTS_FILE_NAME       "TEXTS"               // a régió neve, PETSCII-ben nagybetűvel
-#define TEXT_LOAD_BUFFER      ((char *)0xc400)      // a buffers régió eleje
-#define TEXT_LOAD_CHUNK_SIZE  256
+    #define TEXTS_FILE_NAME       "TEXTS"               // a régió neve, PETSCII-ben nagybetűvel
+    #define TEXT_LOAD_BUFFER      ((char *)0xc400)      // a buffers régió eleje
+    #define TEXT_LOAD_CHUNK_SIZE  256
+
+    #if TEXT_LOAD_CHUNK_SIZE > 0x400
+        #error "a szövegek betöltésének puffere nem fér el a $C400-$C7FF területen"
+    #endif
+#endif
+
 // a lemezműveletek állapotsora: „loading...”, „saving...”, „restoring...” (10.7)
 #define DISK_STATUS_ROW       0
-
-#if TEXT_LOAD_CHUNK_SIZE > 0x400
-    #error "a szövegek betöltésének puffere nem fér el a $C400-$C7FF területen"
-#endif
 
 // a main régió végén: a függvények rögzített helyű keretei, alattuk a dinamikus verem; a .map fájl STACK sora a megmaradt dinamikus
 // verem, a keretek a sor vége (StackEnd) és a régió vége között vannak, 2026-11-28-án mérve a dev buildben 474, a játékban 360 bájt;
@@ -163,6 +168,9 @@ __asm restore_key_handler
 
 #pragma code(startup_code)
 
+// a szövegek betöltése csak a fejlesztői buildben és a tesztprogramokban, a kiadásban a szövegek a programmal együtt bomlanak ki
+#ifdef DEVMODE
+
 // mint a memcpy, a ROM-ok és az I/O alá is; a php és a plp miatt tiltott megszakítás mellett hívva sem engedélyezi
 static void copy_to_memory_under_roms(char *destination, const char *source, uint16_t count)
 {
@@ -225,6 +233,8 @@ static bool load_texts(void)
     }
     return is_loaded;
 }
+
+#endif
 
 #pragma code(code)
 
@@ -307,6 +317,7 @@ void platform_init(void)
 
     remember_game_device();
 
+#ifdef DEVMODE
     // ha a fájl nem olvasható be, vagy csak hiányosan (nincs a lemezen, az egység nem válaszol), szóközre újra
     show_disk_status("loading...");
     while (!load_texts()) {
@@ -314,6 +325,7 @@ void platform_init(void)
         show_disk_status("loading...");
     }
     show_disk_status("");
+#endif
 }
 
 #pragma code(code)
