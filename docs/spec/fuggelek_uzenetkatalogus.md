@@ -231,8 +231,8 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | betöltés – más verzió vagy hibás fájl | Sorry, saved game is out of date. |
 | betöltés – halott játékos | "He's dead, Jim" |
 | lemezhiba (mentés, betöltés, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
-| szövegek betöltése közben | loading... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
-| hiányzó játéklemez (a szövegek vagy a képernyőmodul nem tölthető be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
+| szövegek betöltése közben (a fejlesztői buildben és a tesztprogramokban) | loading... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
+| hiányzó játéklemez (a képernyőmodul, vagy a fejlesztői buildben és a tesztprogramokban a szövegek nem tölthetők be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
 | beállítások mentése | save options to disk? |
 | kilépés kérdése | really quit? |
 | kilépés | You quit with <n> gold pieces |

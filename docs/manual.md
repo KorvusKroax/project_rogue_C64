@@ -8,7 +8,7 @@ The game runs on a Commodore 64 or 64C, PAL or NTSC, with a 1541, 1571 or 1581 d
 
 ## Starting the game
 
-The disk holds five files: `rogue` (the game), `texts` (the texts of the game and part of its code), and `title`, `death` and `victory` (the title screen, the tombstone and the victory screen). The game loads these itself, so **leave the game disk in the drive** while you play: the title screen is loaded again at the end of every game.
+The disk holds four files: `rogue` (the game with its texts), and `title`, `death` and `victory` (the title screen, the tombstone and the victory screen). The game loads the other three itself, so **leave the game disk in the drive** while you play: the title screen is loaded again at the end of every game.
 
 Load and start the game:
 
@@ -19,14 +19,14 @@ RUN
 
 Use your drive's device number instead of 8 if it is 9, 10 or 11. The game loads its other files from the same drive.
 
-Loading takes a while on a stock drive: first the program itself, then the texts (`loading...` in the top line), then the title screen.
+Loading takes a while on a stock drive: first the program itself, then it unpacks itself (the screen is black for about 7 seconds), then the title screen is loaded.
 
 | drive | until the title screen appears |
 |---|---|
-| 1541 or 1571 | about 2 minutes 20 seconds |
-| 1581 | about 1 minute 55 seconds |
+| 1541 or 1571 | about 1 minute 45 seconds |
+| 1581 | about 1 minute 25 seconds |
 
-If the texts cannot be loaded, the game asks you to `insert the game disk and press space`.
+If the title screen cannot be loaded, the game asks you to `insert the game disk and press space`.
 
 There is no way back to BASIC: to leave the game, reset or switch off the computer. If you use a 1581, wait a few seconds after the game has written to the disk (a saved game, the options) before you remove the disk or switch off: the 1581 finishes writing a moment after the game has gone on.
 
@@ -162,7 +162,7 @@ The game ends when you die, when you quit (`Q`, then `y`), or when you come back
 - When you quit, the game shows how much gold you have.
 - When you win, your items are sold, and the game lists what each of them was worth and the gold you had.
 
-Then the game loads the title screen from the game disk (on a 1541 about 8 seconds; after a death about 12 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
+Then the game loads the title screen from the game disk (on a 1541 about 7 seconds; after a death about 11 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
 
 There is no top ten list: on a stock drive it made the wait after every game about twice as long.
 

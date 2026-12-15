@@ -23,8 +23,9 @@ A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának specifikáció
 
 ```
 bekapcsolás / betöltés után:
+  a kiadásban a program és a szövegek kibontása (10.2): közben a képernyő kikapcsolva, fekete
   hardver előkészítése (10.2): memória-konfiguráció, képernyő, karakterkészlet, megszakítás, billentyűzet
-  a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
+  a fejlesztői buildben és a tesztprogramokban a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
   rogue.cfg beolvasása a játék saját egységéről, ha van (4.2.5); hiba esetén csendben az alapértékek
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő:

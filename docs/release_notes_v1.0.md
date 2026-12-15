@@ -11,7 +11,7 @@ LOAD"ROGUE",8,1
 RUN
 ```
 
-Loading takes about 2 minutes 20 seconds on a 1541 (about 1 minute 55 seconds on a 1581). Keep the disk in the drive while you play: the game loads the title screen again at the end of every game (about 8 seconds on a 1541, about 12 seconds after a death).
+Loading takes about 1 minute 45 seconds on a 1541 (about 1 minute 25 seconds on a 1581). Keep the disk in the drive while you play: the game loads the title screen again at the end of every game (about 7 seconds on a 1541, about 11 seconds after a death).
 
 How to play: [user manual](https://github.com/KorvusKroax/project_rogue_C64/blob/v1.0/docs/manual.md).
 
