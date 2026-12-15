@@ -17,6 +17,8 @@ rem (ebben a fajlban csak ASCII karakter legyen, mert a cmd az ekezeteket felreo
 
 rem --- az eszkozok helye: masik gepen eleg itt atirni ---
 set OSCAR64=C:\oscar64\bin\oscar64.exe
+rem az Exomizer 3.1.2 (bitbucket.org/magli143/exomizer, zlib licenc): a kiadasi buildben a program es a szovegek egy onkibonto fajlba
+set EXOMIZER=C:\exomizer\exomizer.exe
 set PYTHON=C:\Python312\python.exe
 
 rem --- a karakterkeszlet: src\platform\charset_custom.c (sajat) vagy src\platform\charset_rom.c (gyari, a ROM-bol) ---
