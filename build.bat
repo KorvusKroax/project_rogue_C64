@@ -136,13 +136,16 @@ if %STACK_LEFT% LSS %STACK_NEED% (
 
 rem a kiadasi build: a program es a szovegek (texts) egy onkibonto fajlba; a kibontas alatt minden ROM es az I/O is ki van lapozva,
 rem igy a $D000-$DFFF ala is kibonthat (a LOAD oda nem tud irni); -n: a kibontas kepernyoeffektje nelkul, mert az a $DBE7-re, a
-rem szovegek koze irna; az Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz, ugyanazzal a nevvel es
-rem azonositoval, es a fajlokat az Oscar64 sorrendjeben irja ra
+rem szovegek koze irna; -s: a kibontas elejen, meg a ROM-ok es az I/O kilapozasa elott a kepernyo kikapcsolva ($D011), mert igy a
+rem VIC nem veszi el a processzortol a ciklusokat (a kibontas kb. 0,4 s-mal rovidebb), a keret es a hatter fekete ($D020, $D021),
+rem igy a kepernyo a kibontas alatt, es a jatek indulasa utan is, a sajat szinei beallitasaig egyenletesen fekete; a kepernyot a
+rem jatek a screen_init-ben kapcsolja vissza; az Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz,
+rem ugyanazzal a nevvel es azonositoval, es a fajlokat az Oscar64 sorrendjeben irja ra
 if not defined IS_RELEASE (
     echo Kesz: build\%NAME%.prg, build\%NAME%.d64
     goto done
 )
-"%EXOMIZER%" sfx sys -n -q -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
+"%EXOMIZER%" sfx sys -n -q -s "lda #$0b sta $d011 lda #0 sta $d020 sta $d021" -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
 if errorlevel 1 goto fail_disk_image
 del build\%NAME%.d64
 "%C1541%" -format "rogue,cn" d64 build\%NAME%.d64 -write build\%NAME%_sfx.prg rogue -write build\death.prg death -write build\victory.prg victory -write build\title.prg title >nul 2>&1
