@@ -24,17 +24,21 @@ A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának specifikáció
 ```
 bekapcsolás / betöltés után:
   a kiadásban a program és a szövegek kibontása (10.2): közben a képernyő kikapcsolva, fekete
-  hardver előkészítése (10.2): memória-konfiguráció, képernyő, karakterkészlet, megszakítás, billentyűzet
-  a fejlesztői buildben és a tesztprogramokban a szövegek betöltése a lemezről (10.2): közben "loading...", hibánál "insert the game disk and press space", szóközre újra
+  hardver előkészítése (10.2): memória-konfiguráció, képernyő (a keret és a háttér fekete, a jelek világosszürkék, 10.3),
+     karakterkészlet, megszakítás, billentyűzet
+  a 24. sorban "loading..." (állapotjelzés, 10.7), a címképernyőig
+  a fejlesztői buildben és a tesztprogramokban a szövegek betöltése a lemezről (10.2): hibánál ugyanott "insert the game disk and
+     press space", szóközre újra
   rogue.cfg beolvasása a játék saját egységéről, ha van (4.2.5); hiba esetén csendben az alapértékek
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
-  címképernyő:
-     Rogue: Exploring the Dungeons of Doom
-     (c64 version 1.0 of rogue 5.4.4)
-     N  new game
-     R  restore saved game
-     O  options
-     ?  help
+  címképernyő (10.10):
+     3. sor, középen:     ROGUE
+     5. sor, középen:     Exploring the Dungeons of Doom
+     11–14. sor:          N - New game
+                          R - Restore saved game
+                          O - Options
+                          ? - Help
+     24. sor, bal szélen: v1.0
   N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
      a mezőben a mostani név, a kurzor az első betűjén; az első leütés letörli, üres RETURN-re a név marad (5.4.4 get_str)
      ESC: a név nem változik, vissza a címképernyőre
@@ -42,15 +46,21 @@ bekapcsolás / betöltés után:
      "Hello <név>, just a moment while I dig the dungeon..."
      init: valószínűségi táblák, játékos (5.1), tekercsnevek, bájitalszínek, gyűrűkövek, pálcaanyagok (8.8)
      new_level() (2)
+     "Welcome to the Dungeons of Doom!" (E25, 4.3)
      démonok indítása: szörnymozgás, regeneráció, éhség (AFTER); vándorló-szörny időzítő spread(70) (BEFORE, 6.2)
      főciklus (4.1)
-  R: mentett játék betöltése (4.2.5), utána főciklus
+  R: mentett játék betöltése (4.2.5), közben a 24. sorban "restoring..."; utána főciklus, üdvözlés nélkül
+     ESC-re és sikertelen betöltés után (a hibánál szóközre) a képernyő törlése, a title újratöltése ("loading..."), a címképernyő
   O: beállítások (4.2.5), utána "save options to disk? ", majd vissza a címképernyőre (a title még a memóriában van)
-  ?: súgó (4.2.6), utána vissza a címképernyőre
+  ?: a teljes súgó (4.2.6), utána vissza a címképernyőre
 játék vége után (4.3, 10.10):
-  halál: a death betöltése, a sírkő; győzelem: a victory betöltése, a győzelmi képernyő, az eladási lista
-  utána a title betöltése (a sírkő vagy az eladási lista közben látszik), "--Press space to continue--", szóközre a címképernyő
-  kilépésnél sírkő nélkül, rögtön a title; mentés után várakozás nélkül, rögtön a címképernyő
+  halál: a kör üzenetei után "You die...", --More--; a képernyő törlése, a death betöltése ("loading..."), a sírkő
+  győzelem: "You climb out into the daylight...", --More--; a képernyő törlése, a victory betöltése ("loading..."), a győzelmi
+     képernyő, az eladási lista
+  kilépés: a képernyő törlése, a kilépés sora
+  utána a title betöltése (közben a sírkő, az eladási lista vagy a kilépés sora látszik, a 24. sorban "loading..."),
+     "--Press space to continue--", szóközre a címképernyő
+  mentés után a képernyő törlése, a title betöltése ("loading..."), utána várakozás nélkül a címképernyő
 ```
 A forrásban lévő „varázsló” (wizard) mód egy külön fordítási változat hibakereső eszköze, a játék része nem; helyette a fejlesztői mód szolgál ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)), amely csak külön fordítási beállítással kerül a programba.
 
@@ -90,7 +100,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 |---|---|---|
 | E1 | 40×25 képernyő; a 80×22-es szint görgetett nézőablakban | [1.3](01_adatmodell_es_flagek.md#13-térkép-és-képernyő), [3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés) |
 | E2 | kétsoros üzenetsáv szótördeléssel (a 2. sor ideiglenesen a térkép fölé); az üzenetek ponttal zárulnak és egy szóközzel fűződnek össze (a listasor nem: a csomaglista és a `D` sora); a túl hosszú üzenet `--More--`-val lapozódik | [3.4](03_latoter_es_megjelenites.md#34-üzenetsor) |
-| E3 | kétsoros státuszsor (23–24. sor), igazítás nélkül; nincs `@` parancs | [3.3](03_latoter_es_megjelenites.md#33-státuszsor) |
+| E3 | kétsoros státuszsor (23–24. sor), a mezők rögzített oszlopokban; nincs `@` parancs | [3.3](03_latoter_es_megjelenites.md#33-státuszsor) |
 | E4 | C64 billentyűzet: mátrixolvasás, ESC = RUN/STOP vagy `←`, ismétlés | [4.2.0](04_jatekciklus_es_parancsok.md#420-billentyűzet) |
 | E5 | címképernyő-menü a parancssor helyett; nincs terminálméret-ellenőrzés | [0.1](#01-indítás) |
 | E6 | beállítások: menü + `rogue.cfg` a `ROGUEOPTS` helyett; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
@@ -112,6 +122,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E22 | a nézőablak kézzel is görgethető (CRSR ⇔), a CLR/HOME a játékosra állítja | [3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés) |
 | E23 | a szoba aranya a tárgyon jelölve (ROOMGOLD), nem a szobarekordban; a szörny célja mindig tárgy vagy a játékos | [6.5](06_szornyek.md#65-célpont) |
 | E24 | a tárgynév mindig kisbetűvel kezdődik, a listákban is, és az álnév zárójele előtt szóköz áll | [8.8](08_targyak.md#88-azonosítás-és-nevek) |
+| E25 | új feliratok: szintváltáskor „descending...”, illetve „ascending...”; az új játék első szintjén üdvözlés; a halál és a győzelem előtt az üzenete `--More--`-val; a lemezműveletek alatt állapotjelzés | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége), [10.7](10_platform.md#107-lemezkezelés) |
 
 ### C64-javítások (az eredeti hibái)
 | # | röviden | hol |

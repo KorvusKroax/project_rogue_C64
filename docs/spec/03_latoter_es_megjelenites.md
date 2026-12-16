@@ -99,19 +99,20 @@ floor_at():  // a játékos mezőjének jele, amikor elhagyja (lépés, teleport
 
 ## 3.3 Státuszsor
 
-> **C64-eltérés (E3):** az eredeti egysoros, kb. 75 karakteres státuszsor két 40 karakteres sorra oszlik; az értékek igazítás nélkül, egymás után, egy szóközzel elválasztva következnek. A `@` parancs (a státuszsor kiírása az üzenetsávba) elmarad, mert a státuszsor mindig látszik.
+> **C64-eltérés (E3):** az eredeti egysoros, kb. 75 karakteres státuszsor két 40 karakteres sorra oszlik; a mezők mindkét sorban ugyanazokban az oszlopokban kezdődnek (0, 11, 22, 34), így a két sor egymás alatt táblázatszerű. Az eredeti a mezőket rögzített szélességre formázta (pl. `Gold: %-5d`); itt a szélesség helyett a kezdőoszlop rögzített, mert két sorban a mezők így igazodnak egymáshoz, és a szélesség sem korlátozza az értékeket. A `@` parancs (a státuszsor kiírása az üzenetsávba) elmarad, mert a státuszsor mindig látszik.
 
-A 23. és 24. sorban:
+A 23. és 24. sorban, a mezők legkorábbi kezdőoszlopa a 0., a 11., a 22. és a 34.:
 ```
-23. sor: printf("Level:%d Gold:%d Hp:%d(%d) %s", level, gold, hpt, maxhp, hunger_word)
-24. sor: printf("Str:%d(%d) Arm:%d Exp:%d/%d", player_str(), str_max, 10 - player_armor(), lvl, exp)
+          0.          11.        22.         34.
+23. sor:  Level:<n>   Gold:<n>   Hp:<n>(<n>) <hunger_word>     // level, gold, hpt, maxhp
+24. sor:  Str:<n>(<n>) Arm:<n>   Exp:<n>/<n>                   // player_str(), str_max, 10 - player_armor(), lvl, exp
 // player_str(): 5.6 – az erő a viselt add strength gyűrűkkel együtt (J42)
 // hunger_word: "", "Hungry", "Weak", "Faint"
 // player_armor(): 5.5 – a viselt páncél (vagy az alap 10) a védelem-gyűrűkkel együtt (J11); páncél és védelem-gyűrű nélkül "Arm:0"
-pl.  "Level:3 Gold:25 Hp:14(20) Hungry"
-     "Str:16(16) Arm:5 Exp:2/38"
+pl.  "Level:3    Gold:25    Hp:14(20)   Hungry"
+     "Str:16(16) Arm:5      Exp:2/38"
 ```
-Mindkét sor a végéig törlődik. A legszélesebb reális értékekkel (254. szint, 6 jegyű arany, 3 jegyű HP, „Hungry”) a 23. sor pontosan 40 karakter; ha egy szélsőséges érték (pl. 7 jegyű arany) miatt hosszabb lenne, a vége levágódik. Minden kör végén kirajzolódik, összehasonlítás nélkül: a sor a régi fölé íródik, és csak a vége törlődik, így nem villog.
+A mező a kezdőoszlopában kezdődik; ha az előző mező odáig vagy tovább tart, egy szóközzel utána, így a hosszabb érték a sor további mezőit hátrébb tolja. Az első mező mindig a 0. oszlopban kezdődik. Mindkét sor a végéig törlődik. A legszélesebb reális értékekkel (254. szint, 6 jegyű arany, 3 jegyű HP, „Hungry”) a 23. sor pontosan 40 karakter, és egyik mező sem tolódik el; ha egy szélsőséges érték (pl. 7 jegyű arany) miatt hosszabb lenne, a vége levágódik. Minden kör végén kirajzolódik, összehasonlítás nélkül: a sor a régi fölé íródik, és csak a vége törlődik, így nem villog. A robotprogramban ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)) nincs státuszsor.
 
 > **C64-javítás (J11):** a kijelzett Arm a védelem-gyűrűket is tartalmazza, vagyis azt az értéket mutatja, amellyel a harc számol ([5.5](05_jatekos.md#55-effektív-páncél-védekezéskor)). *Eredetileg* a státuszsor csak a viselt páncélt (vagy az alap 10-et) mutatta, a gyűrűk nélkül.
 

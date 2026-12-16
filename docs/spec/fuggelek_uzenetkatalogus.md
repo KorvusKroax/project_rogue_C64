@@ -46,6 +46,7 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | `<` nem lépcsőn | I see no way up | |
 | `<` amulett nélkül | your way is magically blocked | |
 | `<` sikeres | you feel a wrenching sensation in your gut | |
+| szintváltás közben (`>`, csapóajtó / `<`) | descending... / ascending... (felirat a 24. sorban, nem üzenet, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) | |
 | szintlépés | welcome to level <n> | |
 
 ## Tárgyak kezelése
@@ -218,31 +219,35 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | Rogue: Exploring the Dungeons of Doom / (c64 version 1.0 of rogue 5.4.4) / N  new game / R  restore saved game / O  options / ?  help ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | ROGUE / Exploring the Dungeons of Doom / N - New game / R - Restore saved game / O - Options / ? - Help / v1.0 ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
+| új játék, az első szinten, amikor a játékos megkapja az irányítást | Welcome to the Dungeons of Doom! (betöltött játéknál nincs, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | mentés – ismert fájlnév | save file (<fájl>)? |
 | betöltés – ismert fájlnév | restore file (<fájl>)? |
 | mentés, betöltés – rossz válasz | please answer Y or N |
 | mentés, betöltés – fájlnév | file name: |
 | mentés – létező fájl | File exists. Do you wish to overwrite it? (rossz válaszra: please answer Y or N, ugyanaz a szöveg, mint fent) |
-| mentés, betöltés közben | saving... / restoring... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
+| mentés közben | saving... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
+| betöltés közben | restoring... (állapotjelzés a 24. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
 | betöltés után | file name: <fájl> |
 | betöltés – más verzió vagy hibás fájl | Sorry, saved game is out of date. |
 | betöltés – halott játékos | "He's dead, Jim" |
 | lemezhiba (mentés, betöltés, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
-| szövegek betöltése közben (a fejlesztői buildben és a tesztprogramokban) | loading... (állapotjelzés a 0. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
-| hiányzó játéklemez (a képernyőmodul, vagy a fejlesztői buildben és a tesztprogramokban a szövegek nem tölthetők be) | insert the game disk and press space ([10.7](10_platform.md#107-lemezkezelés)) |
-| beállítások mentése | save options to disk? |
+| induláskor, a címképernyőig, és a képernyőmodul betöltése közben (a fejlesztői buildben és a tesztprogramokban a szövegek betöltése közben is) | loading... (állapotjelzés a 24. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
+| hiányzó játéklemez (a képernyőmodul, vagy a fejlesztői buildben és a tesztprogramokban a szövegek nem tölthetők be) | insert the game disk and press space (a 24. sorban, a „loading...” helyén, [10.7](10_platform.md#107-lemezkezelés)) |
+| beállítások mentése | save options to disk? (`y`-ra utána saving..., állapotjelzés a 24. sorban) |
 | kilépés kérdése | really quit? |
 | kilépés | You quit with <n> gold pieces |
+| halál, a kör üzenetei után | You die... (`--More--`-val, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | halál, sírkő nélkül | Killed by a(n) <ok> with <n> gold |
+| győzelem, az 1. szintről amulettel felfelé lépve | You climb out into the daylight... (`--More--`-val, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | halál/kilépés/győzelem után, a `title` betöltése után | --Press space to continue-- (a 24. sorban; az eredeti „[Press return to continue]” helyett, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | győzelem | a lenti felirat és szöveg, a végén --Press space to continue-- |
 | győzelem – eladás | Worth  Item, soronként „<b>) <érték>  <név>”, végül „<n>  Gold Pieces” |
 | betelt tárgytábla darabolásnál | there's no room for that ([1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)) |
 
-> **C64-eltérés (E5, E7, E8):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file”, valamint a ranglista üzenetei (E8, pl. „The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”.
+> **C64-eltérés (E5, E7, E8, E25):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file”, valamint a ranglista üzenetei (E8, pl. „The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”, valamint (E25) az üdvözlés, a szintváltás felirata, a halál és a győzelem üzenete és az állapotjelzések.
 
 **Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```

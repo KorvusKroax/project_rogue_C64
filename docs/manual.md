@@ -19,7 +19,7 @@ RUN
 
 Use your drive's device number instead of 8 if it is 9, 10 or 11. The game loads its other files from the same drive.
 
-Loading takes a while on a stock drive: first the program itself, then it unpacks itself (the screen is black for about 7 seconds), then the title screen is loaded.
+Loading takes a while on a stock drive: first the program itself, then it unpacks itself (the screen is black for about 7 seconds), then the title screen is loaded while `loading...` is shown at the bottom of the screen.
 
 | drive | until the title screen appears |
 |---|---|
@@ -37,7 +37,7 @@ There is no way back to BASIC: to leave the game, reset or switch off the comput
 | `N` | new game: the game asks for your name (up to 15 characters; the name you used last is offered, RETURN keeps it, ESC goes back) |
 | `R` | restore a saved game (see [Saving and restoring](#saving-and-restoring)) |
 | `O` | options (see [Options](#options)) |
-| `?` | help: press a key to see what it does, or `*` for the list of all commands |
+| `?` | help: the list of all commands (space for the next page, ESC to leave) |
 
 ## The screen
 
@@ -56,11 +56,13 @@ The messages appear at the top of the screen, on up to two lines. When a message
 The bottom two lines show your status, for example:
 
 ```
-Level:3 Gold:25 Hp:14(20) Hungry
-Str:16(16) Arm:5 Exp:2/38
+Level:3    Gold:25    Hp:14(20)   Hungry
+Str:16(16) Arm:5      Exp:2/38
 ```
 
 `Level` is the dungeon level, `Hp` your hit points (and their maximum), `Str` your strength (and its maximum), `Arm` your armour class (higher is better), `Exp` your experience level and points. When you are hungry, `Hungry`, `Weak` or `Faint` appears at the end of the first line.
+
+When you go down or up a staircase, or fall through a trap door, the screen is cleared and `descending...` or `ascending...` is shown at the bottom while the new level is made (up to about 3 seconds).
 
 ## Keys
 
@@ -158,11 +160,11 @@ On a 1541 saving takes about 10 seconds, restoring about 8 seconds, up to about 
 
 The game ends when you die, when you quit (`Q`, then `y`), or when you come back to the surface with the Amulet.
 
-- When you die, you lose a tenth of your gold, and your tombstone is shown (or, without the Tombstone option, one line telling what killed you), with the rest of your gold.
+- When you die, `You die...` appears after the messages of that turn; press space. You lose a tenth of your gold, and your tombstone is shown (or, without the Tombstone option, one line telling what killed you), with the rest of your gold.
 - When you quit, the game shows how much gold you have.
-- When you win, your items are sold, and the game lists what each of them was worth and the gold you had.
+- When you win, `You climb out into the daylight...` appears; press space. Your items are sold, and the game lists what each of them was worth and the gold you had.
 
-Then the game loads the title screen from the game disk (on a 1541 about 7 seconds; after a death about 11 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
+Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 7 seconds; after a death about 11 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
 
 There is no top ten list: on a stock drive it made the wait after every game about twice as long.
 
@@ -171,10 +173,11 @@ There is no top ten list: on a stock drive it made the wait after every game abo
 The most noticeable differences:
 
 - **Screen:** a 40-column view of the 80-column level, which scrolls with you and with the cursor keys; two message lines at the top and two status lines at the bottom; lists, the help and the tombstone are laid out for 40 columns.
+- **Captions and messages:** a welcome message on the first level; `descending...` or `ascending...` while a new level is made; `You die...` or `You climb out into the daylight...` before the tombstone or the victory screen; `loading...`, `saving...` or `restoring...` while the game uses the disk.
 - **Start:** a title screen with a menu instead of command line options; options from a menu, saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; a new Disk device option; the Inventory style is Clear by default.
 - **Disk:** saved games are files on disk; there is no top ten list.
 - **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`; `o` works only from the title screen. There is no `terse` and no `seefloor` option.
 - **Limits:** level 254 is the deepest; names and the fruit can have up to 15 characters, the names you give to items up to 20; the tombstone shows no year.
 - **Fixes:** several bugs of the original have been fixed (for example, monsters no longer get a permanent +4 to hit you, a Wraith's level drain is no longer undone by the next experience point, and some situations that hung the original no longer do).
 
-The complete list of differences (E1–E24) and fixes (J1–J48), with the details, is in the specification, in Hungarian: [0.3 Eltérések és javítások jegyzéke](spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke).
+The complete list of differences (E1–E25) and fixes (J1–J48), with the details, is in the specification, in Hungarian: [0.3 Eltérések és javítások jegyzéke](spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke).

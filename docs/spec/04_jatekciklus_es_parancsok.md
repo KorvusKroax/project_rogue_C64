@@ -253,7 +253,7 @@ waste_time():
 | device | 8 (ha a program más egységről töltődött be, az) | Disk device | a lemezegység száma, 8..11 |
 
 - A menü egy teljes képernyő, a 0. sortól soronként `<sor a menüben>: <érték>` (logikai: True/False, inven: Overwrite / Slow / Clear). A kurzor sorról sorra lép, a bekért sor értékének első betűje inverz: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c` (nagybetűvel is; más billentyű nem csinál semmit), és bekéréskor az érték után „(T or F)”, illetve „(O, S, or C)” áll. A szöveges opció és a device mezőben szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel, mint a névbekérésnél: a mezőben a mostani érték, az első leütés letörli, üres RETURN-re az érték marad); a fájlnévbe a [10.7](10_platform.md#107-lemezkezelés) tiltott jelei nem írhatók be. A device mezője legfeljebb 2 jegyű, és csak a 8..11 fogadható el; más szám vagy szöveg után a régi érték marad. RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza (a mezőben csak üres mezőn, első leütésként vagy miután mindent kitöröltek; az első soron marad), ESC befejezi (a mezőben az érték nem változik). Az utolsó sor után és ESC-re a 24. sorban „--Press space to continue--”, és szóközre vár. A menü nem visz időt.
-- A menü elhagyásakor (a szóköz után) a képernyő törlődik, és a 0. sorban: „save options to disk? ” – `y`-ra a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van ([10.7](10_platform.md#107-lemezkezelés)); `n`-re és ESC-re nincs mentés, más billentyűre „please answer Y or N”, és újra a kérdés (a nagybetű is jó). Lemezhiba esetén „disk error: <kód>,<szöveg>”, a 24. sorban „--Press space to continue--”, és szóközre a címképernyő jön.
+- A menü elhagyásakor (a szóköz után) a képernyő törlődik, és a 0. sorban: „save options to disk? ” – `y`-ra a kérdés sora törlődik, a 24. sorban „saving...” (állapotjelzés, [10.7](10_platform.md#107-lemezkezelés)), és a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van; utána rögtön a címképernyő jön. `n`-re és ESC-re nincs mentés, más billentyűre „please answer Y or N”, és újra a kérdés (a nagybetű is jó). Lemezhiba esetén „disk error: <kód>,<szöveg>”, a 24. sorban a „saving...” helyén „--Press space to continue--”, és szóközre a címképernyő jön.
 - A `rogue.cfg` induláskor betöltődik, szintén a játék saját egységéről ([0.1](00_attekintes.md#01-indítás)); hiányzó, hibás vagy ismeretlen verziójú fájlnál az alapértékek maradnak ([10.7](10_platform.md#107-lemezkezelés)). A név is csak a beállításokkal együtt kerül a fájlba, a címképernyő névbekérése után nem.
 
 **Mentésfájl:**
@@ -269,13 +269,14 @@ save_game():   // SHIFT-s
   ha a fájl már létezik a lemezen: "File exists. Do you wish to overwrite it?"
      y: a régi fájl törlése; n: vissza a "save file (<file>)? " kérdéshez; ESC: a mentés elmarad; más: "please answer Y or N"
   a használt név a file opcióba kerül (a betöltésnél is)
-  kiírás: fejléc + a beállításblokk és az állapotblokk (10.7)
+  kiírás: fejléc + a beállításblokk és az állapotblokk (10.7); közben a 0. sorban "saving..." (állapotjelzés, 10.7), utána a sor törlődik
   lemezhiba: "disk error: <kód>,<szöveg>"; a játék folytatódik (a félig írt fájl törlődik)
-  siker: vissza a címképernyőre
+  siker: a képernyő törlése, a title betöltése (a 24. sorban "loading...", 10.10), utána várakozás nélkül a címképernyő
 
 restore_game():   // címképernyő, R
   "restore file (<file>)? "             // y: a file opció neve; n: "file name: " bekérése; más: "please answer Y or N"
-     ESC a kérdésnél vagy a fájlnév bekérésekor: vissza a címképernyőre
+     ESC a kérdésnél vagy a fájlnév bekérésekor: vissza a címképernyőre (lent, a hibák után)
+  a 24. sorban "restoring..." (állapotjelzés, 10.7); a hibát jelző "--Press space to continue--", illetve a játék képernyője váltja fel
   megnyitás; lemezhiba (pl. 62, FILE NOT FOUND): "disk error: <kód>,<szöveg>", vissza a címképernyőre
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
   a beállításblokk és az állapotblokk beolvasása; a beállítások csak sikeres beolvasás után cserélődnek, a device a mostani marad
@@ -283,13 +284,15 @@ restore_game():   // címképernyő, R
   a fájl törlésének elindítása                  // a "halott"-ellenőrzés ELŐTT, mint az eredetiben; a meghajtó a háttérben töröl (10.7)
   ha hpt <= 0: a törlés eredményének kiolvasása (megvárja a meghajtót)
      siker: "\"He's dead, Jim\""; lemezhiba (pl. írásvédett lemez): "disk error: <kód>,<szöveg>"; vissza a címképernyőre
-  a hibák után (ESC után nem) az üzenet a sávban marad, a 24. sorban "--Press space to continue--", szóközre a sor törlődik, és a
-  title újratöltése után (10.10) jön a címképernyő; a --More-- nem jó, mert az a státuszsort is kirajzolná a talán érvénytelen állapotból
+  a hibák után (ESC után nem) az üzenet a sávban marad, a 24. sorban "--Press space to continue--", szóközre a képernyő törlődik; ESC
+  után is, várakozás nélkül; utána a title újratöltése (a 24. sorban "loading...", 10.10), és a címképernyő jön; a --More-- nem jó,
+  mert az a státuszsort is kirajzolná a talán érvénytelen állapotból
   a blokkon kívüli változók alaphelyzetbe: a parancsállapot, az utolsó üzenet (CTRL-P), a játék végének jelzői
   center_view_window(), teljes újrarajzolás, forget_previous_position() (3.1, J20); "file name: <fájl>"; a főciklus folytatódik
   az első parancs előtt (finish_restore): az első leütés után a törlés eredményének kiolvasása; a leütés a parancsé marad
      lemezhiba (pl. írásvédett lemez): a leütés elvész, "disk error: <kód>,<szöveg>", a 24. sorban "--Press space to continue--",
-     szóközre a játék véget ér, mint a mentés után: a title újratöltése után a címképernyő (az eredetiben is elmarad)
+     szóközre a játék véget ér, mint a mentés után: a képernyő törlése, a title újratöltése ("loading..."), a címképernyő (az
+     eredetiben is elmarad)
 ```
 - Tartalom: a teljes perzisztens játékállapot ([1.4.5](01_adatmodell_es_flagek.md#145-térképrétegek)): minden globális változó és flag, az opciók, a tárgytípusok neve/ismertsége/elnevezése, a szintek számlálói (`level`, `max_level`, `no_food`, `food_left`, `gold`, `flytrap_grip`, `seed` …), a térképrétegek, a szobák, a folyosórendszerek és az ajtótábla ([1.4.7](01_adatmodell_es_flagek.md#147-kijáratok-és-folyosók)), a szörny- és tárgytáblák a listákkal, a futó időzítők. A formátumot a [10.7](10_platform.md#107-lemezkezelés) írja le.
 - A bájtok XOR-ral el vannak rejtve (egyszerű elrejtés, nem biztonsági titkosítás), [10.7](10_platform.md#107-lemezkezelés).
@@ -358,7 +361,7 @@ A keverés saját álvéletlen-generátorral készül, mint a tekercsfelirat ([8
 
 **Súgó (`?`):** „character you want help for (* for all): ” – egy billentyűre az ahhoz tartozó sor („<jel>	<leírás>”, ismeretlenre „unknown character '<x>'”); `*`-ra a teljes lista egy oszlopban, oldalanként.
 
-Játék közben az egy billentyűs válasz az üzenetsávban marad, mint egy üzenet, és nem visz időt; a teljes lista után a játék képernyője visszaáll (térkép, státuszsor). A súgó a címképernyőről (`?`) is hívható ([10.10](10_platform.md#1010-képernyőmodul)): ott az egy billentyűs válasz után (a sor az üzenetsávban, az üres képernyőn) a 24. sorban „--Press space to continue--”, és szóközre, illetve a teljes lista végén vagy ESC-re a címképernyő jön.
+Játék közben az egy billentyűs válasz az üzenetsávban marad, mint egy üzenet, és nem visz időt; a teljes lista után a játék képernyője visszaáll (térkép, státuszsor). A súgó a címképernyőről (`?`) is hívható ([10.10](10_platform.md#1010-képernyőmodul)): ott kérdés nélkül rögtön a teljes lista jön, és az utolsó oldal szóköze után vagy ESC-re rögtön újra a címképernyő.
 
 > **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel.
 
@@ -432,15 +435,19 @@ ascend():  // '<'
   else: new_level(); "you feel a wrenching sensation in your gut"
 ```
 
+**Szintváltás** (`>`, `<` és a csapóajtó, [9.1](09_csapdak.md#91-rálépés)): a szint generálása előtt a teljes képernyő azonnal törlődik, a státuszsor is, mint az eredetiben (`clear()` a `new_level` elején); a generálás alatt a 24. sorban „descending...” (`>`, csapóajtó), illetve „ascending...” (`<`) látszik, amíg a státuszsor újra ki nem rajzolódik. Az üzenetsáv addigi szövege (pl. a kör üzenetei a csapóajtó előtt) a sávban marad, és a következő üzenettel (pl. „you fell into a trap!”) együtt rajzolódik ki újra. Az új játék első szintjén nincs felirat: ott a „Hello <név>, just a moment while I dig the dungeon...” üzenet látszik az üzenetsávban, és amikor a játékos megkapja az irányítást, „Welcome to the Dungeons of Doom!” jön ([0.1](00_attekintes.md#01-indítás)); betöltött játéknál nincs üdvözlés. A robotprogramban ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)) az üdvözlés sincs.
+
+> **C64-eltérés (E25):** az eredetiben nincs felirat a szintváltásnál, nincs üdvözlés, és a halál, illetve a győzelem után a képernyő azonnal törlődik, és a sírkő, illetve a győzelmi képernyő jön (lent). A C64-en a szint generálása legfeljebb kb. 3,5 másodperc ([10.8](10_platform.md#108-erőforrás-keretek)), a képernyőmodul betöltése 5–7 másodperc ([10.10](10_platform.md#1010-képernyőmodul)), és közben a képernyő nem változna, ezért szintváltáskor felirat, a játék végén előbb az üzenete látszik, `--More--`-val, a betöltés alatt pedig a „loading...” állapotjelzés ([10.7](10_platform.md#107-lemezkezelés)). Így a játékos a kör üzeneteit is elolvashatja, mielőtt a képernyő törlődik. Az üdvözlés új.
+
 > **C64-eltérés (E16):** a mélység 8 bites, a legmélyebb szint a 254. Innen nincs lefelé út: a lépcsőn a `>` „I see no way down”, és csapóajtó sem keletkezik ([2.9](02_szintgeneralas.md#29-csapdák)). A lépcső megvan, mert amulettel ezen lehet felfelé indulni. A korlát azért nem 255, mert a kincses szoba szörnyei egy szinttel mélyebb szint szerint jönnek létre ([2.8](02_szintgeneralas.md#28-tárgyak-put_things)), és ennek is el kell férnie 8 biten. Az eredetiben a mélységnek nem volt felső korlátja.
 
 **Halál:** a játékos elveszíti az aranya 10%-át (`gold -= gold/10`), pontszám = a maradék arany.
 
-A sírkövet, a sírkő nélküli sort és a győzelmi képernyőt a képernyőmodul jeleníti meg ([10.10](10_platform.md#1010-képernyőmodul)).
+A halál pillanatában a kör addigi térképváltozásai és a státuszsor kirajzolódnak, és a kör üzenetei után (vagy egyedül, ha a sáv üres) „You die...” jelenik meg (E25, fent). A billentyűpuffer kiürül, így az előre leütött billentyűk nem lépnek át a `--More--`-n; a `--More--` után szóközre a képernyő törlődik, és a 24. sorban „loading...” mellett betöltődik a képernyőmodul `death` fájlja. A sírkövet, a sírkő nélküli sort és a győzelmi képernyőt a képernyőmodul jeleníti meg ([10.10](10_platform.md#1010-képernyőmodul)).
 
-> **C64-eltérés (E11, E17):** a sírkő a 40 oszlopos képernyőre 9 oszloppal balra tolva jelenik meg, és nincs rajta évszám, mert a C64-nek nincs valós idejű órája. A név fölött egy, alatta két, az arany alatt egy üres sor van, ezért a sírkő négy sorral magasabb (17 sor), és a teteje négy sorral feljebb kezdődik; a talaj marad a 20. sorban.
+> **C64-eltérés (E11, E17):** a sírkő a 40 oszlopos képernyőre 9 oszloppal balra tolva jelenik meg, és nincs rajta évszám, mert a C64-nek nincs valós idejű órája: a 18. sor üres marad.
 
-- *Sírkő* (`tombstone` opció be), a képernyő 4. sorától; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`):
+- *Sírkő* (`tombstone` opció be), mint az eredetiben, 13 sor a képernyő 8. sorától, a talaj a 20. sorban; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`), üres sor nélkül egymás alatt:
 ```
               __________
              /          \
@@ -448,12 +455,8 @@ A sírkövet, a sírkő nélküli sort és a győzelmi képernyőt a képernyőm
            /      IN      \
           /     PEACE      \
          /                  \
-         |                  |
-         |      <név>       |        ← 11. sor
-         |                  |
-         |                  |
-         |    <arany> Au    |        ← 14. sor
-         |                  |
+         |      <név>       |        ← 14. sor
+         |    <arany> Au    |        ← 15. sor
          |   killed by a    |        ← 16. sor; „an” magánhangzónál, éhhalál/fagyásnál nincs névelő
          |    <halálok>     |        ← 17. sor
          |                  |        ← 18. sor (az eredetiben az évszám)
@@ -465,7 +468,7 @@ ________)/\\_//(\/(/\)/\//\/|_)_______
 
 **Kilépés** (`Q`): „really quit?” az üzenetsávban; csak `y`-ra lép ki, minden más billentyűre (ESC-re és `Y`-ra is) a sáv törlődik, és nem telik idő. Kilépéskor a játék azonnal véget ér (a kör hátralévő része elmarad), a képernyő törlődik, és az utolsó előtti sorban „You quit with <n> gold pieces”; pontszám = arany, levonás nélkül.
 
-**Győzelem:** előbb a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)). Az utolsó oldalon a 24. sor üres marad, és a lista nem vár: a felirat a `title` betöltése után jelenik meg ugyanott (lent, a játék vége után).
+**Győzelem:** az 1. szintről az amulettel felfelé lépve, mint a halálnál, a kör üzenetei után „You climb out into the daylight...” és `--More--` jön, a billentyűpuffer ürítésével (E25, fent); szóközre a képernyő törlődik, és a 24. sorban „loading...” mellett betöltődik a `victory`. Utána a képernyőmodul győzelmi képernyője ([függelék](fuggelek_uzenetkatalogus.md#mentés-kilépés-indítás-vége)), szóközre az eladás: a csomag minden tárgya eladásra kerül; pontszám = arany + a tárgyak értéke. A tárgy értékét az eladás előtti ismerete adja, utána a tárgy és a típusa azonosítódik, így egy későbbi, azonos típusú tárgy már ismertként kel el. Az eladási lista a „Worth  Item” fejléc után soronként `<betű>) <érték, 5 jegyre igazítva>  <név>` (a név az azonosítás utáni), végül „<n>  Gold Pieces” az eladás előtti arannyal; tördelés és lapozás a 40 oszlopos listák szerint ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)). Az utolsó oldalon a 24. sor üres marad, és a lista nem vár: ott a `title` betöltésének „loading...” felirata, utána a „--Press space to continue--” jelenik meg (lent, a játék vége után).
 
 | tárgy | érték |
 |---|---|
@@ -485,6 +488,6 @@ A negatív érték 0-nak számít.
 
 > **C64-eltérés (E8):** ranglista nincs. Az eredeti a játék végén beolvasta, frissítette és kiírta a legjobb tíz játék listáját (a `rogue -s` kapcsolóra is kiírta); 1541-gyel ez a játék vége utáni lemezes várakozásnak kb. a fele volt, ezért elmaradt ([10.10](10_platform.md#1010-képernyőmodul)).
 
-Halál, kilépés és győzelem után a képernyőmodul `title` fájlja töltődik be; közben a sírkő, a kilépés sora vagy az eladási lista látszik, a 24. sor üres. A betöltés után a közben leütött billentyűk elvesznek, a 24. sorban „--Press space to continue--”, és szóközre jön a címképernyő ([10.10](10_platform.md#1010-képernyőmodul)).
+Halál, kilépés és győzelem után a képernyőmodul `title` fájlja töltődik be; közben a sírkő, a kilépés sora vagy az eladási lista látszik, a 24. sorban „loading...” ([10.7](10_platform.md#107-lemezkezelés)). A betöltés után a közben leütött billentyűk elvesznek, a 24. sorban a felirat helyén „--Press space to continue--”, és szóközre jön a címképernyő ([10.10](10_platform.md#1010-képernyőmodul)).
 
 > **C64-eltérés (E11):** az eredeti „[Press return to continue]” (a terminálról egy sort olvasott, ezért RETURN-re várt) helyett „--Press space to continue--”, szóközre, mint a többi teljes képernyős várakozás. Az eredetiben az eladási lista után rögtön ez a kérdés jött; itt a lista utolsó oldala nem vár külön, hogy a `title` betöltése alatt a játékos a listát olvassa, és ne kelljen kétszer továbblépnie.
