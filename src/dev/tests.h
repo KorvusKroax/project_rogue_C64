@@ -282,6 +282,9 @@ int test_victory_module(uint16_t i);
 #define ITEM_WORTH_CASE_COUNT  16
 int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany; a 24. sor üres (nem vár)
+// a győzelem (finish_game_with_victory): a kör üzenete után „You climb out into the daylight...” (a CTRL-P ezt hozza vissza), a
+// --More-- csak szóközre megy tovább, utána a victory betöltése, a győzelmi képernyő szóközre, és az eladási lista
+int test_victory_announcement(uint16_t i);
 // a title fájl a lemezről a térképrétegek helyére töltődik, utána a 24. sorban „loading...”; a címképernyő sorai a helyükön; más
 // leütésre nincs választás, az `R` a betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel
 // is), utána üres a képernyő; az `S` nem választ; a `?` a teljes súgó (szóközzel a két oldalon át, illetve ESC-re) után újra a

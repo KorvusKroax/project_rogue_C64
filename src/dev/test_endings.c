@@ -507,6 +507,37 @@ int test_sale_list(uint16_t i)
     return ok;
 }
 
+int test_victory_announcement(uint16_t i)
+{
+    save_test_program_screen();
+    clear_map();
+    screen_clear();
+    message_clear();
+    init_item_names();
+    clear_item_table();
+    uint8_t food = create_item(ITEM_TYPE_FOOD, 0);
+    get_item(food)->count = 3;
+    add_item_to_pack(food);
+    game.gold = SALE_TEST_GOLD;
+
+    // a kör üzenete után; a --More-- csak szóközre megy tovább, utána a győzelmi képernyő (szóközre vár) és az eladási lista
+    message("the bat bites");
+    set_test_keys("x  ");
+    finish_game_with_victory();
+    bool are_keys_used = read_key() == 0;
+    set_test_keys(NULL);
+    bool ok = are_keys_used && is_screen_row(0, "   Worth  Item") && is_screen_row(1, "a)     6  3 rations of food") &&
+        is_screen_row(2, "     850  Gold Pieces") && game.gold == SALE_TEST_GOLD + 6;
+    // a győzelem üzenete a CTRL-P-vel jön vissza
+    message_forget_bar();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("You climb out into the daylight...");
+    message_clear();
+
+    restore_test_program_screen();
+    return ok;
+}
+
 int test_title_menu(uint16_t i)
 {
     main_region_marker = MAIN_REGION_MARKER;

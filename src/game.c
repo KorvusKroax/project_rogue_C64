@@ -735,19 +735,36 @@ void run_game(void)
     continue_game();
 }
 
-void finish_game_with_death(void)
+// a képernyő a játék végének pillanatában, a kör üzenetei után a text; az előre leütött billentyűk nem lépnek át a --More---n; utána
+// a képernyő üres
+static void announce_game_end(const char *text)
 {
-    // a képernyő a halál pillanatában, a kör üzenetei után a halál üzenetével; a szöveg a fő régióban, mert a szövegfájl és a KERNAL
-    // alatti kód közös helyén nincs hely; az előre leütött billentyűk nem lépnek át a --More---n
     show_map_changes();
     draw_status();
-    message("You die...");
+    message(text);
     flush_key_buffer();
     message_wait_for_more();
-    uint32_t gold = calculate_gold_after_death();
     screen_clear();
+}
+
+// a szövegek a fő régióban, mert a szövegfájl és a KERNAL alatti kód közös helyén nincs hely
+
+void finish_game_with_death(void)
+{
+    announce_game_end("You die...");
+    uint32_t gold = calculate_gold_after_death();
     load_screen_module(DEATH_MODULE_FILE_NAME);
     show_death_screen(get_death_cause(), gold);
+}
+
+void finish_game_with_victory(void)
+{
+    announce_game_end("You climb out into the daylight...");
+    // a victory a csomagot nem írja felül, így az eladás utána jön (10.10)
+    load_screen_module(VICTORY_MODULE_FILE_NAME);
+    show_victory_screen();
+    sell_pack_items();
+    show_sale_list();
 }
 
 void continue_game(void)
@@ -766,15 +783,8 @@ void continue_game(void)
     // a modul betöltése felülírja a játékállapotot: utána semmi nem olvashatja, ami belőle rajzol (térkép, státuszsor, az
     // üzenetsáv törlése is)
     if (has_player_won()) {
-        // a betöltés alatt a térkép látszik; a victory a csomagot nem írja felül, így az eladás utána jön (10.10)
-        load_screen_module(VICTORY_MODULE_FILE_NAME);
-        show_victory_screen();
-        sell_pack_items();
-        show_sale_list();
-        return;
-    }
-
-    if (has_player_quit()) {
+        finish_game_with_victory();
+    } else if (has_player_quit()) {
         // sírkő nincs; a sor a title betöltése alatt is látszik majd (10.10)
         show_quit_line();
     } else {

@@ -23,9 +23,13 @@ void run_game(void);
 // a halál után (continue_game): a kör üzenetei után „You die...”, a billentyűpuffer ürítése és --More--, utána a képernyő törlése, a
 // death betöltése (alatta a 24. sorban „loading...”), és a sírkő, illetve a „Killed by…” sor; a játékállapot-blokk utána érvénytelen
 void finish_game_with_death(void);
-// a körök ismétlése a játék végéig (halál, győzelem, kilépés, mentés); utána a halál képernyői (finish_game_with_death), a győzelmi
-// képernyő és az eladási lista, illetve a kilépés sora, a mentés után semmi; a végén nem vár, a képernyő 24. sora üres (a hívó
-// tölti be a title-t, 10.10); a run_game hívja, vagy a sikeres betöltés (restore_game) után a hívó
+// a győzelem után (continue_game): a kör üzenetei után „You climb out into the daylight...”, a billentyűpuffer ürítése és --More--,
+// utána a képernyő törlése, a victory betöltése (alatta a 24. sorban „loading...”), a győzelmi képernyő (szóközre vár), a csomag
+// eladása és az eladási lista; a térképrétegek utána érvénytelenek
+void finish_game_with_victory(void);
+// a körök ismétlése a játék végéig (halál, győzelem, kilépés, mentés); utána a halál képernyői (finish_game_with_death), a győzelem
+// képernyői (finish_game_with_victory), illetve a kilépés sora, a mentés után semmi; a végén nem vár, a képernyő 24. sora üres (a
+// hívó tölti be a title-t, 10.10); a run_game hívja, vagy a sikeres betöltés (restore_game) után a hívó
 void continue_game(void);
 
 #endif

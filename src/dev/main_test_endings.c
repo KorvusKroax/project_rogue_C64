@@ -18,6 +18,7 @@ static const struct DevTest endings_tests[] = {
     { "END-VICTORY MODULE", test_victory_module, 1 },
     { "END-ITEM WORTH", test_item_worth, ITEM_WORTH_CASE_COUNT },
     { "END-SALE LIST", test_sale_list, 1 },
+    { "END-VICTORY", test_victory_announcement, 1 },
     // a title a victory helyére töltődik
     { "TITLE-MENU", test_title_menu, 1 },
     // a title betöltése után
