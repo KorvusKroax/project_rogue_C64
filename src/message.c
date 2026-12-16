@@ -340,6 +340,11 @@ void message_and_wait_for_more(const char *text)
     show_more_and_wait(false);
 }
 
+void message_wait_for_more(void)
+{
+    show_more_and_wait(false);
+}
+
 bool message_list_row(const char *text, bool is_escape_allowed)
 {
     if (!add_to_message_bar(text, is_escape_allowed, 0, true)) return false;

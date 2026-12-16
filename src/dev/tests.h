@@ -260,6 +260,9 @@ int test_tombstone(uint16_t i);
 // sírkő nélkül a „Killed by…” sor a 22. sorban, ha nem fér el, szóhatáron a 23. sorban folytatódik
 #define KILLED_BY_CASE_COUNT  6
 int test_killed_by_line(uint16_t i);
+// a halál (finish_game_with_death): a kör üzenete után „You die...” (a CTRL-P ezt hozza vissza), a --More-- csak szóközre megy
+// tovább, utána a death betöltése és a sírkő
+int test_death_announcement(uint16_t i);
 int test_win_at_first_level(uint16_t i);        // az 1. szinten a `<` amulett nélkül nem győzelem, amulettel az, és a szint nem változik
 // a „really quit?” után ESC-re, `n`-re és `Y`-ra nincs kilépés, `y`-ra van; utána üres képernyő, az utolsó előtti sorban a kilépés
 // sora az arannyal, levonás nélkül

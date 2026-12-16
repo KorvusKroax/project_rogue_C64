@@ -7,6 +7,7 @@
 
 #include "platform/key.h"
 #include "platform/platform.h"
+#include "platform/screen.h"
 #include "platform/screen_module.h"
 #include "chase.h"
 #include "combat.h"
@@ -734,6 +735,21 @@ void run_game(void)
     continue_game();
 }
 
+void finish_game_with_death(void)
+{
+    // a képernyő a halál pillanatában, a kör üzenetei után a halál üzenetével; a szöveg a fő régióban, mert a szövegfájl és a KERNAL
+    // alatti kód közös helyén nincs hely; az előre leütött billentyűk nem lépnek át a --More---n
+    show_map_changes();
+    draw_status();
+    message("You die...");
+    flush_key_buffer();
+    message_wait_for_more();
+    uint32_t gold = calculate_gold_after_death();
+    screen_clear();
+    load_screen_module(DEATH_MODULE_FILE_NAME);
+    show_death_screen(get_death_cause(), gold);
+}
+
 void continue_game(void)
 {
     while (!is_player_dead() && !has_game_ended_by_command()) {
@@ -762,11 +778,6 @@ void continue_game(void)
         // sírkő nincs; a sor a title betöltése alatt is látszik majd (10.10)
         show_quit_line();
     } else {
-        // a képernyő a halál pillanatában, a halált okozó üzenettel; így látszik a betöltés alatt (10.10)
-        show_map_changes();
-        draw_status();
-        uint32_t gold = calculate_gold_after_death();
-        load_screen_module(DEATH_MODULE_FILE_NAME);
-        show_death_screen(get_death_cause(), gold);
+        finish_game_with_death();
     }
 }

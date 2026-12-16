@@ -296,6 +296,37 @@ int test_killed_by_line(uint16_t i)
     return ok;
 }
 
+int test_death_announcement(uint16_t i)
+{
+    save_test_program_screen();
+    reset_game_state(0);
+    init_player();
+    clear_map();
+    screen_clear();
+    message_clear();
+    struct Options saved_options = options;
+    options.flags |= OPTION_TOMBSTONE;
+
+    // a kör üzenete után; a --More-- csak szóközre megy tovább, utána a sírkő
+    kill_player('B');
+    message("the bat bites");
+    set_test_keys("x ");
+    finish_game_with_death();
+    bool are_keys_used = read_key() == 0;
+    set_test_keys(NULL);
+    bool ok = are_keys_used && is_screen_row(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT);
+    // a halál üzenete a CTRL-P-vel jön vissza
+    message_forget_bar();
+    repeat_last_message();
+    ok = ok && is_message_bar_text("You die...");
+    message_clear();
+
+    options = saved_options;
+    init_player();
+    restore_test_program_screen();
+    return ok;
+}
+
 int test_win_at_first_level(uint16_t i)
 {
     save_test_program_screen();

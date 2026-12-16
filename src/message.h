@@ -14,6 +14,8 @@ void message_format_without_recall(const char *text, const char *first_text, con
 // az észlelés-képernyőkhöz (E11): a szöveg az üres sávba (a CTRL-P nem hozza vissza), utána --More--, és szóközre vár; NULL szövegnél
 // csak a --More-- a sáv elején; utána a sáv üres
 void message_and_wait_for_more(const char *text);
+// --More-- a sáv szövege után (üres sávnál a sáv elején), és szóközre vár; utána a sáv üres
+void message_wait_for_more(void);
 // a listasor (text_list.h, pl. "a) a mace") változatlanul a sávba, és nem fűződik össze mással: ha a sávban szöveg van, előtte,
 // és ha utána üzenet vagy kérdés jön, utána is --More--; az előtte álló --More---nál is_escape_allowed mellett ESC is leüthető
 // (a slow lista megszakítása): ekkor a sor elmarad, a sáv üres, és az eredmény hamis
