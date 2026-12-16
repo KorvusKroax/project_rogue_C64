@@ -190,19 +190,6 @@ static const struct WorthCase worth_cases[ITEM_WORTH_CASE_COUNT] = {
 static volatile uint8_t main_region_marker;
 static bool is_death_module_loaded;
 
-// a sor a text, utána a sor végéig üres
-static bool is_screen_row(uint8_t row, const char *text)
-{
-    uint8_t x = 0;
-    for (; *text; x++, text++) {
-        if (get_screen_character(x, row) != *text) return false;
-    }
-    for (; x < SCREEN_WIDTH; x++) {
-        if (get_screen_character(x, row) != ' ') return false;
-    }
-    return true;
-}
-
 // a sor a text, utána a sor végéig szóköz, mind inverzen
 static bool is_inverse_screen_row(uint8_t row, const char *text)
 {

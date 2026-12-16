@@ -217,6 +217,18 @@ int test_window_restore(uint16_t i)
     return is_restored;
 }
 
+bool is_screen_row(uint8_t row, const char *text)
+{
+    uint8_t x = 0;
+    for (; *text; x++, text++) {
+        if (get_screen_character(x, row) != *text) return false;
+    }
+    for (; x < SCREEN_WIDTH; x++) {
+        if (get_screen_character(x, row) != ' ') return false;
+    }
+    return true;
+}
+
 // az üzenetsáv első sora a text-tel kezdődik (a képernyő karakterei ASCII kódok)
 bool does_message_bar_start_with(const char *text)
 {

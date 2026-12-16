@@ -130,8 +130,7 @@ void finish_trapdoor_fall(void)
 
     is_trapdoor_fall_requested = false;
     // a legmélyebb szinten nincs csapóajtó (place_traps)
-    game.dungeon_level++;
-    new_level();
+    change_level(1);
     message(text_fell_into_trap);
 }
 

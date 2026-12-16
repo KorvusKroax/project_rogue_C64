@@ -15,6 +15,7 @@
 #include "traps.h"
 #include "view.h"
 #include "platform/code_under_kernal.h"
+#include "platform/screen.h"
 
 // mire keresünk mezőt
 #define FIND_FOR_ITEM     0                     // üres padló, labirintusban üres járat
@@ -478,6 +479,16 @@ static bool is_player_on_stairs(void)
     return get_map_character(game.player.x, game.player.y) == CHAR_STAIRS;
 }
 
+// a felirat a fő régióban, mert a szövegfájl és a KERNAL alatti kód közös helyén nincs hely
+void change_level(int8_t step)
+{
+    game.dungeon_level += step;
+    screen_clear();
+    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    put_text(step > 0 ? "descending..." : "ascending...");
+    new_level();
+}
+
 void go_down_stairs(void)
 {
     if (report_floating_off_ground()) return;
@@ -486,8 +497,7 @@ void go_down_stairs(void)
         return;
     }
 
-    game.dungeon_level++;
-    new_level();
+    change_level(1);
 }
 
 void go_up_stairs(void)
@@ -507,7 +517,6 @@ void go_up_stairs(void)
         return;
     }
 
-    game.dungeon_level--;
-    new_level();
+    change_level(-1);
     message(text_wrenching_sensation);
 }

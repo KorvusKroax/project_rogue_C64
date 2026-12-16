@@ -184,12 +184,13 @@ int test_dragon_round(uint16_t i);              // a szörnyek körében a gyors
 int test_stick_flytrap(uint16_t i);             // a Venus flytrap a haste és a slow monster után is fogva tartja a játékost, a többi pálca után elengedi (J4)
 int test_trap_reveal(uint16_t i);               // a rejtett csapda a lépésnél felfedődik és elsül, elhagyva a jele látszik; a szörny alatt rejtve marad, a lépés a szörnyet támadja; fogva tartva egyikre sem léphet, a rejtett rejtve marad (J46)
 int test_trap_levitation(uint16_t i);           // lebegve egyik csapda sem sül el: a játékos a csapdára lép, a futás folytatódik, nincs üzenet és hatás; a rejtett csapda rejtve marad
-int test_trap_effects(uint16_t i);              // a csapóajtó új szintet kér, a finish_trapdoor_fall egyszer teljesíti (a következő szint, az üzenet); az altatógáz, a medvecsapda (a lépések, a szörny megtámadása is, csak a számlálót csökkentik), a teleport (a csapda jele marad), a rozsda (páncél nélkül csak az üzenet) és a rejtélyes csapda; mindegyik után a futás véget ér, a billentyű elvész
+int test_trap_effects(uint16_t i);              // a csapóajtó új szintet kér, a finish_trapdoor_fall egyszer teljesíti (a következő szint, az üzenet, a generálás előtt törölt képernyő a „descending...” felirattal); az altatógáz, a medvecsapda (a lépések, a szörny megtámadása is, csak a számlálót csökkentik), a teleport (a csapda jele marad), a rozsda (páncél nélkül csak az üzenet) és a rejtélyes csapda; mindegyik után a futás véget ér, a billentyű elvész
 int test_arrow_trap(uint16_t i);                // a nyílcsapda 1d6-ot sebez, vagy egy nyílvessző (+0,+0, azonosítatlan) a játékos mellé esik; betelt tárgytáblánál csak az üzenet; a halál oka a nyíl
 int test_dart_trap(uint16_t i);                 // a dartcsapda 1d4-et sebez, és a mentődobástól függően az erő eggyel csökken, sustain strength gyűrűvel soha; a halál oka a dart, ekkor az erő marad
 int test_trap_armor(uint16_t i);                // a nyíl- és a dartcsapda találati aránya páncél nélkül és plate mailben a képletből várt (J10): a páncél ritkábban engedi a találatot
 int test_trap_identify(uint16_t i);             // a ^ parancs: a látható csapda neve típusonként, a rajta álló szörny nem takarja el; rejtett csapdánál (az rejtve marad), csapda nélkül és a térképen kívül „no trap there”; hallucinálva mindig egy csapda neve, véletlenszerűen
 int test_trap_search(uint16_t i);               // a keresés: a rejtett csapda előkerül, a típusa marad, „you found <a csapda neve>”, típusonként, és a futás véget ér; addig nincs üzenet; hallucinálva mindig egy csapda neve, véletlenszerűen
+int test_level_change(uint16_t i);              // a > és a <: a szint generálása előtt a teljes képernyő törlődik, a státuszsor is, a legalsó sorban „descending...”, illetve „ascending...”; felfelé az üzenet is
 int test_hunger_new_game(uint16_t i);           // új játéknál az étel HUNGERTIME, az éhség-állapot rendben
 int test_hunger_limits(uint16_t i);             // körönként egy egység fogy; a 300 alá fogyva Hungry, a 150 alá Weak, az üzenetükkel, hallucinálva a hallucinált változattal; köztük nincs üzenet, 0-nál is Weak; az éhség nem teszi cselekvésképtelenné a játékost (J1)
 int test_hunger_stomach(uint16_t i);            // a fogyás után legfeljebb STOMACH_SIZE marad (J47)
@@ -232,6 +233,7 @@ bool is_item_list(uint8_t list_first, const uint8_t *expected, uint8_t count);  
 // a hand kézre egy új which altípusú gyűrű kerül modifier moddal, a csomagba nem; a clear_item_table leveszi; a tárgy indexe
 // (test_equipment.c)
 uint8_t put_test_ring(uint8_t hand, uint8_t which, int8_t modifier);
+bool is_screen_row(uint8_t row, const char *text);      // a képernyő sora a text, utána a sor végéig üres (test_text_list.c)
 bool does_message_bar_start_with(const char *text);     // az üzenetsáv első sora ezzel a szöveggel kezdődik (test_text_list.c)
 bool is_message_bar_empty(void);                        // az üzenetsáv első sora üres (test_text_list.c)
 // az üzenetsáv sorai a záró szóközök nélkül, a sortörésnél szóközzel összefűzve éppen ez a szöveg; a sor, amelyben véget ér, utána üres,

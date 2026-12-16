@@ -13,6 +13,7 @@ static const struct DevTest trap_tests[] = {
     { "TRAP-ARMOR", test_trap_armor, 1 },
     { "TRAP-IDENTIFY", test_trap_identify, 1 },
     { "TRAP-SEARCH", test_trap_search, 1 },
+    { "LEVEL-CHANGE", test_level_change, 1 },
 };
 
 int main(void)

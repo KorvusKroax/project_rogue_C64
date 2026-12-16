@@ -11,6 +11,7 @@
 #include "../equipment.h"
 #include "../explore.h"
 #include "../items.h"
+#include "../level.h"
 #include "../map.h"
 #include "../message.h"
 #include "../monsters.h"
@@ -19,6 +20,7 @@
 #include "../player.h"
 #include "../rooms.h"
 #include "../state.h"
+#include "../status.h"
 #include "../traps.h"
 #include "../view.h"
 
@@ -226,11 +228,13 @@ int test_trap_effects(uint16_t i)
     game.seed = TRAP_TEST_SEED;
     save_test_program_screen();
 
-    // a csapóajtó csak új szintet kér; a kérést a finish_trapdoor_fall teljesíti, egyszer
+    // a csapóajtó csak új szintet kér; a kérést a finish_trapdoor_fall teljesíti, egyszer; a generálás előtt a képernyő törlődik
     put_trap_scene();
     bool ok = is_trap_sprung(TRAP_TYPE_TRAPDOOR) && is_message_bar_empty() && game.dungeon_level == TRAP_TEST_LEVEL;
+    draw_status();
     finish_trapdoor_fall();
     ok = ok && is_message_bar_text("You fell into a trap!");
+    ok = ok && is_screen_row(STATUS_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, "descending...");
     ok = ok && game.dungeon_level == TRAP_TEST_LEVEL + 1 && game.max_level == TRAP_TEST_LEVEL + 1;
     message_clear();
     finish_trapdoor_fall();
@@ -620,6 +624,33 @@ int test_trap_search(uint16_t i)
         tries++;
     }
     ok = ok && is_other_seen;
+
+    clear_trap_scene();
+    restore_test_program_screen();
+    return ok;
+}
+
+int test_level_change(uint16_t i)
+{
+    game.seed = TRAP_TEST_SEED;
+    save_test_program_screen();
+
+    // le a próbaszoba lépcsőjén
+    put_trap_scene();
+    set_map_character(TRAP_PLAYER_X, TRAP_PLAYER_Y, CHAR_STAIRS);
+    draw_status();
+    go_down_stairs();
+    bool ok = game.dungeon_level == TRAP_TEST_LEVEL + 1 && is_message_bar_empty();
+    ok = ok && is_screen_row(STATUS_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, "descending...");
+
+    // fel az amulettel, az új szint lépcsőjén
+    add_item_to_pack(create_item(ITEM_TYPE_AMULET, 0));
+    game.player.x = game.stairs_x;
+    game.player.y = game.stairs_y;
+    draw_status();
+    go_up_stairs();
+    ok = ok && game.dungeon_level == TRAP_TEST_LEVEL && is_message_bar_text("You feel a wrenching sensation in your gut.");
+    ok = ok && is_screen_row(STATUS_ROW, "") && is_screen_row(SCREEN_HEIGHT - 1, "ascending...");
 
     clear_trap_scene();
     restore_test_program_screen();

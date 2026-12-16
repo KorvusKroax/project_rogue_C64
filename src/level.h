@@ -28,6 +28,11 @@ void generate_level(void);
 // új szint: a látott térkép törlése, generate_level, majd a nézőablak a játékosra áll, teljes újrarajzolással
 void new_level(void);
 
+// a lépcső és a csapóajtó: a mélység step-pel változik (1: le, -1: fel), és új szint jön (new_level); előtte a teljes képernyő
+// törlődik, a státuszsor is, és a generálás alatt a legalsó sorban „descending...”, illetve „ascending...” látszik, amíg a státuszsor
+// újra ki nem rajzolódik; az üzenetsáv szövege a sávban marad, és a következő üzenettel együtt újra kirajzolódik
+void change_level(int8_t step);
+
 // a > és a < parancs: lépcsőn le, illetve fel; lebegve nem lehet; nem visz időt
 void go_down_stairs(void);
 void go_up_stairs(void);
