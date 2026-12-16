@@ -23,25 +23,6 @@
 
 #define DEPTH_DIGITS_MAX  3         // 1..DUNGEON_LEVEL_MAX (254)
 
-static const char *get_option_state_text(uint8_t option)
-{
-    return (options.flags & option) ? "on" : "off";
-}
-
-// a futás két beállítása együtt, mint egy két bites számláló (a follow_passages az alsó bit), körbe:
-// egyik sem → follow_passages → jump_to_run_end → mindkettő → egyik sem; az új állapot az üzenetsorba
-static void switch_run_options(void)
-{
-    if (!(options.flags & OPTION_FOLLOW_PASSAGES)) {
-        options.flags |= OPTION_FOLLOW_PASSAGES;
-    } else {
-        options.flags &= ~OPTION_FOLLOW_PASSAGES;
-        options.flags ^= OPTION_JUMP_TO_RUN_END;
-    }
-    message_format_without_recall("follow passages: \1, jump to run end: \2",
-        get_option_state_text(OPTION_FOLLOW_PASSAGES), get_option_state_text(OPTION_JUMP_TO_RUN_END), 0);
-}
-
 // új szint a bekért mélységen; üres mezőn RETURN-re ugyanazon a mélységen; ESC-re vagy hibás számra nem történik semmi
 static void create_level_at_asked_depth(void)
 {
@@ -351,9 +332,6 @@ bool dev_execute_command(uint8_t code)
             break;
         case KEY_F3:
             switch_inventory_style();
-            break;
-        case KEY_F8:
-            switch_run_options();
             break;
         #ifdef DEV_MONSTER_TOOLS
             case KEY_F2:

@@ -762,7 +762,7 @@ int test_help(uint16_t i)
     bool is_ended = read_key() == 0;
     set_test_keys(NULL);
     ok = ok && is_full_help && is_ended && is_screen_row(0, "q       quaff potion") &&
-        is_screen_row(15, "o       examine/set options") && is_screen_row(16, "^P      repeat last message") &&
+        is_screen_row(15, "o       toggle run options") && is_screen_row(16, "^P      repeat last message") &&
         is_screen_row(17, "STOP    cancel command") && is_screen_row(20, "F<dir>  fight till either of you dies") &&
         is_screen_row(21, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 

@@ -5,6 +5,7 @@
 
 #include "../platform/charset.h"
 #include "../explore.h"
+#include "../game.h"
 #include "../items.h"
 #include "../map.h"
 #include "../message.h"
@@ -348,6 +349,40 @@ int test_blind_run(uint16_t i)
     game.timers[TIMER_BLINDNESS] = 0;
     options.flags = saved_option_flags;
     clear_map();
+    return ok;
+}
+
+#define RUN_OPTIONS_STATE_COUNT  4
+#define OTHER_OPTION_FLAGS       (OPTION_TOMBSTONE | OPTION_FLUSH)
+
+struct RunOptionsState {
+    uint8_t     flags;
+    const char *text;
+};
+
+// az `o` egymás utáni hívásaira, a két opció kikapcsolt állapotából indulva
+static const struct RunOptionsState run_options_states[RUN_OPTIONS_STATE_COUNT] = {
+    { OPTION_FOLLOW_PASSAGES,                          "Follow corridors: on, jump to end of run: off." },
+    { OPTION_JUMP_TO_RUN_END,                          "Follow corridors: off, jump to end of run: on." },
+    { OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END, "Follow corridors: on, jump to end of run: on." },
+    { 0,                                               "Follow corridors: off, jump to end of run: off." },
+};
+
+int test_run_options(uint16_t i)
+{
+    uint8_t saved_option_flags = options.flags;
+    options.flags = OTHER_OPTION_FLAGS;
+
+    bool ok = true;
+    for (uint8_t step = 0; step < RUN_OPTIONS_STATE_COUNT; step++) {
+        message_clear();
+        toggle_run_options();
+        const struct RunOptionsState *state = &run_options_states[step];
+        ok = ok && options.flags == (state->flags | OTHER_OPTION_FLAGS) && is_message_bar_text(state->text);
+    }
+
+    message_clear();
+    options.flags = saved_option_flags;
     return ok;
 }
 

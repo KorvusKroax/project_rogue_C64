@@ -46,10 +46,9 @@ bekapcsolás / betöltés után:
      "Hello <név>, just a moment while I dig the dungeon..."
      init: valószínűségi táblák, játékos (5.1), tekercsnevek, bájitalszínek, gyűrűkövek, pálcaanyagok (8.8)
      new_level() (2)
-     "Welcome to the Dungeons of Doom!" (E25, 4.3)
      démonok indítása: szörnymozgás, regeneráció, éhség (AFTER); vándorló-szörny időzítő spread(70) (BEFORE, 6.2)
      főciklus (4.1)
-  R: mentett játék betöltése (4.2.5), közben a 24. sorban "restoring..."; utána főciklus, üdvözlés nélkül
+  R: mentett játék betöltése (4.2.5), közben a 24. sorban "restoring..."; utána főciklus
      ESC-re és sikertelen betöltés után (a hibánál szóközre) a képernyő törlése, a title újratöltése ("loading..."), a címképernyő
   O: beállítások (4.2.5), utána "save options to disk? ", majd vissza a címképernyőre (a title még a memóriában van)
   ?: a teljes súgó (4.2.6), utána vissza a címképernyőre
@@ -103,7 +102,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E3 | kétsoros státuszsor (23–24. sor), a mezők rögzített oszlopokban; nincs `@` parancs | [3.3](03_latoter_es_megjelenites.md#33-státuszsor) |
 | E4 | C64 billentyűzet: mátrixolvasás, ESC = RUN/STOP vagy `←`, ismétlés | [4.2.0](04_jatekciklus_es_parancsok.md#420-billentyűzet) |
 | E5 | címképernyő-menü a parancssor helyett; nincs terminálméret-ellenőrzés | [0.1](#01-indítás) |
-| E6 | beállítások: menü + `rogue.cfg` a `ROGUEOPTS` helyett; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
+| E6 | beállítások: menü a címképernyőn + `rogue.cfg` a `ROGUEOPTS` helyett; játék közben az `o` csak a futás két opcióját váltja körbe; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
 | E7 | mentés lemezre; nincs link-/jogosultság-ellenőrzés és szignálos mentés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer), [10.7](10_platform.md#107-lemezkezelés) |
 | E8 | nincs ranglista: a játék vége után a címképernyő jön, így rövidebb a lemezes várakozás | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
 | E9 | nincs alshell (`!`), képernyő-újrarajzolás (`CTRL-r`), egy tárgy kiírása (`I`) és verziószám (`v`) | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
@@ -122,7 +121,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E22 | a nézőablak kézzel is görgethető (CRSR ⇔), a CLR/HOME a játékosra állítja | [3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés) |
 | E23 | a szoba aranya a tárgyon jelölve (ROOMGOLD), nem a szobarekordban; a szörny célja mindig tárgy vagy a játékos | [6.5](06_szornyek.md#65-célpont) |
 | E24 | a tárgynév mindig kisbetűvel kezdődik, a listákban is, és az álnév zárójele előtt szóköz áll | [8.8](08_targyak.md#88-azonosítás-és-nevek) |
-| E25 | új feliratok: szintváltáskor „descending...”, illetve „ascending...”; az új játék első szintjén üdvözlés; a halál és a győzelem előtt az üzenete `--More--`-val; a lemezműveletek alatt állapotjelzés | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége), [10.7](10_platform.md#107-lemezkezelés) |
+| E25 | új feliratok: szintváltáskor „descending...”, illetve „ascending...”; a halál és a győzelem előtt az üzenete `--More--`-val; a lemezműveletek alatt állapotjelzés | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége), [10.7](10_platform.md#107-lemezkezelés) |
 
 ### C64-javítások (az eredeti hibái)
 | # | röviden | hol |

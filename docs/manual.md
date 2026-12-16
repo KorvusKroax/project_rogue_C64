@@ -115,6 +115,7 @@ A held key repeats while the game waits for a command. Keys you press while the 
 | `]` | show your current armour |
 | `=` | show your current rings |
 | `D` | recall what you have discovered |
+| `o` | toggle the two run options (see Options) |
 | `CTRL-p` | repeat the last message |
 | ESC | cancel a command |
 | `?` | help |
@@ -126,7 +127,7 @@ A held key repeats while the game waits for a command. Keys you press while the 
 
 **Choosing an item.** When a command asks for an item (`which object do you want to …? (* for list)`), type its letter, or `*` to see the items that fit, or ESC to cancel.
 
-**Not available.** `o` (options) works only from the title screen. The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
+**Not available.** The full options menu is only on the title screen. The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
 
 ## Options
 
@@ -145,6 +146,8 @@ Press `O` on the title screen. The options are listed one per line; the current 
 | Disk device | the drive the game was loaded from | the drive for saved games, 8 to 11 |
 
 On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `c`. On the other lines type the new value (the first key clears the old one; RETURN on its own keeps it). RETURN goes to the next line, `-` goes back one line (on a line you type into, only as the first key), ESC leaves the menu. Then press space, and the game asks `save options to disk?`: with `y` the options and your name are written to the file `rogue.cfg`, which the game reads every time it starts. This file always goes to the game disk (the drive the game was loaded from), not to the drive set in Disk device.
+
+**During the game** `o` switches the two run options, Follow corridors and Jump to end of run, in turn: neither → Follow corridors → Jump to end of run → both → neither. The message line shows the new setting, for example `follow corridors: on, jump to end of run: off`. This setting is not written to `rogue.cfg`, but a saved game keeps it.
 
 ## Saving and restoring
 
@@ -173,10 +176,10 @@ There is no top ten list: on a stock drive it made the wait after every game abo
 The most noticeable differences:
 
 - **Screen:** a 40-column view of the 80-column level, which scrolls with you and with the cursor keys; two message lines at the top and two status lines at the bottom; lists, the help and the tombstone are laid out for 40 columns.
-- **Captions and messages:** a welcome message on the first level; `descending...` or `ascending...` while a new level is made; `You die...` or `You climb out into the daylight...` before the tombstone or the victory screen; `loading...`, `saving...` or `restoring...` while the game uses the disk.
-- **Start:** a title screen with a menu instead of command line options; options from a menu, saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; a new Disk device option; the Inventory style is Clear by default.
+- **Captions and messages:** `descending...` or `ascending...` while a new level is made; `You die...` or `You climb out into the daylight...` before the tombstone or the victory screen; `loading...`, `saving...` or `restoring...` while the game uses the disk.
+- **Start:** a title screen with a menu instead of command line options; options from a menu, saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; during the game `o` only switches the two run options; a new Disk device option; the Inventory style is Clear by default.
 - **Disk:** saved games are files on disk; there is no top ten list.
-- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`; `o` works only from the title screen. There is no `terse` and no `seefloor` option.
+- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`. There is no `terse` and no `seefloor` option.
 - **Limits:** level 254 is the deepest; names and the fruit can have up to 15 characters, the names you give to items up to 20; the tombstone shows no year.
 - **Fixes:** several bugs of the original have been fixed (for example, monsters no longer get a permanent +4 to hit you, a Wraith's level drain is no longer undone by the next experience point, and some situations that hung the original no longer do).
 

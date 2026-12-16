@@ -48,6 +48,7 @@ int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);
 int test_passage_turn(uint16_t i);
 int test_blind_run(uint16_t i);                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
+int test_run_options(uint16_t i);               // az `o`: a futás két opciója körbe (egyik sem → follow → jump → mindkettő → egyik sem), a többi beállítás nem változik, az új állapot a sávban
 int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)
 int test_search(uint16_t i);                    // a titkos ajtó, a rejtett csapda (a típusa marad) és a titkos folyosó előkerül; a rejtett csapdára esett tárgy alatt a csapda nem, a látható és a már megtalált mező sem változik
 int test_search_penalty(uint16_t i);            // hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 400 próbából 1/5, 1/8, 1/7, 1/10, a rejtett csapdáé 1/2, hallucinálva 1/5 szerint, rögzített maggal

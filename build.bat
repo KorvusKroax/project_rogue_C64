@@ -1,7 +1,7 @@
 @echo off
 rem A jatek forditasa: build\rogue.prg (a program tomorites nelkul), build\rogue_sfx.prg (a program es a szovegek egy onkibonto
 rem fajlban) es build\rogue.d64 (a kiadasi lemezkep: az onkibonto fajl rogue neven, a title, a death es a victory)
-rem A fejlesztoi build ketfele, mert egyben nem fer el; a kozos parancsokon (F1, F3, F8) kivul:
+rem A fejlesztoi build ketfele, mert egyben nem fer el; a kozos parancsokon (F1, F3) kivul:
 rem "build.bat dev monsters": a szornyek es a terkep parancsai (DEVMODE, DEV_MONSTER_TOOLS: F2, F4, F5, F6),
 rem   build\rogue_dev_monsters.prg es build\rogue_dev_monsters.d64
 rem "build.bat dev items": a targyak parancsa es kimutatasai (DEVMODE, DEV_ITEM_TOOLS: F7, a nevkeszlet es a targytabla csucsa),

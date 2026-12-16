@@ -35,6 +35,9 @@ extern const char text_way_magically_blocked[];
 extern const char text_wrenching_sensation[];
 extern const char text_floating_off_ground[];
 extern const char text_no_command_yet[];
+extern const char text_run_options[];                // az `o` üzenete: \1 a follow_passages, \2 a jump_to_run_end állapota
+extern const char text_option_on[];
+extern const char text_option_off[];
 extern const char text_which_direction[];
 extern const char text_no_monster_there[];
 extern const char text_being_held[];

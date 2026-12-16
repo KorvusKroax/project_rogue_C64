@@ -11,10 +11,10 @@
     void dev_run_start_screen(void);    // a seed kiírása, S-re kézi megadása; RETURN-re visszatér
 
     // fejlesztői parancs játék közben, F-billentyűre; igaz, ha időt vitt (egyik sem); a fejlesztői build kétféle (build.bat dev monsters,
-    // build.bat dev items), mindkettőben: F1 új szint a bekért mélységen (üres mezőn ugyanazon), F3 az inven opció váltása, F8 a
-    // follow_passages és a jump_to_run_end váltása körbe; a szörnyesben (DEV_MONSTER_TOOLS): F2 szörny a játékos mellé betű alapján,
-    // F4 a szint összes szörnyének üldözése, F5 teljes térkép, F6 a szint összes szörnyének lassítása ki és be; a tárgyasban
-    // (DEV_ITEM_TOOLS): F7 tárgy a játékos mellé jel és altípus alapján; a tesztprogramokban mindkét csoport benne van
+    // build.bat dev items), mindkettőben: F1 új szint a bekért mélységen (üres mezőn ugyanazon), F3 az inven opció váltása; a
+    // szörnyesben (DEV_MONSTER_TOOLS): F2 szörny a játékos mellé betű alapján, F4 a szint összes szörnyének üldözése, F5 teljes
+    // térkép, F6 a szint összes szörnyének lassítása ki és be; a tárgyasban (DEV_ITEM_TOOLS): F7 tárgy a játékos mellé jel és
+    // altípus alapján; a tesztprogramokban mindkét csoport benne van
     bool dev_execute_command(uint8_t code);
 
     // a csak decimális jegyekből álló szöveg értéke a *number-be; hamis, ha üres, más karakter is van benne, vagy max_value-nál nagyobb (ekkor a *number nem változik)

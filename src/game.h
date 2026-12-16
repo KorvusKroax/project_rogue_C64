@@ -15,6 +15,9 @@ bool is_map_drawing_deferred(void);
 void waste_time(void);
 // új játékhoz: nincs futás, számprefixes ismétlés és f-harc, és az `a`-nak nincs mit ismételnie
 void reset_command_state(void);
+// o: a futás két opciója körbe: egyik sem → follow_passages → jump_to_run_end → mindkettő → egyik sem; az új állapot az üzenetsorba
+// („follow corridors: on, jump to end of run: off”); a rogue.cfg-be nem íródik, a mentés megőrzi
+void toggle_run_options(void);
 // új játékhoz: a játékállapot-blokk térképrétegek előtti része nullázva, a seed a megadott, a játékos kezdőértékei, az álnevek, a
 // szintszámlálók és a kezdőfelszerelés; a játékban a title fájlban van (screen_module.h), és csak a betöltése után hívható
 void prepare_new_game(uint32_t seed);

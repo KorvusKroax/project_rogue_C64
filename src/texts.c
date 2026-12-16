@@ -15,6 +15,9 @@ const char text_way_magically_blocked[] = "your way is magically blocked";
 const char text_wrenching_sensation[] = "you feel a wrenching sensation in your gut";
 const char text_floating_off_ground[] = "you can't. You're floating off the ground!";
 const char text_no_command_yet[] = "you haven't typed a command yet";
+const char text_run_options[] = "follow corridors: \1, jump to end of run: \2";
+const char text_option_on[] = "on";
+const char text_option_off[] = "off";
 const char text_which_direction[] = "which direction?";
 const char text_no_monster_there[] = "I see no monster there";
 const char text_being_held[] = "you are being held";
@@ -482,7 +485,7 @@ const char *const text_help_descriptions[HELP_ROW_COUNT] = {
     "print current armor",
     "print current rings",
     "recall what's been discovered",
-    "examine/set options",
+    "toggle run options",
     "repeat last message",
     "cancel command",
     "save game",

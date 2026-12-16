@@ -97,11 +97,12 @@
 // verem, a keretek a sor vége (StackEnd) és a régió vége között vannak, 2026-11-28-án mérve a dev buildben 474, a játékban 360 bájt;
 // a build.bat figyelmeztet, ha a dinamikus veremből kevesebb marad a legnagyobb igénynél; a fejlesztői buildben (és a
 // tesztprogramokban) a keretek nagyobbak (a fejlesztői build egésze méretre fordul), 2026-12-03-án a sárkánytűz hívási láncával
-// (szörnyek köre, láng, találat, halál, üzenet) 556 bájt
+// (szörnyek köre, láng, találat, halál, üzenet) 556 bájt; a játékban 2026-12-16-án a keretek 438 bájtot foglalnak, a dinamikus
+// verem igénye legfeljebb 6 bájt (build.bat, STACK_NEED), így 480 bájtos veremmel 40 bájt használható
 #ifdef DEVMODE
     #pragma stacksize(576)
 #else
-    #pragma stacksize(512)
+    #pragma stacksize(480)
 #endif
 
 #define IRQ_VECTOR            (*(void **)0x0314)
