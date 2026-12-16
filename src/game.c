@@ -725,6 +725,11 @@ void run_game(void)
     new_level();
     // az előző játék utolsó üzenete a sávból; a sáv egy sorra áll, és a felszabaduló sorba már az új szint térképe kerül
     message_clear();
+    // a szöveg a fő régióban, mert a szövegfájl és a KERNAL alatti kód közös helyén nincs hely; a robotprogramban nincs, mert nem
+    // férne el
+    #ifndef ROBOT_PROGRAM
+        message("Welcome to the Dungeons of Doom!");
+    #endif
     start_wandering_monster_timer();
     continue_game();
 }
