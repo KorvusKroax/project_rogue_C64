@@ -253,8 +253,8 @@ void restore_test_program_screen(void);
 // fő régió változói a játékbeliek; utána a játékállapot érvénytelen, a következő tesztnek nulláznia kell (reset_game_state)
 int test_gold_after_death(uint16_t i);  // halálkor az arany 10%-a elvész, lefelé kerekítve
 int test_death_module(uint16_t i);
-// a sírkő a halálokok mindegyikére: a név (15 karakteres is), az arany és a halálok középre igazítva, a név fölött egy, alatta két, az
-// arany alatt egy üres sor, a névelő (a, an, nincs)
+// a sírkő a halálokok mindegyikére: a 8. sortól, a név (15 karakteres is), az arany és a halálok középre igazítva, üres sorok nélkül
+// egymás alatt, a halálok alatt egy üres sor, a névelő (a, an, nincs)
 #define TOMBSTONE_CASE_COUNT  8
 int test_tombstone(uint16_t i);
 // sírkő nélkül a „Killed by…” sor a 22. sorban, ha nem fér el, szóhatáron a 23. sorban folytatódik

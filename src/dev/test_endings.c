@@ -33,11 +33,12 @@
 // a fő régió egy változója, amelyet a betöltés nem írhat felül
 #define MAIN_REGION_MARKER  0xa5
 
-#define TOMBSTONE_TOP_ROW      4
+#define TOMBSTONE_TOP_ROW      8
 #define TOMBSTONE_TOP_TEXT     "              __________"
+#define TOMBSTONE_SLOPE_TEXT   "         /                  \\"     // a név fölött
 #define TOMBSTONE_EMPTY_TEXT   "         |                  |"
-#define TOMBSTONE_NAME_ROW     11
-#define TOMBSTONE_GOLD_ROW     14
+#define TOMBSTONE_NAME_ROW     14
+#define TOMBSTONE_GOLD_ROW     15
 #define TOMBSTONE_ARTICLE_ROW  16
 #define TOMBSTONE_KILLER_ROW   17
 #define KILLED_BY_ROW          22
@@ -267,9 +268,8 @@ int test_tombstone(uint16_t i)
 
     show_death_screen_with_options(OPTION_TOMBSTONE, test_case->player_name, test_case->death_cause, test_case->gold);
     bool ok = is_screen_row(TOMBSTONE_TOP_ROW - 1, "") && is_screen_row(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT) &&
-        is_screen_row(TOMBSTONE_NAME_ROW - 1, TOMBSTONE_EMPTY_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW, test_case->name_row) &&
-        is_screen_row(TOMBSTONE_NAME_ROW + 1, TOMBSTONE_EMPTY_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW + 2, TOMBSTONE_EMPTY_TEXT) &&
-        is_screen_row(TOMBSTONE_GOLD_ROW, test_case->gold_row) && is_screen_row(TOMBSTONE_GOLD_ROW + 1, TOMBSTONE_EMPTY_TEXT) &&
+        is_screen_row(TOMBSTONE_NAME_ROW - 1, TOMBSTONE_SLOPE_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW, test_case->name_row) &&
+        is_screen_row(TOMBSTONE_GOLD_ROW, test_case->gold_row) &&
         is_screen_row(TOMBSTONE_ARTICLE_ROW, test_case->article_row) &&
         is_screen_row(TOMBSTONE_KILLER_ROW, test_case->killer_row) &&
         is_screen_row(TOMBSTONE_KILLER_ROW + 1, TOMBSTONE_EMPTY_TEXT) &&
