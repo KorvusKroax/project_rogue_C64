@@ -6,7 +6,9 @@
 #include "../platform/screen.h"
 #include "../platform/key.h"
 #include "../platform/charset.h"
+#include "../hunger.h"
 #include "../input.h"
+#include "../items.h"
 #include "../map.h"
 #include "../message.h"
 #include "../num.h"
@@ -318,6 +320,58 @@ static void set_status_test_values(uint8_t dungeon_level, uint32_t gold, int16_t
     game.player.experience = experience;
 }
 
+struct StatusCase {
+    uint8_t dungeon_level;
+    uint32_t gold;
+    int16_t hit_points;
+    int16_t max_hit_points;
+    uint8_t strength;
+    uint8_t max_strength;
+    uint8_t experience_level;
+    uint32_t experience;
+    uint8_t hunger_state;
+    const char *first_row;
+    const char *second_row;
+};
+
+// páncél és gyűrű nélkül, így az Arm:0
+static const struct StatusCase status_cases[STATUS_CASE_COUNT] = {
+    // a kezdőértékek: a mezők a 0., 11. és 22. oszlopban
+    { 1, 0, 12, 12, 16, 16, 1, 0, HUNGER_STATE_OK,
+        "Level:1    Gold:0     Hp:12(12)",
+        "Str:16(16) Arm:0      Exp:1/0" },
+    // a tervezett legszélesebb sor: az éhség a 34. oszlopban, a sor éppen 40 karakter
+    { DUNGEON_LEVEL_MAX, 99999, 999, 999, 31, 31, 20, 5120000, HUNGER_STATE_HUNGRY,
+        "Level:254  Gold:99999 Hp:999(999) Hungry",
+        "Str:31(31) Arm:0      Exp:20/5120000" },
+    // a 6 jegyű arany egy szóközzel utána tolja a Hp-t, az éhség marad a 34. oszlopban
+    { 1, 100000, 12, 12, 3, 16, 1, 0, HUNGER_STATE_FAINT,
+        "Level:1    Gold:100000 Hp:12(12)  Faint",
+        "Str:3(16)  Arm:0      Exp:1/0" },
+    // a hosszabb Hp az éhséget is tolja, a sor vége levágódik
+    { DUNGEON_LEVEL_MAX, 999999, 999, 999, 31, 31, 21, 16777215, HUNGER_STATE_HUNGRY,
+        "Level:254  Gold:999999 Hp:999(999) Hungr",
+        "Str:31(31) Arm:0      Exp:21/16777215" },
+};
+
+int test_status_columns(uint16_t i)
+{
+    const struct StatusCase *test_case = &status_cases[i];
+    save_test_program_screen();
+    game.worn_armor = NO_ITEM;
+    game.worn_rings[HAND_LEFT] = NO_ITEM;
+    game.worn_rings[HAND_RIGHT] = NO_ITEM;
+    set_status_test_values(test_case->dungeon_level, test_case->gold, test_case->hit_points, test_case->max_hit_points,
+        test_case->strength, test_case->max_strength, test_case->experience_level, test_case->experience);
+    game.hunger_state = test_case->hunger_state;
+
+    draw_status();
+    bool ok = is_screen_row(STATUS_ROW, test_case->first_row) && is_screen_row(STATUS_ROW + 1, test_case->second_row);
+
+    restore_test_program_screen();
+    return ok;
+}
+
 #define STATUS_MEASURE_DRAW_COUNT  50
 
 // STATUS_MEASURE_DRAW_COUNT kirajzolás változatlan értékekkel, a képkockák száma
@@ -365,7 +419,7 @@ static void dev_status_screen(void)
         switch (code) {
             case '1': set_status_test_values(1, 0, 12, 12, 16, 16, 1, 0); break;
             case '2': set_status_test_values(3, 25, 14, 20, 16, 16, 2, 38); break;
-            case '3': set_status_test_values(DUNGEON_LEVEL_MAX, 999999, 999, 999, 31, 31, 21, 16777215); break;
+            case '3': set_status_test_values(DUNGEON_LEVEL_MAX, 99999, 999, 999, 31, 31, 20, 5120000); break;     // 5 jegyű arany: így tervezett
             case '4': set_status_test_values(DUNGEON_LEVEL_MAX, 16777215, -12, 999, 3, 31, 21, 16777215); break;  // 8 jegyű arany: a sor vége levágódik
             case 'h': game.hunger_state = (game.hunger_state + 1) & 3; break;
             case 'f': frames = status_measure(); break;
