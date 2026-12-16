@@ -128,7 +128,7 @@ static bool compose_key_help_row(uint8_t code)
 }
 
 // a teljes súgó (E11) a teljes képernyőn: oldalanként a 0. sortól, a 24. sorban TEXT_PRESS_SPACE; szóközre tovább, ESC-re vége
-static void show_full_help(void)
+void show_full_help(void)
 {
     uint8_t index = 0;
     while (index < HELP_ROW_COUNT) {

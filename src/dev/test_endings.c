@@ -143,15 +143,16 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define NEW_GAME_TEST_SEED          12345
 #define NEW_GAME_PACK_ITEM_COUNT    5           // a kezdőfelszerelés: étel, gyűrűs ing, buzogány, rövid íj, nyílköteg
 
-#define TITLE_SCREEN_TITLE_ROW      7
-#define TITLE_SCREEN_TITLE_TEXT     " Rogue: Exploring the Dungeons of Doom"
-#define TITLE_SCREEN_VERSION_ROW    9
-#define TITLE_SCREEN_VERSION_TEXT   "    (c64 version 1.0 of rogue 5.4.4)"
-#define TITLE_SCREEN_MENU_ROW       13
-#define TITLE_SCREEN_NEW_GAME_TEXT  "         N  new game"
-#define TITLE_SCREEN_RESTORE_TEXT   "         R  restore saved game"
-#define TITLE_SCREEN_OPTIONS_TEXT   "         O  options"
-#define TITLE_SCREEN_HELP_TEXT      "         ?  help"
+#define TITLE_SCREEN_TITLE_ROW      3
+#define TITLE_SCREEN_TITLE_TEXT     "                 ROGUE"
+#define TITLE_SCREEN_SUBTITLE_ROW   5
+#define TITLE_SCREEN_SUBTITLE_TEXT  "     Exploring the Dungeons of Doom"
+#define TITLE_SCREEN_MENU_ROW       11
+#define TITLE_SCREEN_NEW_GAME_TEXT  "         N - New game"
+#define TITLE_SCREEN_RESTORE_TEXT   "         R - Restore saved game"
+#define TITLE_SCREEN_OPTIONS_TEXT   "         O - Options"
+#define TITLE_SCREEN_HELP_TEXT      "         ? - Help"
+#define TITLE_SCREEN_VERSION_TEXT   "v1.0"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
 
@@ -483,11 +484,12 @@ int test_title_menu(uint16_t i)
     load_screen_module(TITLE_MODULE_FILE_NAME);
     draw_title_screen();
     bool ok = is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_VERSION_ROW, TITLE_SCREEN_VERSION_TEXT) &&
+        is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_SUBTITLE_ROW, TITLE_SCREEN_SUBTITLE_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "");
+        is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "") &&
+        is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TITLE_SCREEN_VERSION_TEXT);
 
     // más leütés (az `S` sem) nem választ, a nagybetű is jó; a választás után a képernyő üres
     set_test_keys("xSsR");
@@ -497,11 +499,11 @@ int test_title_menu(uint16_t i)
     ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
     set_test_keys("O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && is_screen_row(TITLE_SCREEN_MENU_ROW, "");
-    // a `?` a súgó (egy billentyű, utána szóköz), és utána újra a címképernyő
-    set_test_keys("?h O");
+    // a `?` rögtön a teljes súgó (két oldal, szóközre tovább), és utána újra a címképernyő
+    set_test_keys("?  O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
-    // a teljes súgó után ESC-re nincs várakozás
-    set_test_keys("?*\x1bO");
+    // ESC-re az első oldal után vége
+    set_test_keys("?\x1bO");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     set_test_keys(NULL);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;

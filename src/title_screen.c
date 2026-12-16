@@ -15,27 +15,29 @@
 #pragma data(title_data)
 #pragma bss(title_bss)
 
-#define TITLE_TEXT         "Rogue: Exploring the Dungeons of Doom"
-#define VERSION_TEXT       "(c64 version 1.0 of rogue 5.4.4)"
-#define TITLE_ROW          7
-#define VERSION_ROW        9
-#define MENU_FIRST_ROW     13
+#define TITLE_TEXT         "ROGUE"
+#define SUBTITLE_TEXT      "Exploring the Dungeons of Doom"
+#define VERSION_TEXT       "v1.0"
+#define TITLE_ROW          3
+#define SUBTITLE_ROW       5
+#define MENU_FIRST_ROW     11
 #define NAME_PROMPT_TEXT   "what is your name? "
 
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
-#define MENU_LONGEST_TEXT  "R  restore saved game"
+#define MENU_LONGEST_TEXT  "R - Restore saved game"
 #define MENU_COLUMN        ((SCREEN_WIDTH - (sizeof(MENU_LONGEST_TEXT) - 1)) / 2)
 #define MENU_ROW_COUNT     4
 
-#if MENU_FIRST_ROW + MENU_ROW_COUNT > SCREEN_HEIGHT
+// a menü alatt a 24. sorban a verziószám
+#if MENU_FIRST_ROW + MENU_ROW_COUNT > SCREEN_HEIGHT - 1
     #error "a címképernyő menüje nem fér el a képernyőn"
 #endif
 
 static const char *const menu_rows[MENU_ROW_COUNT] = {
-    "N  new game",
+    "N - New game",
     MENU_LONGEST_TEXT,
-    "O  options",
-    "?  help",
+    "O - Options",
+    "? - Help",
 };
 
 static void put_centered_text(uint8_t row, const char *text)
@@ -48,11 +50,13 @@ void draw_title_screen(void)
 {
     screen_clear();
     put_centered_text(TITLE_ROW, TITLE_TEXT);
-    put_centered_text(VERSION_ROW, VERSION_TEXT);
+    put_centered_text(SUBTITLE_ROW, SUBTITLE_TEXT);
     for (uint8_t index = 0; index < MENU_ROW_COUNT; index++) {
         set_screen_cursor(MENU_COLUMN, MENU_FIRST_ROW + index);
         put_text(menu_rows[index]);
     }
+    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    put_text(VERSION_TEXT);
 }
 
 // a név bekérése az üres képernyő sávjában, a mostani névvel a mezőben; ESC-re hamis, és a név nem változik
@@ -87,13 +91,10 @@ uint8_t show_title_menu(void)
         // a sávban az előző játék szövege is lehet: a bekérések előtt üres
         screen_clear();
         message_clear();
-        // a súgó (a KERNAL alatt), egy billentyű sora után szóközre vár, utána újra a címképernyő; a fejlesztői buildben nincs (ott a
-        // címképernyő sem fut)
+        // a teljes súgó (a KERNAL alatt), utána újra a címképernyő; a fejlesztői buildben nincs (ott a címképernyő sem fut)
         #ifdef HAS_HELP
             if (code == '?') {
-                if (!show_help()) {
-                    wait_for_space_on_bottom_row();
-                }
+                show_full_help();
                 continue;
             }
         #endif
