@@ -18,6 +18,7 @@
 #include "../rng.h"
 #include "../save.h"
 #include "../state.h"
+#include "../texts.h"
 
 #define MEMORY_CONFIGURATION  (*(volatile __memmap uint8_t *)0x01)
 
@@ -372,13 +373,14 @@ int test_restore_escape_and_missing(uint16_t i)
     strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
     strcpy(options.player_name, "before");
 
-    // ESC-re nem vár: a szóköz megmarad; a hiba után csak szóközre megy tovább, és utána a 24. sor üres
+    // ESC-re nem vár: a szóköz megmarad, és a 24. sor üres; a hiba után csak szóközre megy tovább, és utána is a 24. sorban
+    // TEXT_PRESS_SPACE (a képernyőt a hívó törli)
     static const char escape_then_space[] = { KEY_ESCAPE, ' ', 0 };
     clear_bottom_row();
     bool is_escaped = !restore_game_with_keys(escape_then_space) && !are_test_keys_used && is_message_bar_empty() &&
         is_bottom_row_text("");
     bool is_missing = !restore_game_with_keys("n" SAVE_TEST_MISSING_NAME "\rx ") && are_test_keys_used &&
-        is_message_bar_text("Disk error: 62, FILE NOT FOUND.") && is_bottom_row_text("");
+        is_message_bar_text("Disk error: 62, FILE NOT FOUND.") && is_bottom_row_text(TEXT_PRESS_SPACE);
     message_clear();
 
     bool is_unchanged = strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && strcmp(options.player_name, "before") == 0;
@@ -463,14 +465,14 @@ int test_restore_out_of_date(uint16_t i)
     file_copy[size / 2] ^= 0x01;
     is_prepared = write_test_file(size) && is_prepared;
     bool is_changed_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
-        are_test_keys_used && is_bottom_row_text("");
+        are_test_keys_used && is_bottom_row_text(TEXT_PRESS_SPACE);
     message_clear();
 
     // a fájl fele
     file_copy[size / 2] ^= 0x01;
     is_prepared = write_test_file(size / 2) && is_prepared;
     bool is_short_refused = !restore_game_with_keys("y ") && is_message_bar_text("Sorry, saved game is out of date.") &&
-        are_test_keys_used && is_bottom_row_text("");
+        are_test_keys_used && is_bottom_row_text(TEXT_PRESS_SPACE);
     message_clear();
 
     bool is_kept = strcmp(options.player_name, "kept") == 0 && !is_test_file_missing(SAVE_TEST_FILE_NAME);
@@ -493,7 +495,7 @@ int test_restore_dead_player(uint16_t i)
     bool is_saved = save_game_with_keys("y");
 
     bool is_refused = !restore_game_with_keys("y ") && is_message_bar_text("\"He's dead, Jim\".") &&
-        are_test_keys_used && is_bottom_row_text("");
+        are_test_keys_used && is_bottom_row_text(TEXT_PRESS_SPACE);
     message_clear();
     bool is_deleted = is_test_file_missing(SAVE_TEST_FILE_NAME);
 
@@ -519,7 +521,8 @@ int test_restore_delete_failed(uint16_t i)
     clear_bottom_row();
     set_test_keys("x ");
     bool is_refused = !finish_restore() && has_player_saved() && has_game_ended_by_command() &&
-        is_message_bar_text("File name: savetest. Disk error: device not present.") && read_key() == 0 && is_bottom_row_text("");
+        is_message_bar_text("File name: savetest. Disk error: device not present.") && read_key() == 0 &&
+        is_bottom_row_text(TEXT_PRESS_SPACE);
     set_test_keys(NULL);
     message_clear();
     bool is_finished = finish_restore();
@@ -540,7 +543,7 @@ int test_restore_device_not_present(uint16_t i)
     options.disk_device = SAVE_TEST_ABSENT_DEVICE;
 
     bool is_refused = !restore_game_with_keys("y ") && is_message_bar_text("Disk error: device not present.") &&
-        are_test_keys_used && is_bottom_row_text("");
+        are_test_keys_used && is_bottom_row_text(TEXT_PRESS_SPACE);
     message_clear();
     bool is_unchanged = strcmp(options.player_name, "kept") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 &&
         options.disk_device == SAVE_TEST_ABSENT_DEVICE;
@@ -594,11 +597,11 @@ int test_options_file(uint16_t i)
     save_test_program_screen();
     memcpy(&options_before_test, &options, sizeof(options));
 
-    // rossz billentyű után `y`: mentés; utána a sáv üres, és a beolvasás visszahozza a mentett beállításokat
+    // rossz billentyű után `y`: mentés; utána a sáv üres, a 24. sorban „saving...”, és a beolvasás visszahozza a mentett beállításokat
     set_test_options("first");
     memcpy(&options_copy, &options, sizeof(options));
     ask_to_save_options_file_with_keys("xy");
-    bool ok = is_message_bar_text("");
+    bool ok = is_message_bar_text("") && is_bottom_row_text("saving...");
     set_test_options("changed");
     options.flags = 0;
     load_options_file();

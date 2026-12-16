@@ -12,6 +12,10 @@
 
 #define CHARSET_HALF_SIZE  (GLYPH_COUNT * GLYPH_BYTES)      // 1024 byte
 
+#define BORDER_COLOR      0     // fekete
+#define BACKGROUND_COLOR  0     // fekete
+#define TEXT_COLOR        15    // világosszürke
+
 // a képernyőt negyedenként töltjük, mert egy negyed elfér egy 8 bites indexben
 #define SCREEN_QUARTER  (SCREEN_WIDTH * SCREEN_HEIGHT / 4)  // 250 byte
 
@@ -31,25 +35,20 @@ void screen_init(void)
         CHARSET_RAM[i + CHARSET_HALF_SIZE] = ~CHARSET_RAM[i];
     }
 
-    // az átkapcsoláskor már üres legyen: a szövegek betöltése alatt látszik
+    // az átkapcsoláskor már üres legyen, a színei a játékéi: az első betöltés alatt is látszik
     screen_clear();
+    for (uint8_t i = 0; i < SCREEN_QUARTER; i++) {
+        COLOR_RAM[i]                      = TEXT_COLOR;
+        COLOR_RAM[i + SCREEN_QUARTER]     = TEXT_COLOR;
+        COLOR_RAM[i + SCREEN_QUARTER * 2] = TEXT_COLOR;
+        COLOR_RAM[i + SCREEN_QUARTER * 3] = TEXT_COLOR;
+    }
+    vic.color_border = BORDER_COLOR;
+    vic.color_back   = BACKGROUND_COLOR;
     vic_setmode(VICM_TEXT, (const char *)SCREEN_RAM, (const char *)CHARSET_RAM);
 }
 
 #pragma code(code)
-
-void set_screen_colors(uint8_t border, uint8_t background, uint8_t text)
-{
-    for (uint8_t i = 0; i < SCREEN_QUARTER; i++) {
-        COLOR_RAM[i]                      = text;
-        COLOR_RAM[i + SCREEN_QUARTER]     = text;
-        COLOR_RAM[i + SCREEN_QUARTER * 2] = text;
-        COLOR_RAM[i + SCREEN_QUARTER * 3] = text;
-    }
-
-    vic.color_border = border;
-    vic.color_back   = background;
-}
 
 // a színregiszter felső 4 bitje olvasáskor 1, ezért maszkolva
 uint8_t get_border_color(void)

@@ -37,8 +37,8 @@
 // a fájl betöltése a játékállapot-blokk helyére (a victory és a title a térképrétegek helyére), amelynek tartalma
 // ezzel elvész:
 // csak egy új játék írja újra (prepare_new_game);
-// ha nem sikerül (nincs a lemezen, rossz a betöltési címe, nem fér el, vagy az egység nem válaszol), a 0. sorban „insert the
-// game disk and press space”, és szóközre újra
+// alatta a 24. sorban „loading...”, amely utána is ott marad, a következő képernyő váltja fel; ha nem sikerül (nincs a lemezen,
+// rossz a betöltési címe, nem fér el, vagy az egység nem válaszol), ugyanott „insert the game disk and press space”, és szóközre újra
 void load_screen_module(const char *file_name);
 
 #endif

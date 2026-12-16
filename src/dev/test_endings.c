@@ -482,8 +482,9 @@ int test_title_menu(uint16_t i)
     save_test_program_screen();
 
     load_screen_module(TITLE_MODULE_FILE_NAME);
+    bool is_loading_shown = is_screen_row(SCREEN_HEIGHT - 1, "loading...");
     draw_title_screen();
-    bool ok = is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
+    bool ok = is_loading_shown && is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
         is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_SUBTITLE_ROW, TITLE_SCREEN_SUBTITLE_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&

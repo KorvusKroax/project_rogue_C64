@@ -279,10 +279,10 @@ int test_victory_module(uint16_t i);
 #define ITEM_WORTH_CASE_COUNT  16
 int test_item_worth(uint16_t i);
 int test_sale_list(uint16_t i);                 // az eladási lista: a fejléc, tárgyanként a betű, az érték és az azonosított név (a kézben tartott fegyveré is utótag nélkül), végül az eladás előtti arany; a 24. sor üres (nem vár)
-// a title fájl a lemezről a térképrétegek helyére töltődik; a címképernyő sorai a helyükön; más leütésre nincs választás, az `R` a
-// betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel is), utána üres a képernyő; az `S` nem
-// választ; a `?` a teljes súgó (szóközzel a két oldalon át, illetve ESC-re) után újra a címképernyőt adja; a hívás után a $01, a
-// raszter-IRQ és a fő régió változói a játékbeliek
+// a title fájl a lemezről a térképrétegek helyére töltődik, utána a 24. sorban „loading...”; a címképernyő sorai a helyükön; más
+// leütésre nincs választás, az `R` a betöltést, az `n` a név bekérése után (RETURN) az új játékot választja (kis- és nagybetűvel
+// is), utána üres a képernyő; az `S` nem választ; a `?` a teljes súgó (szóközzel a két oldalon át, illetve ESC-re) után újra a
+// címképernyőt adja; a hívás után a $01, a raszter-IRQ és a fő régió változói a játékbeliek
 int test_title_menu(uint16_t i);
 // a súgó (4.2.6): egy billentyűre a sora (az irányos, a CTRL-os és az ESC jele is), a futás összerakott sorai, ismeretlenre
 // „Unknown character”, és nem vár; a teljes súgó első oldala ESC-re, a második szóközre, az utolsó szóközre vége; a játék `?`
@@ -319,7 +319,8 @@ int test_save_device_not_present(uint16_t i);
 // a TILE_MONSTER bit minden mezőn törölve, majd a szörnytáblából újraépítve a térkép flagrétege bájtra ugyanaz
 int test_rebuild_monster_tile_flags(uint16_t i);
 // a betöltés az első kérdésnél ESC-re és a hiányzó fájlnál („Disk error: 62, FILE NOT FOUND.”) elmarad, a beállítások nem változnak;
-// ESC után nem vár, a hiba után csak szóközre megy tovább, és utána a 24. sor üres; a többi hibás betöltés is így vár
+// ESC után nem vár, és a 24. sor üres; a hiba után csak szóközre megy tovább, és utána is a 24. sorban TEXT_PRESS_SPACE; a többi
+// hibás betöltés is így vár
 int test_restore_escape_and_missing(uint16_t i);
 // mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
 // opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
@@ -333,14 +334,14 @@ int test_restore_out_of_date(uint16_t i);
 // a halott játékos mentése betöltéskor „"He's dead, Jim".”, a betöltés elmarad, a fájl törlődik
 int test_restore_dead_player(uint16_t i);
 // ha a betöltés után a mentésfájl nem törölhető (itt: hiányzó egység), az első parancs előtt „Disk error: device not present.” a
-// fájlnév után, a parancs leütése elvész, szóközre megy tovább, utána a 24. sor üres, és a játék véget ér, mint a mentés után;
-// utána $01 = $35, és a raszter-IRQ fut
+// fájlnév után, a parancs leütése elvész, szóközre megy tovább (a 24. sorban TEXT_PRESS_SPACE), és a játék véget ér, mint a mentés
+// után; utána $01 = $35, és a raszter-IRQ fut
 int test_restore_delete_failed(uint16_t i);
 // a hiányzó egységnél (9-es) nincs betöltés, „Disk error: device not present.”, a beállítások nem változnak; utána $01 = $35, és a
 // raszter-IRQ fut
 int test_restore_device_not_present(uint16_t i);
-// a beállításfájl a játék egységén: rossz billentyű után `y`-ra mentés, utána üres sáv, és a beolvasás visszahozza a mentett
-// beállításokat; `n`-re és ESC-re nincs mentés; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
+// a beállításfájl a játék egységén: rossz billentyű után `y`-ra mentés, utána üres sáv, a 24. sorban „saving...”, és a beolvasás
+// visszahozza a mentett beállításokat; `n`-re és ESC-re nincs mentés; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
 int test_options_file(uint16_t i);
 // a beolvasás: a hibátlan fájl beállításai bekerülnek; ismeretlen verziónál, rövidebb és hosszabb fájlnál, nullával le nem zárt
 // névnél, rossz inven-nél és device-nál és hiányzó fájlnál a beállítások nem változnak

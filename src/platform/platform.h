@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <c64/memmap.h>
 
+#include "screen.h"
+
 #define RASTER_INTERRUPT_ROW  250       // a raszter-IRQ sora, a látható rész alatt: itt lép a frame_count
 
 // a $01 a platform_init után: a BASIC és a KERNAL ROM kilapozva, az I/O bent; a KERNAL-t csak a lemezművelet lapozza be (disk.c)
@@ -26,8 +28,13 @@ char *copy_text_from_table(char *destination, const char *const *table, uint8_t 
 // a table index. eleme, a szöveg címe; a tábla bármely címen lehet; a szöveget a copy_text olvassa
 const char *get_text_from_table(const char *const *table, uint8_t index);
 
-// állapotjelzés a lemezművelet alatt a 0. sorban, nem üzenet: a sor többi része üres, üres szöveggel a sor törlése; a szöveg a RAM-ban
-// legyen (a texts szakasz szövegét előbb a copy_text másolja ki)
-void show_disk_status(const char *text);
+// a lemezműveletek állapotjelzésének sora (10.7): ha a játéktér látszik (térkép, státuszsor, üzenetsáv), a felső, ha a képernyő
+// törölve van, vagy teljes képernyős kép van rajta, az alsó
+#define DISK_STATUS_TOP_ROW     0
+#define DISK_STATUS_BOTTOM_ROW  (SCREEN_HEIGHT - 1)
+
+// állapotjelzés a lemezművelet alatt a row sorában, nem üzenet: a sor többi része üres, üres szöveggel a sor törlése; a szöveg a
+// RAM-ban legyen (a texts szakasz szövegét előbb a copy_text másolja ki)
+void show_disk_status(uint8_t row, const char *text);
 
 #endif

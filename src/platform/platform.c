@@ -93,9 +93,6 @@
     #endif
 #endif
 
-// a lemezműveletek állapotsora: „loading...”, „saving...”, „restoring...” (10.7)
-#define DISK_STATUS_ROW       0
-
 // a main régió végén: a függvények rögzített helyű keretei, alattuk a dinamikus verem; a .map fájl STACK sora a megmaradt dinamikus
 // verem, a keretek a sor vége (StackEnd) és a régió vége között vannak, 2026-11-28-án mérve a dev buildben 474, a játékban 360 bájt;
 // a build.bat figyelmeztet, ha a dinamikus veremből kevesebb marad a legnagyobb igénynél; a fejlesztői buildben (és a
@@ -238,17 +235,23 @@ static bool load_texts(void)
 
 #pragma code(code)
 
-void show_disk_status(const char *text)
+void show_disk_status(uint8_t row, const char *text)
 {
-    set_screen_cursor(0, DISK_STATUS_ROW);
+    set_screen_cursor(0, row);
     put_text(text);
     clear_to_row_end();
 }
 
-// a hiányzó lemez jelzése a DISK_STATUS_ROW sorában; szóközre tér vissza
+// a betöltések állapotjelzése; a következő képernyő váltja fel
+static void show_loading_status(void)
+{
+    show_disk_status(DISK_STATUS_BOTTOM_ROW, "loading...");
+}
+
+// a hiányzó lemez jelzése a betöltés állapotjelzésének helyén; szóközre tér vissza
 static void ask_for_game_disk(void)
 {
-    show_disk_status("insert the game disk and press space");
+    show_disk_status(DISK_STATUS_BOTTOM_ROW, "insert the game disk and press space");
     while (wait_for_key() != ' ') {}
 }
 
@@ -271,18 +274,12 @@ static bool load_screen_module_file(const char *file_name)
     return is_loaded;
 }
 
-// betöltés közben nincs állapotjelzés, a képernyő marad (a halálnál a térkép és a halál oka, 10.10); a hiányzó lemez kérdése
-// után a sor üresen marad
 void load_screen_module(const char *file_name)
 {
-    bool has_asked_for_disk = false;
-
+    show_loading_status();
     while (!load_screen_module_file(file_name)) {
         ask_for_game_disk();
-        has_asked_for_disk = true;
-    }
-    if (has_asked_for_disk) {
-        show_disk_status("");
+        show_loading_status();
     }
 }
 
@@ -317,14 +314,15 @@ void platform_init(void)
 
     remember_game_device();
 
+    // a beállításfájl és a title betöltése alatt is, a címképernyőig (a fejlesztői buildben az indítóképernyőig, a
+    // tesztprogramokban a képernyő törléséig)
+    show_loading_status();
 #ifdef DEVMODE
     // ha a fájl nem olvasható be, vagy csak hiányosan (nincs a lemezen, az egység nem válaszol), szóközre újra
-    show_disk_status("loading...");
     while (!load_texts()) {
         ask_for_game_disk();
-        show_disk_status("loading...");
+        show_loading_status();
     }
-    show_disk_status("");
 #endif
 }
 

@@ -61,11 +61,11 @@ static void report_disk_error(void)
 }
 
 // a szöveg a show_disk_status-nak a fő régióba másolva, mert a ROM-ok alatti szövegek a lemezművelet alatt nem olvashatók
-static void show_disk_status_text(const char *text)
+static void show_disk_status_text(uint8_t row, const char *text)
 {
     char status[DISK_STATUS_LENGTH_MAX + 1];
     copy_text(status, text, DISK_STATUS_LENGTH_MAX);
-    show_disk_status(status);
+    show_disk_status(row, status);
 }
 
 // a mentés és a betöltés első kérdése (4.2.5): `y`-ra a file opció neve, `n`-re a bekért név (üresre újra a bekérés); üres file
@@ -237,7 +237,7 @@ void save_game(void)
 {
     if (!choose_save_file()) return;
 
-    show_disk_status_text(text_saving);
+    show_disk_status_text(DISK_STATUS_TOP_ROW, text_saving);
     start_obscuring();
 
     // a megnyitás és az írás hibája a lezáráskor derül ki; hiba után a write_file nem ír
@@ -248,7 +248,7 @@ void save_game(void)
     write_file(disk_chunk, chunk_position);
     write_file((const char *)&checksum, sizeof(checksum));
     bool is_saved = close_sequential_file();
-    show_disk_status("");
+    show_disk_status(DISK_STATUS_TOP_ROW, "");
 
     if (!is_saved) {
         report_disk_error();
@@ -288,13 +288,10 @@ static bool read_save_file(void)
 }
 
 // a betöltés hibája után az üzenet a sávban marad, a 24. sorban TEXT_PRESS_SPACE, és szóközre vár, mert utána a címképernyő jön;
-// a --More-- nem jó, mert az a státuszsort is kirajzolná, a játékállapot-blokk pedig érvénytelen lehet; a felirat utána törlődik,
-// mert a title újratöltése alatt nem vár
+// a --More-- nem jó, mert az a státuszsort is kirajzolná, a játékállapot-blokk pedig érvénytelen lehet
 static bool stop_restore_after_error(void)
 {
     wait_for_space_on_bottom_row();
-    set_screen_cursor(0, SCREEN_HEIGHT - 1);
-    clear_to_row_end();
     return false;
 }
 
@@ -303,11 +300,11 @@ bool restore_game(void)
     char name[SAVE_FILE_NAME_SIZE];
     if (!ask_save_file_name(text_restore_file, name)) return false;
 
-    show_disk_status_text(text_restoring);
+    // a felirat utána is marad: a hibát jelző TEXT_PRESS_SPACE, illetve a játék képernyője váltja fel
+    show_disk_status_text(DISK_STATUS_BOTTOM_ROW, text_restoring);
     bool is_opened = open_sequential_file_for_reading(name, options.disk_device);
     bool is_valid = is_opened && read_save_file();
     bool is_read = close_sequential_file();
-    show_disk_status("");
 
     // a lemezhiba (pl. a hiányzó fájl) előbb, mert utána a beolvasott rész sem érvényes
     if (!is_read) {

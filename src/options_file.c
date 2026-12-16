@@ -8,6 +8,7 @@
 
 #include "platform/disk.h"
 #include "platform/key.h"
+#include "platform/platform.h"
 #include "platform/screen.h"
 #include "platform/screen_module.h"
 #include "platform/startup_code.h"
@@ -87,6 +88,7 @@ void load_options_file(void)
 #pragma data(SAVE_OPTIONS_FILE_DATA)
 
 #define SAVE_OPTIONS_TEXT  "save options to disk? "
+#define SAVING_TEXT        "saving..."
 
 // tömbként, mert az egyszerű állandónak az Oscar64 nem ad címet
 static const uint8_t options_file_format_version[1] = { OPTIONS_FILE_FORMAT_VERSION };
@@ -96,6 +98,9 @@ void ask_to_save_options_file(void)
     // a kérdés ne a menü sorai fölé kerüljön
     screen_clear();
     if (ask_yes_or_no(SAVE_OPTIONS_TEXT, NULL) != 'y') return;
+    message_clear();
+    // a felirat utána is marad: a hibát jelző TEXT_PRESS_SPACE, illetve a címképernyő váltja fel
+    show_disk_status(DISK_STATUS_BOTTOM_ROW, SAVING_TEXT);
 
     // a felülírás előtt a régi fájl törlése (10.7); a hiányzó fájl nem hiba; a megnyitás és az írás hibája a lezáráskor derül ki
     uint8_t device = get_game_device();

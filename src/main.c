@@ -45,12 +45,8 @@ int main(void)
 
         dev_run_start_screen();
         uint32_t seed = game.seed;
-    #endif
-
-    screen_clear();
-    set_screen_colors(0, 0, 15);
-
-    #ifndef DEVMODE
+        screen_clear();
+    #else
         load_screen_module(TITLE_MODULE_FILE_NAME);
     #endif
 
@@ -70,23 +66,27 @@ int main(void)
                 ask_to_save_options_file();
                 continue;
             }
-            if (choice == TITLE_CHOICE_NEW_GAME) {
+            bool is_game_played = choice == TITLE_CHOICE_NEW_GAME;
+            if (is_game_played) {
                 // a seed a név bekérése után a hardveres időzítőkből (10.6); a szöveg a szintgenerálás végéig látszik (run_game)
                 uint32_t seed = calculate_seed();
                 message_format(text_hello, options.player_name, NULL, 0);
                 prepare_new_game(seed);
                 run_game();
             } else if (restore_game()) {
+                is_game_played = true;
                 continue_game();
-            } else {
-                // ESC, vagy a betöltés nem sikerült: a beolvasás a title-t felülírhatta (10.10); közben az üzenet látszik
-                load_screen_module(TITLE_MODULE_FILE_NAME);
-                continue;
             }
-            // a betöltés alatt a sírkő, az eladási lista vagy a kilépés sora látszik
+            // a halál, a győzelem és a kilépés után a sírkő, az eladási lista vagy a kilépés sora a betöltés alatt is látszik, és utána
+            // szóközre vár; a mentés után és ha a betöltés elmaradt (ESC, hiba: a beolvasás a title-t felülírhatta, 10.10) a
+            // képernyő üres, és utána rögtön a címképernyő jön
+            bool is_waiting_after_game = is_game_played && !has_player_saved();
+            if (!is_waiting_after_game) {
+                screen_clear();
+            }
             load_screen_module(TITLE_MODULE_FILE_NAME);
             message_forget_bar();
-            if (!has_player_saved()) {
+            if (is_waiting_after_game) {
                 wait_after_game();
             }
         #endif
