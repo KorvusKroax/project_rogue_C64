@@ -23,7 +23,7 @@ A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának specifikáció
 
 ```
 bekapcsolás / betöltés után:
-  a kiadásban a program és a szövegek kibontása (10.2): közben a képernyő kikapcsolva, fekete
+  a kiadásban a program és a szövegek kibontása (10.2): közben a 24. sorban "loading...", a játék színeivel
   hardver előkészítése (10.2): memória-konfiguráció, képernyő (a keret és a háttér fekete, a jelek világosszürkék, 10.3),
      karakterkészlet, megszakítás, billentyűzet
   a 24. sorban "loading..." (állapotjelzés, 10.7), a címképernyőig

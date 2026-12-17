@@ -33,7 +33,7 @@ Mindegyik bárhonnan indítható (PowerShellben `.\build.bat`, `.\run.bat`, `.\t
 
 | fájl | tartalom |
 |---|---|
-| `rogue` | a játék, BASIC-indítósorral; a kiadásban a szövegekkel és a KERNAL alatti kóddal együtt, egy önkibontó fájlban (a `build\rogue_sfx.prg`), amely induláskor kb. 7 s alatt bomlik ki, közben a képernyő fekete ([10.2](docs/spec/10_platform.md#102-memória)) |
+| `rogue` | a játék, BASIC-indítósorral; a kiadásban a szövegekkel és a KERNAL alatti kóddal együtt, egy önkibontó fájlban (a `build\rogue_sfx.prg`), amely induláskor kb. 7 s alatt bomlik ki, közben a 24. sorban „loading...” látszik ([10.2](docs/spec/10_platform.md#102-memória)) |
 | `texts` | csak a fejlesztői build és a tesztprogramok lemezén: a játék szövegei tömörítve és a tábláik, valamint a KERNAL alatti kód (a szintgenerálás); a játék induláskor tölti be a ROM-ok alatti RAM-ba, közben a 24. sorban „loading...” látszik ([10.2](docs/spec/10_platform.md#102-memória)) |
 | `death` | a képernyőmodul halál-fájlja: a sírkő, vagy a sírkő nélküli „Killed by…” sor; a játék a halál után tölti be a játékállapot-blokk helyére ([10.10](docs/spec/10_platform.md#1010-képernyőmodul)) |
 | `victory` | a képernyőmodul győzelmi fájlja: a győzelmi képernyő, a csomag eladása és az eladási lista; a játék a győzelem után tölti be a játékállapot-blokk térképrétegeinek helyére ([10.10](docs/spec/10_platform.md#1010-képernyőmodul)) |

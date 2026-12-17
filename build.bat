@@ -136,16 +136,21 @@ if %STACK_LEFT% LSS %STACK_NEED% (
 
 rem a kiadasi build: a program es a szovegek (texts) egy onkibonto fajlba; a kibontas alatt minden ROM es az I/O is ki van lapozva,
 rem igy a $D000-$DFFF ala is kibonthat (a LOAD oda nem tud irni); -n: a kibontas kepernyoeffektje nelkul, mert az a $DBE7-re, a
-rem szovegek koze irna; -s: a kibontas elejen, meg a ROM-ok es az I/O kilapozasa elott a kepernyo kikapcsolva ($D011), mert igy a
-rem VIC nem veszi el a processzortol a ciklusokat (a kibontas kb. 0,4 s-mal rovidebb), a keret es a hatter fekete ($D020, $D021),
-rem igy a kepernyo a kibontas alatt, es a jatek indulasa utan is, a sajat szinei beallitasaig egyenletesen fekete; a kepernyot a
-rem jatek a screen_init-ben kapcsolja vissza; az Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz,
-rem ugyanazzal a nevvel es azonositoval, es a fajlokat az Oscar64 sorrendjeben irja ra
+rem szovegek koze irna; -s: a kibontas elejen, meg a ROM-ok es az I/O kilapozasa elott a kibontas felirata (DECRUNCH_CAPTION); az
+rem Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz, ugyanazzal a nevvel es azonositoval, es a fajlokat
+rem az Oscar64 sorrendjeben irja ra
+rem a kibontas felirata a jatek allapotjelzese: fekete keret es hatter ($D020, $D021), a ROM kisbetus keszlete ($D018), torolt
+rem kepernyo (sajat ciklussal, a KERNAL nelkul, igy az Exomizer desfx-e is vissza tudja bontani), es a 24. sor elejen vilagosszurke
+rem "loading..." (kepernyokodok); az Y-t nem valtoztatja; a jatek a screen_init-ben ugyanilyen szinekkel kapcsol at a sajat
+rem kepernyojere, es rogton kiirja a sajatjat, igy a felirat a cimkepernyoig megmarad; a kibontas a $0400-$07FF-et nem irja, es a VIC
+rem a 0. bankban a $01-tol fuggetlenul a karakter-ROM-ot latja; a bekapcsolt kepernyo miatt a kibontas kb. 0,4 s-mal hosszabb, mert a
+rem VIC elveszi a processzortol a ciklusokat
+set DECRUNCH_CAPTION=lda #0 sta $d020 sta $d021 lda #$17 sta $d018 lda #32 ldx #0 clear_loop: sta $0400,x sta $0500,x sta $0600,x sta $06e8,x inx bne clear_loop ldx #9 caption_loop: lda #15 sta $dbc0,x lda caption_text,x sta $07c0,x dex bpl caption_loop jmp caption_end caption_text: .BYTE(12,15,1,4,9,14,7,46,46,46) caption_end:
 if not defined IS_RELEASE (
     echo Kesz: build\%NAME%.prg, build\%NAME%.d64
     goto done
 )
-"%EXOMIZER%" sfx sys -n -q -s "lda #$0b sta $d011 lda #0 sta $d020 sta $d021" -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
+"%EXOMIZER%" sfx sys -n -q -s "%DECRUNCH_CAPTION%" -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
 if errorlevel 1 goto fail_disk_image
 del build\%NAME%.d64
 "%C1541%" -format "rogue,cn" d64 build\%NAME%.d64 -write build\%NAME%_sfx.prg rogue -write build\death.prg death -write build\victory.prg victory -write build\title.prg title >nul 2>&1
