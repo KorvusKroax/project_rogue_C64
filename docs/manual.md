@@ -19,7 +19,7 @@ RUN
 
 Use your drive's device number instead of 8 if it is 9, 10 or 11. The game loads its other files from the same drive.
 
-Loading takes a while on a stock drive: first the program itself, then it unpacks itself (the screen is black for about 7 seconds), then the title screen is loaded while `loading...` is shown at the bottom of the screen.
+Loading takes a while on a stock drive: first the program itself, then it unpacks itself (about 7 seconds), then the title screen is loaded. While it unpacks and loads the title screen, `loading...` is shown at the bottom of the screen.
 
 | drive | until the title screen appears |
 |---|---|
@@ -62,7 +62,7 @@ Str:16(16) Arm:5      Exp:2/38
 
 `Level` is the dungeon level, `Hp` your hit points (and their maximum), `Str` your strength (and its maximum), `Arm` your armour class (higher is better), `Exp` your experience level and points. When you are hungry, `Hungry`, `Weak` or `Faint` appears at the end of the first line.
 
-When you go down or up a staircase, or fall through a trap door, the screen is cleared and `descending...` or `ascending...` is shown at the bottom while the new level is made (up to about 3 seconds).
+When you go down or up a staircase, or fall through a trap door, the screen is cleared and `descending...` or `ascending...` is shown at the bottom while the new level is made (up to about 4 seconds).
 
 ## Keys
 
@@ -115,7 +115,7 @@ A held key repeats while the game waits for a command. Keys you press while the 
 | `]` | show your current armour |
 | `=` | show your current rings |
 | `D` | recall what you have discovered |
-| `o` | toggle the two run options (see Options) |
+| `o` | options (see [Options](#options)) |
 | `CTRL-p` | repeat the last message |
 | ESC | cancel a command |
 | `?` | help |
@@ -127,11 +127,11 @@ A held key repeats while the game waits for a command. Keys you press while the 
 
 **Choosing an item.** When a command asks for an item (`which object do you want to …? (* for list)`), type its letter, or `*` to see the items that fit, or ESC to cancel.
 
-**Not available.** The full options menu is only on the title screen. The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
+**Not available.** The original's `!` (shell), `CTRL-R` (redraw), `I` (show one item), `v` (version) and `@` (show status) do not exist: the status lines are always visible, and the inventory shows every item.
 
 ## Options
 
-Press `O` on the title screen. The options are listed one per line; the current line is highlighted.
+Press `O` on the title screen, or `o` during the game. The options are listed one per line; the current line is highlighted.
 
 | option | default | |
 |---|---|---|
@@ -145,9 +145,9 @@ Press `O` on the title screen. The options are listed one per line; the current 
 | Save file | rogue.sav | the name of the save file, up to 16 characters |
 | Disk device | the drive the game was loaded from | the drive for saved games, 8 to 11 |
 
-On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `c`. On the other lines type the new value (the first key clears the old one; RETURN on its own keeps it). RETURN goes to the next line, `-` goes back one line (on a line you type into, only as the first key), ESC leaves the menu. Then press space, and the game asks `save options to disk?`: with `y` the options and your name are written to the file `rogue.cfg`, which the game reads every time it starts. This file always goes to the game disk (the drive the game was loaded from), not to the drive set in Disk device.
+On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `c`. On the other lines type the new value (the first key clears the old one; RETURN on its own keeps it). RETURN goes to the next line, `-` goes back one line (on a line you type into, only as the first key), ESC leaves the menu. Then press space. On the title screen the game asks `save options to disk?`: with `y` the options and your name are written to the file `rogue.cfg`, which the game reads every time it starts. This file always goes to the game disk (the drive the game was loaded from), not to the drive set in Disk device.
 
-**During the game** `o` switches the two run options, Follow corridors and Jump to end of run, in turn: neither → Follow corridors → Jump to end of run → both → neither. The message line shows the new setting, for example `follow corridors: on, jump to end of run: off`. This setting is not written to `rogue.cfg`, but a saved game keeps it.
+**During the game** `o` shows the same menu, and takes no time in the game. After space the game screen comes back, and the new settings apply at once (for example, the next inventory is shown in the new Inventory style). Options changed during the game are not written to `rogue.cfg`, but a saved game keeps them.
 
 ## Saving and restoring
 
@@ -167,7 +167,7 @@ The game ends when you die, when you quit (`Q`, then `y`), or when you come back
 - When you quit, the game shows how much gold you have.
 - When you win, `You climb out into the daylight...` appears; press space. Your items are sold, and the game lists what each of them was worth and the gold you had.
 
-Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 7 seconds; after a death about 11 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
+Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 5 seconds; after a death about 9 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
 
 There is no top ten list: on a stock drive it made the wait after every game about twice as long.
 
@@ -177,7 +177,7 @@ The most noticeable differences:
 
 - **Screen:** a 40-column view of the 80-column level, which scrolls with you and with the cursor keys; two message lines at the top and two status lines at the bottom; lists, the help and the tombstone are laid out for 40 columns.
 - **Captions and messages:** `descending...` or `ascending...` while a new level is made; `You die...` or `You climb out into the daylight...` before the tombstone or the victory screen; `loading...`, `saving...` or `restoring...` while the game uses the disk.
-- **Start:** a title screen with a menu instead of command line options; options from a menu, saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; during the game `o` only switches the two run options; a new Disk device option; the Inventory style is Clear by default.
+- **Start:** a title screen with a menu instead of command line options; options from a menu (on the title screen too), saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; a new Disk device option; the Inventory style is Clear by default.
 - **Disk:** saved games are files on disk; there is no top ten list.
 - **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`. There is no `terse` and no `seefloor` option.
 - **Limits:** level 254 is the deepest; names and the fruit can have up to 15 characters, the names you give to items up to 20; the tombstone shows no year.
