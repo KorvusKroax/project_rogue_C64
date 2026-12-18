@@ -352,40 +352,6 @@ int test_blind_run(uint16_t i)
     return ok;
 }
 
-#define RUN_OPTIONS_STATE_COUNT  4
-#define OTHER_OPTION_FLAGS       (OPTION_TOMBSTONE | OPTION_FLUSH)
-
-struct RunOptionsState {
-    uint8_t     flags;
-    const char *text;
-};
-
-// az `o` egymás utáni hívásaira, a két opció kikapcsolt állapotából indulva
-static const struct RunOptionsState run_options_states[RUN_OPTIONS_STATE_COUNT] = {
-    { OPTION_FOLLOW_PASSAGES,                          "Follow corridors: on, jump to end of run: off." },
-    { OPTION_JUMP_TO_RUN_END,                          "Follow corridors: off, jump to end of run: on." },
-    { OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END, "Follow corridors: on, jump to end of run: on." },
-    { 0,                                               "Follow corridors: off, jump to end of run: off." },
-};
-
-int test_run_options(uint16_t i)
-{
-    uint8_t saved_option_flags = options.flags;
-    options.flags = OTHER_OPTION_FLAGS;
-
-    bool ok = true;
-    for (uint8_t step = 0; step < RUN_OPTIONS_STATE_COUNT; step++) {
-        message_clear();
-        toggle_run_options();
-        const struct RunOptionsState *state = &run_options_states[step];
-        ok = ok && options.flags == (state->flags | OTHER_OPTION_FLAGS) && is_message_bar_text(state->text);
-    }
-
-    message_clear();
-    options.flags = saved_option_flags;
-    return ok;
-}
-
 // a tesztszoba: a 0. szoba a BASE_X, BASE_Y sarokkal, falakkal együtt 9 × 5; a bal falán, a 2. sorban ajtó, előtte folyosó-mező
 #define SEE_ROOM_WIDTH   9
 #define SEE_ROOM_HEIGHT  5

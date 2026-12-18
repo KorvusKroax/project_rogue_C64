@@ -606,6 +606,31 @@ int test_title_name(uint16_t i)
     return ok;
 }
 
+#define GAME_SCREEN_SIZE  (SCREEN_WIDTH * SCREEN_HEIGHT)
+
+// a képernyő a játék egy parancsa (`o`, `?`) előtt: utána ugyanennek kell látszania
+static uint8_t game_screen[GAME_SCREEN_SIZE];
+
+// a képernyő a game_screen-be, illetve egyezik-e vele
+static void copy_game_screen(void)
+{
+    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
+        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+            game_screen[y * SCREEN_WIDTH + x] = get_screen_character(x, y);
+        }
+    }
+}
+
+static bool is_game_screen_restored(void)
+{
+    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
+        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
+            if (game_screen[y * SCREEN_WIDTH + x] != get_screen_character(x, y)) return false;
+        }
+    }
+    return true;
+}
+
 // a beállítások menüje a keys leütéseivel, utána a 0..OPTIONS_MENU_ROW_COUNT - 1. sor a rows sorai, alattuk üres sor, a 24. sorban
 // TEXT_PRESS_SPACE
 static bool is_options_menu_shown(const char *keys, const char *const *rows)
@@ -684,6 +709,17 @@ int test_options_menu(uint16_t i)
     set_test_keys(NULL);
     ok = ok && options.disk_device == 10 && is_screen_row(OPTIONS_MENU_ROW_COUNT - 1, "Disk device: 10");
 
+    // a játék `o` parancsa: a menü után a játék képernyője visszaáll (a térkép a látott térképből, a státuszsor), és a megváltoztatott
+    // beállítás érvényes
+    options.inventory_style = INVENTORY_CLEAR;
+    close_temporary_window();
+    copy_game_screen();
+    set_test_keys("\r\r\r\rs\x1b ");
+    execute_options_command();
+    bool is_space_waited_in_game = read_key() == 0;
+    set_test_keys(NULL);
+    ok = ok && is_space_waited_in_game && options.inventory_style == INVENTORY_SLOW && is_game_screen_restored();
+
     memcpy(&options, &saved_options, sizeof(options));
     restore_test_program_screen();
     return ok;
@@ -706,32 +742,8 @@ static bool is_key_help_shown(const char *key, const char *text)
     return !is_full_help && is_nothing_waited && is_message_bar_text(text) && is_screen_row(SCREEN_HEIGHT - 1, "");
 }
 
-#define HELP_SCREEN_SIZE  (SCREEN_WIDTH * SCREEN_HEIGHT)
-
-// a képernyő a copy-ba, illetve egyezik-e vele
-static void copy_help_test_screen(uint8_t *copy)
-{
-    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
-        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
-            copy[y * SCREEN_WIDTH + x] = get_screen_character(x, y);
-        }
-    }
-}
-
-static bool is_help_test_screen_equal(const uint8_t *copy)
-{
-    for (uint8_t y = 0; y < SCREEN_HEIGHT; y++) {
-        for (uint8_t x = 0; x < SCREEN_WIDTH; x++) {
-            if (copy[y * SCREEN_WIDTH + x] != get_screen_character(x, y)) return false;
-        }
-    }
-    return true;
-}
-
 int test_help(uint16_t i)
 {
-    static uint8_t game_screen[HELP_SCREEN_SIZE];
-
     save_test_program_screen();
     screen_clear();
 
@@ -762,19 +774,19 @@ int test_help(uint16_t i)
     bool is_ended = read_key() == 0;
     set_test_keys(NULL);
     ok = ok && is_full_help && is_ended && is_screen_row(0, "q       quaff potion") &&
-        is_screen_row(15, "o       toggle run options") && is_screen_row(16, "^P      repeat last message") &&
+        is_screen_row(15, "o       examine/set options") && is_screen_row(16, "^P      repeat last message") &&
         is_screen_row(17, "STOP    cancel command") && is_screen_row(20, "F<dir>  fight till either of you dies") &&
         is_screen_row(21, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
     // a játék `?` parancsa: a teljes súgó után a játék képernyője visszaáll (a térkép a látott térképből, a státuszsor), egy billentyű
     // sora után a sávban marad
     close_temporary_window();
-    copy_help_test_screen(game_screen);
+    copy_game_screen();
     set_test_keys("*\x1b");
     execute_help_command();
     bool is_escaped_in_game = read_key() == 0;
     set_test_keys(NULL);
-    ok = ok && is_escaped_in_game && is_help_test_screen_equal(game_screen);
+    ok = ok && is_escaped_in_game && is_game_screen_restored();
     set_test_keys("l");
     execute_help_command();
     set_test_keys(NULL);

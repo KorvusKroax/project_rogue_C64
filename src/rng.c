@@ -1,77 +1,46 @@
 #include "rng.h"
 
 #include "state.h"
-#include "platform/startup_code.h"
 
 // RN: seed = seed * RN_MULTIPLIER + RN_INCREMENT (mod 2^32), a véletlenszám a seed felső 16 bitje
 #define RN_MULTIPLIER  11109                    // default: 11109 (0x2B65)
 #define RN_INCREMENT   13849                    // default: 13849 (0x3619)
 
-// a szorzás bájtonkénti táblákkal megy, ezért mindkét konstans legfeljebb 16 bites
-#if RN_MULTIPLIER > 0xFFFF || RN_INCREMENT > 0xFFFF
-    #error "az RN_MULTIPLIER és az RN_INCREMENT legfeljebb 16 bites lehet"
+// a szorzás eltolással és összeadással megy, a szorzó egyes bitjei szerint, ezért a lépései ehhez a szorzóhoz vannak írva
+#if RN_MULTIPLIER != 0x2B65
+    #error "az RN szorzása a 0x2B65 bitjeire van írva: más szorzóhoz az RN lépéseit is át kell írni"
 #endif
 
-#define RN_MULTIPLIER_LOW_BYTE   (RN_MULTIPLIER & 0xFF)     // default: 0x65
-#define RN_MULTIPLIER_HIGH_BYTE  (RN_MULTIPLIER >> 8)       // default: 0x2B
-#define RN_INCREMENT_LOW_BYTE    (RN_INCREMENT & 0xFF)      // default: 0x19
-#define RN_INCREMENT_HIGH_BYTE   (RN_INCREMENT >> 8)        // default: 0x36
-
-// i * RN_MULTIPLIER_LOW_BYTE és i * RN_MULTIPLIER_HIGH_BYTE alsó és felső bájtja, minden i bájtra (4 × 256 bájt);
-// a fő régión kívül, a rng_tables szakaszban ($0400-$07FF, platform.c)
-#pragma bss(rng_tables)
-static uint8_t low_byte_product_low[256];
-static uint8_t low_byte_product_high[256];
-static uint8_t high_byte_product_low[256];
-static uint8_t high_byte_product_high[256];
-#pragma bss(bss)
-
-#pragma code(startup_code)
-
-// nem épül be a hívóba, hogy az indítókódban maradjon
-__noinline void rng_init(void)
-{
-    for (uint16_t i = 0; i < 256; i++) {
-        uint16_t low_byte_product = i * RN_MULTIPLIER_LOW_BYTE;
-        uint16_t high_byte_product = i * RN_MULTIPLIER_HIGH_BYTE;
-
-        low_byte_product_low[i] = (uint8_t)low_byte_product;
-        low_byte_product_high[i] = (uint8_t)(low_byte_product >> 8);
-        high_byte_product_low[i] = (uint8_t)high_byte_product;
-        high_byte_product_high[i] = (uint8_t)(high_byte_product >> 8);
-    }
-}
-
-#pragma code(code)
-
-// a szorzat bájtoszloponként, mint az írásbeli szorzásnál: a seed i. bájtja a szorzó alsó bájtjával az i. oszlopba,
-// a felső bájtjával az i + 1. oszlopba kerül; a 3. oszlop fölötti rész elveszik (mod 2^32)
+// seed * 0x2B65 = seed * 0x65 + (seed * 0x2B << 8): a 0x65-ben a 0., 2., 5. és 6., a 0x2B-ben a 0., 1., 3. és 5. bit áll;
+// a 31. bit fölötti rész elveszik (mod 2^32)
 uint16_t RN(void)
 {
-    uint8_t *seed = (uint8_t *)&game.seed;     // a legalsó bájt elöl
-    uint8_t seed0 = seed[0];
-    uint8_t seed1 = seed[1];
-    uint8_t seed2 = seed[2];
-    uint8_t seed3 = seed[3];
+    uint32_t seed = game.seed;
 
-    // oszloponként 16 bites összeg: a felső bájtja az átvitel a következő oszlopba
-    uint16_t column0 = low_byte_product_low[seed0] + RN_INCREMENT_LOW_BYTE;
-    uint16_t column1 = (column0 >> 8) + RN_INCREMENT_HIGH_BYTE
-                     + low_byte_product_high[seed0] + low_byte_product_low[seed1]
-                     + high_byte_product_low[seed0];
-    uint16_t column2 = (column1 >> 8)
-                     + low_byte_product_high[seed1] + low_byte_product_low[seed2]
-                     + high_byte_product_high[seed0] + high_byte_product_low[seed1];
-    uint8_t column3 = (uint8_t)(column2 >> 8)
-                    + low_byte_product_high[seed2] + low_byte_product_low[seed3]
-                    + high_byte_product_high[seed1] + high_byte_product_low[seed2];
+    // seed * 0x65
+    uint32_t shifted = seed;
+    uint32_t product = seed;
+    shifted <<= 2;
+    product += shifted;
+    shifted <<= 3;
+    product += shifted;
+    shifted <<= 1;
+    product += shifted;
 
-    seed[0] = (uint8_t)column0;
-    seed[1] = (uint8_t)column1;
-    seed[2] = (uint8_t)column2;
-    seed[3] = column3;
+    // seed * 0x2B
+    shifted = seed;
+    uint32_t high_product = seed;
+    shifted <<= 1;
+    high_product += shifted;
+    shifted <<= 2;
+    high_product += shifted;
+    shifted <<= 2;
+    high_product += shifted;
 
-    return ((uint16_t)column3 << 8) | (uint8_t)column2;
+    product += high_product << 8;
+    product += RN_INCREMENT;
+    game.seed = product;
+    return (uint16_t)(product >> 16);
 }
 
 uint16_t rnd(uint16_t n)

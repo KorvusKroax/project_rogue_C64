@@ -16,6 +16,7 @@
 #include "../monsters.h"
 #include "../num.h"
 #include "../state.h"
+#include "../texts.h"
 #include "../view.h"
 #include "checks.h"
 
@@ -48,6 +49,28 @@ static void switch_inventory_style(void)
     options.inventory_style = (options.inventory_style + 1) % INVENTORY_STYLE_COUNT;
     message_format_without_recall("inventory style: \1", inventory_style_names[options.inventory_style], NULL, 0);
 }
+
+#ifndef HAS_OPTIONS_MENU
+
+#if OPTION_FOLLOW_PASSAGES != 0x01 || OPTION_JUMP_TO_RUN_END != 0x02
+    #error "a futás két opciója a beállítások két alsó bitje kell legyen, mert a dev_toggle_run_options két bites számlálóként lépteti"
+#endif
+#define RUN_OPTIONS_MASK  (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END)
+
+static const char *get_option_state_text(uint8_t option)
+{
+    return (options.flags & option) ? text_option_on : text_option_off;
+}
+
+// a két opció egy két bites számláló, a follow_passages az alsó bit
+void dev_toggle_run_options(void)
+{
+    uint8_t flags = options.flags;
+    options.flags = (flags & ~RUN_OPTIONS_MASK) | ((flags + 1) & RUN_OPTIONS_MASK);
+    message_format(text_run_options, get_option_state_text(OPTION_FOLLOW_PASSAGES), get_option_state_text(OPTION_JUMP_TO_RUN_END), 0);
+}
+
+#endif
 
 // a játékos körüli első szabad mező (soronként, balról jobbra): járható, látszik a játékos mezőjéről, és nem áll rajta szörny;
 // tárgynak ezen felül üres padló vagy folyosó-mező; a szörny (F2) és a tárgy (F7) létrehozása használja

@@ -3,12 +3,7 @@
 #include <stdint.h>
 
 #include "../level.h"
-#include "../rng.h"
 #include "../state.h"
-
-void rng_init(void)
-{
-}
 
 // az ellenőrzőösszeg által olvasott minden részbe ír: ha a játékállapot egy részét semmi nem írná, a fordító
 // (az llvm-mos LTO-val, az Oscar64 az egész programot látva) az olvasását állandóra egyszerűsíthetné, és az üres keretprogram

@@ -8,6 +8,7 @@
 #include "code_under_kernal.h"
 #include "disk.h"
 #include "key.h"
+#include "low_memory.h"
 #include "screen.h"
 #include "screen_module.h"
 #include "startup_code.h"
@@ -15,12 +16,13 @@
 #include "../texts.h"
 
 // memóriatérkép
-// $0400-$07FF  az RNG szorzótáblái (rng.c)
-//              – a rng_tables régió, lásd a #pragma region sort
+// $0334-$03D1  nem használt; a kiadásban a kibontás alatt az Exomizer táblája (build.bat)
+// $03D2-$07FF  a kiadásban kód, állandó adatok, változók (low_memory.h); a fejlesztői buildben és a tesztprogramokban nem használt
+//              – a low_memory régió, lásd a #pragma region sort
 // $0880-       kód, állandó adatok, változók, verem
 //              – a main régió, lásd a #pragma region sort
 // -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai, és a
-//              programfájlban itt van az indítókód
+//              programfájlban itt van az indítókód; a kiadásban a kibontás alatt a $BC00-tól a képernyő, a felirattal (build.bat)
 //              – a game_state régió, az indítókód régiója (startup_code) és a modul régiói (death, victory), lásd a #pragma
 //                region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
@@ -37,6 +39,24 @@
 // a blokk nő
 #define GAME_STATE_REGION_END  0xc000
 #define GAME_STATE_ADDRESS     (GAME_STATE_REGION_END - sizeof(struct GameState))
+
+// a low_memory régió (low_memory.h) a kiadásban az Exomizer táblája mögött kezdődik: a kibontás végig használja a táblát, és a
+// tömörített adatot a kibontott rész elé, ennyivel lejjebb másolja (a build.bat ellenőrzi, hogy a táblába nem lóg bele); a
+// programfájl BASIC-sora előtt ér véget (a $0800 a BASIC-program előtti nulla); a KERNAL képernyőjét ($0400-$07E7) a játék nem
+// használja, és a KERNAL sem ír rá, mert a játék a képernyőre a KERNAL-on át nem ír; a fordító kimenetében külön fájl (az 5-ös
+// overlay), a neve a régió neve; a build.bat a programmal együtt az önkibontó fájlba teszi
+#ifndef DEVMODE
+    #define DECRUNCH_TABLE_ADDRESS   0x0334         // az Exomizer alapértéke (i_table_addr)
+    #define DECRUNCH_TABLE_SIZE      156
+    #define DECRUNCH_SAFETY_OFFSET   2              // az Exomizer kiírása szerint („the safety offset is 2”)
+    #define BASIC_PROGRAM_START      0x0801
+
+    #define LOW_MEMORY_REGION_START  (DECRUNCH_TABLE_ADDRESS + DECRUNCH_TABLE_SIZE + DECRUNCH_SAFETY_OFFSET)
+    #define LOW_MEMORY_REGION_END    (BASIC_PROGRAM_START - 1)
+
+    #pragma region(low_memory, LOW_MEMORY_REGION_START, LOW_MEMORY_REGION_END, , 5, {low_memory_code, low_memory_data, low_memory_bss})
+    #pragma overlay(low_memory, 5)
+#endif
 
 #pragma region(main, 0x0880, GAME_STATE_ADDRESS, , , {code, data, bss, heap, stack})
 #pragma heapsize(0)
@@ -59,10 +79,6 @@
 // első szint generálása írja felül
 #pragma region(title, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 4, {title_code, title_data, title_bss})
 #pragma overlay(title, 4)
-
-// kezdőérték nélküli (bss) szakasz: a lemezre nem kerül, és induláskor nem nullázódik, a tábláit az rng_init tölti fel
-#pragma section(rng_tables, 0, , , bss)
-#pragma region(rng_tables, 0x0400, 0x0800, , , {rng_tables})
 
 // kezdőérték nélküli (bss) szakasz, amelynek elejét a fejlesztői buildben és a tesztprogramokban induláskor a szövegek betöltése is
 // használja (TEXT_LOAD_BUFFER), és utána a szövegfájl utolsó darabja marad benne: csak olyan puffer kerülhet ide, amely a betöltés

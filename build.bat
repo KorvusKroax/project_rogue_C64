@@ -1,6 +1,6 @@
 @echo off
-rem A jatek forditasa: build\rogue.prg (a program tomorites nelkul), build\rogue_sfx.prg (a program es a szovegek egy onkibonto
-rem fajlban) es build\rogue.d64 (a kiadasi lemezkep: az onkibonto fajl rogue neven, a title, a death es a victory)
+rem A jatek forditasa: build\rogue.prg (a program tomorites nelkul), build\rogue_sfx.prg (a program, a szovegek es a $03D2-tol
+rem kibontott resz egy onkibonto fajlban) es build\rogue.d64 (a kiadasi lemezkep: az onkibonto fajl rogue neven, a title, a death es a victory)
 rem A fejlesztoi build ketfele, mert egyben nem fer el; a kozos parancsokon (F1, F3) kivul:
 rem "build.bat dev monsters": a szornyek es a terkep parancsai (DEVMODE, DEV_MONSTER_TOOLS: F2, F4, F5, F6),
 rem   build\rogue_dev_monsters.prg es build\rogue_dev_monsters.d64
@@ -118,6 +118,21 @@ goto rom_free_done
 echo FIGYELMEZTETES: a ROM-ok alatti szabad hely nem szamolhato ^(nincs texts vagy under_kernal regiosor a build\%NAME%.map-ben^)
 :rom_free_done
 
+rem a kiadasban a $0400 korul kezdodo low_memory regio (src\platform\platform.c) szabad helye, a .map regiosorabol, mint fent
+if not defined IS_RELEASE goto low_memory_free_done
+set LOW_MEMORY_FREE=
+set LOW_MEMORY_START=
+for /f "tokens=1,3,6 delims=, " %%a in ('findstr /r /c:": [0-9a-f]*, [0-9a-f]*, low_memory" build\%NAME%.map') do (
+    set LOW_MEMORY_START=%%a
+    set /a LOW_MEMORY_FREE=0x%%b-0x%%a-0x%%c
+)
+if not defined LOW_MEMORY_FREE (
+    echo FIGYELMEZTETES: a low_memory regio szabad helye nem szamolhato ^(nincs low_memory regiosor a build\%NAME%.map-ben^)
+    goto low_memory_free_done
+)
+echo Szabad hely a $%LOW_MEMORY_START%-tol: %LOW_MEMORY_FREE% bajt
+:low_memory_free_done
+
 rem a dinamikus verem: a .map STACK sora; a verem 2 bajttal a sor vege elott indul, ezert ennyivel kevesebb hasznalhato;
 rem a STACK_WARNING-ot a test.bat gyujti ossze
 set STACK_WARNING=
@@ -134,24 +149,64 @@ if %STACK_LEFT% LSS %STACK_NEED% (
 )
 :stack_checked
 
-rem a kiadasi build: a program es a szovegek (texts) egy onkibonto fajlba; a kibontas alatt minden ROM es az I/O is ki van lapozva,
-rem igy a $D000-$DFFF ala is kibonthat (a LOAD oda nem tud irni); -n: a kibontas kepernyoeffektje nelkul, mert az a $DBE7-re, a
-rem szovegek koze irna; -s: a kibontas elejen, meg a ROM-ok es az I/O kilapozasa elott a kibontas felirata (DECRUNCH_CAPTION); az
-rem Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj lemezkepet formaz, ugyanazzal a nevvel es azonositoval, es a fajlokat
-rem az Oscar64 sorrendjeben irja ra
-rem a kibontas felirata a jatek allapotjelzese: fekete keret es hatter ($D020, $D021), a ROM kisbetus keszlete ($D018), torolt
-rem kepernyo (sajat ciklussal, a KERNAL nelkul, igy az Exomizer desfx-e is vissza tudja bontani), es a 24. sor elejen vilagosszurke
-rem "loading..." (kepernyokodok); az Y-t nem valtoztatja; a jatek a screen_init-ben ugyanilyen szinekkel kapcsol at a sajat
-rem kepernyojere, es rogton kiirja a sajatjat, igy a felirat a cimkepernyoig megmarad; a kibontas a $0400-$07FF-et nem irja, es a VIC
-rem a 0. bankban a $01-tol fuggetlenul a karakter-ROM-ot latja; a bekapcsolt kepernyo miatt a kibontas kb. 0,4 s-mal hosszabb, mert a
-rem VIC elveszi a processzortol a ciklusokat
-set DECRUNCH_CAPTION=lda #0 sta $d020 sta $d021 lda #$17 sta $d018 lda #32 ldx #0 clear_loop: sta $0400,x sta $0500,x sta $0600,x sta $06e8,x inx bne clear_loop ldx #9 caption_loop: lda #15 sta $dbc0,x lda caption_text,x sta $07c0,x dex bpl caption_loop jmp caption_end caption_text: .BYTE(12,15,1,4,9,14,7,46,46,46) caption_end:
+rem a kiadasi build: a program, a szovegek (texts) es a low_memory regio ($03D2-$07FF, src\platform\platform.c) egy onkibonto
+rem fajlba; a kibontas alatt minden ROM es az I/O is ki van lapozva, igy a $D000-$DFFF ala is kibonthat (a LOAD oda nem tud irni);
+rem -n: a kibontas kepernyoeffektje nelkul, mert az a $DBE7-re, a szovegek koze irna; -s: a kibontas elejen, meg a ROM-ok es az I/O
+rem kilapozasa elott a kibontas felirata (DECRUNCH_CAPTION); az Oscar64 lemezkepen a texts is rajta van, ezert a c1541 uj
+rem lemezkepet formaz, ugyanazzal a nevvel es azonositoval, es a fajlokat az Oscar64 sorrendjeben irja ra
+rem a kibontas a tomoritett adatot a kibontott resz ele (a $03D0-tol) masolja, igy az a KERNAL kepernyojet ($0400) is elfoglalja: a
+rem felirat ezert a VIC 2. bankjaban, a $BC00-s kepernyon van, a tomoritett adat folott (a build ellenorzi); a VIC ott is a
+rem karakter-ROM-ot latja ($9800, a kisbetus keszlet); a kibontas a felirat helyere a decrunch_caption fajlt bontja ki, amely
+rem ugyanezt tartalmazza, a kepernyo tobbi reszere a jatekallapot-blokk nullait, ezeket a fekete szin takarja
+rem a kibontas felirata a jatek allapotjelzese: fekete keret es hatter ($D020, $D021), fekete szinmemoria (sajat ciklussal, a KERNAL
+rem nelkul, igy az Exomizer desfx-e is vissza tudja bontani), a 2. bank ($DD00, a soros busz bitjei maradnak), a $BC00-s kepernyo es
+rem a kisbetus keszlet ($D018), es a 24. sor elejen vilagosszurke "loading..." (kepernyokodok, CAPTION_CODES, 10 darab); az Y-t nem
+rem valtoztatja; a jatek a screen_init-ben ugyanilyen szinekkel kapcsol at a sajat kepernyojere, csak utana tolti a szinmemoriat, es
+rem rogton kiirja a sajat feliratat, igy a felirat a cimkepernyoig megmarad; a bekapcsolt kepernyo miatt a kibontas kb. 0,4 s-mal
+rem hosszabb, mert a VIC elveszi a processzortol a ciklusokat
+set CAPTION_CODES=12,15,1,4,9,14,7,46,46,46
+set CAPTION_ADDRESS=bfc0
+set DECRUNCH_CAPTION=lda #0 sta $d020 sta $d021 ldx #0 color_loop: sta $d800,x sta $d900,x sta $da00,x sta $dae8,x inx bne color_loop lda $dd00 and #$fc ora #$01 sta $dd00 lda #$f6 sta $d018 ldx #9 caption_loop: lda #15 sta $dbc0,x lda caption_text,x sta $%CAPTION_ADDRESS%,x dex bpl caption_loop jmp caption_end caption_text: .BYTE(%CAPTION_CODES%) caption_end:
 if not defined IS_RELEASE (
     echo Kesz: build\%NAME%.prg, build\%NAME%.d64
     goto done
 )
-"%EXOMIZER%" sfx sys -n -q -s "%DECRUNCH_CAPTION%" -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg
+"%PYTHON%" -I -c "open(r'build\decrunch_caption.prg', 'wb').write(bytes([0x%CAPTION_ADDRESS:~2,2%, 0x%CAPTION_ADDRESS:~0,2%, %CAPTION_CODES%]))"
 if errorlevel 1 goto fail_disk_image
+"%EXOMIZER%" sfx sys -n -s "%DECRUNCH_CAPTION%" -o build\%NAME%_sfx.prg build\%NAME%.prg build\texts.prg build\low_memory.prg build\decrunch_caption.prg > build\exomizer.log 2>&1
+if errorlevel 1 (
+    type build\exomizer.log
+    goto fail_disk_image
+)
+
+rem a tomoritett adat a kibontas elott (az Exomizer kiirasaban a "Crunched data" sora: kezdete es vege) nem loghat bele a kibontas
+rem tablajaba (a "Decrunch table" soranak vege), es nem erheti el a feliratot; ha a tablaba loghat, a platform.c
+rem DECRUNCH_SAFETY_OFFSET-je kicsi
+set CRUNCHED_START=
+set CRUNCHED_END=
+set DECRUNCH_TABLE_END=
+for /f "tokens=3,4 delims=|$ " %%a in ('findstr /c:"Crunched data  " build\exomizer.log') do (
+    set CRUNCHED_START=%%a
+    set CRUNCHED_END=%%b
+)
+for /f "tokens=4 delims=|$ " %%a in ('findstr /c:"Decrunch table" build\exomizer.log') do set DECRUNCH_TABLE_END=%%a
+if not defined CRUNCHED_START goto layout_unknown
+if not defined DECRUNCH_TABLE_END goto layout_unknown
+set /a TABLE_GAP=0x%CRUNCHED_START%-0x%DECRUNCH_TABLE_END%
+set /a CAPTION_GAP=0x%CAPTION_ADDRESS%-0x%CRUNCHED_END%
+if %TABLE_GAP% LSS 0 (
+    echo HIBA: a tomoritett adat ^($%CRUNCHED_START%-tol^) belelog a kibontas tablajaba ^($%DECRUNCH_TABLE_END%-ig^): a src\platform\platform.c DECRUNCH_SAFETY_OFFSET-jet kell novelni ^(build\exomizer.log^)
+    goto fail_disk_image
+)
+if %CAPTION_GAP% LSS 0 (
+    echo HIBA: a tomoritett adat ^($%CRUNCHED_END%-ig^) eleri a kibontas feliratat ^($%CAPTION_ADDRESS%^) ^(build\exomizer.log^)
+    goto fail_disk_image
+)
+goto layout_checked
+:layout_unknown
+echo HIBA: a build\exomizer.log-ban nincs "Crunched data" vagy "Decrunch table" sor, a kibontas elrendezese nem ellenorizheto
+goto fail_disk_image
+:layout_checked
 del build\%NAME%.d64
 "%C1541%" -format "rogue,cn" d64 build\%NAME%.d64 -write build\%NAME%_sfx.prg rogue -write build\death.prg death -write build\victory.prg victory -write build\title.prg title >nul 2>&1
 if errorlevel 1 goto fail_disk_image

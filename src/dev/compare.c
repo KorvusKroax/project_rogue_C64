@@ -304,8 +304,6 @@ static void put_compare_results(void)
 
 int main(void)
 {
-    rng_init();
-
     clear_compare_screen();
     put_compare_text(0, 0, COMPILER_NAME);
 

@@ -17,6 +17,11 @@
     // altípus alapján; a tesztprogramokban mindkét csoport benne van
     bool dev_execute_command(uint8_t code);
 
+    // o, csak a beállításmenü nélküli buildben (HAS_OPTIONS_MENU nélkül, 10.9): a futás két opciója körbe: egyik sem →
+    // follow_passages → jump_to_run_end → mindkettő → egyik sem; az új állapot az üzenetsorba („follow corridors: on, jump to end of
+    // run: off”)
+    void dev_toggle_run_options(void);
+
     // a csak decimális jegyekből álló szöveg értéke a *number-be; hamis, ha üres, más karakter is van benne, vagy max_value-nál nagyobb (ekkor a *number nem változik)
     bool convert_text_to_number(const char *text, uint32_t max_value, uint32_t *number);
 

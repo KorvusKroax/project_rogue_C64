@@ -26,7 +26,6 @@ A játék összes üzenete, a megjelenés helyzetével. Szabályok ([3.4](03_lat
 | alvás/ájulás/fagyás vége | you can move again | |
 | ismeretlen billentyű | illegal command '<bill>'; CTRL-kódnál `^` + nagybetű, mint a súgóban (pl. `'^A'`), a törlésnél `'^?'` | |
 | `a` első parancsként | you haven't typed a command yet | |
-| `o` | follow corridors: on, jump to end of run: off (a két opció új állapota, [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer)) | |
 | irány bekérése | which direction? | |
 | `f` olyan irányba, ahol nincs látott szörny | I see no monster there | |
 | foglalt tárgy újrahasználata | That's already in use | |
@@ -247,7 +246,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | győzelem – eladás | Worth  Item, soronként „<b>) <érték>  <név>”, végül „<n>  Gold Pieces” |
 | betelt tárgytábla darabolásnál | there's no room for that ([1.4.1](01_adatmodell_es_flagek.md#141-táblák-és-listák)) |
 
-> **C64-eltérés (E5, E6, E7, E8, E25):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file”, valamint a ranglista üzenetei (E8, pl. „The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”, az `o` üzenete, valamint (E25) a szintváltás felirata, a halál és a győzelem üzenete és az állapotjelzések.
+> **C64-eltérés (E5, E6, E7, E8, E25):** kimaradnak a terminálhoz és a Unix fájlrendszerhez kötött üzenetek: „Sorry, the screen must be at least 24x80”, „Sorry, original game was played on a screen with <n> lines. / Current screen only has <n> lines. Unable to restore game”, „Cannot restore from a linked file”, „Cannot unlink file”, valamint a ranglista üzenetei (E8, pl. „The score file is very busy…”). Helyettük a lemezhiba üzenete áll. Új a címképernyő, a név kérdése, a „restore file (<fájl>)?”, a „save options to disk?” és a „there's no room for that”, valamint (E25) a szintváltás felirata, a halál és a győzelem üzenete és az állapotjelzések.
 
 **Győzelmi képernyő** (E11): az eredeti egysoros, 63 oszlopos sávban álló felirat két részre vágva, egymás alatt: a „You” középre igazítva, a „Made It!” a két szó közötti eggyel keskenyebb hézaggal, két oldalán egy-egy oszlop margóval; a „Congratulations…” sor két sorra törve, középre igazítva. A képernyő 0. sorától; a felirat a fölötte, a két szó között és alatta lévő üres sorral, és a „Congratulations…” két sora inverzen, a teljes sorszélességben (0–18. sor), mint az eredetiben a felirat sávja. A szöveg 40 oszlopra tördelve a 20–24. sorban; a „--Press space to continue--” sor nem fér el, ezért elmarad, a képernyő kiírás nélkül vár a szóközre:
 ```

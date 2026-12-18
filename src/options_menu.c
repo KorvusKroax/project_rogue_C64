@@ -10,22 +10,23 @@
 #include "platform/disk.h"
 #include "platform/key.h"
 #include "platform/code_under_kernal.h"
+#include "platform/low_memory.h"
 #include "platform/screen.h"
-#include "platform/screen_module.h"
 #include "input.h"
 #include "num.h"
 #include "text_list.h"
+#include "view.h"
 
-// a játékban a menü csak a címképernyőről indul, ezért a title fájlban van (a kódja, a táblái és a szövegei is); a tesztprogramokban
-// nincs képernyőmodul, ott a kód és a szövegek a KERNAL ROM alatt, a táblák a fő régióban; lemezműveletet nem hív
+// a menü a címképernyőről és a játékból is indul: a kiadásban a $03D2-től (low_memory.h), a kódja, a táblái és a szövegei is; a
+// tesztprogramokban ez a régió nincs, ott a kód és a szövegek a KERNAL ROM alatt, a táblák a fő régióban; lemezműveletet nem hív
 #ifdef DEVMODE
     #define OPTIONS_MENU_CODE  code_under_kernal
     #define OPTIONS_MENU_DATA  data
     #define OPTIONS_MENU_BSS   bss
 #else
-    #define OPTIONS_MENU_CODE  title_code
-    #define OPTIONS_MENU_DATA  title_data
-    #define OPTIONS_MENU_BSS   title_bss
+    #define OPTIONS_MENU_CODE  LOW_MEMORY_CODE
+    #define OPTIONS_MENU_DATA  LOW_MEMORY_DATA
+    #define OPTIONS_MENU_BSS   LOW_MEMORY_BSS
 #endif
 
 // a menü sorai: a logikai opcióé az OPTION_ bitje, a többié egy saját kód
@@ -247,6 +248,12 @@ void show_options_menu(void)
     }
 
     wait_for_space_on_bottom_row();
+}
+
+void execute_options_command(void)
+{
+    show_options_menu();
+    close_temporary_window();
 }
 
 #pragma code(code)

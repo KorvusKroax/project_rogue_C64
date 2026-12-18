@@ -26,6 +26,7 @@
 #include "message.h"
 #include "monsters.h"
 #include "move.h"
+#include "options_menu.h"
 #include "pack.h"
 #include "potions.h"
 #include "rng.h"
@@ -472,24 +473,6 @@ static void pick_up_item_here(void)
     pick_up_item(index);
 }
 
-#if OPTION_FOLLOW_PASSAGES != 0x01 || OPTION_JUMP_TO_RUN_END != 0x02
-    #error "a futás két opciója a beállítások két alsó bitje kell legyen, mert a toggle_run_options két bites számlálóként lépteti"
-#endif
-#define RUN_OPTIONS_MASK  (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END)
-
-static const char *get_option_state_text(uint8_t option)
-{
-    return (options.flags & option) ? text_option_on : text_option_off;
-}
-
-// a két opció egy két bites számláló, a follow_passages az alsó bit
-void toggle_run_options(void)
-{
-    uint8_t flags = options.flags;
-    options.flags = (flags & ~RUN_OPTIONS_MASK) | ((flags + 1) & RUN_OPTIONS_MASK);
-    message_format(text_run_options, get_option_state_text(OPTION_FOLLOW_PASSAGES), get_option_state_text(OPTION_JUMP_TO_RUN_END), 0);
-}
-
 // a parancs végrehajtása; igaz, ha időt vitt
 static bool execute_command(uint8_t code)
 {
@@ -567,7 +550,12 @@ static bool execute_command(uint8_t code)
             show_discoveries();
             return false;
         case 'o':
-            toggle_run_options();
+            #ifdef HAS_OPTIONS_MENU
+                execute_options_command();
+            #else
+                // a fejlesztői buildben nincs beállításmenü (10.9)
+                dev_toggle_run_options();
+            #endif
             return false;
         #ifdef HAS_HELP
             case '?':

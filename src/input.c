@@ -5,12 +5,16 @@
 
 #include "platform/charset.h"
 #include "platform/key.h"
+#include "platform/low_memory.h"
 #include "platform/screen.h"
 #include "message.h"
 #include "pack.h"
 #include "texts.h"
 
 #define INPUT_CURSOR (' ' + INVERSE_OFFSET)    // inverz szóköz
+
+// a ritkán futó bekérések (input_option_text, ask_yes_or_no) a kiadásban a beállítások menüje mellett, a $03D2-től vannak
+// (low_memory.h), mert a fő régióban nem fértek el
 
 static uint8_t field_x;
 static uint8_t field_y;
@@ -122,6 +126,7 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
 }
 
 #ifdef HAS_OPTIONS_MENU
+    #pragma code(LOW_MEMORY_CODE)
     uint8_t input_option_text(char *buffer, uint8_t max_length, const char *value, bool is_file_name)
     {
         field_value = value;
@@ -133,6 +138,7 @@ bool input_text(char *buffer, uint8_t max_length, uint8_t last_row)
         is_file_name_field = false;
         return result;
     }
+    #pragma code(code)
 #endif
 
 bool ask_text(const char *prompt, char *buffer, uint8_t max_length)
@@ -153,6 +159,7 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
 }
 
 #ifdef HAS_SAVE_AND_RESTORE
+    #pragma code(LOW_MEMORY_CODE)
     uint8_t ask_yes_or_no(const char *question, const char *first_text)
     {
         while (true) {
@@ -165,6 +172,7 @@ bool ask_text_with_value(const char *prompt, char *buffer, uint8_t max_length, c
             message(text_please_answer_y_or_n);
         }
     }
+    #pragma code(code)
 
     bool ask_file_name(char *buffer)
     {

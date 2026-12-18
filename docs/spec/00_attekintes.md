@@ -102,7 +102,7 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E3 | kétsoros státuszsor (23–24. sor), a mezők rögzített oszlopokban; nincs `@` parancs | [3.3](03_latoter_es_megjelenites.md#33-státuszsor) |
 | E4 | C64 billentyűzet: mátrixolvasás, ESC = RUN/STOP vagy `←`, ismétlés | [4.2.0](04_jatekciklus_es_parancsok.md#420-billentyűzet) |
 | E5 | címképernyő-menü a parancssor helyett; nincs terminálméret-ellenőrzés | [0.1](#01-indítás) |
-| E6 | beállítások: menü a címképernyőn + `rogue.cfg` a `ROGUEOPTS` helyett; játék közben az `o` csak a futás két opcióját váltja körbe; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
+| E6 | beállítások: menü a címképernyőn is (a játékban az `o`) + `rogue.cfg` a `ROGUEOPTS` helyett, csak a címképernyőről menthető; új `device` opció; `inven` alapértéke clear; nincs baud-függés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |
 | E7 | mentés lemezre; nincs link-/jogosultság-ellenőrzés és szignálos mentés | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer), [10.7](10_platform.md#107-lemezkezelés) |
 | E8 | nincs ranglista: a játék vége után a címképernyő jön, így rövidebb a lemezes várakozás | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
 | E9 | nincs alshell (`!`), képernyő-újrarajzolás (`CTRL-r`), egy tárgy kiírása (`I`) és verziószám (`v`) | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) |

@@ -28,7 +28,6 @@ void init_test_program(void)
 {
     hide_basic_rom();
     platform_init();
-    rng_init();
     reset_game_state(calculate_seed());
 
     screen_clear();

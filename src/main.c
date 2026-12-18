@@ -26,7 +26,6 @@ int main(void)
 {
     hide_basic_rom();
     platform_init();
-    rng_init();
 
     #ifdef HAS_SAVE_AND_RESTORE
         options.disk_device = get_game_device();

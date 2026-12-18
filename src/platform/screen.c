@@ -35,17 +35,19 @@ void screen_init(void)
         CHARSET_RAM[i + CHARSET_HALF_SIZE] = ~CHARSET_RAM[i];
     }
 
-    // az átkapcsoláskor már üres legyen, a színei a játékéi: az első betöltés alatt is látszik
+    // az átkapcsoláskor már üres legyen: az első betöltés alatt is látszik; a színmemória csak utána kapja meg a játék színét, mert a
+    // kiadásban az előző képernyőn (a kibontásé, $BC00) a felirat körül nullák vannak, és azokat csak a kibontás fekete színe takarja
+    // (build.bat)
     screen_clear();
+    vic.color_border = BORDER_COLOR;
+    vic.color_back   = BACKGROUND_COLOR;
+    vic_setmode(VICM_TEXT, (const char *)SCREEN_RAM, (const char *)CHARSET_RAM);
     for (uint8_t i = 0; i < SCREEN_QUARTER; i++) {
         COLOR_RAM[i]                      = TEXT_COLOR;
         COLOR_RAM[i + SCREEN_QUARTER]     = TEXT_COLOR;
         COLOR_RAM[i + SCREEN_QUARTER * 2] = TEXT_COLOR;
         COLOR_RAM[i + SCREEN_QUARTER * 3] = TEXT_COLOR;
     }
-    vic.color_border = BORDER_COLOR;
-    vic.color_back   = BACKGROUND_COLOR;
-    vic_setmode(VICM_TEXT, (const char *)SCREEN_RAM, (const char *)CHARSET_RAM);
 }
 
 #pragma code(code)
