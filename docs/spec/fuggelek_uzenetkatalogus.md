@@ -219,7 +219,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | ROGUE / Exploring the Dungeons of Doom / N - New game / R - Restore saved game / O - Options / ? - Help / v1.0 ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | ROGUE / Exploring the Dungeons of Doom / N - New game / R - Restore saved game / O - Options (can be saved to disk) / ? - Help / v1.0 ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |
@@ -235,11 +235,10 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 | lemezhiba (mentés, betöltés, beállítások) | disk error: <kód>,<szöveg> (a lemezegység hibacsatornájából, pl. disk error: 62, FILE NOT FOUND) |
 | induláskor, a címképernyőig, és a képernyőmodul betöltése közben (a fejlesztői buildben és a tesztprogramokban a szövegek betöltése közben is) | loading... (állapotjelzés a 24. sorban, [10.7](10_platform.md#107-lemezkezelés)) |
 | hiányzó játéklemez (a képernyőmodul, vagy a fejlesztői buildben és a tesztprogramokban a szövegek nem tölthetők be) | insert the game disk and press space (a 24. sorban, a „loading...” helyén, [10.7](10_platform.md#107-lemezkezelés)) |
-| beállítások mentése | save options to disk? (`y`-ra utána saving..., állapotjelzés a 24. sorban) |
+| beállítások mentése | save options to disk? (a címképernyő menüje alatt, a 24. sorban; `y`-ra a helyén saving..., állapotjelzés) |
 | kilépés kérdése | really quit? |
 | kilépés | You quit with <n> gold pieces |
 | halál, a kör üzenetei után | You die... (`--More--`-val, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
-| halál, sírkő nélkül | Killed by a(n) <ok> with <n> gold |
 | győzelem, az 1. szintről amulettel felfelé lépve | You climb out into the daylight... (`--More--`-val, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | halál/kilépés/győzelem után, a `title` betöltése után | --Press space to continue-- (a 24. sorban; az eredeti „[Press return to continue]” helyett, [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége)) |
 | győzelem | a lenti felirat és szöveg, a végén --Press space to continue-- |
@@ -283,6 +282,6 @@ admitted to the Fighters' Guild.
 - Súgó sorai és a `/` jelleírásai: [4.2.6](04_jatekciklus_es_parancsok.md#426-tárgyválasztás-listák-és-tárgyparancsok).
 - Tárgynevek, színek, kövek, anyagok, tekercsfeliratok: [8.8](08_targyak.md#88-azonosítás-és-nevek).
 - Halálokok a sírkövön: [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége).
-- Az opciók menüje (a címképernyő `O` pontja): soronként „<sor a menüben>: <érték>” a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) táblázata szerint (logikai: True/False, bekéréskor „(T or F)”; inven: Overwrite/Slow/Clear, bekéréskor „(O, S, or C)”), a végén „--Press space to continue--”.
+- Az opciók menüje (a címképernyő `O` pontja és a játék `o` parancsa): soronként „<sor a menüben>: <érték>” a [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer) táblázata szerint (logikai: True/False, bekéréskor „(T or F)”; inven: Overwrite/Slow/Clear, bekéréskor „(O, S, or C)”); a végén nincs „--Press space to continue--” (az eredetiben volt, E6), a címképernyőn az utolsó sor után a mentés kérdése jön.
 
 *Nem része a játéknak:* a varázsló mód üzenetei, a belső hibaüzenetek („in some bizarre place (…)”, „warning, connectivity problem on this level”), a rendszerterhelést figyelő fordítási változatok (MAXLOAD, MAXUSERS, CHECKTIME) üzenetei (pl. „Sorry, <név>, but the system is too loaded now.” / „Try again later. Meanwhile, why not enjoy a <gyümölcs>?”), valamint az alshell (`!`) üzenetei.

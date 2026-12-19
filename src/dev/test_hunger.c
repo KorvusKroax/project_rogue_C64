@@ -220,44 +220,6 @@ int test_hunger_interrupt(uint16_t i)
     return ok;
 }
 
-#define FLUSH_TEST_KEY          'x'
-#define FLUSH_TEST_HIT_POINTS   1000            // ennyi HP-val a troll támadásai nem ölnek, és az f-harc sem áll le
-
-// egy leütés a billentyűpufferben, utána a szörny támadása; igaz, ha a leütés megmaradt; utána a puffer üres
-static bool is_key_kept_after_attack(struct Monster *monster)
-{
-    put_key_into_buffer(FLUSH_TEST_KEY);
-    attack_player(monster);
-    bool is_kept = read_key() == FLUSH_TEST_KEY;
-    flush_key_buffer();
-    return is_kept;
-}
-
-int test_battle_flush(uint16_t i)
-{
-    struct Monster *monster = put_hunger_fight_scene();
-    game.player.max_hit_points = FLUSH_TEST_HIT_POINTS;
-    game.player.hit_points = FLUSH_TEST_HIT_POINTS;
-    uint8_t flags = options.flags;
-
-    options.flags &= ~OPTION_FLUSH;
-    bool ok = is_key_kept_after_attack(monster);
-    options.flags |= OPTION_FLUSH;
-    ok = ok && !is_key_kept_after_attack(monster);
-
-    // az f-harcban a támadás után nem
-    ok = ok && start_fight(1, 0, false) && is_fighting() && is_key_kept_after_attack(monster) && is_fighting();
-
-    // a megölt célpont után igen
-    put_key_into_buffer(FLUSH_TEST_KEY);
-    drain_monster(monster, INT16_MAX);
-    ok = ok && read_key() == 0 && game.monster_count == 0 && !is_fighting();
-
-    options.flags = flags;
-    clear_hunger_scene();
-    return ok;
-}
-
 int test_hunger_faint(uint16_t i)
 {
     put_hunger_scene();

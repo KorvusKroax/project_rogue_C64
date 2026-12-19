@@ -7,7 +7,6 @@ static const struct DevTest endings_tests[] = {
     { "END-GOLD AFTER DEATH", test_gold_after_death, 1 },
     { "END-DEATH MODULE", test_death_module, 1 },
     { "END-TOMBSTONE", test_tombstone, TOMBSTONE_CASE_COUNT },
-    { "END-KILLED BY LINE", test_killed_by_line, KILLED_BY_CASE_COUNT },
     { "END-DEATH", test_death_announcement, 1 },
     { "END-WIN AT FIRST LEVEL", test_win_at_first_level, 1 },
     { "END-QUIT", test_quit, 1 },

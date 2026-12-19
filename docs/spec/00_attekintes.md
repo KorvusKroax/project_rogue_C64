@@ -36,7 +36,7 @@ bekapcsolás / betöltés után:
      5. sor, középen:     Exploring the Dungeons of Doom
      11–14. sor:          N - New game
                           R - Restore saved game
-                          O - Options
+                          O - Options (can be saved to disk)
                           ? - Help
      24. sor, bal szélen: v1.0
   N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
@@ -50,7 +50,8 @@ bekapcsolás / betöltés után:
      főciklus (4.1)
   R: mentett játék betöltése (4.2.5), közben a 24. sorban "restoring..."; utána főciklus
      ESC-re és sikertelen betöltés után (a hibánál szóközre) a képernyő törlése, a title újratöltése ("loading..."), a címképernyő
-  O: beállítások (4.2.5), utána "save options to disk? ", majd vissza a címképernyőre (a title még a memóriában van)
+  O: beállítások (4.2.5), az utolsó sor után a menü alatt, a 24. sorban "save options to disk? " (ESC-re nem), majd vissza a
+     címképernyőre (a title még a memóriában van)
   ?: a teljes súgó (4.2.6), utána vissza a címképernyőre
 játék vége után (4.3, 10.10):
   halál: a kör üzenetei után "You die...", --More--; a képernyő törlése, a death betöltése ("loading..."), a sírkő
@@ -122,6 +123,8 @@ dist2(a, b)     -> (a.x-b.x)^2 + (a.y-b.y)^2  // legfeljebb 79²+21² = 6682, 16
 | E23 | a szoba aranya a tárgyon jelölve (ROOMGOLD), nem a szobarekordban; a szörny célja mindig tárgy vagy a játékos | [6.5](06_szornyek.md#65-célpont) |
 | E24 | a tárgynév mindig kisbetűvel kezdődik, a listákban is, és az álnév zárójele előtt szóköz áll | [8.8](08_targyak.md#88-azonosítás-és-nevek) |
 | E25 | új feliratok: szintváltáskor „descending...”, illetve „ascending...”; a halál és a győzelem előtt az üzenete `--More--`-val; a lemezműveletek alatt állapotjelzés | [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége), [10.7](10_platform.md#107-lemezkezelés) |
+| E26 | nincs `flush` és `tombstone` opció (a lassú terminál miatt voltak): a harc nem dobja el az előre leütött billentyűket, és halálkor mindig a sírkő jelenik meg | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer), [4.3](04_jatekciklus_es_parancsok.md#43-szintváltás-és-játék-vége) |
+| E27 | a mentés a beállítások közül csak a játékos nevét és a gyümölcs nevét tárolja; betöltés után a többi beállítás a mostani marad | [4.2.5](04_jatekciklus_es_parancsok.md#425-rendszer), [10.7](10_platform.md#107-lemezkezelés) |
 
 ### C64-javítások (az eredeti hibái)
 | # | röviden | hol |

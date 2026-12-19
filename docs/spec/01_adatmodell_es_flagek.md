@@ -123,7 +123,7 @@ GameState {
   can_huh                // CANHUH: a következő sikeres ütés összezavarja a szörnyet (8.3)
   // az 'f'-harc állapota (iránya, kamikaze-e, max_hit_this_fight, 7.2) nincs itt: a harc alatt nincs parancsolvasás, így mentés sem
   view_window_x                 // a nézőablak bal szélének logikai oszlopa, 0..40 (3.5)
-  options                // a beállítások (4.2.5); a GameState-en kívül, külön blokkban, mert a képernyőmodul is használja, de a mentésbe bekerül (10.10)
+  options                // a beállítások (4.2.5); a GameState-en kívül, külön blokkban, mert a képernyőmodul is használja (10.10); a mentésbe csak a név és a gyümölcs neve kerül (E27, 10.7)
   seed                   // az RN állapota (0.2)
 }
 ```

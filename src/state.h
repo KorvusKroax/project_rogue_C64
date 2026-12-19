@@ -206,13 +206,14 @@ struct Exit {
 // részt, a térképrétegeket és ami utánuk van, az első szint generálása tölti ki
 // a mentésfájl formátumverziója (10.7): eggyel nő minden olyan változásnál, amely után egy régi mentés betöltése hibás állapotot
 // adna, mert a betöltés csak a verziót, a hosszt és az összeget ellenőrzi:
-// - a GameState vagy az Options elrendezése (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is);
+// - a GameState elrendezése (új, törölt, átméretezett vagy áthelyezett mező, a méretüket adó konstansok is), illetve a mentett két
+//   név (player_name, fruit_name) mérete;
 // - egy mező értékeinek jelentése (pl. a flagbitek, a típus- és altípuskódok, az időzítők és a táblák sorrendje), akkor is, ha a
 //   méret nem változik;
 // - a mentésfájl saját formátuma (a fejléc, a tömörítés, az elrejtés, az összeg, save.c)
-#define SAVE_FORMAT_VERSION  3
+#define SAVE_FORMAT_VERSION  4
 
-// a beállításfájl (rogue.cfg) formátumverziója (10.7): eggyel nő az Options minden olyan változásánál, mint a SAVE_FORMAT_VERSION;
+// a beállításfájl (rogue.cfg) formátumverziója (10.7): eggyel nő az Options elrendezésének és értékei jelentésének minden változásánál;
 // ismeretlen verziónál a fájl figyelmen kívül marad (options_file.c)
 #define OPTIONS_FILE_FORMAT_VERSION  1
 
@@ -279,11 +280,10 @@ extern struct GameState game;
 
 void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és a tesztekben: a teljes blokk nullázása, a seed a megadott
 
-// a beállítások bitjei (4.2.5)
+// a beállítások bitjei (4.2.5); a többi bit nem használt, de egy korábbi változat rogue.cfg-jében 1 lehet, ezért a flags csak
+// bitenként vizsgálható
 #define OPTION_FOLLOW_PASSAGES  0x01            // futásnál a folyosó kanyarjainak követése
 #define OPTION_JUMP_TO_RUN_END  0x02            // futás közben nincs rajzolás, csak a végén
-#define OPTION_TOMBSTONE        0x04            // halálkor sírkő, nélküle csak a „Killed by…” sor (4.3)
-#define OPTION_FLUSH            0x08            // harcban az előre leütött billentyűk eldobása (flush_typeahead_in_battle)
 
 // a listák megjelenítése (inven, 4.2.6)
 #define INVENTORY_CLEAR        0                // külön teljes képernyőn (alapérték)
@@ -319,7 +319,8 @@ void reset_game_state(uint32_t seed);   // a fejlesztői build indulásakor és 
 #endif
 
 // a beállításblokk: a GameState-en kívül, mert a képernyőmodul is használja; az alapértékek a kezdőértékében (state.c), a
-// disk_device-é induláskor (main.c); a mentésbe is bekerül, ezért a változásakor a SAVE_FORMAT_VERSION is nőhet (fent)
+// disk_device-é induláskor (main.c); a két név (player_name, fruit_name) a mentésbe is bekerül, egy blokkban, ezért egymás után áll
+// (save.c, SAVE_FORMAT_VERSION fent)
 struct Options {
     uint8_t flags;                              // OPTION_ bitek
     uint8_t inventory_style;                    // INVENTORY_

@@ -95,7 +95,7 @@ Az ISHUH, ISHALU, ISBLIND, ISLEVIT, ISHASTE és SEEMONST pontosan akkor áll fen
 - **Módosítók:** az ESC, a RETURN, a szóköz és a törlés SHIFT-tel (SHIFT LOCK mellett is) ugyanazt adja. A C= minden tekintetben azonos a CTRL-lel: CTRL + SHIFT + betű a CTRL-kódot adja, CTRL + nem betű nem ad kódot. A táblázatban nem szereplő SHIFT-kombináció nem ad kódot.
 - A CRSR ⇔ (SHIFT-tel is) és a CLR/HOME a nézőablakot görgeti, illetve a játékosra állítja ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)); a kódjuk a PETSCII-é (jobbra 29, balra 157), a HOME-é a CLR-é (147), mert a 19 a `CTRL-s` kódja. A súgó, a jel magyarázata és a tárgybetű kérdése ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)) nem veszi őket válasznak: a kérdés marad, és a következő leütésre vár. A függőleges kurzorbillentyű, a SHIFT + CLR/HOME, az F-billentyűk és a RESTORE nem csinál semmit (a RESTORE által kiváltott NMI nem szakítja meg a programot). A fejlesztői buildben az F-billentyűk a fejlesztői parancsok ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)).
 - **Ismétlés:** a parancsra váró állapotban egy nyomva tartott billentyű 16 képkocka után ismétel, utána 4 képkockánként. Az ismételt kód csak üres pufferbe kerül, így felengedés után nem fut tovább a parancs. A kérdéseknél (`--More--`, igen/nem, irány, tárgybetű, menük) csak új leütés számít.
-- **Előre leütött billentyűk:** legfeljebb 8 várakozik egy pufferben. A „billentyűpuffer ürítése” (teleport, csapda) és a `flush` opció ([4.2.5](#425-rendszer)) ezt üríti.
+- **Előre leütött billentyűk:** legfeljebb 8 várakozik egy pufferben. A „billentyűpuffer ürítése” (teleport, csapda) ezt üríti; a harc nem, mert a `flush` opció nincs meg (E26, [4.2.5](#425-rendszer)).
 - A beviteli mezőkben a fenti táblázat billentyűi gépelhetők.
 
 ### 4.2.1 Mozgás
@@ -159,12 +159,13 @@ A szobaváltás a célmezőből számol. *Eredetileg* folyosójelre lépve a já
 
 > **C64-javítás (J21):** a kanyarkövetés csak az első lépés után fordít, így a futás mindig a leütött irányba indul; ha az falba megy, a futás azonnal véget ér, és nem visz időt. *Eredetileg* már az induláskor is befordult: zsákutca végén vagy kanyarban a fal felé indított futás az egyetlen nyitott irányba, akár visszafelé szaladt.
 
-*CTRL-futás (`door_stop`) – minden lépés után megnézi a 3×3 környezet látható mezőit (a `look` rálátási szabálya szerint, [3.1](03_latoter_es_megjelenites.md#31-felderítés)), a futás irányával ellentétes oldalt kihagyva (ortogonális futásnál a hátsó oszlopot vagy sort, átlósnál a hátsó félsík három mezőjét):*
+*CTRL-futás (`door_stop`) – az első lépés után minden lépés előtt, a szörnyek lépése után megnézi a 3×3 környezet látható mezőit (a `look` rálátási szabálya szerint, [3.1](03_latoter_es_megjelenites.md#31-felderítés)), a futás irányával ellentétes oldalt kihagyva (ortogonális futásnál a hátsó oszlopot vagy sort, átlósnál a hátsó félsík három mezőjét):*
 - ajtó a játékos mellett ortogonálisan (elöl vagy oldalt) → megáll;
 - a játékos ortogonális szomszédjai közül (elöl és oldalt) egynél több folyosó-mező (elágazás) → megáll;
 - bármi más, ami nem padló, fal vagy üres (tárgy, lépcső, szörny, csapda), átlósan is → megáll; az ajtó és a folyosó-mező átlósan nem számít;
 - szörnyérzékeléssel (SEEMONST) a láthatatlan szörny mezője, a hátsó oldalon is → megáll ([3.1](03_latoter_es_megjelenites.md#31-felderítés));
-- az első lépés után kezd ellenőrizni (az indulóhelyet nem nézi).
+- az első lépés után kezd ellenőrizni (az indulóhelyet nem nézi);
+- ha megáll, a lépés elmarad, és nem visz időt: így a két lépés között elé lépő szörny előtt is megáll, és nem támadja meg (az eredetiben a `look` minden akció elején fut).
 
 *A SHIFT-futást egy szörny megjelenése önmagában nem állítja meg*, csak a támadása.
 
@@ -239,28 +240,30 @@ waste_time():
 
 **Beállítások:**
 
-> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről is elérhetők (`O`), és onnan a lemezre menthetők (`rogue.cfg`). Játék közben az `o` ugyanezt a menüt nyitja meg, mint az eredetiben; onnan nincs mentés (lásd lent). Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak. A menü sorai az eredeti idézőjeles opciónév (pl. `("flush")`, a `ROGUEOPTS` kulcsa) nélkül állnak, mert ilyen változó nincs, és így a sor a bekérés jeleivel együtt is elfér 40 oszlopon. Ugyanezért négy sor neve rövidebb az eredetinél: „Flush typeahead during battle” helyett „Flush typeahead”, „Show position only at end of run” helyett „Jump to end of run”, „Follow turnings in passageways” helyett „Follow corridors”, „Print out tombstone when killed” helyett „Tombstone at death” (a leghosszabb eredeti sor bekéréskor 48 karakter lenne). A szöveges mezőben leütött ESC után a régi érték marad; az eredetiben a már beírt szöveg lett az érték.
+> **C64-eltérés (E6):** a `ROGUEOPTS` környezeti változó helyett a beállítások a címképernyőről is elérhetők (`O`), és onnan a lemezre menthetők (`rogue.cfg`). Játék közben az `o` ugyanezt a menüt nyitja meg, mint az eredetiben; onnan nincs mentés (lásd lent). Új opció a `device`. Az `inven` alapértéke *clear*; a baudsebességtől függő alapértékek elmaradnak. A menü sorai az eredeti idézőjeles opciónév (pl. `("jump")`, a `ROGUEOPTS` kulcsa) nélkül állnak, mert ilyen változó nincs, és így a sor a bekérés jeleivel együtt is elfér 40 oszlopon. Ugyanezért két sor neve rövidebb az eredetinél: „Show position only at end of run” helyett „Jump to end of run”, „Follow turnings in passageways” helyett „Follow corridors” (a leghosszabb eredeti sor bekéréskor 48 karakter lenne). A szöveges mezőben leütött ESC után a régi érték marad; az eredetiben a már beírt szöveg lett az érték. A menü végén nincs „--Press space to continue--”: a játékban az utolsó sor után és ESC-re is rögtön visszaáll a játék képernyője, a címképernyőn ESC-re a mentés kérdése is elmarad (lent); az eredeti a menü végén mindig szóközre várt.
+
+> **C64-eltérés (E26):** nincs `flush` („Flush typeahead during battle”) és `tombstone` („Print out tombstone when killed”) opció. Az eredetiben a lassú terminál miatt voltak: ott sok leütés gyűlhetett fel, amíg a képernyő utolérte a játékot, és a sírkő kirajzolása is sokáig tartott. Nálunk egy kör átlagosan kb. 3 képkocka, az ismételt kód csak üres pufferbe kerül ([4.2.0](#420-billentyűzet)), és a képernyőírás gyors. A játék úgy működik, mint az eredeti a két alapértékkel: a harc nem üríti a billentyűpuffert (*flush* ki), és halálkor mindig a sírkő jelenik meg (*tombstone* be). Egy korábbi változat `rogue.cfg`-jében a két opció bitje 1 is lehet; ezt semmi nem nézi.
 
 | opció | alapérték | sor a menüben | jelentés |
 |---|---|---|---|
-| flush | ki | Flush typeahead | harcban eldobja az előre leütött billentyűket: a szörny támadása után (az f-harcban nem, [4.2.2](#422-harc-és-célzás)), a célba vett szörny kikerülésekor (halál, eltűnés) és a játékos által megölt szörny után |
 | jump_to_run_end (eredetileg jump) | ki | Jump to end of run | futás és számprefixes ismétlés közben nem rajzol minden lépést, csak a végén ([3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)) |
 | follow_passages (eredetileg passgo) | ki | Follow corridors | futásnál a folyosó kanyarjait követi ([4.2.1](#421-mozgás)) |
-| tombstone | be | Tombstone at death | halálkor sírkő-rajz ([4.3](#43-szintváltás-és-játék-vége)) |
 | inven | clear | Inventory style | csomaglista: overwrite (a térkép fölé), slow (soronként az üzenetsávban), clear (külön képernyő) |
 | name | a megadott név (0.1) | Name | a sírkövön; ≤ 15 karakter |
 | fruit | slime-mold | Fruit | a gyümölcs neve; ≤ 15 karakter |
 | file | rogue.sav | Save file | a mentésfájl neve; ≤ 16 karakter |
 | device | 8 (ha a program más egységről töltődött be, az) | Disk device | a lemezegység száma, 8..11 |
 
-- A menü egy teljes képernyő, a 0. sortól soronként `<sor a menüben>: <érték>` (logikai: True/False, inven: Overwrite / Slow / Clear). A kurzor sorról sorra lép, a bekért sor értékének első betűje inverz: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c` (nagybetűvel is; más billentyű nem csinál semmit), és bekéréskor az érték után „(T or F)”, illetve „(O, S, or C)” áll. A szöveges opció és a device mezőben szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel, mint a névbekérésnél: a mezőben a mostani érték, az első leütés letörli, üres RETURN-re az érték marad); a fájlnévbe a [10.7](10_platform.md#107-lemezkezelés) tiltott jelei nem írhatók be. A device mezője legfeljebb 2 jegyű, és csak a 8..11 fogadható el; más szám vagy szöveg után a régi érték marad. RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza (a mezőben csak üres mezőn, első leütésként vagy miután mindent kitöröltek; az első soron marad), ESC befejezi (a mezőben az érték nem változik). Az utolsó sor után és ESC-re a 24. sorban „--Press space to continue--”, és szóközre vár. A menü nem visz időt.
-- A címképernyőről indított menü elhagyásakor (a szóköz után) a képernyő törlődik, és a 0. sorban: „save options to disk? ” – `y`-ra a kérdés sora törlődik, a 24. sorban „saving...” (állapotjelzés, [10.7](10_platform.md#107-lemezkezelés)), és a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van; utána rögtön a címképernyő jön. `n`-re és ESC-re nincs mentés, más billentyűre „please answer Y or N”, és újra a kérdés (a nagybetű is jó). Lemezhiba esetén „disk error: <kód>,<szöveg>”, a 24. sorban a „saving...” helyén „--Press space to continue--”, és szóközre a címképernyő jön.
-- Játék közben az `o` ugyanezt a menüt nyitja meg; a szóköz után a játék képernyője visszaáll (térkép, státuszsor, üres üzenetsáv), mint a súgó után ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)). A megváltozott beállítás rögtön érvényes (pl. a következő csomaglista már az új `inven` móddal jelenik meg). Nem visz időt. A mentés kérdése elmarad: a `rogue.cfg`-be nem íródik (az csak a címképernyő menüjéből menthető), a játék mentése viszont a beállításokkal együtt megőrzi ([10.7](10_platform.md#107-lemezkezelés)). A fejlesztői buildben, ahol menü nincs, az `o` a futás két opcióját váltja körbe ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)).
+- A menü egy teljes képernyő, a 0. sortól soronként `<sor a menüben>: <érték>` (logikai: True/False, inven: Overwrite / Slow / Clear). A kurzor sorról sorra lép, a bekért sor értékének első betűje inverz: logikai opciónál `t`/`f` állít, inven-nél `o`/`s`/`c` (nagybetűvel is; más billentyű nem csinál semmit), és bekéréskor az érték után „(T or F)”, illetve „(O, S, or C)” áll. A szöveges opció és a device mezőben szerkeszthető ([3.4](03_latoter_es_megjelenites.md#34-üzenetsor) bevitel, mint a névbekérésnél: a mezőben a mostani érték, az első leütés letörli, üres RETURN-re az érték marad); a fájlnévbe a [10.7](10_platform.md#107-lemezkezelés) tiltott jelei nem írhatók be. A device mezője legfeljebb 2 jegyű, és csak a 8..11 fogadható el; más szám vagy szöveg után a régi érték marad. RETURN megtartja/elfogadja és a következőre lép, `-` az előzőre lép vissza (a mezőben csak üres mezőn, első leütésként vagy miután mindent kitöröltek; az első soron marad), ESC befejezi (a mezőben az érték nem változik). Az utolsó sor után és ESC-re a menü véget ér: a játékban várakozás nélkül visszaáll a játék képernyője (lent), a címképernyőn az utolsó sor után a 24. sorban a mentés kérdése jön, ESC-re kérdés nélkül a címképernyő (lent). A menü nem visz időt.
+- A címképernyőről indított menü az utolsó sor után nem törli a képernyőt: a menü alatt, a 24. sorban „save options to disk? ” – `y`-ra a kérdés helyén „saving...” (állapotjelzés, [10.7](10_platform.md#107-lemezkezelés)), és a `rogue.cfg` fájl (az opciók és a név) a játék saját egységére íródik, arra, amelyről a játék betöltődött, nem a `device` egységre, mert ott a játék lemeze bizonyosan bent van; utána rögtön a címképernyő jön. `n`-re és ESC-re nincs mentés (a nagybetű is jó); más billentyű nem csinál semmit, mint a menü választós soraiban. Lemezhiba esetén a képernyő törlődik, mert az üzenet a menü első sorának helyére kerülne, utána „disk error: <kód>,<szöveg>”, a 24. sorban „--Press space to continue--”, és szóközre a címképernyő jön. A címképernyő menüsora („O - Options (can be saved to disk)”) is jelzi, hogy innen menthető. A menüben leütött ESC után a kérdés elmarad, és rögtön a címképernyő jön; a menüben addig megváltoztatott beállítások a memóriában érvényesek maradnak.
+- Játék közben az `o` ugyanezt a menüt nyitja meg (a súgóban a sora „set options (not saved to disk)”, [4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)); az utolsó sor után és ESC-re várakozás nélkül visszaáll a játék képernyője (térkép, státuszsor, üres üzenetsáv), mint a súgó után ([4.2.6](#426-tárgyválasztás-listák-és-tárgyparancsok)). A megváltozott beállítás rögtön érvényes (pl. a következő csomaglista már az új `inven` móddal jelenik meg). Nem visz időt. A mentés kérdése elmarad: a `rogue.cfg`-be nem íródik (az csak a címképernyő menüjéből menthető), és a játék mentésébe is csak a név és a gyümölcs neve kerül (E27, lent). A fejlesztői buildben, ahol menü nincs, az `o` a futás két opcióját váltja körbe ([10.9](10_platform.md#109-fejlesztői-build-és-determinizmus)).
 - A `rogue.cfg` induláskor betöltődik, szintén a játék saját egységéről ([0.1](00_attekintes.md#01-indítás)); hiányzó, hibás vagy ismeretlen verziójú fájlnál az alapértékek maradnak ([10.7](10_platform.md#107-lemezkezelés)). A név is csak a beállításokkal együtt kerül a fájlba, a címképernyő névbekérése után nem.
 
 **Mentésfájl:**
 
 > **C64-eltérés (E7):** a mentés lemezre kerül; a szimbolikus link-, a jogosultság- (0400), a képernyőméret-ellenőrzés és a szignálra (SIGHUP) történő automatikus mentés elmarad. A betöltés a címképernyőről indul, és a fájlnevet úgy kérdezi, mint a mentés („restore file (<file>)? ”); az eredetiben a parancssorból jött. Mentéskor a lemezhiba után a játék folytatódik (az eredetiben a megnyitás hibája után újra a „file name: ” jött), és az eredeti „Yes”, illetve felülíráskor „file name: <név>” sora helyett a „saving...” állapotjelzés látszik. A betöltés utáni törlés a háttérben fut: a hibája (pl. írásvédett lemez) élő játékosnál csak a játék képernyője után, az első leütésre derül ki, és akkor a betöltés utólag elmarad; az eredetiben a törlés hibája a játék előtt leállította a betöltést.
+
+> **C64-eltérés (E27):** a mentés a beállítások közül csak a játékos nevét és a gyümölcs nevét tárolja, mert ezek a karakterhez tartoznak: a nevet új játéknál a játék bekéri, és a sírkövön az áll, a gyümölcs pedig a csomagban lévő gyümölcs neve. Betöltés után ez a kettő jön vissza, a `file` opció a betöltött fájl neve lesz, a többi beállítás (a `rogue.cfg`-ből vagy a címképernyőn beállított) marad. *Eredetileg* a mentés minden beállítást tárolt, és betöltés után a `ROGUEOPTS` újra érvényesült: amit felsorolt (a nevet is), az felülírta a mentettet. Nálunk a beállításokat a `rogue.cfg` tárolja, így a mentésben fölöslegesek; a cfg neve viszont nem írja felül a mentettet, mert a cfg mindig tartalmaz nevet, így a karakter neve mindig elveszne.
 
 ```
 save_game():   // SHIFT-s
@@ -271,7 +274,8 @@ save_game():   // SHIFT-s
   ha a fájl már létezik a lemezen: "File exists. Do you wish to overwrite it?"
      y: a régi fájl törlése; n: vissza a "save file (<file>)? " kérdéshez; ESC: a mentés elmarad; más: "please answer Y or N"
   a használt név a file opcióba kerül (a betöltésnél is)
-  kiírás: fejléc + a beállításblokk és az állapotblokk (10.7); közben a 0. sorban "saving..." (állapotjelzés, 10.7), utána a sor törlődik
+  kiírás: fejléc + a két név (a játékosé és a gyümölcsé) és az állapotblokk (10.7); közben a 0. sorban "saving..." (állapotjelzés, 10.7),
+     utána a sor törlődik
   lemezhiba: "disk error: <kód>,<szöveg>"; a játék folytatódik (a félig írt fájl törlődik)
   siker: a képernyő törlése, a title betöltése (a 24. sorban "loading...", 10.10), utána várakozás nélkül a címképernyő
 
@@ -281,7 +285,8 @@ restore_game():   // címképernyő, R
   a 24. sorban "restoring..." (állapotjelzés, 10.7); a hibát jelző "--Press space to continue--", illetve a játék képernyője váltja fel
   megnyitás; lemezhiba (pl. 62, FILE NOT FOUND): "disk error: <kód>,<szöveg>", vissza a címképernyőre
   fejléc ellenőrzése; ha nem ennek a verziónak a mentése, vagy rövidebb a vártnál: "Sorry, saved game is out of date.", vissza
-  a beállításblokk és az állapotblokk beolvasása; a beállítások csak sikeres beolvasás után cserélődnek, a device a mostani marad
+  a két név és az állapotblokk beolvasása; a két név csak sikeres beolvasás után kerül a beállításokba, a többi beállítás a mostani
+     marad (E27)
   a fájl neve a file opcióba kerül; az F_MONST flagek újraépítése a szörnytáblából (1.4.5)
   a fájl törlésének elindítása                  // a "halott"-ellenőrzés ELŐTT, mint az eredetiben; a meghajtó a háttérben töröl (10.7)
   ha hpt <= 0: a törlés eredményének kiolvasása (megvárja a meghajtót)
@@ -365,7 +370,7 @@ A keverés saját álvéletlen-generátorral készül, mint a tekercsfelirat ([8
 
 Játék közben az egy billentyűs válasz az üzenetsávban marad, mint egy üzenet, és nem visz időt; a teljes lista után a játék képernyője visszaáll (térkép, státuszsor). A súgó a címképernyőről (`?`) is hívható ([10.10](10_platform.md#1010-képernyőmodul)): ott kérdés nélkül rögtön a teljes lista jön, és az utolsó oldal szóköze után vagy ESC-re rögtön újra a címképernyő.
 
-> **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel.
+> **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel. Az `o` sora „examine/set options” helyett „set options (not saved to disk)”, mert játék közben a beállítások nem menthetők a lemezre (E6, [4.2.5](#425-rendszer)), és a hosszabb szöveg a 8. oszloptól nem fért volna el.
 
 Sorformátum: a jel (CTRL-es billentyűnél `^` + betű), utána a leírás tabulátorral kezdve (8-as tabpozíciók; irányos parancsnál a jel után `<dir>` áll a tab előtt; a két „run” sornak nincs jele). A sor a kiíráskor áll össze: a jel és a leírás külön szövegként tárolódik, a tabulálást kitöltő szóközöket a kiírás teszi hozzá. A `*` lista 44 sora:
 ```
@@ -408,7 +413,7 @@ a       repeat last command
 ]       print current armor
 =       print current rings
 D       recall what's been discovered
-o       examine/set options
+o       set options (not saved to disk)
 ^P      repeat last message
 STOP    cancel command
 S       save game
@@ -445,11 +450,11 @@ ascend():  // '<'
 
 **Halál:** a játékos elveszíti az aranya 10%-át (`gold -= gold/10`), pontszám = a maradék arany.
 
-A halál pillanatában a kör addigi térképváltozásai és a státuszsor kirajzolódnak, és a kör üzenetei után (vagy egyedül, ha a sáv üres) „You die...” jelenik meg (E25, fent). A billentyűpuffer kiürül, így az előre leütött billentyűk nem lépnek át a `--More--`-n; a `--More--` után szóközre a képernyő törlődik, és a 24. sorban „loading...” mellett betöltődik a képernyőmodul `death` fájlja. A sírkövet, a sírkő nélküli sort és a győzelmi képernyőt a képernyőmodul jeleníti meg ([10.10](10_platform.md#1010-képernyőmodul)).
+A halál pillanatában a kör addigi térképváltozásai és a státuszsor kirajzolódnak, és a kör üzenetei után (vagy egyedül, ha a sáv üres) „You die...” jelenik meg (E25, fent). A billentyűpuffer kiürül, így az előre leütött billentyűk nem lépnek át a `--More--`-n; a `--More--` után szóközre a képernyő törlődik, és a 24. sorban „loading...” mellett betöltődik a képernyőmodul `death` fájlja. A sírkövet és a győzelmi képernyőt a képernyőmodul jeleníti meg ([10.10](10_platform.md#1010-képernyőmodul)).
 
 > **C64-eltérés (E11, E17):** a sírkő a 40 oszlopos képernyőre 9 oszloppal balra tolva jelenik meg, és nincs rajta évszám, mert a C64-nek nincs valós idejű órája: a 18. sor üres marad.
 
-- *Sírkő* (`tombstone` opció be), mint az eredetiben, 13 sor a képernyő 8. sorától, a talaj a 20. sorban; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`), üres sor nélkül egymás alatt:
+- *Sírkő:* mindig, mint az eredetiben a `tombstone` opció alapértékével (E26, [4.2.5](#425-rendszer)), 13 sor a képernyő 8. sorától, a talaj a 20. sorban; a szövegsorok a 19. oszlop körül középre igazítva (kezdőoszlop = `19 − (hossz + 1) / 2`), üres sor nélkül egymás alatt:
 ```
               __________
              /          \
@@ -465,7 +470,6 @@ A halál pillanatában a kör addigi térképváltozásai és a státuszsor kira
         *|     *  *  *      | *
 ________)/\\_//(\/(/\)/\//\/|_)_______
 ```
-- *Sírkő nélkül:* az üres képernyő 22. sorában „Killed by a(n) <halálok> with <arany> gold” (éhhalál/fagyás esetén névelő nélkül); ha nem fér el, szóhatáron a 23. sorban folytatódik.
 - Halálokok: szörny → a szörny neve; `arrow`, `bolt`, `dart` (névelővel), `hypothermia` (Ice monster), `starvation` (névelő nélkül).
 
 **Kilépés** (`Q`): „really quit?” az üzenetsávban; csak `y`-ra lép ki, minden más billentyűre (ESC-re és `Y`-ra is) a sáv törlődik, és nem telik idő. Kilépéskor a játék azonnal véget ér (a kör hátralévő része elmarad), a képernyő törlődik, és az utolsó előtti sorban „You quit with <n> gold pieces”; pontszám = arany, levonás nélkül.

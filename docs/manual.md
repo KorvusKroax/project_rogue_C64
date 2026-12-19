@@ -135,25 +135,25 @@ Press `O` on the title screen, or `o` during the game. The options are listed on
 
 | option | default | |
 |---|---|---|
-| Flush typeahead | False | in a fight, throw away the keys you pressed in advance |
 | Jump to end of run | False | while running, show only where you stop, not every step |
 | Follow corridors | False | when running in a corridor, follow its turns |
-| Tombstone at death | True | show a tombstone when you die |
 | Inventory style | Clear | Clear: the inventory on its own screen; Overwrite: over the map, in the top right corner; Slow: one item at a time in the message lines |
 | Name | rogue | your name, up to 15 characters |
 | Fruit | slime-mold | the name of your favourite fruit, up to 15 characters |
 | Save file | rogue.sav | the name of the save file, up to 16 characters |
 | Disk device | the drive the game was loaded from | the drive for saved games, 8 to 11 |
 
-On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `c`. On the other lines type the new value (the first key clears the old one; RETURN on its own keeps it). RETURN goes to the next line, `-` goes back one line (on a line you type into, only as the first key), ESC leaves the menu. Then press space. On the title screen the game asks `save options to disk?`: with `y` the options and your name are written to the file `rogue.cfg`, which the game reads every time it starts. This file always goes to the game disk (the drive the game was loaded from), not to the drive set in Disk device.
+On a True/False line press `t` or `f`; on the Inventory style line `o`, `s` or `c`. On the other lines type the new value (the first key clears the old one; RETURN on its own keeps it). RETURN goes to the next line, `-` goes back one line (on a line you type into, only as the first key). RETURN on the last line or ESC on any line leaves the menu at once; the changes you made stay in effect.
 
-**During the game** `o` shows the same menu, and takes no time in the game. After space the game screen comes back, and the new settings apply at once (for example, the next inventory is shown in the new Inventory style). Options changed during the game are not written to `rogue.cfg`, but a saved game keeps them.
+**On the title screen** (the menu line says `O - Options (can be saved to disk)`), when you leave the menu with RETURN on the last line, the game asks `save options to disk?` below the options: with `y` the options and your name are written to the file `rogue.cfg`, which the game reads every time it starts; with `n` or ESC nothing is written. If you leave the menu with ESC, the game does not ask, and nothing is written. This file always goes to the game disk (the drive the game was loaded from), not to the drive set in Disk device.
+
+**During the game** `o` shows the same menu (the help calls it `set options (not saved to disk)`), and takes no time in the game. When you leave the menu, the game screen comes back, and the new settings apply at once (for example, the next inventory is shown in the new Inventory style). Options changed during the game are not written to `rogue.cfg`, and a saved game does not keep them either (see [Saving and restoring](#saving-and-restoring)).
 
 ## Saving and restoring
 
 **Saving.** Press `S` during the game. The game asks `save file (rogue.sav)?`: `y` saves under that name, `n` lets you type another one. If the file already exists, the game asks whether to overwrite it. After saving, the game ends and the title screen appears. A file name can have up to 16 characters, but not `:` `,` `*` `?` `=` `@`.
 
-**Restoring.** Press `R` on the title screen and answer the same question. The game continues where you saved it. **The save file is deleted from the disk when you restore it**, as in the original: a saved game can be continued only once.
+**Restoring.** Press `R` on the title screen and answer the same question. The game continues where you saved it. **The save file is deleted from the disk when you restore it**, as in the original: a saved game can be continued only once. Of the options, a saved game keeps only your name and the fruit: these come back with the game, and the other options stay as they are (read from `rogue.cfg`, or set on the title screen).
 
 Saved games go to the drive set in the Disk device option. To keep them on a separate disk, put that disk into another drive and set Disk device to that drive's number.
 
@@ -163,11 +163,11 @@ On a 1541 saving takes about 10 seconds, restoring about 8 seconds, up to about 
 
 The game ends when you die, when you quit (`Q`, then `y`), or when you come back to the surface with the Amulet.
 
-- When you die, `You die...` appears after the messages of that turn; press space. You lose a tenth of your gold, and your tombstone is shown (or, without the Tombstone option, one line telling what killed you), with the rest of your gold.
+- When you die, `You die...` appears after the messages of that turn; press space. You lose a tenth of your gold, and your tombstone is shown, with the rest of your gold.
 - When you quit, the game shows how much gold you have.
 - When you win, `You climb out into the daylight...` appears; press space. Your items are sold, and the game lists what each of them was worth and the gold you had.
 
-Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 5 seconds; after a death about 9 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
+Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 5 seconds; after a death about 8 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
 
 There is no top ten list: on a stock drive it made the wait after every game about twice as long.
 
@@ -178,9 +178,9 @@ The most noticeable differences:
 - **Screen:** a 40-column view of the 80-column level, which scrolls with you and with the cursor keys; two message lines at the top and two status lines at the bottom; lists, the help and the tombstone are laid out for 40 columns.
 - **Captions and messages:** `descending...` or `ascending...` while a new level is made; `You die...` or `You climb out into the daylight...` before the tombstone or the victory screen; `loading...`, `saving...` or `restoring...` while the game uses the disk.
 - **Start:** a title screen with a menu instead of command line options; options from a menu (on the title screen too), saved to `rogue.cfg`, instead of the `ROGUEOPTS` environment variable; a new Disk device option; the Inventory style is Clear by default.
-- **Disk:** saved games are files on disk; there is no top ten list.
-- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`. There is no `terse` and no `seefloor` option.
+- **Disk:** saved games are files on disk, and they keep only your name and the fruit of the options; there is no top ten list.
+- **Missing commands:** `!`, `CTRL-R`, `I`, `v` and `@`. There is no `terse`, `seefloor`, `flush` or `tombstone` option: they were meant for slow terminals (the tombstone is always shown).
 - **Limits:** level 254 is the deepest; names and the fruit can have up to 15 characters, the names you give to items up to 20; the tombstone shows no year.
 - **Fixes:** several bugs of the original have been fixed (for example, monsters no longer get a permanent +4 to hit you, a Wraith's level drain is no longer undone by the next experience point, and some situations that hung the original no longer do).
 
-The complete list of differences (E1–E25) and fixes (J1–J48), with the details, is in the specification, in Hungarian: [0.3 Eltérések és javítások jegyzéke](spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke).
+The complete list of differences (E1–E27) and fixes (J1–J48), with the details, is in the specification, in Hungarian: [0.3 Eltérések és javítások jegyzéke](spec/00_attekintes.md#03-eltérések-és-javítások-jegyzéke).

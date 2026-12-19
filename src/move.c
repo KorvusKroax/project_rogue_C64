@@ -205,6 +205,14 @@ static void mark_passage_turn(void)
 
 bool take_run_step(void)
 {
+    // az óvatos futás a lépés előtt, a szörnyek lépése után nézi meg a környezetet, így az elé lépő szörny előtt is megáll, és nem
+    // támadja meg; az indulóhelyet nem nézi
+    if (has_run_stepped && is_run_careful &&
+        is_something_interesting_beside(game.player.x, game.player.y, run_step_x, run_step_y)) {
+        stop_running();
+        return false;
+    }
+
     // az első lépés iránya mindig az, amerre a játékos indította a futást; vakon nincs kanyarkövetés
     if (has_run_stepped && (options.flags & OPTION_FOLLOW_PASSAGES) && game.timers[TIMER_BLINDNESS] == 0 &&
         find_passage_turn(game.player.x, game.player.y, &run_step_x, &run_step_y)) {
@@ -216,10 +224,6 @@ bool take_run_step(void)
         return false;
     }
     has_run_stepped = true;
-
-    if (is_run_careful && is_something_interesting_beside(game.player.x, game.player.y, run_step_x, run_step_y)) {
-        stop_running();
-    }
     return true;
 }
 

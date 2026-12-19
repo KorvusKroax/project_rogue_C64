@@ -27,7 +27,9 @@
 #define SAVE_TEST_HEADER_SIZE   11
 #define SAVE_TEST_ABSENT_DEVICE 9
 #define SAVE_TEST_MISSING_NAME  "nosuchsave"
-#define SAVE_TEST_FILE_SIZE     (SAVE_TEST_HEADER_SIZE + sizeof(options) + sizeof(game) + 2)
+#define SAVE_TEST_NAMES_SIZE    (PLAYER_NAME_SIZE + FRUIT_NAME_SIZE)                  // a játékos neve és a gyümölcs neve
+#define SAVE_TEST_DATA_SIZE     (SAVE_TEST_NAMES_SIZE + sizeof(game))                 // a két blokk kibontva
+#define SAVE_TEST_FILE_SIZE     (SAVE_TEST_HEADER_SIZE + SAVE_TEST_DATA_SIZE + 2)
 #define SAVE_TEST_ROLL_COUNT    4
 #define SAVE_TEST_RUN_COUNT     9
 
@@ -77,6 +79,9 @@ static bool is_test_file_missing(const char *name)
 static uint8_t state_copy[sizeof(game)];
 static uint8_t file_copy[SAVE_TEST_FILE_SIZE];
 
+// a teszt előtti beállítások: a teszt végén visszaállnak
+static struct Options options_before_test;
+
 // a mentésfájl a file_copy-ba; a hossza, ha belefért, különben 0
 static uint16_t read_test_file(void)
 {
@@ -87,7 +92,7 @@ static uint16_t read_test_file(void)
     return ok ? size : 0;
 }
 
-// a visszafejtés és az összeg állása (10.7) a beállításblokk és a játékállapot-blokk között is folytatódik
+// a visszafejtés és az összeg állása (10.7) a blokkok között is folytatódik
 static uint16_t checked_sum;
 static uint8_t checked_previous_byte;
 static uint8_t checked_key_position;
@@ -111,8 +116,8 @@ static uint8_t get_checked_byte(void)
 
 // a file_copy következő része visszafejtve és kibontva (10.7: egy futás első bájtja után ugyanaz a bájt, utána a további egyforma
 // bájtok száma) éppen az expected size bájtja; a fájl végén túl nem olvas
-// a két blokk külön hívással, mert egy közös, a helytől függő kifejezéssel (pozíció < sizeof(options) ? options : game) az Oscar64
-// hibás kódot fordított: a beállításblokk ágát elhagyta
+// a blokkok külön hívással, mert egy közös, a helytől függő kifejezéssel (pozíció < az első blokk mérete ? első : második blokk) az
+// Oscar64 hibás kódot fordított: az első blokk ágát elhagyta
 static bool is_packed_block_in_file(const uint8_t *expected, uint16_t size)
 {
     bool is_run_started = false;
@@ -142,13 +147,14 @@ static bool is_packed_block_in_file(const uint8_t *expected, uint16_t size)
     return true;
 }
 
-// a mentésfájl a 10.7 szerint: az azonosító, a formátumverzió és a kibontott hossz; visszafejtve és kibontva éppen a beállításblokk
-// és a játékállapot-blokk bájtjai; az összeg; utána a fájl vége; a fájl hossza a checked_file_size-ba kerül
+// a mentésfájl a 10.7 szerint: az azonosító, a formátumverzió és a kibontott hossz; visszafejtve és kibontva éppen a játékos neve és
+// a gyümölcs neve egy blokkban, és a játékállapot-blokk bájtjai; az összeg; utána a fájl vége; a fájl hossza a checked_file_size-ba
+// kerül
 static bool is_save_file_valid(void)
 {
     static const uint8_t expected_header[SAVE_TEST_HEADER_SIZE] = {
         'R', 'O', 'G', 'U', 'E', '6', '4', 0, SAVE_FORMAT_VERSION,
-        (uint8_t)(sizeof(options) + sizeof(game)), (uint8_t)((sizeof(options) + sizeof(game)) >> 8)
+        (uint8_t)SAVE_TEST_DATA_SIZE, (uint8_t)(SAVE_TEST_DATA_SIZE >> 8)
     };
 
     // bájtonként, mert a memcmp-pel itt az Oscar64 hibás kódot fordított: az egyező azonosító után az egész feltétel hamis lett
@@ -164,7 +170,7 @@ static bool is_save_file_valid(void)
     checked_previous_byte = 0;
     checked_key_position = 0;
     checked_position = SAVE_TEST_HEADER_SIZE;
-    ok = ok && is_packed_block_in_file((const uint8_t *)&options, sizeof(options));
+    ok = ok && is_packed_block_in_file((const uint8_t *)options.player_name, SAVE_TEST_NAMES_SIZE);
     ok = ok && is_packed_block_in_file((const uint8_t *)&game, sizeof(game));
 
     ok = ok && checked_position + 2 == checked_file_size && file_copy[checked_position] == (uint8_t)checked_sum &&
@@ -395,8 +401,12 @@ int test_restore_escape_and_missing(uint16_t i)
 int test_restore(uint16_t i)
 {
     save_test_program_screen();
+    memcpy(&options_before_test, &options, sizeof(options));
     strcpy(options.save_file_name, SAVE_TEST_FILE_NAME);
     strcpy(options.player_name, "saved");
+    strcpy(options.fruit_name, "kiwi");
+    options.flags = OPTION_JUMP_TO_RUN_END;
+    options.inventory_style = INVENTORY_SLOW;
     delete_file(SAVE_TEST_FILE_NAME, options.disk_device);
 
     prepare_save_test_game(12345);
@@ -408,10 +418,13 @@ int test_restore(uint16_t i)
         rolls[roll] = RN();
     }
 
-    // egy másik állapot és név, és a blokkon kívül a játék vége, futás és egy üzenet
+    // egy másik állapot és más beállítások, és a blokkon kívül a játék vége, futás és egy üzenet
     prepare_save_test_game(999);
     strcpy(options.player_name, "other");
+    strcpy(options.fruit_name, "plum");
     strcpy(options.save_file_name, "other");
+    options.flags = OPTION_FOLLOW_PASSAGES;
+    options.inventory_style = INVENTORY_OVERWRITE;
     win_game();
     end_game_after_save();
     kill_player(DEATH_CAUSE_ARROW);
@@ -421,7 +434,10 @@ int test_restore(uint16_t i)
     bool is_restored = restore_game_with_keys("n" SAVE_TEST_FILE_NAME "\r");
     bool is_message_shown = is_message_bar_text("File name: savetest.");
     bool is_state_restored = is_game_state_copied();
-    bool are_options_restored = strcmp(options.player_name, "saved") == 0 && strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0;
+    // a beállítások közül csak a két név jön a mentésből, a file a betöltött fájl neve, a többi a mostani marad
+    bool are_options_restored = strcmp(options.player_name, "saved") == 0 && strcmp(options.fruit_name, "kiwi") == 0 &&
+        strcmp(options.save_file_name, SAVE_TEST_FILE_NAME) == 0 && options.flags == OPTION_FOLLOW_PASSAGES &&
+        options.inventory_style == INVENTORY_OVERWRITE;
     bool is_outside_state_reset = !has_game_ended_by_command() && !has_player_won() && !has_player_saved() && !is_player_dead() &&
         !is_running();
     message_clear();
@@ -443,6 +459,7 @@ int test_restore(uint16_t i)
 
     reset_game_state(0);
     init_player();
+    memcpy(&options, &options_before_test, sizeof(options));
     restore_test_program_screen();
     return is_saved && is_restored && is_message_shown && is_state_restored && are_options_restored && is_outside_state_reset &&
         are_rolls_same &&
@@ -560,14 +577,14 @@ int test_restore_device_not_present(uint16_t i)
 // a beállításfájl (options_file.c)
 #define OPTIONS_TEST_FILE_NAME  "rogue.cfg"
 #define OPTIONS_TEST_FILE_SIZE  (1 + sizeof(options))
+#define OPTIONS_TEST_MENU_ROW   "Jump to end of run: True"     // a menü első sora a kérdés előtt: a kérdés nem törli
 
 static struct Options options_copy;
-static struct Options options_before_test;
 
 // próbaértékek, a név a megadott; a device a játék egysége, mert a beolvasás csak 8..11-et fogad el
 static void set_test_options(const char *name)
 {
-    options.flags = OPTION_FLUSH | OPTION_FOLLOW_PASSAGES;
+    options.flags = OPTION_JUMP_TO_RUN_END | OPTION_FOLLOW_PASSAGES;
     options.inventory_style = INVENTORY_OVERWRITE;
     strcpy(options.player_name, name);
     strcpy(options.fruit_name, "mango");
@@ -585,8 +602,12 @@ static bool are_options_copied(void)
     return true;
 }
 
+// a kérdés a menü alatt: a menü első sora a 0. sorban (az üzenetsáv sorában), a 24. sor üres
 static void ask_to_save_options_file_with_keys(const char *keys)
 {
+    screen_clear();
+    set_screen_cursor(0, MESSAGE_ROW);
+    put_text(OPTIONS_TEST_MENU_ROW);
     set_test_keys(keys);
     ask_to_save_options_file();
     set_test_keys(NULL);
@@ -597,20 +618,23 @@ int test_options_file(uint16_t i)
     save_test_program_screen();
     memcpy(&options_before_test, &options, sizeof(options));
 
-    // rossz billentyű után `y`: mentés; utána a sáv üres, a 24. sorban „saving...”, és a beolvasás visszahozza a mentett beállításokat
+    // rossz billentyű után `y`: mentés; a menü sora marad, a 24. sorban „saving...”, és a beolvasás visszahozza a mentett
+    // beállításokat
     set_test_options("first");
     memcpy(&options_copy, &options, sizeof(options));
     ask_to_save_options_file_with_keys("xy");
-    bool ok = is_message_bar_text("") && is_bottom_row_text("saving...");
+    bool ok = is_screen_row(MESSAGE_ROW, OPTIONS_TEST_MENU_ROW) && is_bottom_row_text("saving...");
     set_test_options("changed");
     options.flags = 0;
     load_options_file();
     ok = are_options_copied() && ok;
 
-    // `n`-re és ESC-re nincs mentés
+    // `n`-re és ESC-re nincs mentés, a kérdés a 24. sorban marad, a nagybetű is jó
     strcpy(options.player_name, "second");
-    ask_to_save_options_file_with_keys("n");
+    ask_to_save_options_file_with_keys("N");
+    ok = is_screen_row(MESSAGE_ROW, OPTIONS_TEST_MENU_ROW) && is_bottom_row_text("save options to disk?") && ok;
     ask_to_save_options_file_with_keys("\x1b");
+    ok = is_bottom_row_text("save options to disk?") && ok;
     load_options_file();
     ok = are_options_copied() && ok;
     ok = is_platform_running_after_disk() && ok;

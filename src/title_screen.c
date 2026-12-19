@@ -24,7 +24,7 @@
 #define NAME_PROMPT_TEXT   "what is your name? "
 
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
-#define MENU_LONGEST_TEXT  "R - Restore saved game"
+#define MENU_LONGEST_TEXT  "O - Options (can be saved to disk)"
 #define MENU_COLUMN        ((SCREEN_WIDTH - (sizeof(MENU_LONGEST_TEXT) - 1)) / 2)
 #define MENU_ROW_COUNT     4
 
@@ -35,8 +35,8 @@
 
 static const char *const menu_rows[MENU_ROW_COUNT] = {
     "N - New game",
+    "R - Restore saved game",
     MENU_LONGEST_TEXT,
-    "O - Options",
     "? - Help",
 };
 

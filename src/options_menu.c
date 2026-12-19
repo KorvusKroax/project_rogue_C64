@@ -40,16 +40,14 @@
 #pragma data(OPTIONS_MENU_DATA)
 #pragma bss(OPTIONS_MENU_BSS)
 
-#if (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END | OPTION_TOMBSTONE | OPTION_FLUSH) >= ROW_INVENTORY
+#if (OPTION_FOLLOW_PASSAGES | OPTION_JUMP_TO_RUN_END) >= ROW_INVENTORY
     #error "egy logikai opció bitje ütközik a menü saját sorkódjaival"
 #endif
 
 // a menü sorainak neve, az option_rows sorrendjében
 static const char *const option_names[] = {
-    "Flush typeahead",
     "Jump to end of run",
     "Follow corridors",
-    "Tombstone at death",
     "Inventory style",
     "Name",
     "Fruit",
@@ -69,10 +67,8 @@ static const char *const inventory_style_names[INVENTORY_STYLE_COUNT] = { "Clear
 
 // az option_names sorrendjében
 static const uint8_t option_rows[] = {
-    OPTION_FLUSH,
     OPTION_JUMP_TO_RUN_END,
     OPTION_FOLLOW_PASSAGES,
-    OPTION_TOMBSTONE,
     ROW_INVENTORY,
     ROW_NAME,
     ROW_FRUIT,
@@ -83,8 +79,9 @@ static const uint8_t option_rows[] = {
 static_assert(sizeof(option_rows) == OPTIONS_MENU_ROW_COUNT, "a menü sorai nem egyeznek az OPTIONS_MENU_ROW_COUNT-tal");
 static_assert(sizeof(option_names) / sizeof(option_names[0]) == OPTIONS_MENU_ROW_COUNT, "a menü sorainak neve nem egyezik az OPTIONS_MENU_ROW_COUNT-tal");
 
+// a 24. sorban a címképernyőn a mentés kérdése áll (options_file.h)
 #if OPTIONS_MENU_ROW_COUNT > SCREEN_HEIGHT - 1
-    #error "a beállítások menüje nem fér el a képernyőn a TEXT_PRESS_SPACE sora fölött"
+    #error "a beállítások menüje nem fér el a képernyőn a 24. sor fölött"
 #endif
 
 // az inven opció betűi, az INVENTORY_ sorrendjében
@@ -225,7 +222,7 @@ static uint8_t edit_field_row(uint8_t index)
     return result;
 }
 
-void show_options_menu(void)
+bool show_options_menu(void)
 {
     screen_clear();
     for (uint8_t index = 0; index < OPTIONS_MENU_ROW_COUNT; index++) {
@@ -239,15 +236,14 @@ void show_options_menu(void)
         // a bekérés jelei (a választható betűk, a kurzor) eltűnnek, és az új érték látszik
         draw_option_row(index);
 
-        if (result == FIELD_ESCAPED) break;
+        if (result == FIELD_ESCAPED) return false;
         if (result == FIELD_ACCEPTED) {
             index++;
         } else if (index > 0) {
             index--;
         }
     }
-
-    wait_for_space_on_bottom_row();
+    return true;
 }
 
 void execute_options_command(void)

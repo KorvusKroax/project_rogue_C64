@@ -60,9 +60,10 @@ int main(void)
         #else
             uint8_t choice = show_title_menu();
             if (choice == TITLE_CHOICE_OPTIONS) {
-                // a title a memóriában marad, utána újra a címképernyő (10.10)
-                show_options_menu();
-                ask_to_save_options_file();
+                // a title a memóriában marad, utána újra a címképernyő (10.10); ESC után a mentés kérdése elmarad
+                if (show_options_menu()) {
+                    ask_to_save_options_file();
+                }
                 continue;
             }
             bool is_game_played = choice == TITLE_CHOICE_NEW_GAME;

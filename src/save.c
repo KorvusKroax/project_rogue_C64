@@ -25,14 +25,19 @@
 #define DISK_CHUNK_SIZE           64            // ennyi bájt egy write_file-lal, illetve read_file-lal: bájtonként a csatorna kiválasztása lassú volna
 #define DISK_STATUS_LENGTH_MAX    15            // a „saving...”, „restoring...” állapotjelzés legfeljebb ennyi karakter
 
+// a beállítások közül a mentésbe csak a karakterhez tartozó két név kerül (4.2.5), egy blokkban, a player_name elejétől
+#define SAVED_NAMES_SIZE          (PLAYER_NAME_SIZE + FRUIT_NAME_SIZE)
+static_assert(offsetof(struct Options, fruit_name) == offsetof(struct Options, player_name) + PLAYER_NAME_SIZE,
+              "a mentett két név nem áll egymás után az Options-ben");
+
 struct SaveFileHeader {
     char     id[sizeof(SAVE_FILE_ID)];
     uint8_t  format_version;                    // SAVE_FORMAT_VERSION
-    uint16_t data_size;                         // a beállításblokk és a játékállapot-blokk együtt, kibontva, alacsony bájt előbb
+    uint16_t data_size;                         // a két blokk együtt, kibontva, alacsony bájt előbb
 };
 
 // a mentésfájl fejléce, ahogy ez a verzió írja, és ahogy a betöltés elvárja
-static const struct SaveFileHeader header = { SAVE_FILE_ID, SAVE_FORMAT_VERSION, sizeof(options) + sizeof(game) };
+static const struct SaveFileHeader header = { SAVE_FILE_ID, SAVE_FORMAT_VERSION, SAVED_NAMES_SIZE + sizeof(game) };
 
 // az elrejtés kulcsa (10.7); a fő régióban, mert az írás és az olvasás alatt a KERNAL be van lapozva, így a texts szakasz nem
 // olvasható
@@ -41,12 +46,12 @@ static const char obscuring_key[] = "rogue 5.4.4 c64";
 // a buffers szakaszban ($C400-$C7FF, platform.c)
 #pragma bss(buffers)
 static char disk_chunk[DISK_CHUNK_SIZE];
-// a betöltött beállításblokk; csak sikeres betöltés után kerül az options helyére, így hibánál a beállítások nem változnak
-static struct Options restored_options;
+// a betöltött két név; csak sikeres betöltés után kerül az options-be, így hibánál a beállítások nem változnak
+static char restored_names[SAVED_NAMES_SIZE];
 #pragma bss(bss)
 
-// az elrejtés és az összeg (10.7: az elrejtett bájtokból, így bármely egy bájt megváltozása megváltoztatja) állása a beállításblokk
-// és a játékállapot-blokk között is folytatódik
+// az elrejtés és az összeg (10.7: az elrejtett bájtokból, így bármely egy bájt megváltozása megváltoztatja) állása a blokkok között
+// is folytatódik
 static uint16_t checksum;
 static uint8_t previous_obscured_byte;
 static uint8_t key_position;
@@ -243,7 +248,7 @@ void save_game(void)
     // a megnyitás és az írás hibája a lezáráskor derül ki; hiba után a write_file nem ír
     bool is_opened = open_sequential_file_for_writing(options.save_file_name, options.disk_device);
     write_file((const char *)&header, sizeof(header));
-    write_packed((const uint8_t *)&options, sizeof(options));
+    write_packed((const uint8_t *)options.player_name, SAVED_NAMES_SIZE);
     write_packed((const uint8_t *)&game, sizeof(game));
     write_file(disk_chunk, chunk_position);
     write_file((const char *)&checksum, sizeof(checksum));
@@ -262,8 +267,8 @@ void save_game(void)
     end_game_after_save();
 }
 
-// a nyitott mentésfájl a 10.7 szerint: a fejléc ennek a verziónak a fejléce, utána a két blokk kibontva (a beállításblokk a
-// restored_options-be, a játékállapot-blokk a helyére), az összeg egyezik, és a fájl véget ér
+// a nyitott mentésfájl a 10.7 szerint: a fejléc ennek a verziónak a fejléce, utána a két blokk kibontva (a két név a
+// restored_names-be, a játékállapot-blokk a helyére), az összeg egyezik, és a fájl véget ér
 static bool read_save_file(void)
 {
     struct SaveFileHeader read_header;
@@ -277,7 +282,7 @@ static bool read_save_file(void)
     }
 
     start_obscuring();
-    if (!read_packed((uint8_t *)&restored_options, sizeof(restored_options))) return false;
+    if (!read_packed((uint8_t *)restored_names, SAVED_NAMES_SIZE)) return false;
     if (!read_packed((uint8_t *)&game, sizeof(game))) return false;
 
     // az összeg a disk_chunk-ban is lehet már
@@ -316,9 +321,8 @@ bool restore_game(void)
         return stop_restore_after_error();
     }
 
-    // a lemezegység a mostani marad: a fájl erről töltődött be, és erről törlődik
-    restored_options.disk_device = options.disk_device;
-    options = restored_options;
+    // a többi beállítás a mostani marad (4.2.5)
+    memcpy(options.player_name, restored_names, SAVED_NAMES_SIZE);
     strcpy(options.save_file_name, name);
     rebuild_monster_tile_flags();
 

@@ -48,6 +48,7 @@ int test_neighbor_visibility(uint16_t i);
 int test_careful_run(uint16_t i);
 int test_passage_turn(uint16_t i);
 int test_blind_run(uint16_t i);                 // a vakon indított óvatos futás ajtó mellett sem áll meg, a látás visszatérte után sem; vakon nincs kanyarkövetés
+int test_careful_run_stop(uint16_t i);          // az óvatos futás az első lépés után a lépés előtt áll meg, és ez nem visz időt: az indulóhely melletti lépcső nem számít, a lépés után elé került szörnyet nem támadja meg
 int test_stairs_seen_by_step(uint16_t i);       // a lépcsőre lépve a játékos látta a lépcsőt (seen_stairs)
 int test_search(uint16_t i);                    // a titkos ajtó, a rejtett csapda (a típusa marad) és a titkos folyosó előkerül; a rejtett csapdára esett tárgy alatt a csapda nem, a látható és a már megtalált mező sem változik
 int test_search_penalty(uint16_t i);            // hallucinálva és vakon a keresés nehezebb: a titkos ajtó esélye 400 próbából 1/5, 1/8, 1/7, 1/10, a rejtett csapdáé 1/2, hallucinálva 1/5 szerint, rögzített maggal
@@ -209,9 +210,6 @@ int test_eat_taste(uint16_t i);                 // a gyümölcs dicsérete (a fr
 int test_regeneration_slow(uint16_t i);         // FAST_REGENERATION_LEVEL alatt 21 − 2 · szint körönként 1 HP (1. és 7. szint), közben a csendes körök száma nő, a gyógyuláskor 0; teli HP-nál a HP nem nő, a számláló ugyanúgy 0 lesz
 int test_regeneration_fast(uint16_t i);         // FAST_REGENERATION_LEVEL-től 3 körönként 1..szint − 7 HP (10. szinten 1 és 3 is előfordul), a legalacsonyabb gyors szinten mindig 1
 int test_regeneration_rings(uint16_t i);        // a regeneration gyűrű kezenként minden körben 1 HP, az alap-regeneráció mellette elmarad; legfeljebb a max. HP-ig
-// a flush opció (4.2.5): kikapcsolva a szörny támadása után a leütés megmarad, bekapcsolva elvész, de az f-harcban nem; a megölt
-// célpont után is elvész
-int test_battle_flush(uint16_t i);
 int test_regeneration_reset(uint16_t i);        // a csendes körök száma új játéknál, a szörny és a játékos támadásánál 0; az üres kör is regenerál
 int test_wander_start(uint16_t i);              // az indított vándorló-időzítő spread(WANDER_TIME) tartományában (a két széle is előfordul), a dobások számlálója 0
 int test_wander_countdown(uint16_t i);          // a futó időzítő körönként egyet lép, az üres körben is; lejárta után WANDER_CHECK_INTERVAL körönként egy dobás: vándorló nélkül az időzítő 0 marad, vándorlóval újraindul és egyet lép
@@ -257,9 +255,6 @@ int test_death_module(uint16_t i);
 // egymás alatt, a halálok alatt egy üres sor, a névelő (a, an, nincs)
 #define TOMBSTONE_CASE_COUNT  8
 int test_tombstone(uint16_t i);
-// sírkő nélkül a „Killed by…” sor a 22. sorban, ha nem fér el, szóhatáron a 23. sorban folytatódik
-#define KILLED_BY_CASE_COUNT  6
-int test_killed_by_line(uint16_t i);
 // a halál (finish_game_with_death): a kör üzenete után „You die...” (a CTRL-P ezt hozza vissza), a --More-- csak szóközre megy
 // tovább, utána a death betöltése és a sírkő
 int test_death_announcement(uint16_t i);
@@ -299,8 +294,9 @@ int test_help(uint16_t i);
 // kisbetűre, a `$`-ra és a vezérlőkódra „unknown character” (a vezérlőkód ^ + betűként); ESC-re üres sáv; a nézőablak billentyűire
 // a következő leütésre vár
 int test_identify_symbol(uint16_t i);
-// a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya;
-// a játék `o` parancsa után a képernyő visszaáll, és a megváltoztatott beállítás érvényes
+// a beállítások menüje (4.2.5): a sorok értékei, a betűk és a mezők, a `-` és az ESC, a fájlnév tiltott jele, a device tartománya,
+// utána nem vár, a 24. sor üres, és az ESC-es és az utolsó sor utáni vég megkülönböztethető; a játék `o` parancsa ESC-re és az
+// utolsó sor után is várakozás nélkül visszaállítja a képernyőt, és a megváltoztatott beállítás érvényes
 int test_options_menu(uint16_t i);
 // a címképernyő új játékánál a név bekérése (a title betöltve): RETURN-re a név marad, a beírt név a helyére kerül, a beírtat
 // letörölve a név marad, ESC után újra a menü és a név nem változik, a hosszú névből PLAYER_NAME_LENGTH_MAX betű; utána üres a képernyő
@@ -315,7 +311,8 @@ int test_title_after_game(uint16_t i);
 int test_save_escape(uint16_t i);
 // „N”, üres fájlnév után újra a kérdés, a beírt névből a tiltott jelek kimaradnak; a mentés sikerül, a név a file opcióba kerül, az
 // állapotjelzés utána törlődik, utána $01 = $35, és a raszter-IRQ fut; a fájl a 10.7 szerint (fejléc, a visszafejtett és kibontott
-// beállításblokk és játékállapot-blokk, összeg, vége), és a futásokkal teli állapot fájlja a kibontott hossz tizedénél rövidebb
+// játékosnév és gyümölcsnév egy blokkban, és a játékállapot-blokk, összeg, vége), és a futásokkal teli állapot fájlja a kibontott
+// hossz tizedénél rövidebb
 int test_save_new_file(uint16_t i);
 // a létező fájlnál rossz billentyű, `n` után újra az első kérdés, ott ESC, illetve a felülírás kérdésénél ESC: nincs mentés, a fájl
 // megmarad; `Y`, `Y`-ra felülíródik az új állapottal; utána a fájl törölhető
@@ -329,8 +326,9 @@ int test_rebuild_monster_tile_flags(uint16_t i);
 // ESC után nem vár, és a 24. sor üres; a hiba után csak szóközre megy tovább, és utána is a 24. sorban TEXT_PRESS_SPACE; a többi
 // hibás betöltés is így vár
 int test_restore_escape_and_missing(uint16_t i);
-// mentés, majd egy másik állapot után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások a mentettek (a file
-// opció a fájl neve), a következő dobások ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
+// mentés, majd egy másik állapot és más beállítások után a betöltés: a játékállapot-blokk bájtra a mentés előtti, a beállítások
+// közül a név és a gyümölcs neve a mentett, a file opció a fájl neve, a többi beállítás a betöltés előtti, a következő dobások
+// ugyanazok, a fájl eltűnik a lemezről, a sávban „File name: savetest.”; a blokkon kívüli
 // állapot alaphelyzetben: a játék vége (győzelem, mentés, halál) törölve, a futás leállt, a CTRL-P a „File name: savetest.”-et hozza
 // vissza, nem a betöltés előtti üzenetet; az első parancs előtt (finish_restore) a törlés sikerült, a parancs leütése megmarad, a
 // második hívás nem vár; utána $01 = $35, és a raszter-IRQ fut
@@ -347,8 +345,9 @@ int test_restore_delete_failed(uint16_t i);
 // a hiányzó egységnél (9-es) nincs betöltés, „Disk error: device not present.”, a beállítások nem változnak; utána $01 = $35, és a
 // raszter-IRQ fut
 int test_restore_device_not_present(uint16_t i);
-// a beállításfájl a játék egységén: rossz billentyű után `y`-ra mentés, utána üres sáv, a 24. sorban „saving...”, és a beolvasás
-// visszahozza a mentett beállításokat; `n`-re és ESC-re nincs mentés; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
+// a beállításfájl a játék egységén: a kérdés a 24. sorban, a 0. sor (a menü) marad; rossz billentyű után `y`-ra mentés, a 24.
+// sorban „saving...”, és a beolvasás visszahozza a mentett beállításokat; `N`-re és ESC-re nincs mentés, a kérdés a 24. sorban
+// marad; utána a KERNAL ki van lapozva, és a raszter-IRQ fut
 int test_options_file(uint16_t i);
 // a beolvasás: a hibátlan fájl beállításai bekerülnek; ismeretlen verziónál, rövidebb és hosszabb fájlnál, nullával le nem zárt
 // névnél, rossz inven-nél és device-nál és hiányzó fájlnál a beállítások nem változnak

@@ -485,7 +485,7 @@ const char *const text_help_descriptions[HELP_ROW_COUNT] = {
     "print current armor",
     "print current rings",
     "recall what's been discovered",
-    "examine/set options",
+    "set options (not saved to disk)",
     "repeat last message",
     "cancel command",
     "save game",

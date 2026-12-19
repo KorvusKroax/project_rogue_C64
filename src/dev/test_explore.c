@@ -272,7 +272,7 @@ static bool is_test_player_at(uint8_t offset_x, uint8_t offset_y)
 }
 
 // a vakon indított óvatos futás végig sima futás: az ajtó mellett sem áll meg, akkor sem, ha közben visszatér a látás; látva ugyanez
-// a futás az első ajtónál megáll
+// a futás az első ajtó mellől nem lép tovább
 static bool is_blind_careful_run_valid(void)
 {
     put_test_floor();
@@ -291,7 +291,7 @@ static bool is_blind_careful_run_valid(void)
 
     game.player.x = BASE_X;
     start_running(1, 0, true);
-    return ok && take_run_step() && take_run_step() && !is_running() && is_test_player_at(2, 2);
+    return ok && take_run_step() && take_run_step() && !take_run_step() && !is_running() && is_test_player_at(2, 2);
 }
 
 // vakon a futás a kanyarban nem fordul be, hanem megáll; látva befordul
@@ -348,6 +348,34 @@ int test_blind_run(uint16_t i)
     stop_running();
     game.timers[TIMER_BLINDNESS] = 0;
     options.flags = saved_option_flags;
+    clear_map();
+    return ok;
+}
+
+int test_careful_run_stop(uint16_t i)
+{
+    clear_monsters();
+    put_test_floor();
+    game.player.x = BASE_X;
+    game.player.y = BASE_Y + 2;
+
+    // az indulóhely melletti lépcső nem állítja meg; az első lépés után a lépcső mellől nem lép tovább, és ez nem visz időt
+    put_test_tile(1, 1, CHAR_STAIRS);
+    start_running(1, 0, true);
+    bool ok = take_run_step() && is_running() && is_test_player_at(1, 2);
+    ok = ok && !take_run_step() && !is_running() && is_test_player_at(1, 2);
+    put_test_tile(1, 1, CHAR_FLOOR);
+
+    // a játékban a szörnyek a két lépés között lépnek: itt a szörny az első lépés után kerül a játékos elé
+    game.player.x = BASE_X;
+    start_running(1, 0, true);
+    ok = ok && take_run_step() && is_running();
+    struct Monster *monster = get_monster(create_monster('K', BASE_X + 2, BASE_Y + 2));
+    int16_t hit_points = monster->hit_points;
+    ok = ok && !take_run_step() && !is_running() && is_test_player_at(1, 2) && monster->hit_points == hit_points;
+
+    stop_running();
+    clear_monsters();
     clear_map();
     return ok;
 }

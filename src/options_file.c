@@ -12,7 +12,6 @@
 #include "platform/screen.h"
 #include "platform/screen_module.h"
 #include "platform/startup_code.h"
-#include "input.h"
 #include "message.h"
 #include "text_list.h"
 #include "texts.h"
@@ -95,11 +94,18 @@ static const uint8_t options_file_format_version[1] = { OPTIONS_FILE_FORMAT_VERS
 
 void ask_to_save_options_file(void)
 {
-    // a kérdés ne a menü sorai fölé kerüljön
-    screen_clear();
-    if (ask_yes_or_no(SAVE_OPTIONS_TEXT, NULL) != 'y') return;
-    message_clear();
-    // a felirat utána is marad: a hibát jelző TEXT_PRESS_SPACE, illetve a címképernyő váltja fel
+    // a kérdés a menü alatt, a 24. sorban, mert az üzenetsáv sorában a menü első sora áll; más billentyű nem csinál semmit
+    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    put_text(SAVE_OPTIONS_TEXT);
+    uint8_t code = 0;
+    while (code != 'y' && code != 'n' && code != KEY_ESCAPE) {
+        code = wait_for_key();
+        if (code == 'Y' || code == 'N') {
+            code += 'a' - 'A';
+        }
+    }
+    if (code != 'y') return;
+    // a felirat a kérdés helyén utána is marad: a hibát jelző TEXT_PRESS_SPACE, illetve a címképernyő váltja fel
     show_disk_status(DISK_STATUS_BOTTOM_ROW, SAVING_TEXT);
 
     // a felülírás előtt a régi fájl törlése (10.7); a hiányzó fájl nem hiba; a megnyitás és az írás hibája a lezáráskor derül ki
@@ -114,7 +120,9 @@ void ask_to_save_options_file(void)
     }
     if (is_saved) return;
 
-    // a hiba szövege a törlés előtt, mert a törlés felülírja
+    // a hiba szövege az üzenetsávba kerül, a menü első sora helyére, ezért előbb a képernyő törlése; a szöveg a fájl törlése előtt,
+    // mert az felülírja
+    screen_clear();
     message_format(text_disk_error, get_disk_error_text(), NULL, 0);
     // a félig írt fájl ne maradjon a lemezen
     if (is_opened) {

@@ -41,7 +41,6 @@
 #define TOMBSTONE_GOLD_ROW     15
 #define TOMBSTONE_ARTICLE_ROW  16
 #define TOMBSTONE_KILLER_ROW   17
-#define KILLED_BY_ROW          22
 
 #define LONG_PLAYER_NAME       "Abcdefghijklmno"
 #define SHORT_PLAYER_NAME      "Bo"
@@ -99,22 +98,6 @@ static const struct TombstoneCase tombstone_cases[TOMBSTONE_CASE_COUNT] = {
       "         |       dart       |" },
 };
 
-struct KilledByCase {
-    uint8_t     death_cause;
-    uint32_t    gold;
-    const char *first_row;      // a 22. sor
-    const char *second_row;     // a 23. sor
-};
-
-static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
-    { 'B', 25, "Killed by a bat with 25 gold", "" },
-    { 'I', 1234567890, "Killed by an ice monster with 1234567890", "gold" },
-    { 'F', 123456, "Killed by a venus flytrap with 123456", "gold" },
-    { DEATH_CAUSE_STARVATION, 0, "Killed by starvation with 0 gold", "" },
-    { DEATH_CAUSE_HYPOTHERMIA, 7, "Killed by hypothermia with 7 gold", "" },
-    { DEATH_CAUSE_ARROW, 7, "Killed by an arrow with 7 gold", "" },
-};
-
 // a győzelmi képernyő inverz sávja: a felirat az üres soraival, a „Congratulations…” két sora középre igazítva; utána
 // üres sor és a szöveg a képernyő aljáig
 #define VICTORY_FIRST_LETTER_ROW    1
@@ -148,10 +131,10 @@ static const struct KilledByCase killed_by_cases[KILLED_BY_CASE_COUNT] = {
 #define TITLE_SCREEN_SUBTITLE_ROW   5
 #define TITLE_SCREEN_SUBTITLE_TEXT  "     Exploring the Dungeons of Doom"
 #define TITLE_SCREEN_MENU_ROW       11
-#define TITLE_SCREEN_NEW_GAME_TEXT  "         N - New game"
-#define TITLE_SCREEN_RESTORE_TEXT   "         R - Restore saved game"
-#define TITLE_SCREEN_OPTIONS_TEXT   "         O - Options"
-#define TITLE_SCREEN_HELP_TEXT      "         ? - Help"
+#define TITLE_SCREEN_NEW_GAME_TEXT  "   N - New game"
+#define TITLE_SCREEN_RESTORE_TEXT   "   R - Restore saved game"
+#define TITLE_SCREEN_OPTIONS_TEXT   "   O - Options (can be saved to disk)"
+#define TITLE_SCREEN_HELP_TEXT      "   ? - Help"
 #define TITLE_SCREEN_VERSION_TEXT   "v1.0"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
@@ -223,13 +206,13 @@ static void load_death_module_once(void)
     }
 }
 
-static void show_death_screen_with_options(uint8_t flags, const char *player_name, uint8_t death_cause, uint32_t gold)
+static void show_death_screen_with_name(const char *player_name, uint8_t death_cause, uint32_t gold)
 {
-    struct Options saved_options = options;
-    options.flags = flags;
+    char saved_name[PLAYER_NAME_SIZE];
+    strcpy(saved_name, options.player_name);
     strcpy(options.player_name, player_name);
     show_death_screen(death_cause, gold);
-    options = saved_options;
+    strcpy(options.player_name, saved_name);
 }
 
 int test_gold_after_death(uint16_t i)
@@ -251,7 +234,7 @@ int test_death_module(uint16_t i)
 
     load_screen_module(DEATH_MODULE_FILE_NAME);
     is_death_module_loaded = true;
-    show_death_screen_with_options(OPTION_TOMBSTONE, SHORT_PLAYER_NAME, 'B', 0);
+    show_death_screen_with_name(SHORT_PLAYER_NAME, 'B', 0);
     bool is_drawn = is_screen_row_starting_with(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget
@@ -267,7 +250,7 @@ int test_tombstone(uint16_t i)
     save_test_program_screen();
     load_death_module_once();
 
-    show_death_screen_with_options(OPTION_TOMBSTONE, test_case->player_name, test_case->death_cause, test_case->gold);
+    show_death_screen_with_name(test_case->player_name, test_case->death_cause, test_case->gold);
     bool ok = is_screen_row(TOMBSTONE_TOP_ROW - 1, "") && is_screen_row(TOMBSTONE_TOP_ROW, TOMBSTONE_TOP_TEXT) &&
         is_screen_row(TOMBSTONE_NAME_ROW - 1, TOMBSTONE_SLOPE_TEXT) && is_screen_row(TOMBSTONE_NAME_ROW, test_case->name_row) &&
         is_screen_row(TOMBSTONE_GOLD_ROW, test_case->gold_row) &&
@@ -281,21 +264,6 @@ int test_tombstone(uint16_t i)
     return ok;
 }
 
-int test_killed_by_line(uint16_t i)
-{
-    const struct KilledByCase *test_case = &killed_by_cases[i];
-    save_test_program_screen();
-    load_death_module_once();
-
-    show_death_screen_with_options(0, SHORT_PLAYER_NAME, test_case->death_cause, test_case->gold);
-    bool ok = is_screen_row(TOMBSTONE_TOP_ROW, "") && is_screen_row(KILLED_BY_ROW - 1, "") &&
-        is_screen_row(KILLED_BY_ROW, test_case->first_row) && is_screen_row(KILLED_BY_ROW + 1, test_case->second_row) &&
-        is_screen_row(KILLED_BY_ROW + 2, "");
-
-    restore_test_program_screen();
-    return ok;
-}
-
 int test_death_announcement(uint16_t i)
 {
     save_test_program_screen();
@@ -304,8 +272,6 @@ int test_death_announcement(uint16_t i)
     clear_map();
     screen_clear();
     message_clear();
-    struct Options saved_options = options;
-    options.flags |= OPTION_TOMBSTONE;
 
     // a kör üzenete után; a --More-- csak szóközre megy tovább, utána a sírkő
     kill_player('B');
@@ -321,7 +287,6 @@ int test_death_announcement(uint16_t i)
     ok = ok && is_message_bar_text("You die...");
     message_clear();
 
-    options = saved_options;
     init_player();
     restore_test_program_screen();
     return ok;
@@ -631,16 +596,17 @@ static bool is_game_screen_restored(void)
     return true;
 }
 
-// a beállítások menüje a keys leütéseivel, utána a 0..OPTIONS_MENU_ROW_COUNT - 1. sor a rows sorai, alattuk üres sor, a 24. sorban
-// TEXT_PRESS_SPACE
-static bool is_options_menu_shown(const char *keys, const char *const *rows)
+// a beállítások menüje a keys leütéseivel: minden leütés elfogy (a menü után nem vár), a menü az utolsó sor után ért-e véget
+// (is_completed; hamis: ESC-re), utána a 0..OPTIONS_MENU_ROW_COUNT - 1. sor a rows sorai, alattuk és a 24. sorban üres sor
+static bool is_options_menu_shown(const char *keys, bool is_completed, const char *const *rows)
 {
     set_test_keys(keys);
-    show_options_menu();
-    bool is_space_waited = read_key() == 0;
+    bool is_menu_completed = show_options_menu();
+    bool are_keys_used = read_key() == 0;
     set_test_keys(NULL);
 
-    bool ok = is_space_waited && is_screen_row(OPTIONS_MENU_ROW_COUNT, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    bool ok = are_keys_used && is_menu_completed == is_completed && is_screen_row(OPTIONS_MENU_ROW_COUNT, "") &&
+        is_screen_row(SCREEN_HEIGHT - 1, "");
     for (uint8_t row = 0; row < OPTIONS_MENU_ROW_COUNT; row++) {
         ok = ok && is_screen_row(row, rows[row]);
     }
@@ -648,10 +614,8 @@ static bool is_options_menu_shown(const char *keys, const char *const *rows)
 }
 
 static const char *const default_options_rows[OPTIONS_MENU_ROW_COUNT] = {
-    "Flush typeahead: False",
     "Jump to end of run: False",
     "Follow corridors: False",
-    "Tombstone at death: True",
     "Inventory style: Clear",
     "Name: rogue",
     "Fruit: slime-mold",
@@ -660,10 +624,8 @@ static const char *const default_options_rows[OPTIONS_MENU_ROW_COUNT] = {
 };
 
 static const char *const changed_options_rows[OPTIONS_MENU_ROW_COUNT] = {
-    "Flush typeahead: True",
     "Jump to end of run: False",
-    "Follow corridors: False",
-    "Tombstone at death: False",
+    "Follow corridors: True",
     "Inventory style: Slow",
     "Name: Bo",
     "Fruit: kiwi",
@@ -672,20 +634,19 @@ static const char *const changed_options_rows[OPTIONS_MENU_ROW_COUNT] = {
 };
 
 // a sorok bejárása (lásd lent):
-// - flush: `-` az első soron marad, `t`: True
-// - jump: más betű nem állít, `T`: True; a passgo sorában `-`: vissza, `f`: False
-// - passgo: RETURN: marad; tombstone: `f`: False; inven: `O`: Overwrite
+// - jump: `-` az első soron marad, más betű nem állít, `T`: True; a passgo sorában `-`: vissza, `f`: False
+// - passgo: `t`: True; inven: `O`: Overwrite
 // - name: `-` első leütésként: vissza, az inven-nél `s`: Slow; utána a beírt név; fruit: a beírt név
 // - file: a `:` nem írható be
 // - device: a 12 nem egység, a régi marad
-#define OPTIONS_MENU_TEST_KEYS  "-txT-f\rfO-sBo\rkiwi\ra:b\r12\r "
+#define OPTIONS_MENU_TEST_KEYS  "-xT-ftO-sBo\rkiwi\ra:b\r12\r"
 
 int test_options_menu(uint16_t i)
 {
     save_test_program_screen();
     struct Options saved_options;
     memcpy(&saved_options, &options, sizeof(options));
-    options.flags = OPTION_TOMBSTONE;
+    options.flags = 0;
     options.inventory_style = INVENTORY_CLEAR;
     strcpy(options.player_name, "rogue");
     strcpy(options.fruit_name, "slime-mold");
@@ -693,32 +654,37 @@ int test_options_menu(uint16_t i)
     options.disk_device = 8;
 
     // ESC az első soron: semmi nem változik
-    bool ok = is_options_menu_shown("\x1b ", default_options_rows) && options.flags == OPTION_TOMBSTONE;
+    bool ok = is_options_menu_shown("\x1b", false, default_options_rows) && options.flags == 0;
 
-    ok = ok && is_options_menu_shown(OPTIONS_MENU_TEST_KEYS, changed_options_rows) && options.flags == OPTION_FLUSH &&
+    ok = ok && is_options_menu_shown(OPTIONS_MENU_TEST_KEYS, true, changed_options_rows) && options.flags == OPTION_FOLLOW_PASSAGES &&
         options.inventory_style == INVENTORY_SLOW && strcmp(options.player_name, "Bo") == 0 && strcmp(options.fruit_name, "kiwi") == 0 &&
         strcmp(options.save_file_name, "ab") == 0 && options.disk_device == 8;
 
     // a mezőben ESC-re a név marad, és a menü véget ér; a device 10 lesz
-    set_test_keys("\r\r\r\r\rZed\x1b ");
-    show_options_menu();
+    set_test_keys("\r\r\rZed\x1b");
+    ok = !show_options_menu() && ok;
     set_test_keys(NULL);
     ok = ok && strcmp(options.player_name, "Bo") == 0;
-    set_test_keys("\r\r\r\r\r\r\r\r10\r ");
-    show_options_menu();
+    set_test_keys("\r\r\r\r\r\r10\r");
+    ok = show_options_menu() && ok;
     set_test_keys(NULL);
     ok = ok && options.disk_device == 10 && is_screen_row(OPTIONS_MENU_ROW_COUNT - 1, "Disk device: 10");
 
-    // a játék `o` parancsa: a menü után a játék képernyője visszaáll (a térkép a látott térképből, a státuszsor), és a megváltoztatott
-    // beállítás érvényes
+    // a játék `o` parancsa: ESC-re és az utolsó sor után is várakozás nélkül (az utána leütött szóköz megmarad) visszaáll a játék
+    // képernyője (a térkép a látott térképből, a státuszsor), és a megváltoztatott beállítás érvényes
     options.inventory_style = INVENTORY_CLEAR;
     close_temporary_window();
     copy_game_screen();
-    set_test_keys("\r\r\r\rs\x1b ");
+    set_test_keys("\r\rs\x1b ");
     execute_options_command();
-    bool is_space_waited_in_game = read_key() == 0;
+    bool is_space_left_after_escape = read_key() == ' ';
     set_test_keys(NULL);
-    ok = ok && is_space_waited_in_game && options.inventory_style == INVENTORY_SLOW && is_game_screen_restored();
+    ok = ok && is_space_left_after_escape && options.inventory_style == INVENTORY_SLOW && is_game_screen_restored();
+    set_test_keys("\r\r\r\r\r\r\r ");
+    execute_options_command();
+    bool is_space_left_after_last_row = read_key() == ' ';
+    set_test_keys(NULL);
+    ok = ok && is_space_left_after_last_row && is_game_screen_restored();
 
     memcpy(&options, &saved_options, sizeof(options));
     restore_test_program_screen();
@@ -774,7 +740,7 @@ int test_help(uint16_t i)
     bool is_ended = read_key() == 0;
     set_test_keys(NULL);
     ok = ok && is_full_help && is_ended && is_screen_row(0, "q       quaff potion") &&
-        is_screen_row(15, "o       examine/set options") && is_screen_row(16, "^P      repeat last message") &&
+        is_screen_row(15, "o       set options (not saved to disk)") && is_screen_row(16, "^P      repeat last message") &&
         is_screen_row(17, "STOP    cancel command") && is_screen_row(20, "F<dir>  fight till either of you dies") &&
         is_screen_row(21, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
