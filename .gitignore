@@ -1,3 +1,4 @@
 build/
+release/*.zip
 vice_window.ini
 .claude/settings.local.json
