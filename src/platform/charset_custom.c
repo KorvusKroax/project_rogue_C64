@@ -4,7 +4,7 @@
 #pragma code(startup_code)
 #pragma data(startup_code)
 
-// a 32..126. jel képe, jelenként 8 sor: az 1-es bit a világító pont
+// a GLYPH_FIRST..GLYPH_IMAGE_LAST jelek képe, jelenként 8 sor: az 1-es bit a világító pont
 static const uint8_t glyphs[] = {
     // ' ' (32)
     0b00000000,
@@ -955,6 +955,16 @@ static const uint8_t glyphs[] = {
     0b00000000,
     0b00000000,
     0b00000000,
+
+    // 'á' (GLYPH_ACUTE_A, 127): az 'a', fölötte ékezet
+    0b00001100,
+    0b00011000,
+    0b00111100,
+    0b00000110,
+    0b00111110,
+    0b01100110,
+    0b00111110,
+    0b00000000,
 };
 
 void charset_load(volatile uint8_t *target)
@@ -963,7 +973,7 @@ void charset_load(volatile uint8_t *target)
 
     for (uint16_t i = 0; i < GLYPH_COUNT * GLYPH_BYTES; i++) {
         uint8_t bits = 0;
-        if (i >= GLYPH_FIRST * GLYPH_BYTES && i < (GLYPH_LAST + 1) * GLYPH_BYTES) {
+        if (i >= GLYPH_FIRST * GLYPH_BYTES && i < (GLYPH_IMAGE_LAST + 1) * GLYPH_BYTES) {
             bits = *glyph++;
         }
         target[i] = bits;

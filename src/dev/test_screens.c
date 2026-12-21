@@ -23,10 +23,10 @@ static void wait_for_escape(void)
     }
 }
 
-// a 95 jel három sorban
+// a 96 jel (a 95 ASCII-jel és az á) három sorban
 static void put_all_glyphs(uint8_t first_row, uint8_t offset)
 {
-    for (uint8_t ch = GLYPH_FIRST; ch <= GLYPH_LAST; ch++) {
+    for (uint8_t ch = GLYPH_FIRST; ch <= GLYPH_IMAGE_LAST; ch++) {
         uint8_t i = ch - GLYPH_FIRST;
         put_screen_character(i % SCREEN_WIDTH, first_row + i / SCREEN_WIDTH, ch + offset);
     }

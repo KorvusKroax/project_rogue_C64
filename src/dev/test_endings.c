@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "../platform/charset.h"
 #include "../platform/key.h"
 #include "../platform/platform.h"
 #include "../platform/screen.h"
@@ -126,16 +127,22 @@ static const struct TombstoneCase tombstone_cases[TOMBSTONE_CASE_COUNT] = {
 #define NEW_GAME_TEST_SEED          12345
 #define NEW_GAME_PACK_ITEM_COUNT    5           // a kezdőfelszerelés: étel, gyűrűs ing, buzogány, rövid íj, nyílköteg
 
-#define TITLE_SCREEN_TITLE_ROW      3
+#define TITLE_SCREEN_TITLE_ROW      2
 #define TITLE_SCREEN_TITLE_TEXT     "                 ROGUE"
-#define TITLE_SCREEN_SUBTITLE_ROW   5
+#define TITLE_SCREEN_SUBTITLE_ROW   4
 #define TITLE_SCREEN_SUBTITLE_TEXT  "     Exploring the Dungeons of Doom"
-#define TITLE_SCREEN_MENU_ROW       11
-#define TITLE_SCREEN_NEW_GAME_TEXT  "   N - New game"
-#define TITLE_SCREEN_RESTORE_TEXT   "   R - Restore saved game"
-#define TITLE_SCREEN_OPTIONS_TEXT   "   O - Options (can be saved to disk)"
-#define TITLE_SCREEN_HELP_TEXT      "   ? - Help"
-#define TITLE_SCREEN_VERSION_TEXT   "v1.0"
+#define TITLE_SCREEN_MENU_ROW       9
+#define TITLE_SCREEN_NEW_GAME_TEXT  "         N - New game"
+#define TITLE_SCREEN_RESTORE_TEXT   "         R - Restore saved game"
+#define TITLE_SCREEN_OPTIONS_TEXT   "         O - Options"
+#define TITLE_SCREEN_HELP_TEXT      "         ? - Help"
+#define TITLE_SCREEN_CREDITS_ROW    17
+#define TITLE_SCREEN_REWRITE_TEXT   " A Commodore 64 rewrite of Rogue 5.4.4"
+#define TITLE_SCREEN_AUTHOR_TEXT    "            by K" TEXT_ACUTE_A "roly Bal" TEXT_ACUTE_A "zs"
+#define TITLE_SCREEN_ORIGINAL_TEXT  "Original game (C) 1980-1983, 1985, 1999"
+#define TITLE_SCREEN_AUTHORS_TEXT   "       by Michael Toy, Ken Arnold"
+#define TITLE_SCREEN_LAST_NAME_TEXT "           and Glenn Wichman"
+#define TITLE_SCREEN_VERSION_TEXT   "                                    v1.0"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
 
@@ -517,6 +524,11 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "") &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW - 1, "") && is_screen_row(TITLE_SCREEN_CREDITS_ROW, TITLE_SCREEN_REWRITE_TEXT) &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW + 1, TITLE_SCREEN_AUTHOR_TEXT) && is_screen_row(TITLE_SCREEN_CREDITS_ROW + 2, "") &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW + 3, TITLE_SCREEN_ORIGINAL_TEXT) &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW + 4, TITLE_SCREEN_AUTHORS_TEXT) &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW + 5, TITLE_SCREEN_LAST_NAME_TEXT) &&
         is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TITLE_SCREEN_VERSION_TEXT);
 
     // más leütés (az `S` sem) nem választ, a nagybetű is jó; a választás után a képernyő üres

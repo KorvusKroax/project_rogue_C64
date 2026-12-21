@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "platform/charset.h"
 #include "platform/key.h"
 #include "platform/screen.h"
 #include "platform/screen_module.h"
@@ -18,26 +19,43 @@
 #define TITLE_TEXT         "ROGUE"
 #define SUBTITLE_TEXT      "Exploring the Dungeons of Doom"
 #define VERSION_TEXT       "v1.0"
-#define TITLE_ROW          3
-#define SUBTITLE_ROW       5
-#define MENU_FIRST_ROW     11
+#define TITLE_ROW          2
+#define SUBTITLE_ROW       4
+#define MENU_FIRST_ROW     9
+#define CREDITS_FIRST_ROW  17
 #define NAME_PROMPT_TEXT   "what is your name? "
 
 // a menü sorai egy közös oszlopban, a leghosszabb sorhoz középre igazítva
-#define MENU_LONGEST_TEXT  "O - Options (can be saved to disk)"
+#define MENU_LONGEST_TEXT  "R - Restore saved game"
 #define MENU_COLUMN        ((SCREEN_WIDTH - (sizeof(MENU_LONGEST_TEXT) - 1)) / 2)
 #define MENU_ROW_COUNT     4
 
-// a menü alatt a 24. sorban a verziószám
-#if MENU_FIRST_ROW + MENU_ROW_COUNT > SCREEN_HEIGHT - 1
-    #error "a címképernyő menüje nem fér el a képernyőn"
+// a készítők sorai soronként középre: a C64-es változaté, egy üres sor, és az eredetié, a szerzői jogi közleménye évszámaival és
+// névsorrendjével
+#define CREDITS_ROW_COUNT  6
+
+// a verziószám a 24. sor jobb szélén
+#define VERSION_COLUMN     (SCREEN_WIDTH - (sizeof(VERSION_TEXT) - 1))
+
+// a menü alatt a készítők sorai, alattuk a 24. sorban a verziószám
+#if MENU_FIRST_ROW + MENU_ROW_COUNT > CREDITS_FIRST_ROW || CREDITS_FIRST_ROW + CREDITS_ROW_COUNT > SCREEN_HEIGHT - 1
+    #error "a címképernyő menüje és a készítők sorai nem férnek el a képernyőn"
 #endif
 
 static const char *const menu_rows[MENU_ROW_COUNT] = {
     "N - New game",
-    "R - Restore saved game",
     MENU_LONGEST_TEXT,
+    "O - Options",
     "? - Help",
+};
+
+static const char *const credits_rows[CREDITS_ROW_COUNT] = {
+    "A Commodore 64 rewrite of Rogue 5.4.4",
+    "by K" TEXT_ACUTE_A "roly Bal" TEXT_ACUTE_A "zs",
+    "",
+    "Original game (C) 1980-1983, 1985, 1999",
+    "by Michael Toy, Ken Arnold",
+    "and Glenn Wichman",
 };
 
 static void put_centered_text(uint8_t row, const char *text)
@@ -55,7 +73,10 @@ void draw_title_screen(void)
         set_screen_cursor(MENU_COLUMN, MENU_FIRST_ROW + index);
         put_text(menu_rows[index]);
     }
-    set_screen_cursor(0, SCREEN_HEIGHT - 1);
+    for (uint8_t index = 0; index < CREDITS_ROW_COUNT; index++) {
+        put_centered_text(CREDITS_FIRST_ROW + index, credits_rows[index]);
+    }
+    set_screen_cursor(VERSION_COLUMN, SCREEN_HEIGHT - 1);
     put_text(VERSION_TEXT);
 }
 

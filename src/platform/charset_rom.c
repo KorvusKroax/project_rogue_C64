@@ -103,6 +103,16 @@ static const uint8_t own_glyphs[] = {
     0b00000000,
     0b00000000,
     0b00000000,
+
+    // 'á' (GLYPH_ACUTE_A, 127): a ROM 'a'-ja, fölötte ékezet
+    0b00001100,
+    0b00011000,
+    0b00111100,
+    0b00000110,
+    0b00111110,
+    0b01100110,
+    0b00111110,
+    0b00000000,
 };
 
 // az ASCII-jel helye a ROM-ban
@@ -126,7 +136,7 @@ void charset_load(volatile uint8_t *target)
         uint8_t index = rom_index(ch);
         for (uint8_t row = 0; row < GLYPH_BYTES; row++) {
             uint8_t bits = 0;
-            if (ch >= GLYPH_FIRST && ch <= GLYPH_LAST) {
+            if (ch >= GLYPH_FIRST && ch <= GLYPH_IMAGE_LAST) {
                 bits = index == NOT_IN_ROM ? *own++ : CHAR_ROM[index * GLYPH_BYTES + row];
             }
             *target++ = bits;

@@ -32,13 +32,19 @@ bekapcsolás / betöltés után:
   rogue.cfg beolvasása a játék saját egységéről, ha van (4.2.5); hiba esetén csendben az alapértékek
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő (10.10):
-     3. sor, középen:     ROGUE
-     5. sor, középen:     Exploring the Dungeons of Doom
-     11–14. sor:          N - New game
+     2. sor, középen:     ROGUE
+     4. sor, középen:     Exploring the Dungeons of Doom
+     9–12. sor:           N - New game
                           R - Restore saved game
-                          O - Options (can be saved to disk)
+                          O - Options
                           ? - Help
-     24. sor, bal szélen: v1.0
+     17–22. sor, középen: A Commodore 64 rewrite of Rogue 5.4.4
+                          by Károly Balázs
+                          (üres sor)
+                          Original game (C) 1980-1983, 1985, 1999
+                          by Michael Toy, Ken Arnold
+                          and Glenn Wichman
+     24. sor, jobb szélen: v1.0
   N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
      a mezőben a mostani név, a kurzor az első betűjén; az első leütés letörli, üres RETURN-re a név marad (5.4.4 get_str)
      ESC: a név nem változik, vissza a címképernyőre
