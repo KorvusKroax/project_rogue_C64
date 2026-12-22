@@ -27,9 +27,12 @@ set PYTHON=C:\Python312\python.exe
 rem --- a karakterkeszlet: src\platform\charset_custom.c (sajat) vagy src\platform\charset_rom.c (gyari, a ROM-bol) ---
 set CHARSET=src\platform\charset_rom.c
 
+rem --- a cimkepernyo kepe (src\title_picture.h): ebbol a PNG-bol kesziti a pack_title_picture.py a build\title_picture.c-t ---
+set TITLE_PICTURE=img\rogue_logo.png
+
 rem --- a jatek forrasfajljai, a main.c nelkul (a tesztprogramoknak sajat main-juk van); a szovegek a src\texts.c helyett annak
-rem tomoritett valtozatabol (build\texts.c, a compress_texts.py kesziti el) ---
-set GAME_SOURCES=src\game.c build\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c src\sticks.c src\traps.c src\hunger.c src\death_screen.c src\sale.c src\save.c src\victory_screen.c src\title_screen.c src\options_menu.c src\options_file.c src\help.c src\identify.c
+rem tomoritett valtozatabol (build\texts.c, a compress_texts.py kesziti el), a cimkepernyo kepe tomoritve (build\title_picture.c) ---
+set GAME_SOURCES=src\game.c build\texts.c src\state.c src\platform\platform.c src\platform\disk.c src\platform\screen.c src\platform\key.c src\platform\key_codes.c %CHARSET% src\map.c src\view.c src\message.c src\input.c src\status.c src\player.c src\explore.c src\move.c src\rooms.c src\corridors.c src\level.c src\rng.c src\num.c src\monsters.c src\chase.c src\combat.c src\items.c src\item_names.c src\pack.c src\equipment.c src\text_list.c src\discoveries.c src\timers.c src\potions.c src\scrolls.c src\detection.c src\sticks.c src\traps.c src\hunger.c src\death_screen.c src\sale.c src\save.c src\victory_screen.c src\title_screen.c src\title_picture.c build\title_picture.c src\options_menu.c src\options_file.c src\help.c src\identify.c
 
 rem --- a fejlesztoi build fajljai; a tesztprogramokba is bekerulnek ---
 set DEV_SOURCES=src\dev\dev.c src\dev\dev_commands.c src\dev\start_screen.c src\dev\checks.c
@@ -88,13 +91,18 @@ rem a szovegek tomoritese; csak akkor keszul el ujra, ha a src\texts.c vagy a pr
 "%PYTHON%" compress_texts.py src\texts.c build\texts.c
 if errorlevel 1 goto fail
 
+rem a cimkepernyo kepenek tomoritese; csak akkor keszul el ujra, ha a kep vagy a program ujabb a build\title_picture.c-nel
+"%PYTHON%" pack_title_picture.py %TITLE_PICTURE% build\title_picture.c
+if errorlevel 1 goto fail
+
 rem minden build meretre fordul (-Os), az ismetlodo kodreszek alprogramba kiemelesevel (-Oo), kulonben a jatek nem ferne el; a
 rem tesztprogramok is, hogy ugyanazt a kodot teszteljek es merjek, mint ami a jatekba kerul
 set OPT=-Os -Oo
 "%OSCAR64%" %OPT% %DEFS% "-o=build\%NAME%.prg" "-d64=build\%NAME%.d64" %SOURCES%
 if errorlevel 1 goto fail
 
-rem az indito kodot (src\platform\startup_code.h) az elso jatek elokeszitese felulirja: csak indulaskor futo kod hivhat bele
+rem az indito kodot (src\platform\startup_code.h) az elso cimkepernyo kepe es az elso jatek elokeszitese felulirja: csak indulaskor
+rem futo kod hivhat bele
 "%PYTHON%" check_startup_code.py build\%NAME%.asm build\%NAME%.map
 if errorlevel 1 goto fail_no_message
 

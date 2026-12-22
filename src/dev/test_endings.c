@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <c64/cia.h>
+#include <c64/vic.h>
 
 #include "../platform/charset.h"
 #include "../platform/key.h"
@@ -25,6 +27,7 @@
 #include "../sale.h"
 #include "../state.h"
 #include "../texts.h"
+#include "../title_picture.h"
 #include "../title_screen.h"
 #include "../victory_screen.h"
 #include "../view.h"
@@ -127,16 +130,12 @@ static const struct TombstoneCase tombstone_cases[TOMBSTONE_CASE_COUNT] = {
 #define NEW_GAME_TEST_SEED          12345
 #define NEW_GAME_PACK_ITEM_COUNT    5           // a kezdőfelszerelés: étel, gyűrűs ing, buzogány, rövid íj, nyílköteg
 
-#define TITLE_SCREEN_TITLE_ROW      2
-#define TITLE_SCREEN_TITLE_TEXT     "                 ROGUE"
-#define TITLE_SCREEN_SUBTITLE_ROW   4
-#define TITLE_SCREEN_SUBTITLE_TEXT  "     Exploring the Dungeons of Doom"
-#define TITLE_SCREEN_MENU_ROW       9
+#define TITLE_SCREEN_MENU_ROW       12          // fölötte a kép (1-9. sor) és két üres sor
 #define TITLE_SCREEN_NEW_GAME_TEXT  "         N - New game"
 #define TITLE_SCREEN_RESTORE_TEXT   "         R - Restore saved game"
 #define TITLE_SCREEN_OPTIONS_TEXT   "         O - Options"
 #define TITLE_SCREEN_HELP_TEXT      "         ? - Help"
-#define TITLE_SCREEN_CREDITS_ROW    17
+#define TITLE_SCREEN_CREDITS_ROW    18          // az utolsó sora közvetlenül a verziószám fölött
 #define TITLE_SCREEN_REWRITE_TEXT   " A Commodore 64 rewrite of Rogue 5.4.4"
 #define TITLE_SCREEN_AUTHOR_TEXT    "            by K" TEXT_ACUTE_A "roly Bal" TEXT_ACUTE_A "zs"
 #define TITLE_SCREEN_ORIGINAL_TEXT  "Original game (C) 1980-1983, 1985, 1999"
@@ -145,6 +144,17 @@ static const struct TombstoneCase tombstone_cases[TOMBSTONE_CASE_COUNT] = {
 #define TITLE_SCREEN_VERSION_TEXT   "                                    v1.0"
 #define TITLE_NAME_TOO_LONG_KEYS    "nabcdefghijklmnopq\r"  // 17 betű
 #define TITLE_NAME_LONGEST          "abcdefghijklmno"       // PLAYER_NAME_LENGTH_MAX betű
+
+// a címképernyő képe (title_picture.h): a színmátrix bájtjai (a felső négy bit a világító, az alsó a sötét pontok színe), és egy-egy
+// raszter-sor a kép 5. és a menü első karaktersorában (a 0. karaktersor az 51. raszter-soron kezdődik)
+#define TITLE_PICTURE_COLORS        (TEXT_COLOR << 4 | BACKGROUND_COLOR)
+#define TITLE_HIDDEN_ROW_COLORS     (BACKGROUND_COLOR << 4 | BACKGROUND_COLOR)
+#define TITLE_PICTURE_TEST_LINE     (51 + 5 * 8)
+#define TITLE_TEXT_TEST_LINE        (51 + TITLE_SCREEN_MENU_ROW * 8)
+#define KERNAL_IRQ_VECTOR           (*(void **)0x0314)
+#define COLOR_RAM                   ((volatile uint8_t *)0xd800)
+#define COLOR_MASK                  0x0f        // a színmemória felső négy bitje olvasáskor véletlen
+#define VIC_BANK_MASK               0x03        // a $DD00 alsó két bitje
 
 #define WORTH_TEST_GOLD             100         // az eladás előtti arany
 #define TEST_RING_STONE             4           // a text_ring_stones 4. köve 300-at ér
@@ -510,17 +520,61 @@ int test_victory_announcement(uint16_t i)
     return ok;
 }
 
+// a kibontott kép ellenőrzőösszege, mint a pack_title_picture.py-é (title_picture.h)
+static uint16_t calculate_title_picture_checksum(void)
+{
+    uint8_t total = 0;
+    uint8_t total_of_totals = 0;
+    for (const uint8_t *byte = (const uint8_t *)TITLE_PICTURE_START; byte != (const uint8_t *)TITLE_PICTURE_END; byte++) {
+        total += *byte;
+        total_of_totals += total;
+    }
+    return (uint16_t)total_of_totals << 8 | total;
+}
+
+// a kép látszik: kibontva, a színmátrix 0. sora fekete (a bitkép ott a fő régió vége), a képé a szöveg színe, a megszakítás a képé, és
+// a kép sorában bitképmód van, a menü sorában szöveges
+static bool is_title_picture_shown(void *game_interrupt_vector)
+{
+    const volatile uint8_t *matrix = (const volatile uint8_t *)TITLE_PICTURE_MATRIX_ADDRESS;
+    while (vic.raster != TITLE_PICTURE_TEST_LINE) {}
+    bool is_bitmap_in_picture = (vic.ctrl1 & VIC_CTRL1_BMM) != 0;
+    while (vic.raster != TITLE_TEXT_TEST_LINE) {}
+    bool is_text_below_picture = (vic.ctrl1 & VIC_CTRL1_BMM) == 0;
+
+    return calculate_title_picture_checksum() == title_picture_checksum &&
+        matrix[TITLE_PICTURE_FIRST_ROW * SCREEN_WIDTH - 1] == TITLE_HIDDEN_ROW_COLORS &&
+        matrix[TITLE_PICTURE_FIRST_ROW * SCREEN_WIDTH] == TITLE_PICTURE_COLORS &&
+        matrix[TITLE_PICTURE_END_ROW * SCREEN_WIDTH - 1] == TITLE_PICTURE_COLORS &&
+        KERNAL_IRQ_VECTOR != game_interrupt_vector && is_bitmap_in_picture && is_text_below_picture;
+}
+
+// a kép nem látszik: a VIC a szöveges képernyőt mutatja, ugyanúgy, mint a kép előtt, a megszakítás a játéké, és a kép utolsó
+// sorának színmemóriája a szövegé
+static bool is_title_picture_hidden(void *game_interrupt_vector, uint8_t memory_pointers, uint8_t bank_bits)
+{
+    return (vic.ctrl1 & VIC_CTRL1_BMM) == 0 && vic.memptr == memory_pointers && (cia2.pra & VIC_BANK_MASK) == bank_bits &&
+        KERNAL_IRQ_VECTOR == game_interrupt_vector &&
+        (COLOR_RAM[TITLE_PICTURE_END_ROW * SCREEN_WIDTH - 1] & COLOR_MASK) == TEXT_COLOR;
+}
+
 int test_title_menu(uint16_t i)
 {
     main_region_marker = MAIN_REGION_MARKER;
     save_test_program_screen();
+    void *game_interrupt_vector = KERNAL_IRQ_VECTOR;
+    uint8_t memory_pointers = vic.memptr;
+    uint8_t bank_bits = cia2.pra & VIC_BANK_MASK;
 
     load_screen_module(TITLE_MODULE_FILE_NAME);
     bool is_loading_shown = is_screen_row(SCREEN_HEIGHT - 1, "loading...");
     draw_title_screen();
-    bool ok = is_loading_shown && is_screen_row(TITLE_SCREEN_TITLE_ROW - 1, "") && is_screen_row(TITLE_SCREEN_TITLE_ROW, TITLE_SCREEN_TITLE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_TITLE_ROW + 1, "") && is_screen_row(TITLE_SCREEN_SUBTITLE_ROW, TITLE_SCREEN_SUBTITLE_TEXT) &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW - 1, "") && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
+    // a kép sorai és alattuk két sor a szöveges képernyőn üres
+    bool ok = is_loading_shown;
+    for (uint8_t row = 0; row < TITLE_SCREEN_MENU_ROW; row++) {
+        ok = ok && is_screen_row(row, "");
+    }
+    ok = ok && is_title_picture_shown(game_interrupt_vector) && is_screen_row(TITLE_SCREEN_MENU_ROW, TITLE_SCREEN_NEW_GAME_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 1, TITLE_SCREEN_RESTORE_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 2, TITLE_SCREEN_OPTIONS_TEXT) &&
         is_screen_row(TITLE_SCREEN_MENU_ROW + 3, TITLE_SCREEN_HELP_TEXT) && is_screen_row(TITLE_SCREEN_MENU_ROW + 4, "") &&
@@ -529,22 +583,24 @@ int test_title_menu(uint16_t i)
         is_screen_row(TITLE_SCREEN_CREDITS_ROW + 3, TITLE_SCREEN_ORIGINAL_TEXT) &&
         is_screen_row(TITLE_SCREEN_CREDITS_ROW + 4, TITLE_SCREEN_AUTHORS_TEXT) &&
         is_screen_row(TITLE_SCREEN_CREDITS_ROW + 5, TITLE_SCREEN_LAST_NAME_TEXT) &&
-        is_screen_row(SCREEN_HEIGHT - 2, "") && is_screen_row(SCREEN_HEIGHT - 1, TITLE_SCREEN_VERSION_TEXT);
+        is_screen_row(SCREEN_HEIGHT - 1, TITLE_SCREEN_VERSION_TEXT);
 
-    // más leütés (az `S` sem) nem választ, a nagybetű is jó; a választás után a képernyő üres
+    // más leütés (az `S` sem) nem választ, a nagybetű is jó; a választás után a képernyő üres, és a kép sem látszik
     set_test_keys("xSsR");
-    ok = ok && show_title_menu() == TITLE_CHOICE_RESTORE && is_screen_row(TITLE_SCREEN_TITLE_ROW, "") &&
-        is_screen_row(TITLE_SCREEN_MENU_ROW, "");
+    ok = ok && show_title_menu() == TITLE_CHOICE_RESTORE && is_screen_row(TITLE_SCREEN_MENU_ROW, "") &&
+        is_screen_row(TITLE_SCREEN_CREDITS_ROW, "") && is_title_picture_hidden(game_interrupt_vector, memory_pointers, bank_bits);
     set_test_keys("an\r");                 // az `n` után a név bekérése: RETURN-re a név marad
-    ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME;
+    ok = ok && show_title_menu() == TITLE_CHOICE_NEW_GAME && is_title_picture_hidden(game_interrupt_vector, memory_pointers, bank_bits);
     set_test_keys("O");
-    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && is_screen_row(TITLE_SCREEN_MENU_ROW, "");
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && is_screen_row(TITLE_SCREEN_MENU_ROW, "") &&
+        is_title_picture_hidden(game_interrupt_vector, memory_pointers, bank_bits);
     // a `?` rögtön a teljes súgó (két oldal, szóközre tovább), és utána újra a címképernyő
     set_test_keys("?  O");
     ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
     // ESC-re az első oldal után vége
     set_test_keys("?\x1bO");
-    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0;
+    ok = ok && show_title_menu() == TITLE_CHOICE_OPTIONS && read_key() == 0 &&
+        is_title_picture_hidden(game_interrupt_vector, memory_pointers, bank_bits);
     set_test_keys(NULL);
     bool is_kernal_out = MEMORY_CONFIGURATION == GAME_MEMORY_CONFIGURATION;
     // ha a raszter-IRQ nem fut, itt megáll, és a tesztprogram nem ér véget

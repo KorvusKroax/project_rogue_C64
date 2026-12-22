@@ -32,13 +32,13 @@ bekapcsolás / betöltés után:
   rogue.cfg beolvasása a játék saját egységéről, ha van (4.2.5); hiba esetén csendben az alapértékek
   a title betöltése (képernyőmodul, 10.10); a címképernyőt és a névbekérést ez kezeli
   címképernyő (10.10):
-     2. sor, középen:     ROGUE
-     4. sor, középen:     Exploring the Dungeons of Doom
-     9–12. sor:           N - New game
+     1–9. sor:            kép (hi-res bitkép): a Rogue felirat egy vízszintes kardon, alatta az alcím,
+                          Exploring the Dungeons of Doom
+     12–15. sor:          N - New game
                           R - Restore saved game
                           O - Options
                           ? - Help
-     17–22. sor, középen: A Commodore 64 rewrite of Rogue 5.4.4
+     18–23. sor, középen: A Commodore 64 rewrite of Rogue 5.4.4
                           by Károly Balázs
                           (üres sor)
                           Original game (C) 1980-1983, 1985, 1999

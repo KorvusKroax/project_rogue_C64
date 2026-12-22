@@ -6,6 +6,12 @@
 #define SCREEN_WIDTH   40
 #define SCREEN_HEIGHT  25
 
+// a szöveges képernyő helye a VIC 3. bankjában, és a színei; a címképernyő képe (title_picture.c) a kép alatt ezekre vált vissza
+#define SCREEN_ADDRESS    0xc000
+#define CHARSET_ADDRESS   0xc800
+#define BACKGROUND_COLOR  0     // fekete
+#define TEXT_COLOR        15    // világosszürke
+
 void screen_init(void);     // csak tiltott megszakítással hívható; utána a képernyő üres, a háttér és a keret fekete, a szöveg világosszürke
 
 uint8_t get_border_color(void);

@@ -6,15 +6,13 @@
 #include "startup_code.h"
 #include "../num.h"
 
-#define SCREEN_RAM   ((volatile uint8_t *)0xC000)
-#define CHARSET_RAM  ((volatile uint8_t *)0xC800)
+#define SCREEN_RAM   ((volatile uint8_t *)SCREEN_ADDRESS)
+#define CHARSET_RAM  ((volatile uint8_t *)CHARSET_ADDRESS)
 #define COLOR_RAM    ((volatile uint8_t *)0xD800)
 
 #define CHARSET_HALF_SIZE  (GLYPH_COUNT * GLYPH_BYTES)      // 1024 byte
 
 #define BORDER_COLOR      0     // fekete
-#define BACKGROUND_COLOR  0     // fekete
-#define TEXT_COLOR        15    // világosszürke
 
 // a képernyőt negyedenként töltjük, mert egy negyed elfér egy 8 bites indexben
 #define SCREEN_QUARTER  (SCREEN_WIDTH * SCREEN_HEIGHT / 4)  // 250 byte

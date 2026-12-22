@@ -219,7 +219,7 @@ Csapdanevek (hallucinálva véletlen): a trapdoor, an arrow trap, a sleeping gas
 ## Mentés, kilépés, indítás, vége
 | helyzet | szöveg |
 |---|---|
-| címképernyő | ROGUE / Exploring the Dungeons of Doom / N - New game / R - Restore saved game / O - Options / ? - Help / A Commodore 64 rewrite of Rogue 5.4.4 / by Károly Balázs / Original game (C) 1980-1983, 1985, 1999 / by Michael Toy, Ken Arnold / and Glenn Wichman / v1.0 ([0.1](00_attekintes.md#01-indítás)) |
+| címképernyő | a képen (nem szöveg): Rogue / Exploring the Dungeons of Doom; szövegként: N - New game / R - Restore saved game / O - Options / ? - Help / A Commodore 64 rewrite of Rogue 5.4.4 / by Károly Balázs / Original game (C) 1980-1983, 1985, 1999 / by Michael Toy, Ken Arnold / and Glenn Wichman / v1.0 ([0.1](00_attekintes.md#01-indítás)) |
 | név kérdése | what is your name? |
 | indítás | Hello <név>, just a moment while I dig the dungeon... |
 | mentés – ismert fájlnév | save file (<fájl>)? |

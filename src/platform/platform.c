@@ -14,6 +14,7 @@
 #include "startup_code.h"
 #include "../state.h"
 #include "../texts.h"
+#include "../title_picture.h"
 
 // memóriatérkép
 // $0334-$03D1  nem használt; a kiadásban a kibontás alatt az Exomizer táblája (build.bat)
@@ -22,9 +23,10 @@
 // $0880-       kód, állandó adatok, változók, verem
 //              – a main régió, lásd a #pragma region sort
 // -$BFFF       a játékállapot-blokk (GameState), a mérete szerinti címtől; a helyére töltődnek a képernyőmodul fájljai, és a
-//              programfájlban itt van az indítókód; a kiadásban a kibontás alatt a $BC00-tól a képernyő, a felirattal (build.bat)
-//              – a game_state régió, az indítókód régiója (startup_code) és a modul régiói (death, victory), lásd a #pragma
-//                region sorokat
+//              programfájlban itt van az indítókód; a kiadásban a kibontás alatt a $BC00-tól a képernyő, a felirattal (build.bat);
+//              a címképernyő alatt a $A140-tól a képe (bitkép), a $BC00-tól a kép színmátrixa (title_picture.h)
+//              – a game_state régió, az indítókód régiója (startup_code) és a modul régiói (death, victory, title), lásd a
+//                #pragma region sorokat
 // $C000-$C3FF  képernyőmemória (VIC 3. bank)
 // $C400-$C7FF  pufferek; a fejlesztői buildben és a tesztprogramokban induláskor előbb a szövegek betöltésének puffere
 //              – a buffers régió, lásd a #pragma region sort
@@ -76,9 +78,15 @@
 #pragma region(victory, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 3, {victory_code, victory_data, victory_bss})
 #pragma overlay(victory, 3)
 // a title is csak a térképrétegek helyére, mert az előttük lévő részt az új játékhoz kitölti (prepare_new_game), és azokat csak az
-// első szint generálása írja felül
-#pragma region(title, GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters), GAME_STATE_REGION_END, , 4, {title_code, title_data, title_bss})
+// első szint generálása írja felül; a címképernyő képe (title_picture.h) a térképrétegek elejére is átér, ezért a title a kép mögött
+// kezdődik, ha az a térképrétegek eleje után ér véget, és a kép színmátrixa előtt ér véget
+#define MAP_LAYERS_ADDRESS  (GAME_STATE_ADDRESS + offsetof(struct GameState, map_characters))
+#define TITLE_REGION_START  (MAP_LAYERS_ADDRESS > TITLE_PICTURE_END ? MAP_LAYERS_ADDRESS : TITLE_PICTURE_END)
+#pragma region(title, TITLE_REGION_START, TITLE_PICTURE_MATRIX_ADDRESS, , 4, {title_code, title_data, title_bss})
 #pragma overlay(title, 4)
+
+// a címképernyő képe a játékállapot-blokkba kerül, nem a fő régióba (a 0. sora, amelyet a színmátrix takar, a fő régió végére esik)
+static_assert(TITLE_PICTURE_START >= GAME_STATE_ADDRESS, "a címképernyő képe a fő régióba lóg");
 
 // kezdőérték nélküli (bss) szakasz, amelynek elejét a fejlesztői buildben és a tesztprogramokban induláskor a szövegek betöltése is
 // használja (TEXT_LOAD_BUFFER), és utána a szövegfájl utolsó darabja marad benne: csak olyan puffer kerülhet ide, amely a betöltés
