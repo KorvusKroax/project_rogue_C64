@@ -23,8 +23,8 @@ Loading takes a while on a stock drive: first the program itself, then it unpack
 
 | drive | until the title screen appears |
 |---|---|
-| 1541 or 1571 | about 1 minute 45 seconds |
-| 1581 | about 1 minute 25 seconds |
+| 1541 or 1571 | about 1 minute 50 seconds |
+| 1581 | about 1 minute 30 seconds |
 
 If the title screen cannot be loaded, the game asks you to `insert the game disk and press space`.
 
@@ -167,7 +167,7 @@ The game ends when you die, when you quit (`Q`, then `y`), or when you come back
 - When you quit, the game shows how much gold you have.
 - When you win, `You climb out into the daylight...` appears; press space. Your items are sold, and the game lists what each of them was worth and the gold you had.
 
-Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 5 seconds; after a death about 8 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
+Then the game loads the title screen from the game disk, with `loading...` at the bottom of the screen (on a 1541 about 10 seconds; after a death about 13 seconds, together with the tombstone), and asks you to press space. Press space for the title screen.
 
 There is no top ten list: on a stock drive it made the wait after every game about twice as long.
 
