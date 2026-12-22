@@ -319,6 +319,9 @@ extern const char text_help_escape_key[];           // az ESC jele a súgó sor�
 extern const char text_help_run[];                  // a futás összerakott sora: "run " + az irány leírása
 extern const char text_help_until_adjacent[];       // a CTRL-os futás sorának vége
 extern const char *const text_help_descriptions[HELP_ROW_COUNT];   // a súgó sorainak leírása, a help_keys (help.c) sorrendjében
+// a nézőablak két sorának leírása, nem a szövegek között, hanem a help.c-ben (a kiadásban a $03D2-es régióban), tömörítetlenül
+extern const char text_help_scroll_view[];
+extern const char text_help_view_back[];
 
 // a jel magyarázata (identify.c)
 extern const char text_identify_symbol_prompt[];

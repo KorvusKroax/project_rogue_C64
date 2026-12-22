@@ -459,6 +459,8 @@ const char *const text_help_descriptions[HELP_ROW_COUNT] = {
     "down & right",
     "<SHIFT><dir>: run that way",
     "<CTRL><dir>: run till adjacent",
+    text_help_scroll_view,
+    text_help_view_back,
     "fight till death or near death",
     "throw something",
     "move onto without picking up",

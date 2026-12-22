@@ -3,7 +3,7 @@
 
 #include "state.h"
 
-#define HELP_ROW_COUNT  44                      // a teljes súgó sorai (4.2.6)
+#define HELP_ROW_COUNT  46                      // a teljes súgó sorai (4.2.6)
 
 #ifdef HAS_HELP
     // a súgó (4.2.6), a KERNAL alatt: „character you want help for (* for all): ”, egy leütésre a sora („<jel>  <leírás>”, a leírás a

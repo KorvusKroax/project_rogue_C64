@@ -8,6 +8,7 @@
 
 #include "platform/code_under_kernal.h"
 #include "platform/key.h"
+#include "platform/low_memory.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
 #include "input.h"
@@ -25,11 +26,11 @@
 #define HELP_PAGE_ROW_COUNT      (SCREEN_HEIGHT - 2)  // egy oldal sorai (0..22. sor); a 24. sor a TEXT_PRESS_SPACE-é (E11)
 #define HELP_DESCRIPTION_COLUMN  8              // a leírás tabulálva, a 8. oszloptól
 #define HELP_DIRECTION           0x80           // a jel után "<dir>" (irányos parancs); a kód a többi bit
-#define HELP_NO_KEY              0              // a két futássor jele: nincs (leütés sosem ad 0-t)
+#define HELP_NO_KEY              0              // a két futássor és a nézőablak két sorának jele: nincs (leütés sosem ad 0-t)
 
-// a sorok jele a text_help_descriptions sorrendjében
+// a sorok jele a text_help_descriptions sorrendjében; a nézőablak billentyűi a leírásban vannak, mert a kérdés nem veszi őket válasznak
 static const uint8_t help_keys[] = {
-    '?', '/', 'h', 'j', 'k', 'l', 'y', 'u', 'b', 'n', HELP_NO_KEY, HELP_NO_KEY,
+    '?', '/', 'h', 'j', 'k', 'l', 'y', 'u', 'b', 'n', HELP_NO_KEY, HELP_NO_KEY, HELP_NO_KEY, HELP_NO_KEY,
     'f' | HELP_DIRECTION, 't' | HELP_DIRECTION, 'm' | HELP_DIRECTION, 'z' | HELP_DIRECTION, '^' | HELP_DIRECTION,
     's', '>', '<', '.', ',', 'i',
     'q', 'r', 'e', 'w', 'W', 'T', 'P', 'R', 'd', 'c', 'a', ')', ']', '=', 'D', 'o', KEY_CTRL('p'), KEY_ESCAPE, 'S', 'Q',
@@ -37,6 +38,13 @@ static const uint8_t help_keys[] = {
 };
 
 static_assert(sizeof(help_keys) == HELP_ROW_COUNT, "a súgó jelei nem egyeznek a HELP_ROW_COUNT-tal");
+
+// a nézőablak két sorának leírása (text_help_descriptions): a kiadásban a $03D2-es régióban (low_memory.h), mert a szövegek és a
+// KERNAL alatti kód közös helyén nem fértek el; tömörítetlenül, mert a kiolvasás a 128 alatti bájtot változatlanul másolja
+#pragma data(LOW_MEMORY_DATA)
+const char text_help_scroll_view[] = "<CRSR>: scroll (SHIFT: left)";
+const char text_help_view_back[] = "<HOME>: view back to you";
+#pragma data(code_under_kernal)
 
 #if HELP_DESCRIPTION_COLUMN >= SCREEN_WIDTH
     #error "a súgó leírása nem fér el a sorban"

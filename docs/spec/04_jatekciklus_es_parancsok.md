@@ -370,9 +370,9 @@ A keverés saját álvéletlen-generátorral készül, mint a tekercsfelirat ([8
 
 Játék közben az egy billentyűs válasz az üzenetsávban marad, mint egy üzenet, és nem visz időt; a teljes lista után a játék képernyője visszaáll (térkép, státuszsor). A súgó a címképernyőről (`?`) is hívható ([10.10](10_platform.md#1010-képernyőmodul)): ott kérdés nélkül rögtön a teljes lista jön, és az utolsó oldal szóköze után vagy ESC-re rögtön újra a címképernyő.
 
-> **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 44 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel. Az `o` sora „examine/set options” helyett „set options (not saved to disk)”, mert játék közben a beállítások nem menthetők a lemezre (E6, [4.2.5](#425-rendszer)), és a hosszabb szöveg a 8. oszloptól nem fért volna el.
+> **C64-eltérés (E11):** a súgó egy oszlopban, oldalanként 23 sorral jelenik meg (0..22. sor), a 24. sorban „--Press space to continue--” (ESC: kilépés). Így mind a 46 sor látható, két oldalon (az eredeti 80×24-es kétoszlopos elrendezésben az utolsó három nem fért ki). A `!` (alshell), a `@` (státusz) és a `^R` (újrarajzolás) sora kimarad, az ESC sora `STOP` jellel szerepel. A futás két sora után két új, jel nélküli sor a nézőablak billentyűié (CRSR ⇔, CLR/HOME, [3.5](03_latoter_es_megjelenites.md#35-nézőablak-görgetés)); az egy billentyűs súgóban nincs soruk, mert a kérdés nem veszi őket válasznak ([4.2.0](#420-billentyűzet)). Az `o` sora „examine/set options” helyett „set options (not saved to disk)”, mert játék közben a beállítások nem menthetők a lemezre (E6, [4.2.5](#425-rendszer)), és a hosszabb szöveg a 8. oszloptól nem fért volna el.
 
-Sorformátum: a jel (CTRL-es billentyűnél `^` + betű), utána a leírás tabulátorral kezdve (8-as tabpozíciók; irányos parancsnál a jel után `<dir>` áll a tab előtt; a két „run” sornak nincs jele). A sor a kiíráskor áll össze: a jel és a leírás külön szövegként tárolódik, a tabulálást kitöltő szóközöket a kiírás teszi hozzá. A `*` lista 44 sora:
+Sorformátum: a jel (CTRL-es billentyűnél `^` + betű), utána a leírás tabulátorral kezdve (8-as tabpozíciók; irányos parancsnál a jel után `<dir>` áll a tab előtt; a két „run” sornak és a nézőablak két sorának nincs jele). A sor a kiíráskor áll össze: a jel és a leírás külön szövegként tárolódik, a tabulálást kitöltő szóközöket a kiírás teszi hozzá. A `*` lista 46 sora:
 ```
 ?       prints help
 /       identify object
@@ -386,6 +386,8 @@ b       down & left
 n       down & right
         <SHIFT><dir>: run that way
         <CTRL><dir>: run till adjacent
+        <CRSR>: scroll (SHIFT: left)
+        <HOME>: view back to you
 f<dir>  fight till death or near death
 t<dir>  throw something
 m<dir>  move onto without picking up
@@ -395,9 +397,9 @@ s       search for trap/secret door
 >       go down a staircase
 <       go up a staircase
 .       rest for a turn
+--- 2. oldal ---
 ,       pick something up
 i       inventory
---- 2. oldal ---
 q       quaff potion
 r       read scroll
 e       eat food

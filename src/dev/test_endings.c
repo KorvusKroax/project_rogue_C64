@@ -799,18 +799,20 @@ int test_help(uint16_t i)
     bool is_escaped = read_key() == 0;
     set_test_keys(NULL);
     ok = ok && is_full_help && is_escaped && is_screen_row(0, "?       prints help") &&
-        is_screen_row(10, "        <SHIFT><dir>: run that way") && is_screen_row(12, "f<dir>  fight till death or near death") &&
-        is_screen_row(22, "i       inventory") && is_screen_row(SCREEN_HEIGHT - 2, "") &&
+        is_screen_row(10, "        <SHIFT><dir>: run that way") && is_screen_row(12, "        <CRSR>: scroll (SHIFT: left)") &&
+        is_screen_row(13, "        <HOME>: view back to you") && is_screen_row(14, "f<dir>  fight till death or near death") &&
+        is_screen_row(22, ".       rest for a turn") && is_screen_row(SCREEN_HEIGHT - 2, "") &&
         is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
-    // szóközre a második oldal, az utolsó szóközre vége
+    // szóközre a második oldal, az utolsó szóközre vége; az oldal tele van
     is_full_help = show_help_with_keys("*  ");
     bool is_ended = read_key() == 0;
     set_test_keys(NULL);
-    ok = ok && is_full_help && is_ended && is_screen_row(0, "q       quaff potion") &&
-        is_screen_row(15, "o       set options (not saved to disk)") && is_screen_row(16, "^P      repeat last message") &&
-        is_screen_row(17, "STOP    cancel command") && is_screen_row(20, "F<dir>  fight till either of you dies") &&
-        is_screen_row(21, "") && is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
+    ok = ok && is_full_help && is_ended && is_screen_row(0, ",       pick something up") &&
+        is_screen_row(2, "q       quaff potion") && is_screen_row(17, "o       set options (not saved to disk)") &&
+        is_screen_row(18, "^P      repeat last message") && is_screen_row(19, "STOP    cancel command") &&
+        is_screen_row(22, "F<dir>  fight till either of you dies") && is_screen_row(SCREEN_HEIGHT - 2, "") &&
+        is_screen_row(SCREEN_HEIGHT - 1, TEXT_PRESS_SPACE);
 
     // a játék `?` parancsa: a teljes súgó után a játék képernyője visszaáll (a térkép a látott térképből, a státuszsor), egy billentyű
     // sora után a sávban marad

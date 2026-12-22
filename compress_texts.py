@@ -36,7 +36,7 @@ KNOWN_LINE_PATTERNS = [re.compile(pattern) for pattern in (
     r"^(static )?const char text_\w+\[\] = @;$",
     r"^const char \*const text_\w+\[\w+\] = \{ (@|text_\w+)(, (@|text_\w+))* \};$",
     r"^const char \*const text_\w+\[\w+\] = \{$",
-    r"^@,( @,)*$",
+    r"^(@|text_\w+),( (@|text_\w+),)*$",
     r"^\};$",
 )]
 
