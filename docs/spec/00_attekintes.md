@@ -45,7 +45,7 @@ bekapcsolás / betöltés után:
                           by Michael Toy, Ken Arnold
                           and Glenn Wichman
      24. sor, jobb szélen: v1.0
-  N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "rogue"; max. 15 karakter)
+  N: "what is your name? " (alapérték: a beállításokkal mentett név a rogue.cfg-ből, ennek hiányában "Player"; max. 15 karakter)
      a mezőben a mostani név, a kurzor az első betűjén; az első leütés letörli, üres RETURN-re a név marad (5.4.4 get_str)
      ESC: a név nem változik, vissza a címképernyőre
      seed beállítása (0.2)

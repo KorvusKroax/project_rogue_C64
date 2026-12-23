@@ -625,8 +625,8 @@ int test_title_name(uint16_t i)
     char player_name[PLAYER_NAME_SIZE];
     strcpy(player_name, options.player_name);
 
-    strcpy(options.player_name, "rogue");
-    bool ok = is_name_asked("n\r", "rogue");                // RETURN-re a név marad
+    strcpy(options.player_name, "Player");
+    bool ok = is_name_asked("n\r", "Player");               // RETURN-re a név marad
     ok = is_name_asked("nBo\r", "Bo") && ok;                // a beírt név a helyére kerül
     ok = is_name_asked("nx\x7f\r", "Bo") && ok;             // a beírtat letörölve a név marad
     ok = is_name_asked("nZed\x1bn\r", "Bo") && ok;          // ESC után újra a menü, a név nem változik
@@ -685,7 +685,7 @@ static const char *const default_options_rows[OPTIONS_MENU_ROW_COUNT] = {
     "Jump to end of run: False",
     "Follow corridors: False",
     "Inventory style: Clear",
-    "Name: rogue",
+    "Name: Player",
     "Fruit: slime-mold",
     "Save file: rogue.sav",
     "Disk device: 8",
@@ -716,7 +716,7 @@ int test_options_menu(uint16_t i)
     memcpy(&saved_options, &options, sizeof(options));
     options.flags = 0;
     options.inventory_style = INVENTORY_CLEAR;
-    strcpy(options.player_name, "rogue");
+    strcpy(options.player_name, "Player");
     strcpy(options.fruit_name, "slime-mold");
     strcpy(options.save_file_name, "rogue.sav");
     options.disk_device = 8;

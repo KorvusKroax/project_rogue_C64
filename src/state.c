@@ -6,9 +6,9 @@
 struct GameState game;
 #pragma bss(bss)
 
-// a név alapértéke a „rogue”, a címképernyő névbekérése írja át
+// a név alapértéke a „Player”, a címképernyő névbekérése írja át
 struct Options options = {
-    0, INVENTORY_CLEAR, "rogue", "slime-mold",
+    0, INVENTORY_CLEAR, "Player", "slime-mold",
     #ifdef HAS_SAVE_AND_RESTORE
         "rogue.sav"
     #endif

@@ -138,7 +138,7 @@ Press `O` on the title screen, or `o` during the game. The options are listed on
 | Jump to end of run | False | while running, show only where you stop, not every step |
 | Follow corridors | False | when running in a corridor, follow its turns |
 | Inventory style | Clear | Clear: the inventory on its own screen; Overwrite: over the map, in the top right corner; Slow: one item at a time in the message lines |
-| Name | rogue | your name, up to 15 characters |
+| Name | Player | your name, up to 15 characters |
 | Fruit | slime-mold | the name of your favourite fruit, up to 15 characters |
 | Save file | rogue.sav | the name of the save file, up to 16 characters |
 | Disk device | the drive the game was loaded from | the drive for saved games, 8 to 11 |
