@@ -33,7 +33,7 @@ This version has only been tested in the VICE emulator, mainly on PAL, with 1541
 
 ## Credits and license
 
-*Rogue* was created by Michael Toy, Ken Arnold and Glenn Wichman. This C64 version was designed and directed by Károly Balázs; the code was written with the help of Claude (Anthropic's AI), under his direction and review. The game is written in C with the Oscar64 compiler and packed with Exomizer. The cover illustration was made with Google Gemini. This is an unofficial rewrite, not affiliated with or endorsed by the original authors.
+*Rogue* was created by Michael Toy, Ken Arnold and Glenn Wichman. This C64 version was designed and directed by Károly Balázs; the code was written with the help of Claude (Anthropic's AI), under his direction and review. The game is written in C with the Oscar64 compiler and packed with Exomizer. The logo was made by Claude, and the cover illustration with Google Gemini; Claude put the final cover together from the two, as he directed. This is an unofficial rewrite, not affiliated with or endorsed by the original authors.
 
 Distributed under the BSD-style license of Rogue 5.4.4; the new code is under the same terms.
 
