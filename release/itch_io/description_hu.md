@@ -33,7 +33,7 @@ Ezt a változatot csak a VICE emulátorban próbáltam ki, főleg PAL-on, 1541-e
 
 ## Készítők és licenc
 
-A *Rogue*-ot Michael Toy, Ken Arnold és Glenn Wichman alkotta. Ezt a C64-es változatot Károly Balázs írta, C nyelven, az Oscar64 fordítóval, és Exomizerrel tömörítette. Nem hivatalos újraírás: az eredeti szerzőkhöz nem kapcsolódik, és ők nem támogatják.
+A *Rogue*-ot Michael Toy, Ken Arnold és Glenn Wichman alkotta. Ezt a C64-es változatot Károly Balázs tervezte és irányította; a kód megírásában Claude (az Anthropic mesterséges intelligenciája) segített, az ő irányításával és ellenőrzésével. A játék C nyelven, az Oscar64 fordítóval készült, és Exomizerrel van tömörítve. A borítókép a Google Gemini segítségével készült. Nem hivatalos újraírás: az eredeti szerzőkhöz nem kapcsolódik, és ők nem támogatják.
 
 A Rogue 5.4.4 BSD-stílusú licence alatt terjeszthető; az új kódra ugyanezek a feltételek vonatkoznak.
 
