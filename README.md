@@ -4,7 +4,7 @@ A *Rogue: Exploring the Dungeons of Doom* 5.4.4-es változatának újraírása *
 
 **Játékosoknak:** a játék letölthető az itch.io-ról: [korvuskroax.itch.io/rogue-c64](https://korvuskroax.itch.io/rogue-c64); a használati útmutató angolul a [docs/manual.md](docs/manual.md)-ben van: a játék indítása és a töltés ideje, a címképernyő menüje, a billentyűk és a parancsok, a beállítások, a mentés és a betöltés, és az eltérések az eredetitől. Ez a README a fejlesztésről szól: a fordításról, a tesztekről és az eszközökről.
 
-<!-- TODO: cover kép, pl. ![cover](docs/img/cover.png) -->
+<img src="release/itch_io/cover.png" alt="Rogue for C64: borítókép" width="630">
 
 ## Build
 
